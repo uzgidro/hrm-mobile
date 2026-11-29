@@ -29,7 +29,7 @@ const defaultMessage = (): string => i18n.t('errors.generic');
  */
 function translateCode(data: unknown): string | null {
   if (!data || typeof data !== 'object') return null;
-  const d = data as { code?: unknown; detail?: unknown };
+  const d = data as { code?: unknown; detail?: unknown; params?: unknown };
   // The code may sit at the top level or inside an object-shaped `detail`
   // (query guards return the latter).
   const nested = d.detail && typeof d.detail === 'object' && !Array.isArray(d.detail)
@@ -38,7 +38,14 @@ function translateCode(data: unknown): string | null {
   const code = typeof d.code === 'string' ? d.code : typeof nested === 'string' ? nested : null;
   if (!code) return null;
   const key = `errors.${code}`;
-  const text = i18n.t(key);
+  // `params` (e.g. roster_day_blocked: name/date/reason) fill the {{placeholders}};
+  // it rides top-level or inside an object-shaped `detail`.
+  const nestedParams = d.detail && typeof d.detail === 'object' && !Array.isArray(d.detail)
+    ? (d.detail as { params?: unknown }).params
+    : undefined;
+  const raw = d.params ?? nestedParams;
+  const params = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const text = i18n.t(key, params);
   // i18next echoes the key back when it has no entry.
   return text && text !== key ? text : null;
 }

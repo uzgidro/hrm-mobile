@@ -15,6 +15,7 @@ import visitors from './visitors';
 import documents from './documents';
 import kpi from './kpi';
 import timesheet from './timesheet';
+import dutyRoster from './dutyRoster';
 import assistant from './assistant';
 import projects from './projects';
 import profile from './profile';
@@ -93,6 +94,7 @@ export default {
   documents,
   kpi,
   timesheet,
+  dutyRoster,
   assistant,
   projects,
   profile,

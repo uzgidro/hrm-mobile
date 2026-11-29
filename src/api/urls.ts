@@ -50,13 +50,20 @@ export const DASHBOARD_EMPLOYEES_BY_CATEGORY = 'dashboard/employees-by-category'
 export const NAVBATCHILIK_GROUPS = 'navbatchilik-groups';
 export const NAVBATCHILIK_GROUPS_MY = 'navbatchilik-groups/my';
 export const NAVBATCHILIK_GROUP_MEMBERS = (id: number) => `navbatchilik-groups/${id}/members`;
+export const NAVBATCHILIK_GROUP_DETAIL = (id: number) => `navbatchilik-groups/${id}`;
+// Server month fill (preview with apply:false, then apply:true) and the member
+// days an order/leave takes (the roster locks those cells).
+export const NAVBATCHILIK_GROUP_FILL_MONTH = (id: number) => `navbatchilik-groups/${id}/fill-month`;
+export const NAVBATCHILIK_GROUP_BLOCKED_DAYS = (id: number) => `navbatchilik-groups/${id}/blocked-days`;
 export const WORK_SCHEDULE_DAYS = 'work-schedule-days';
+export const WORK_SCHEDULE_DAYS_BULK = 'work-schedule-days/bulk';
 export const WORK_SCHEDULE_DAY_DETAIL = (id: number) => `work-schedule-days/${id}`;
 // All group members' duty days in one request (backend feat/work-schedule-by-group).
 export const WORK_SCHEDULE_DAYS_BY_GROUP = (groupId: number) => `work-schedule-days/group/${groupId}`;
 // Same, for the OTHER navbatchilik mode: a whole department (department.has_navbatchilik).
 // The department roster itself comes from EMPLOYEES_LIST?department_id=, mirroring
 // the web NavbatchilikPage.
+export const WORK_SCHEDULE_DEPARTMENT_BLOCKED = (deptId: number) => `work-schedule-days/department/${deptId}/blocked`;
 export const WORK_SCHEDULE_DAYS_BY_DEPARTMENT = (deptId: number) => `work-schedule-days/department/${deptId}`;
 // Holidays (Bayramlar) + duty-days (who works through the off-days) — two
 // SEPARATE backend resources; both read-only on mobile (CRUD stays on web).

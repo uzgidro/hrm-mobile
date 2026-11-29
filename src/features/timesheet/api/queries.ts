@@ -5,7 +5,10 @@ import { unwrapList } from '@/api/response';
 import {
   TURNSTILE_ATTENDANCE_NORMALIZED,
   TURNSTILE_ATTENDANCE_EVENTS,
+  NAVBATCHILIK_GROUPS,
   NAVBATCHILIK_GROUPS_MY,
+  NAVBATCHILIK_GROUP_BLOCKED_DAYS,
+  WORK_SCHEDULE_DEPARTMENT_BLOCKED,
   NAVBATCHILIK_GROUP_MEMBERS,
   WORK_SCHEDULE_DAYS,
   WORK_SCHEDULE_DAYS_BY_GROUP,
@@ -14,7 +17,7 @@ import {
   HOLIDAYS_LIST,
   DUTY_DAYS_LIST,
 } from '@/api/urls';
-import type { AttendanceEvent, DutyDay, Employee, EmployeeAttendance, Holiday, NavbatchilikGroup, WorkScheduleDay } from '@/types';
+import type { AttendanceEvent, DutyDay, Employee, EmployeeAttendance, Holiday, DutyBlockedDay, NavbatchilikGroup, WorkScheduleDay } from '@/types';
 
 // Per-feature queryOptions factories for "Мой табель" (Учёт времени, Wave 1).
 // The normalized endpoint returns one row per employee with an
@@ -33,6 +36,9 @@ export const timesheetKeys = {
   myEvents: (month: string, employeeId?: number) =>
     [...timesheetKeys.all, 'my-events', month, employeeId ?? null] as const,
   myGroups: () => [...timesheetKeys.all, 'duty-groups'] as const,
+  allGroups: () => [...timesheetKeys.all, 'duty-groups-all'] as const,
+  blockedDays: (month: string, groupId?: number, deptId?: number) =>
+    [...timesheetKeys.all, 'duty-blocked', month, groupId ?? null, deptId ?? null] as const,
   groupMembers: (groupId: number) => [...timesheetKeys.all, 'duty-members', groupId] as const,
   myScheduleDays: (month: string, employeeId?: number) =>
     [...timesheetKeys.all, 'schedule-days', month, employeeId ?? null] as const,
@@ -195,6 +201,44 @@ export function departmentScheduleDaysQuery(month: string, deptId?: number) {
         })
         .then((r) => unwrapList<WorkScheduleDay>(r.data)),
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+// Every duty group (the manager's list: GET /navbatchilik-groups). 100 is the
+// endpoint's HARD page limit (fastapi-pagination le=100) — more answers 422.
+export function allNavbatchilikGroupsQuery(enabled = true) {
+  return queryOptions({
+    queryKey: timesheetKeys.allGroups(),
+    enabled,
+    queryFn: () =>
+      apiClient
+        .get(NAVBATCHILIK_GROUPS, { params: { size: 100 } })
+        .then((r) => unwrapList<NavbatchilikGroup>(r.data)),
+    staleTime: 60 * 1000,
+  });
+}
+
+// Member days an order or a leave takes inside a month (range <= 62 days). The
+// roster locks these cells. Group board or department board, never both.
+export function blockedDaysQuery(month: string, groupId?: number, deptId?: number) {
+  const start = dayjs(`${month}-01`);
+  const params = {
+    date_from: start.format('YYYY-MM-DD'),
+    date_to: start.endOf('month').format('YYYY-MM-DD'),
+  };
+  return queryOptions({
+    queryKey: timesheetKeys.blockedDays(month, groupId, deptId),
+    enabled: !!groupId || !!deptId,
+    queryFn: () =>
+      apiClient
+        .get(
+          groupId
+            ? NAVBATCHILIK_GROUP_BLOCKED_DAYS(groupId)
+            : WORK_SCHEDULE_DEPARTMENT_BLOCKED(deptId as number),
+          { params },
+        )
+        .then((r) => unwrapList<DutyBlockedDay>(r.data)),
+    staleTime: 60 * 1000,
   });
 }
 

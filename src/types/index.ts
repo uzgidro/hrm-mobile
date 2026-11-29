@@ -1007,6 +1007,30 @@ export interface NavbatchilikShift {
   name?: string | null;
   start?: string | null; // 'HH:MM'
   end?: string | null;
+  /** People who stand this shift a day (auto-fill fills that many slots). */
+  headcount?: number | null;
+  /** Lunch break inside the shift ('HH:MM'); may be after midnight on a night shift. */
+  lunch_start?: string | null;
+  lunch_end?: string | null;
+  /** Days this shift stands (0=Mon..6=Sun); empty/null = every group day. */
+  weekdays?: number[] | null;
+}
+
+/** How the month auto-fill builds the roster (`navbatchilik_groups.rules`). */
+export interface DutyRules {
+  fill_mode?: 'rotate' | 'all_weekly';
+  min_rest_hours?: number;
+  max_per_month?: number | null;
+  max_consecutive_days?: number | null;
+  avoid_consecutive?: boolean;
+  rest_after_night?: boolean;
+}
+
+/** A member day taken by an order or a leave; `reason` is a calendar key or 'away'. */
+export interface DutyBlockedDay {
+  employee_id: number;
+  date: string; // 'YYYY-MM-DD'
+  reason: string;
 }
 
 // A navbatchilik (duty) group the current employee belongs to
@@ -1024,6 +1048,11 @@ export interface NavbatchilikGroup {
   effective_member_count?: number | null;
   /** KADR o'chirib qo'ysa a'zolar jadvalni faqat ko'radi (server yozuvni rad etadi). */
   members_can_edit?: boolean | null;
+  /** Off = the roster does not touch attendance (e.g. a weekend watch). */
+  affects_attendance?: boolean | null;
+  rules?: DutyRules | null;
+  /** Read-only watchers of the roster (not members). */
+  viewers?: { id: number; legal_name?: string | null }[] | null;
   /** `/navbatchilik-groups/my` da: men bu guruhni faqat KO'RUVCHI sifatida ochyapmanmi. */
   is_viewer_only?: boolean | null;
 }
@@ -1038,6 +1067,10 @@ export interface WorkScheduleDay {
   is_day_off?: boolean | null;
   working_hours_start?: string | null; // 'HH:MM:SS'
   working_hours_end?: string | null;
+  lunch_start_time?: string | null; // 'HH:MM:SS'
+  lunch_end_time?: string | null;
+  /** The group whose grid wrote this cell. */
+  roster_group_id?: number | null;
 }
 
 // A named non-working range (Bayramlar). is_repeatable = recurs yearly.

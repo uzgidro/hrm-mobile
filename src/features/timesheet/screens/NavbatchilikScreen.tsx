@@ -9,8 +9,13 @@ import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import MyDutyScreen from './MyDutyScreen';
 import MyDutyGridScreen from './MyDutyGridScreen';
+import DutyGroupsTab from '../components/DutyGroupsTab';
+import { DutyGroupFormSheet } from '../components/DutyGroupFormSheet';
+import { useAuthStore } from '@/store/authStore';
+import { canManageStructure } from '@/utils/roles';
+import type { NavbatchilikGroup } from '@/types';
 
-type DutyTab = 'list' | 'grid';
+type DutyTab = 'list' | 'grid' | 'groups';
 
 // Single "Navbatchilik" entry (web parity — the web has one Navbatchilik page
 // hosting both the list and the grid). Owns the Screen shell + header + the
@@ -20,12 +25,15 @@ export default function NavbatchilikScreen() {
   const { t } = useTranslation();
   const styles = useThemedStyles(makeStyles);
   const [tab, setTab] = useState<DutyTab>('list');
+  // Group create/edit is the structure managers' (HR / admin / master) gate.
+  const canManage = canManageStructure(useAuthStore((st) => st.user));
+  const [editing, setEditing] = useState<{ group: NavbatchilikGroup | null } | null>(null);
 
   return (
     <Screen edges={['top', 'bottom']}>
       <ScreenHeader
         title={t('timesheet.dutyTitle')}
-        subtitle={tab === 'list' ? t('timesheet.dutySubtitle') : t('timesheet.dutyGridSubtitle')}
+        subtitle={tab === 'list' ? t('timesheet.dutySubtitle') : tab === 'grid' ? t('timesheet.dutyGridSubtitle') : t('dutyRoster.tabGroups')}
       />
 
       <View style={styles.tabsRow}>
@@ -47,10 +55,30 @@ export default function NavbatchilikScreen() {
             {t('timesheet.dutyTabGrid')}
           </Text>
         </TouchableOpacity>
+        {canManage && (
+          <TouchableOpacity
+            style={[styles.tab, tab === 'groups' && styles.tabActive]}
+            onPress={() => setTab('groups')}
+            activeOpacity={0.8}
+          >
+            <Text style={[styles.tabText, tab === 'groups' && styles.tabTextActive]}>
+              {t('dutyRoster.tabGroups')}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Both mounted-on-demand; each owns its own month/group state. */}
-      {tab === 'list' ? <MyDutyScreen embedded /> : <MyDutyGridScreen embedded />}
+      {tab === 'list' ? <MyDutyScreen embedded /> : tab === 'grid' ? <MyDutyGridScreen embedded /> : (
+        <DutyGroupsTab onCreate={() => setEditing({ group: null })} onEdit={(g) => setEditing({ group: g })} />
+      )}
+      {editing && (
+        <DutyGroupFormSheet
+          group={editing.group}
+          onClose={() => setEditing(null)}
+          onSaved={() => setEditing(null)}
+        />
+      )}
     </Screen>
   );
 }

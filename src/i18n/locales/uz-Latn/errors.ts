@@ -10,6 +10,7 @@ export default {
   // Server `code` -> text. `src/api/errors.ts` looks these up BEFORE falling
   // back to the server's own sentence, which is always Uzbek.
   attendance_period_locked: 'Davomat davri yopilgan — avval davrni oching',
+  roster_day_blocked: '{{name}}: {{date}} kuni buyruq yoki ta’til bor — smena qo‘yib bo‘lmaydi',
   forbidden: 'Ruxsat yo\'q',
   not_authorized: 'Bu amalga ruxsatingiz yo\'q',
   extension_not_later: 'Yangi qaytish sanasi joriy sanadan keyin bo\'lishi kerak',

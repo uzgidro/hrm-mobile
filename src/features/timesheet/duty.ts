@@ -1,4 +1,5 @@
-import type { NavbatchilikShift, WorkScheduleDay } from '@/types';
+import type { DutyBlockedDay, NavbatchilikShift, WorkScheduleDay } from '@/types';
+import dayjs from 'dayjs';
 import { trimTime, timeRange } from '@/utils/timeText';
 import type { ThemeColors } from '@/theme/palettes';
 
@@ -91,23 +92,46 @@ export function daysForEmployee(days: WorkScheduleDay[], employeeId: number): Wo
 
 // ── Shift-cycle cell interaction ────────────────────────────────────────────────
 
-interface DutyCellAction {
+export interface DutyCellAction {
   kind: 'assign' | 'clear' | 'noop';
   shiftName?: string | null;
   isDayOff?: boolean;
   start?: string | null;
   end?: string | null;
+  /** The shift's lunch break ('HH:MM'); written into the cell so attendance can subtract it. */
+  lunchStart?: string | null;
+  lunchEnd?: string | null;
+}
+
+/** 'HH:MM' -> 'HH:MM:SS' (what the schedule-day API stores); null stays null. */
+export function toSeconds(v?: string | null): string | null {
+  if (!v) return null;
+  return v.length === 5 ? `${v}:00` : v;
+}
+
+/** Backend weekday (0=Mon..6=Sun) of an ISO date. */
+export function backendWeekdayOf(dateStr: string): number {
+  return (dayjs(dateStr).day() + 6) % 7;
+}
+
+/** A shift limited to some weekdays has no slot on the others; empty/null = every group day. */
+export function shiftStandsOn(shift: NavbatchilikShift | undefined, dateStr: string): boolean {
+  if (!shift) return false;
+  if (!shift.weekdays?.length) return true;
+  return shift.weekdays.includes(backendWeekdayOf(dateStr));
 }
 
 // The tap cycle for a duty-grid cell, mirroring the web handleGroupCellClick:
 // empty → shift[0] → … → shift[N-1] → (Dam, when groupHasDam) → clear. The web
 // includes the Dam (day-off) step unconditionally for any group with shifts, so
 // the caller passes groupHasDam = shifts.length >= 1. `current.is_day_off` is
-// the Dam state (index === shifts.length).
+// the Dam state (index === shifts.length). With `dateStr`, shifts that do not
+// stand on that weekday are skipped (per-shift weekdays).
 export function nextDutyCellState(
   current: WorkScheduleDay | undefined,
   shifts: NavbatchilikShift[] | null | undefined,
   groupHasDam: boolean,
+  dateStr?: string,
 ): DutyCellAction {
   if (!shifts || shifts.length === 0) return { kind: 'noop' };
   const damState = shifts.length; // index reserved for Dam
@@ -117,13 +141,206 @@ export function nextDutyCellState(
       : shiftIndexIn(shifts, current.schedule_type)
     : -1;
   const lastState = groupHasDam ? damState : shifts.length - 1;
-  const next = curState + 1;
+  let next = curState + 1;
+  // Skip shifts that do not stand on this weekday.
+  while (dateStr && next <= lastState && next < damState && !shiftStandsOn(shifts[next], dateStr)) next += 1;
   if (next > lastState) return { kind: 'clear' };
   if (groupHasDam && next === damState) {
-    return { kind: 'assign', shiftName: null, isDayOff: true, start: null, end: null };
+    return { kind: 'assign', shiftName: null, isDayOff: true, start: null, end: null, lunchStart: null, lunchEnd: null };
   }
   const sh = shifts[next];
-  return { kind: 'assign', shiftName: sh.name ?? 'navbat', isDayOff: false, start: sh.start ?? null, end: sh.end ?? null };
+  return {
+    kind: 'assign',
+    shiftName: sh.name ?? 'navbat',
+    isDayOff: false,
+    start: sh.start ?? null,
+    end: sh.end ?? null,
+    lunchStart: sh.lunch_start ?? null,
+    lunchEnd: sh.lunch_end ?? null,
+  };
+}
+
+/** Body of a schedule-day write for one cell. Group boards stamp `roster_group_id`
+ *  and carry the shift's lunch; department K/T/D cells send no lunch. */
+export function dutyCellPayload(
+  employeeId: number,
+  dateStr: string,
+  action: DutyCellAction,
+  groupId?: number | null,
+) {
+  return {
+    employee_id: employeeId,
+    schedule_date: dateStr,
+    schedule_type: action.shiftName ?? null,
+    working_hours_start: toSeconds(action.start),
+    working_hours_end: toSeconds(action.end),
+    lunch_start_time: toSeconds(action.lunchStart),
+    lunch_end_time: toSeconds(action.lunchEnd),
+    is_day_off: action.isDayOff ?? false,
+    ...(groupId ? { roster_group_id: groupId } : {}),
+  };
+}
+
+// ── Blocked days (an order or a leave takes the member's day) ──────────────────
+
+// Calendar key → short tabel code shown in the locked cell (web CAL_SHORT) and
+// the label key of the reason. `away` (non-managers) and unknown keys read as ×.
+const BLOCK_SHORT: Record<string, string> = {
+  sick_leave: 'B',
+  annual_leave: 'OT',
+  business_trip: 'K',
+  dekret: 'DT',
+  unpaid_leave: 'BS',
+  dismissed: 'O',
+};
+const BLOCK_LABEL: Record<string, string> = {
+  sick_leave: 'timesheet.codeSickLeave',
+  annual_leave: 'timesheet.codeAnnualLeave',
+  business_trip: 'timesheet.codeBusinessTrip',
+  dekret: 'timesheet.codeDekret',
+  unpaid_leave: 'timesheet.codeUnpaidLeave',
+  dismissed: 'timesheet.codeDismissed',
+};
+
+export function blockedCode(reason: string): string {
+  return BLOCK_SHORT[reason] ?? '×';
+}
+/** i18n key of the human reason ('away' / unknown → the generic order-or-leave text). */
+export function blockedLabelKey(reason: string): string {
+  return BLOCK_LABEL[reason] ?? 'dutyRoster.awayOrder';
+}
+
+/** Blocked days keyed `${employee_id}_${date}` (same keys as scheduleDayMap). */
+export function blockedDayMap(days: DutyBlockedDay[]): Record<string, DutyBlockedDay> {
+  const map: Record<string, DutyBlockedDay> = {};
+  for (const d of days) map[`${d.employee_id}_${d.date}`] = d;
+  return map;
+}
+
+/**
+ * What a tap does on a blocked cell: an order always wins over the roster, so
+ * the cell cannot be given a shift. A WORKING shift written before the order
+ * may still be cleared; everything else is locked (the caller shows the reason).
+ */
+export function blockedCellAction(entry: WorkScheduleDay | undefined): 'clear' | 'locked' {
+  return entry && !entry.is_day_off && entry.id != null ? 'clear' : 'locked';
+}
+
+// ── Local month auto-fill (members of a self-run group, department boards) ────
+
+type SlotKey = number | 'day' | 'night';
+export interface AutoFillInput {
+  memberIds: number[];
+  /** Every date of the month, 'YYYY-MM-DD'. */
+  days: string[];
+  dayMap: Record<string, WorkScheduleDay>;
+  blocked: Record<string, DutyBlockedDay>;
+  /** Group mode when non-empty; department K/T mode otherwise. */
+  shifts?: NavbatchilikShift[] | null;
+  /** Group weekdays (0=Mon..6=Sun); empty/null = every day. */
+  weekdays?: number[] | null;
+  groupId?: number | null;
+  /** Injectable for tests; defaults to Math.random. */
+  random?: () => number;
+}
+
+function shuffled<T>(arr: T[], rnd: () => number): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** Which group shift a stored row represents: by name, then by times; an
+ *  unmatched working row still counts as shift 0 rather than vanishing. */
+function entryShiftIndex(shifts: NavbatchilikShift[], e: WorkScheduleDay): number {
+  const byName = shiftIndexIn(shifts, e.schedule_type);
+  if (byName >= 0) return byName;
+  const t = (v?: string | null) => (v ? v.slice(0, 5) : '');
+  const byTime = shifts.findIndex((s) => t(s.start) === t(e.working_hours_start) && t(s.end) === t(e.working_hours_end));
+  return byTime >= 0 ? byTime : 0;
+}
+
+/**
+ * Fill the EMPTY cells only, spread evenly. Existing marks are never touched but
+ * count as load; nobody gets two duties a day; blocked (order/leave) days are
+ * skipped; each shift gets `headcount` slots a day (default 1) and only on the
+ * weekdays it stands. Each slot goes to the least-loaded member, ties broken by
+ * who has been off duty longest, then by the shuffled order.
+ */
+export function buildAutoFillPlan(input: AutoFillInput) {
+  const { memberIds, days, dayMap, blocked, groupId } = input;
+  const rnd = input.random ?? Math.random;
+  const shifts = input.shifts ?? [];
+  const groupMode = shifts.length > 0;
+  const wd = input.weekdays?.length ? new Set(input.weekdays) : null;
+
+  const load = new Map<number, number>();
+  const lastDuty = new Map<number, string>();
+  memberIds.forEach((id) => { load.set(id, 0); lastDuty.set(id, ''); });
+  const busy = new Map<string, Set<number>>();
+  const taken = new Map<string, number>(); // `${date}_${slot}` → people already on it
+  days.forEach((d) => busy.set(d, new Set()));
+
+  for (const id of memberIds) {
+    for (const d of days) {
+      if (blocked[`${id}_${d}`]) busy.get(d)!.add(id);
+      const e = dayMap[`${id}_${d}`];
+      if (!e) continue;
+      busy.get(d)!.add(id);
+      if (e.is_day_off) continue;
+      const slot: SlotKey = groupMode ? entryShiftIndex(shifts, e) : e.schedule_type === 'night' ? 'night' : 'day';
+      taken.set(`${d}_${slot}`, (taken.get(`${d}_${slot}`) ?? 0) + 1);
+      load.set(id, (load.get(id) ?? 0) + 1);
+      if (d > (lastDuty.get(id) ?? '')) lastDuty.set(id, d);
+    }
+  }
+
+  const slots: { date: string; slot: SlotKey }[] = [];
+  for (const d of days) {
+    if (groupMode) {
+      if (wd && !wd.has(backendWeekdayOf(d))) continue;
+      shifts.forEach((sh, i) => {
+        if (!shiftStandsOn(sh, d)) return;
+        const missing = Math.max(1, sh.headcount ?? 1) - (taken.get(`${d}_${i}`) ?? 0);
+        for (let k = 0; k < missing; k += 1) slots.push({ date: d, slot: i });
+      });
+    } else {
+      (['day', 'night'] as const).forEach((c) => { if (!taken.get(`${d}_${c}`)) slots.push({ date: d, slot: c }); });
+    }
+  }
+
+  const order = shuffled(memberIds, rnd);
+  const plan: ReturnType<typeof dutyCellPayload>[] = [];
+  for (const { date, slot } of slots) {
+    const busySet = busy.get(date)!;
+    let pick: { id: number; load: number; last: string } | null = null;
+    for (const id of order) {
+      if (busySet.has(id)) continue;
+      const l = load.get(id) ?? 0;
+      const last = lastDuty.get(id) ?? '';
+      if (!pick || l < pick.load || (l === pick.load && last < pick.last)) pick = { id, load: l, last };
+    }
+    if (!pick) continue;
+    busySet.add(pick.id);
+    load.set(pick.id, pick.load + 1);
+    lastDuty.set(pick.id, date);
+    if (typeof slot === 'number') {
+      const sh = shifts[slot];
+      plan.push(dutyCellPayload(pick.id, date, {
+        kind: 'assign', shiftName: sh.name || 'navbat', isDayOff: false, start: sh.start, end: sh.end,
+        lunchStart: sh.lunch_start, lunchEnd: sh.lunch_end,
+      }, groupId));
+    } else {
+      const t = DEPT_CELL_TYPES.find((c) => c.code === slot)!;
+      plan.push(dutyCellPayload(pick.id, date, {
+        kind: 'assign', shiftName: slot, isDayOff: false, start: t.start, end: t.end,
+      }));
+    }
+  }
+  return plan;
 }
 
 // ── Bo'lim rejimi (department.has_navbatchilik — guruhsiz K/T/D jadval) ───────

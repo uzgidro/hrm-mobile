@@ -9,18 +9,24 @@ import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
 import { Screen } from '@/components/Screen';
+import { Button } from '@/ui';
+import { toast } from '@/lib/toast';
+import { confirm } from '@/lib/confirm';
+import { canManageStructure } from '@/utils/roles';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { MonthNavigator } from '@/components/MonthNavigator';
 import { LoadingView, ErrorState, EmptyState } from '@/components/StateViews';
 import type { Employee } from '@/types';
+import { FillMonthSheet } from '../components/FillMonthSheet';
 import {
-  myNavbatchilikGroupsQuery, groupMembersQuery, groupScheduleDaysQuery,
-  departmentMembersQuery, departmentScheduleDaysQuery,
+  myNavbatchilikGroupsQuery, allNavbatchilikGroupsQuery, groupMembersQuery, groupScheduleDaysQuery,
+  departmentMembersQuery, departmentScheduleDaysQuery, blockedDaysQuery,
 } from '../api/queries';
-import { useScheduleDayMutations } from '../api/mutations';
+import { useScheduleDayMutations, useBulkScheduleDays } from '../api/mutations';
 import {
   dutyDayMeta, shiftColor, shiftIndexIn, scheduleDayMap, nextDutyCellState, backendWeekdayToDayjs,
-  deptCellLabel, deptCellColorKey, nextDeptCellState,
+  deptCellLabel, deptCellColorKey, nextDeptCellState, dutyCellPayload, blockedDayMap, blockedCellAction,
+  blockedCode, blockedLabelKey, buildAutoFillPlan,
 } from '../duty';
 
 // Variant 1 of "дежурства других": a member × day-of-month grid, mirroring the
@@ -57,7 +63,12 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
   const deptId = department?.has_navbatchilik ? department.id : undefined;
   const deptMode = !!deptId;
 
-  const groupsQ = useQuery({ ...myNavbatchilikGroupsQuery(), enabled: !deptMode });
+  // Structure managers (HR / admin / master) see EVERY group and may run the
+  // server month fill; everyone else sees only their own groups.
+  const canWrite = canManageStructure(user);
+  const myGroupsQ = useQuery({ ...myNavbatchilikGroupsQuery(), enabled: !deptMode && !canWrite });
+  const allGroupsQ = useQuery({ ...allNavbatchilikGroupsQuery(!deptMode && canWrite) });
+  const groupsQ = canWrite ? allGroupsQ : myGroupsQ;
   const groups = useMemo(() => groupsQ.data ?? [], [groupsQ.data]);
   const selectedGroup = groups[Math.min(selectedGroupIdx, Math.max(0, groups.length - 1))];
 
@@ -65,10 +76,13 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
   const groupDaysQ = useQuery({ ...groupScheduleDaysQuery(monthKey, selectedGroup?.id), enabled: !deptMode && !!selectedGroup });
   const deptMembersQ = useQuery(departmentMembersQuery(deptId));
   const deptDaysQ = useQuery(departmentScheduleDaysQuery(monthKey, deptId));
+  // Member days an order or a leave takes: the roster locks those cells.
+  const blockedQ = useQuery(blockedDaysQuery(monthKey, deptMode ? undefined : selectedGroup?.id, deptId));
+  const blockedMap = useMemo(() => blockedDayMap(blockedQ.data ?? []), [blockedQ.data]);
 
   const rosterQ = deptMode ? deptMembersQ : membersQ;
   const daysQ = deptMode ? deptDaysQ : groupDaysQ;
-  const members: Employee[] = rosterQ.data ?? [];
+  const members: Employee[] = useMemo(() => rosterQ.data ?? [], [rosterQ.data]);
   const dayMap = useMemo(() => scheduleDayMap(daysQ.data ?? []), [daysQ.data]);
 
   const monthDays = useMemo(() => {
@@ -85,6 +99,8 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
   );
   const groupHasDam = (selectedGroup?.shifts?.length ?? 0) >= 1;
   const { assign, clear, isPending } = useScheduleDayMutations(monthKey, selectedGroup?.id, deptId);
+  const bulk = useBulkScheduleDays(monthKey, selectedGroup?.id, deptId);
+  const [fillGroupOpen, setFillGroupOpen] = useState(false);
   // Web NavbatchilikPage parity (`readOnly={viewerOnly}`): a VIEWER of the
   // group (`is_viewer_only`) or a member of a group whose HR turned off
   // `members_can_edit` only reads the grid — the server rejects their writes,
@@ -98,31 +114,68 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
       if (isPending || readOnly) return;
       if (groupWeekdays.size > 0 && !groupWeekdays.has(dayjs(dateStr).day())) return; // non-group day
       const entry = dayMap[`${emp.id}_${dateStr}`];
-      const action = deptMode
-        ? nextDeptCellState(entry)
-        : nextDutyCellState(entry, selectedGroup?.shifts, groupHasDam);
+      const away = blockedMap[`${emp.id}_${dateStr}`];
       try {
+        if (away) {
+          // An order always wins: only a shift written BEFORE it may be cleared.
+          if (blockedCellAction(entry) === 'clear' && entry?.id != null) await clear(entry.id);
+          else toast.error(t('dutyRoster.blockedCell', { reason: t(blockedLabelKey(away.reason)) }));
+          return;
+        }
+        const action = deptMode
+          ? nextDeptCellState(entry)
+          : nextDutyCellState(entry, selectedGroup?.shifts, groupHasDam, dateStr);
         if (action.kind === 'noop') return;
         if (action.kind === 'clear') { if (entry?.id != null) await clear(entry.id); return; }
-        await assign(
-          {
-            employee_id: emp.id,
-            schedule_date: dateStr,
-            schedule_type: action.shiftName ?? null,
-            working_hours_start: action.start ? `${action.start}:00` : null,
-            working_hours_end: action.end ? `${action.end}:00` : null,
-            is_day_off: action.isDayOff ?? false,
-          },
-          entry?.id,
-        );
+        await assign(dutyCellPayload(emp.id, dateStr, action, deptMode ? null : selectedGroup?.id), entry?.id);
       } catch {
         // The global MutationCache toast already reports it (with the server's
         // reason) — a second local message would only duplicate it. (The OS
         // Alert that used to be here showed nothing on web anyway.)
       }
     },
-    [assign, clear, dayMap, deptMode, groupHasDam, groupWeekdays, isPending, readOnly, selectedGroup],
+    [assign, blockedMap, clear, dayMap, deptMode, groupHasDam, groupWeekdays, isPending, readOnly, selectedGroup, t],
   );
+
+  // «Avto to'ldirish»: a manager on a group board gets the server fill (weighs the
+  // neighbouring months); everyone else the local one, which sees this month only.
+  const onAutoFill = useCallback(async () => {
+    if (isPending || bulk.isPending || readOnly) return;
+    if (!deptMode && canWrite && selectedGroup) return setFillGroupOpen(true);
+    if (members.length === 0) return void toast.error(t('dutyRoster.noMembers'));
+    if (!deptMode && !(selectedGroup?.weekdays?.length)) return void toast.error(t('dutyRoster.noWeekdays'));
+    const rows = buildAutoFillPlan({
+      memberIds: members.map((m) => m.id),
+      days: monthDays,
+      dayMap,
+      blocked: blockedMap,
+      shifts: deptMode ? null : selectedGroup?.shifts,
+      weekdays: deptMode ? null : selectedGroup?.weekdays,
+      groupId: deptMode ? null : selectedGroup?.id,
+    });
+    if (rows.length === 0) return void toast.error(t('dutyRoster.nothingToFill'));
+    const per = new Map<number, number>();
+    rows.forEach((r) => per.set(r.employee_id, (per.get(r.employee_id) ?? 0) + 1));
+    const counts = members.map((m) => per.get(m.id) ?? 0);
+    const ok = await confirm({
+      title: t('dutyRoster.autoFill'),
+      message: t('dutyRoster.autoFillConfirm', {
+        month: `${currentMonth.format('MM.YYYY')}`,
+        cells: rows.length,
+        people: members.length,
+        spread: `${Math.min(...counts)}–${Math.max(...counts)}`,
+      }),
+      confirmLabel: t('dutyRoster.fill'),
+      cancelLabel: t('common.cancel'),
+    });
+    if (!ok) return;
+    try {
+      await bulk.mutateAsync(rows);
+      toast.success(t('dutyRoster.filled', { count: rows.length }));
+    } catch {
+      // The global MutationCache toast already reports the server's reason.
+    }
+  }, [blockedMap, bulk, canWrite, currentMonth, dayMap, deptMode, isPending, members, monthDays, readOnly, selectedGroup, t]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -133,10 +186,11 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
             groupsQ.refetch(),
             selectedGroup ? membersQ.refetch() : Promise.resolve(),
             selectedGroup ? groupDaysQ.refetch() : Promise.resolve(),
+            selectedGroup ? blockedQ.refetch() : Promise.resolve(),
           ],
     );
     setRefreshing(false);
-  }, [deptMode, deptMembersQ, deptDaysQ, groupsQ, membersQ, groupDaysQ, selectedGroup]);
+  }, [deptMode, deptMembersQ, deptDaysQ, groupsQ, membersQ, groupDaysQ, blockedQ, selectedGroup]);
 
   // In dept mode the roster IS the screen — there are no groups to wait on.
   const isLoading = deptMode ? deptMembersQ.isLoading : groupsQ.isLoading;
@@ -168,6 +222,12 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primaryLight} />}
         >
           <MonthNavigator month={currentMonth} onChange={setCurrentMonth} />
+
+          {!readOnly && members.length > 0 && (
+            <View style={styles.actions}>
+              <Button label={t('dutyRoster.autoFill')} variant="soft" size="sm" icon="refresh" onPress={() => { void onAutoFill(); }} loading={bulk.isPending} />
+            </View>
+          )}
 
           {!deptMode && groups.length > 1 && (
             <View style={styles.tabsRow}>
@@ -231,10 +291,27 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
                             ? colors.textMuted
                             : sIdx >= 0 ? shiftColor(sIdx, colors) : colors.primaryLight;
                         }
+                        // An order / leave day: its tabel code on a neutral hatched
+                        // cell. A working shift written before the order stays
+                        // visible (ringed) and may still be cleared.
+                        const away = blockedMap[`${emp.id}_${d}`];
+                        const awayOnly = !!away && !(entry && !entry.is_day_off);
+                        const offDay = !deptMode && groupWeekdays.size > 0 && !groupWeekdays.has(dayjs(d).day());
                         return (
-                          <TouchableOpacity key={d} style={styles.dayCell} activeOpacity={readOnly ? 1 : 0.7} disabled={readOnly} onPress={() => onCellPress(emp, d)}>
-                            {label !== null ? (
-                              <View style={[styles.cellChip, { backgroundColor: bg }]}>
+                          <TouchableOpacity
+                            key={d}
+                            style={[styles.dayCell, offDay && styles.dimCell]}
+                            activeOpacity={readOnly ? 1 : 0.7}
+                            disabled={readOnly}
+                            onPress={() => onCellPress(emp, d)}
+                            accessibilityLabel={away ? `${emp.legal_name} ${d} — ${t(blockedLabelKey(away.reason))}` : undefined}
+                          >
+                            {awayOnly ? (
+                              <View style={[styles.cellChip, styles.blockedChip]}>
+                                <Text style={styles.blockedText} numberOfLines={1}>{blockedCode(away.reason)}</Text>
+                              </View>
+                            ) : label !== null ? (
+                              <View style={[styles.cellChip, { backgroundColor: bg }, away && styles.ringedChip]}>
                                 <Text style={styles.cellChipText} numberOfLines={1}>{label}</Text>
                               </View>
                             ) : null}
@@ -248,8 +325,25 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
             </View>
           )}
 
+          {!deptMode && Object.keys(blockedMap).length > 0 && (
+            <Text style={styles.legend}>{blockedCode('annual_leave')} / {blockedCode('sick_leave')} / × — {t('dutyRoster.legendBlocked')}</Text>
+          )}
+
           <View style={{ height: 32 }} />
         </ScrollView>
+      )}
+      {fillGroupOpen && selectedGroup && (
+        <FillMonthSheet
+          group={selectedGroup}
+          initialMonth={monthKey}
+          onClose={() => setFillGroupOpen(false)}
+          onDone={(count) => {
+            setFillGroupOpen(false);
+            void groupDaysQ.refetch();
+            void blockedQ.refetch();
+            toast.success(t('dutyRoster.fillDone', { count }));
+          }}
+        />
       )}
     </>,
   );
@@ -277,4 +371,10 @@ const makeStyles = (c: ThemeColors) =>
     dayCell: { width: CELL_WIDTH, height: ROW_HEIGHT, alignItems: 'center', justifyContent: 'center', paddingVertical: 6, borderRightWidth: 2, borderRightColor: c.cardBorder, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
     cellChip: { minWidth: 28, borderRadius: 6, paddingHorizontal: 4, paddingVertical: 3, alignItems: 'center' },
     cellChipText: { fontSize: 9, ...ff('900'), color: '#fff' },
+    actions: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 10 },
+    dimCell: { opacity: 0.4 },
+    blockedChip: { backgroundColor: c.bg, borderWidth: 1, borderStyle: 'dashed', borderColor: c.cardBorder },
+    blockedText: { fontSize: 9, ...ff('900'), color: c.textMuted },
+    ringedChip: { borderWidth: 2, borderColor: c.error },
+    legend: { color: c.textMuted, fontSize: 11, paddingTop: 8, ...ff('700') },
   });

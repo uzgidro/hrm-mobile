@@ -121,7 +121,7 @@ describe('nextDutyCellState', () => {
 
   it('empty → first shift (assign)', () => {
     expect(nextDutyCellState(undefined, shifts, false)).toEqual(
-      { kind: 'assign', shiftName: 'A', isDayOff: false, start: '08:00', end: '20:00' },
+      { kind: 'assign', shiftName: 'A', isDayOff: false, start: '08:00', end: '20:00', lunchStart: null, lunchEnd: null },
     );
   });
   it('first shift → second shift', () => {
@@ -135,7 +135,7 @@ describe('nextDutyCellState', () => {
   it('last shift → Dam when the group has Dam', () => {
     const cur = { id: 1, employee_id: 5, schedule_date: '2026-07-10', schedule_type: 'B' };
     expect(nextDutyCellState(cur, shifts, true)).toEqual(
-      { kind: 'assign', shiftName: null, isDayOff: true, start: null, end: null },
+      { kind: 'assign', shiftName: null, isDayOff: true, start: null, end: null, lunchStart: null, lunchEnd: null },
     );
   });
   it('Dam → clear', () => {
