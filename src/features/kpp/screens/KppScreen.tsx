@@ -35,8 +35,10 @@ import {
   Text,
 } from '@/ui';
 import { flattenPages, pagesTotal } from '@/lib/pagedList';
-import { kppVisitorsQuery, visitorEventsQuery, type VisitFilter } from '../api/queries';
-import { countPasses, groupVisitorsByDay, kppBranchId, NO_VISIT } from '../utils/kpp';
+import { kppBarrierQuery, kppCarsQuery, kppVisitorsQuery, visitorEventsQuery, type VisitFilter } from '../api/queries';
+import { countPasses, entryCount, groupKppEntries, kppBranchId, NO_VISIT, type KppGuest } from '../utils/kpp';
+import { KppBarrierCard, KppGuestCarsCard } from '../components/KppCars';
+import { PlateChip } from '@/features/vehicles/components/FleetBits';
 
 /** How often the lists are asked for while the live socket is down. */
 const DOWN_POLL_MS = 30_000;
@@ -65,14 +67,17 @@ export default function KppScreen({ showBack = false }: { showBack?: boolean } =
   const [search, setSearch] = useState('');
   const debounced = useDebouncedValue(search);
   const [visit, setVisit] = useState<VisitFilter>('all');
+  const [mode, setMode] = useState<'guests' | 'cars'>('guests');
   const [selected, setSelected] = useState<{ id: number; name: string } | null>(null);
 
   // A pass or a changed guest card asks for the lists again. Several come together (a car with
   // its passengers, the morning queue): they share one request.
+  const canSeeCars = !!user?.can_view_parking;
   const queryClient = useQueryClient();
   const reload = useThrottled(() => {
     void queryClient.invalidateQueries({ queryKey: ['kpp', 'visitors'] });
     void queryClient.invalidateQueries({ queryKey: ['kpp', 'events'] });
+    void queryClient.invalidateQueries({ queryKey: ['kpp', 'cars'] });
   }, 700);
   const live = useLiveSocket(true, {
     message: (m) => {
@@ -89,7 +94,10 @@ export default function KppScreen({ showBack = false }: { showBack?: boolean } =
   const visitorsTotal = pagesTotal(visitorsQ.data?.pages) ?? visitors.length;
   const eventsQ = useQuery({ ...visitorEventsQuery(today, selected?.id ?? null), ...poll });
   const events = eventsQ.data ?? [];
-  const groups = useMemo(() => groupVisitorsByDay(visitors), [visitors]);
+  const groups = useMemo(() => groupKppEntries(visitors as KppGuest[]), [visitors]);
+  // Cars mode only: the guest cars (60 s refetch inside the query) and the day's barrier log.
+  const carsQ = useQuery({ ...kppCarsQuery(), enabled: canSeeCars && mode === 'cars' });
+  const barrierQ = useQuery({ ...kppBarrierQuery(today), enabled: canSeeCars && mode === 'cars' });
   const passes = countPasses(events);
 
   const dayLabel = (key: string) => {
@@ -101,6 +109,38 @@ export default function KppScreen({ showBack = false }: { showBack?: boolean } =
 
   const green = moduleTint(c, 'green');
   const amber = moduleTint(c, 'amber');
+
+  const renderGuest = (v: KppGuest) => {
+        const active = selected?.id === v.id;
+        const sub = [v.organization_name || t('kpp.noOrganization'), v.host_employee_name && `${t('kpp.host')}: ${v.host_employee_name}`]
+          .filter(Boolean)
+          .join(' · ');
+        return (
+          <View key={v.id} style={[styles.guest, active && { backgroundColor: c.brandSoft }]}>
+            <ListRow
+              testID={`kpp-guest-${v.id}`}
+              title={v.legal_name ?? '—'}
+              subtitle={sub}
+              left={<Avatar name={v.legal_name ?? '?'} uri={v.photo_path} thumb={v.photo_thumb_path} size={36} />}
+              right={
+                v.last_visit_time ? (
+                  <View style={styles.right}>
+                    <Text variant="label" tone="brand" style={styles.time}>
+                      {dayjs(v.last_visit_time).format('HH:mm')}
+                    </Text>
+                    {(v.visit_count ?? 0) > 0 && (
+                      <Text variant="caption" tone="subtle">
+                        {t('kpp.visits', { count: v.visit_count ?? 0 })}
+                      </Text>
+                    )}
+                  </View>
+                ) : undefined
+              }
+              onPress={() => setSelected(active ? null : { id: v.id, name: v.legal_name ?? '' })}
+            />
+          </View>
+        );
+  };
 
   const guests = (
     <Card title={t('kpp.guests')} icon="guest" tint="amber">
@@ -126,40 +166,35 @@ export default function KppScreen({ showBack = false }: { showBack?: boolean } =
       ) : (
         groups.map((g) => (
           <View key={g.key}>
-            <Text variant="caption" tone="subtle" style={styles.groupTitle}>
-              {dayLabel(g.key)}
-            </Text>
-            {g.items.map((v) => {
-              const active = selected?.id === v.id;
-              const sub = [v.organization_name || t('kpp.noOrganization'), v.host_employee_name && `${t('kpp.host')}: ${v.host_employee_name}`]
-                .filter(Boolean)
-                .join(' · ');
-              return (
-                <View key={v.id} style={[styles.guest, active && { backgroundColor: c.brandSoft }]}>
-                  <ListRow
-                    testID={`kpp-guest-${v.id}`}
-                    title={v.legal_name ?? '—'}
-                    subtitle={sub}
-                    left={<Avatar name={v.legal_name ?? '?'} uri={v.photo_path} thumb={v.photo_thumb_path} size={36} />}
-                    right={
-                      v.last_visit_time ? (
-                        <View style={styles.right}>
-                          <Text variant="label" tone="brand" style={styles.time}>
-                            {dayjs(v.last_visit_time).format('HH:mm')}
-                          </Text>
-                          {(v.visit_count ?? 0) > 0 && (
-                            <Text variant="caption" tone="subtle">
-                              {t('kpp.visits', { count: v.visit_count ?? 0 })}
-                            </Text>
-                          )}
-                        </View>
-                      ) : undefined
-                    }
-                    onPress={() => setSelected(active ? null : { id: v.id, name: v.legal_name ?? '' })}
-                  />
+            <View style={styles.groupHead}>
+              <Text variant="caption" tone="subtle" style={styles.groupTitle}>
+                {dayLabel(g.key)}
+              </Text>
+              <Text variant="caption" tone="subtle" style={styles.time}>
+                {entryCount(g.items)}
+              </Text>
+            </View>
+            {g.items.map((e) =>
+              e.kind === 'guest' ? (
+                renderGuest(e.guest)
+              ) : (
+                <View key={`c${e.id}`} testID={`kpp-car-group-${e.id}`} style={[styles.carGroup, { backgroundColor: c.brandSoft }]}>
+                  <View style={styles.carGroupHead}>
+                    <PlateChip plate={e.plate} small />
+                    {!!e.model && (
+                      <Text variant="caption" tone="muted" numberOfLines={1} style={styles.flex}>
+                        {e.model}
+                      </Text>
+                    )}
+                    {e.pending && <Badge label={t('kpp.carPending')} tone="danger" />}
+                    <Text variant="caption" tone="subtle" style={styles.carCount}>
+                      {t('kpp.carPeople', { count: e.members.length })}
+                    </Text>
+                  </View>
+                  <View style={[styles.carMembers, { borderLeftColor: c.brand }]}>{e.members.map((m) => renderGuest(m))}</View>
                 </View>
-              );
-            })}
+              ),
+            )}
           </View>
         ))
       )}
@@ -219,7 +254,7 @@ export default function KppScreen({ showBack = false }: { showBack?: boolean } =
   );
 
   return (
-    <Screen refreshing={pulling} onRefresh={() => void pull(() => Promise.all([visitorsQ.refetch(), eventsQ.refetch()]))}>
+    <Screen refreshing={pulling} onRefresh={() => void pull(() => Promise.all([visitorsQ.refetch(), eventsQ.refetch(), ...(canSeeCars && mode === 'cars' ? [carsQ.refetch(), barrierQ.refetch()] : [])]))}>
       <View style={styles.header}>
         {showBack && <IconButton icon="chevronLeft" accessibilityLabel={t('common.back')} onPress={() => router.back()} />}
         <Text variant="title" accessibilityRole="header" style={styles.flex}>
@@ -239,10 +274,34 @@ export default function KppScreen({ showBack = false }: { showBack?: boolean } =
           <Text variant="heading">{String(passes.exited)}</Text>
         </View>
       </View>
-      <Bento columns={sizeClass === 'compact' ? 1 : 2}>
-        <Bento.Item>{guests}</Bento.Item>
-        <Bento.Item>{passesCard}</Bento.Item>
-      </Bento>
+      {canSeeCars && (
+        <View style={styles.mode}>
+          <Segmented<'guests' | 'cars'>
+            testID="kpp-mode"
+            options={[
+              { value: 'guests', label: t('kpp.modeGuests') },
+              { value: 'cars', label: t('kpp.modeCars') },
+            ]}
+            value={mode}
+            onChange={setMode}
+          />
+        </View>
+      )}
+      {mode === 'cars' && canSeeCars ? (
+        <Bento columns={sizeClass === 'compact' ? 1 : 2}>
+          <Bento.Item>
+            <KppGuestCarsCard q={carsQ} />
+          </Bento.Item>
+          <Bento.Item>
+            <KppBarrierCard q={barrierQ} />
+          </Bento.Item>
+        </Bento>
+      ) : (
+        <Bento columns={sizeClass === 'compact' ? 1 : 2}>
+          <Bento.Item>{guests}</Bento.Item>
+          <Bento.Item>{passesCard}</Bento.Item>
+        </Bento>
+      )}
     </Screen>
   );
 }
@@ -252,9 +311,15 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   counter: { borderRadius: radii.md, paddingHorizontal: 12, paddingVertical: 6, alignItems: 'center', minWidth: 64 },
   filter: { marginTop: 10, marginBottom: 6 },
-  groupTitle: { textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 10, marginBottom: 2 },
+  groupHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 10, marginBottom: 2 },
+  groupTitle: { textTransform: 'uppercase', letterSpacing: 0.5 },
   guest: { borderRadius: radii.md, paddingHorizontal: 4 },
   right: { alignItems: 'flex-end', gap: 4 },
   time: { fontVariant: ['tabular-nums'] },
+  mode: { marginBottom: 12 },
+  carGroup: { borderRadius: radii.md, marginVertical: 4, paddingBottom: 2 },
+  carGroupHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingTop: 8, paddingBottom: 4 },
+  carCount: { marginLeft: 'auto' },
+  carMembers: { marginLeft: 12, borderLeftWidth: 2 },
   selectedRow: { marginBottom: 6 },
 });

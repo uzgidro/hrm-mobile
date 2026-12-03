@@ -135,6 +135,10 @@ export const PUSH_TOKENS_TEST = 'push-tokens/test';
 
 // Visitors (Mehmonlar)
 export const VISITORS_LIST = 'visitors';
+/** KPP guest cars (web v2 `PARKING_VISITOR_REQUESTS`): approved + pending cars of the post. */
+export const PARKING_VISITOR_REQUESTS = 'parking/visitor-requests';
+/** Barrier (ANPR) camera log (web v2 `PARKING_EVENTS`). */
+export const PARKING_EVENTS = 'parking/events';
 /** `{ total, active, today, never }` — the guest-book stat tiles (web v2). */
 export const VISITORS_SUMMARY = 'visitors/summary';
 export const VISITOR_DETAIL = (id: number) => `visitors/${id}`;
