@@ -10,6 +10,8 @@ export interface User {
   /** Xodim kartasi — `admin` / `master-admin` / kiosk / mehmon hisoblarida `null` keladi. */
   employee?: Employee | null;
   is_secretariat?: boolean;
+  /** Parking / barrier access flag from `/auth/me` (gates the KPP «Mashinalar» mode like web v2). */
+  can_view_parking?: boolean;
   /** member of a navbatchilik group (auth/me flag; gates the duty tile like the web nav) */
   is_navbatchi?: boolean;
   /** branches where this user is an HR branch-leader (leadership_role='hr'), from /me */
