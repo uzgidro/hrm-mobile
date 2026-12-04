@@ -23,6 +23,7 @@ import { refundOf } from '../simple/utils';
 import { toastWarnings } from '../simple/warnings';
 import { useSanFeatures } from '../utils/features';
 import { StaySheets, type StaySheetKind } from '../components/StaySheets';
+import { StayUndoCard } from '../components/StayUndo';
 import type { StayFull } from '../types';
 import { fmtDate, fmtDateTime, fmtMoney, hasSanRole, isSanReadOnly, sanErrorInfo, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
 
@@ -78,7 +79,8 @@ function Detail({ stay }: { stay: StayFull }) {
       const back = refundOf(res);
       if (kind === 'out' && back > 0) return setRefund(back);
       // Who has left is out of the room keeper's sight: the card would only answer 404.
-      if (kind === 'out' && !registrar) leaveCard();
+      // Except today, while the check-out may still be undone (the server keeps the card readable).
+      if (kind === 'out' && !registrar && !res.undo) leaveCard();
     } catch (e) {
       if (kind === 'out' && sanErrorInfo(e).code === 'use_early_leave') setEarly(true);
       else toast.error(sanErrorMessage(e, t('errors.generic')));
@@ -88,6 +90,7 @@ function Detail({ stay }: { stay: StayFull }) {
 
   return (
     <View style={styles.stack}>
+      {canWrite && <StayUndoCard stay={stay} />}
       {registrar && <StayNext stay={stay} readOnly={!canWrite} />}
       <Card testID="stay-detail">
         <View style={styles.row}>
@@ -147,7 +150,8 @@ function Detail({ stay }: { stay: StayFull }) {
       </View>}
 
       <StaySheets stay={stay} kind={sheet} onClose={() => setSheet(null)} />
-      <EarlyLeaveSheet stay={early ? stay : null} onDone={registrar ? undefined : leaveCard} onClose={() => setEarly(false)} />
+      {/* The card stays open after an early leave: today it still offers «Qaytarish». */}
+      <EarlyLeaveSheet stay={early ? stay : null} onClose={() => setEarly(false)} />
       {refund > 0 && <RefundSheet name={stay.guest?.full_name ?? ''} amount={refund} kind="refund" onClose={() => setRefund(0)} />}
       <AppointmentSheet stayId={appt ? stay.id : null} from={stay.planned_from} to={stay.planned_to} onClose={() => setAppt(false)} />
       <StayDietSheet stay={dietOpen ? stay : null} onClose={() => setDietOpen(false)} />

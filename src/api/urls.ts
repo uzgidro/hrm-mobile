@@ -631,6 +631,7 @@ export const SANATORIUM_STAYS = 'sanatorium/stays';
 export const SANATORIUM_STAY_CHECK_IN = (id: number) => `sanatorium/stays/${id}/check-in`;
 export const SANATORIUM_STAY_CHECK_OUT = (id: number) => `sanatorium/stays/${id}/check-out`;
 export const SANATORIUM_STAY_EARLY_LEAVE = (id: number) => `sanatorium/stays/${id}/early-leave`;
+export const SANATORIUM_STAY_UNDO = (id: number) => `sanatorium/stays/${id}/undo`;
 export const SANATORIUM_GUESTS = 'sanatorium/guests';
 export const SANATORIUM_GUEST = (id: number) => `sanatorium/guests/${id}`;
 export const SANATORIUM_QR_RESOLVE = 'sanatorium/qr/resolve';
