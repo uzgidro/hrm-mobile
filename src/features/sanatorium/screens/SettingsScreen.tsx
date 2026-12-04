@@ -199,12 +199,15 @@ function TextsForm({ s }: { s: SanSettings }) {
   const [about, setAbout] = useState(s.about ?? '');
   const [percent, setPercent] = useState(String(s.child_discount_percent ?? 0));
   const [age, setAge] = useState(String(s.child_age_limit ?? 0));
+  const [emp, setEmp] = useState(String(s.employee_discount_percent ?? 0));
   const [error, setError] = useState<string | null>(null);
   const submit = async () => {
     const p = Number.parseInt(percent, 10);
     const a = Number.parseInt(age, 10);
     if (!Number.isFinite(p) || p < 0 || p > 100) return setError(t('sanatorium.percentRange'));
     if (!Number.isFinite(a) || a < 0 || a > 18) return setError(t('sanatorium.ageRange'));
+    const ep = Number.parseInt(emp, 10);
+    if (!Number.isFinite(ep) || ep < 0 || ep > 100) return setError(t('sanatorium.percentRange'));
     try {
       await save.mutateAsync({
         contacts: optNull(contacts),
@@ -213,6 +216,8 @@ function TextsForm({ s }: { s: SanSettings }) {
         about: optNull(about),
         child_discount_percent: p,
         child_age_limit: a,
+        // An older server does not know the field.
+        ...(s.employee_discount_percent !== undefined || ep > 0 ? { employee_discount_percent: ep } : {}),
       });
       setError(null);
       toast.success(t('sanatorium.saved'));
@@ -228,6 +233,8 @@ function TextsForm({ s }: { s: SanSettings }) {
       <FormInput label={t('sanatorium.about')} value={about} onChangeText={readOnly ? () => {} : setAbout} multiline maxLength={2000} testID="set-about" />
       <FormInput label={t('sanatorium.childDiscountPercent')} value={percent} onChangeText={readOnly ? () => {} : setPercent} keyboardType="number-pad" testID="set-percent" />
       <FormInput label={t('sanatorium.childAgeLimit')} value={age} onChangeText={readOnly ? () => {} : setAge} keyboardType="number-pad" testID="set-age" />
+      <FormInput label={t('sanatorium.money.employeeDiscount')} value={emp} onChangeText={readOnly ? () => {} : setEmp} keyboardType="number-pad" testID="set-emp-percent" />
+      <Text variant="caption" tone="muted">{t('sanatorium.money.employeeDiscountHint')}</Text>
       <ErrorLine message={error} />
       {!readOnly && <Button testID="settings-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />}
       <Text variant="caption" tone="muted" style={styles.hint}>{t('sanatorium.textsHint')}</Text>

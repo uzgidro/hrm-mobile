@@ -65,7 +65,7 @@ export function sanErrorMessage(e: unknown, fallback?: string): string {
   const code = info.code;
   // ISO dates in the params read as DD.MM.YYYY in the message.
   const params: Record<string, unknown> = { ...info.params };
-  for (const k of ['date', 'planned_to', 'planned_from']) {
+  for (const k of ['date', 'planned_to', 'planned_from', 'checked_in_on']) {
     if (typeof params[k] === 'string' && /^\d{4}-\d{2}-\d{2}/.test(params[k] as string)) params[k] = fmtDate(params[k] as string);
   }
   if (code) {

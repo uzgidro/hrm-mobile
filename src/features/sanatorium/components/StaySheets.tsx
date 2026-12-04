@@ -14,6 +14,7 @@ import { useSingleFlight } from '../simple/useSingleFlight';
 import { refundOf } from '../simple/utils';
 import { toastWarnings } from '../simple/warnings';
 import { fmtMoney, sanErrorMessage, roomLabel } from '../utils/sanatorium';
+import { parseDiscountInput, pctText, startMoveRange } from '../utils/stayDiscount';
 import { BookingFields, newBookingDraft, type BookingDraft } from './BookingFields';
 import { ChoiceField, ErrorLine, optNull, SwitchRow } from './forms';
 
@@ -52,10 +53,21 @@ function EditForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
     }),
   );
   const [child, setChild] = useState(!!stay.child_discount);
+  // Manual discount: only a newer server sends the fields; percent 0 removes it.
+  const hasDiscount = stay.manual_discount_percent !== undefined;
+  const [manual, setManual] = useState(pctText(stay.manual_discount_percent));
+  const [reason, setReason] = useState(stay.discount_reason ?? '');
+  // A checked-in stay's start may only move forward, up to the check-in day; its room stays.
+  const fromRange = stay.status === 'checked_in'
+    ? startMoveRange(stay.planned_from, stay.checked_in_at) ?? { min: stay.planned_from, max: stay.planned_from }
+    : null;
   const [error, setError] = useState<string | null>(null);
   const flight = useSingleFlight();
   const submit = () => flight.run(async () => {
     if (!dayjs(draft.to).isAfter(dayjs(draft.from))) return setError(t('sanatorium.errors.invalid_period'));
+    const disc = hasDiscount ? parseDiscountInput(manual, reason) : null;
+    if (disc?.error === 'percentRange') return setError(t('sanatorium.percentRange'));
+    if (disc?.error === 'reasonRequired') return setError(t('sanatorium.errors.discount_reason_required'));
     try {
       // Only what differs is sent: an untouched field is never re-validated (or repriced) by the server.
       const body: Record<string, unknown> = {};
@@ -69,6 +81,8 @@ function EditForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
       put('with_meals', draft.meals, stay.with_meals);
       put('diet_note', draft.meals ? optNull(draft.diet) : null, stay.diet_note ?? null);
       put('child_discount', child, !!stay.child_discount);
+      if (disc && Number(disc.percent) !== Number(stay.manual_discount_percent ?? 0)) body.manual_discount_percent = disc.percent;
+      if (disc && disc.reason !== (stay.discount_reason ?? '')) body.discount_reason = disc.reason;
       put('doctor_staff_id', draft.doctorId, stay.doctor?.id ?? null);
       put('nurse_staff_id', draft.nurseId, stay.nurse?.id ?? null);
       put('contract_note', draft.type === 'contract' ? optNull(draft.contract) : null, stay.contract_note ?? null);
@@ -89,9 +103,16 @@ function EditForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
       <BookingFields
         draft={draft}
         onChange={(p) => setDraft((d) => ({ ...d, ...p }))}
+        fromRange={fromRange}
         keepRoom={stay.room ? { id: stay.room.id, label: roomLabel(stay.room) } : null}
       />
       <SwitchRow label={t('sanatorium.childDiscount')} value={child} onChange={setChild} testID="stay-child" />
+      {hasDiscount && (
+        <>
+          <FormInput label={t('sanatorium.money.manualDiscount')} value={manual} onChangeText={(v) => { setManual(v); setError(null); }} keyboardType="decimal-pad" testID="stay-discount" />
+          <FormInput label={t('sanatorium.money.discountReason')} value={reason} onChangeText={(v) => { setReason(v.slice(0, 255)); setError(null); }} maxLength={255} testID="stay-discount-reason" />
+        </>
+      )}
       <ErrorLine message={error} testID="stay-edit-error" />
       <Button testID="stay-edit-save" label={t('common.save')} full loading={save.isPending} onPress={() => void submit()} />
     </View>

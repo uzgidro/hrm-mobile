@@ -3,6 +3,7 @@
 // the mutation is `reset()` by the screen right after it has read the result.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
+import type { ChoiceBody } from '../utils/stayChoice';
 import {
   SANATORIUM_APPOINTMENT,
   SANATORIUM_APPOINTMENTS,
@@ -73,8 +74,18 @@ export type ProcedureBody = {
 };
 export type MenuItemBody = { menu_date: string; meal: Meal; dishes: string; diet_dishes: string | null };
 
-export const checkIn = (id: number) => apiClient.post<Stay>(SANATORIUM_STAY_CHECK_IN(id)).then((r) => r.data);
-export const checkOut = (id: number) => apiClient.post<Stay>(SANATORIUM_STAY_CHECK_OUT(id)).then((r) => r.data);
+/** `body`: the answer to a 409 late_arrival / overstay (`start` / `extend`); without it the server decides or asks. */
+export type StayStepArg = number | { id: number; body?: ChoiceBody };
+const stepArg = (a: StayStepArg): [number, ChoiceBody | undefined] => (typeof a === 'number' ? [a, undefined] : [a.id, a.body]);
+const bodyArg = (b?: ChoiceBody): [ChoiceBody] | [] => (b && Object.keys(b).length ? [b] : []);
+export const checkIn = (a: StayStepArg) => {
+  const [id, body] = stepArg(a);
+  return apiClient.post<Stay>(SANATORIUM_STAY_CHECK_IN(id), ...bodyArg(body)).then((r) => r.data);
+};
+export const checkOut = (a: StayStepArg) => {
+  const [id, body] = stepArg(a);
+  return apiClient.post<Stay>(SANATORIUM_STAY_CHECK_OUT(id), ...bodyArg(body)).then((r) => r.data);
+};
 /** `whole_group` = every in-house member who would stay longer than `leave_date` leaves too (answer carries `stays`). */
 export const earlyLeave = ({ id, leave_date, reason, whole_group }: { id: number; leave_date: string; reason: string; whole_group?: boolean }) =>
   apiClient.post<Stay & { stays?: Stay[] }>(SANATORIUM_STAY_EARLY_LEAVE(id), { leave_date, reason, ...(whole_group ? { whole_group: true } : {}) }).then((r) => r.data);

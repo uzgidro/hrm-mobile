@@ -219,9 +219,9 @@ export const splitDepartures = <T extends { planned_to: string }>(rows: T[], tod
   tomorrow: rows.filter((r) => r.planned_to > today),
 });
 /** Event kind -> icon of the activity feed. */
-export const EVENT_ICONS: Record<string, 'user' | 'check' | 'calendar' | 'arrowDown' | 'arrowUp' | 'logout' | 'close' | 'edit' | 'wallet' | 'lock' | 'users' | 'bell' | 'checklist' | 'doc'> = {
+export const EVENT_ICONS: Record<string, 'user' | 'check' | 'calendar' | 'arrowDown' | 'arrowUp' | 'logout' | 'close' | 'edit' | 'gift' | 'wallet' | 'lock' | 'users' | 'bell' | 'checklist' | 'doc'> = {
   registered: 'user', request_accepted: 'check', booked: 'calendar', checked_in: 'arrowDown', checked_out: 'arrowUp', early_leave: 'logout',
-  cancelled: 'close', no_show: 'close', stay_changed: 'edit', payment: 'wallet', credentials: 'lock', family: 'users', appointment: 'calendar',
+  cancelled: 'close', no_show: 'close', stay_changed: 'edit', discount: 'gift', payment: 'wallet', credentials: 'lock', family: 'users', appointment: 'calendar',
   appointment_moved: 'calendar', appointment_done: 'checklist', referral: 'doc', nurse_notified: 'bell', procedure: 'checklist', procedure_done: 'check',
 };
 export const eventIcon = (kind: string) => EVENT_ICONS[kind] ?? 'clock';

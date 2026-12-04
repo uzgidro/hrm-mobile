@@ -149,6 +149,7 @@ export const TIMELINE_KINDS: Record<string, { icon: IconName; tone: Tone }> = {
   cancelled: { icon: 'close', tone: 'danger' },
   no_show: { icon: 'close', tone: 'danger' },
   stay_changed: { icon: 'edit', tone: 'neutral' },
+  discount: { icon: 'gift', tone: 'info' },
   payment: { icon: 'wallet', tone: 'success' },
   credentials: { icon: 'lock', tone: 'brand' },
   family: { icon: 'users', tone: 'brand' },

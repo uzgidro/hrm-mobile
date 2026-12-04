@@ -2,6 +2,8 @@
 // extend, change / first room, take a payment, check out, no-show, first doctor's visit. Every sheet keeps the
 // server's answer in sight and never sends the same press twice.
 import React, { useRef, useState } from 'react';
+import { useStayChoice } from '../../components/StayChoiceSheet';
+import { callWithChoice } from '../../utils/stayChoice';
 import { StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
@@ -230,6 +232,7 @@ function CheckOutSheet({ party, debt, stay, onClose }: { party: Party; debt?: st
   const { t } = useTranslation();
   const done = useDone();
   const save = useCheckOutStays();
+  const { ask, sheet: choiceSheet } = useStayChoice();
   const flight = useSingleFlight();
   const full = useQuery(stayQuery(party.stayId, !stay));
   const s = stay ?? full.data;
@@ -247,7 +250,9 @@ function CheckOutSheet({ party, debt, stay, onClose }: { party: Party; debt?: st
   const owed = debtNumber(code === 'debt_exists' ? server.amount ?? known : known);
   const run = (allow: boolean) => flight.run(async () => {
     try {
-      const res = await save.mutateAsync({ ids: solo ? [party.stayId] : party.stayIds, allow_debt: allow, group: true });
+      const res = await callWithChoice((choice) => save.mutateAsync({ ids: solo ? [party.stayId] : party.stayIds, allow_debt: allow, group: true, choice }), ask);
+      // Overstay dialog cancelled: the sheet stays as it was.
+      if (!res) return;
       done(res as ShortResult, t('sanFlow.act.out', { name: solo ? s?.guest?.full_name ?? party.name : party.name }));
       const left = debtFromWarnings(res);
       if (left > 0) toast.info(t('sanSimple.debtLeft', { amount: fmtMoney(left) }), 8000);
@@ -272,6 +277,7 @@ function CheckOutSheet({ party, debt, stay, onClose }: { party: Party; debt?: st
   const busy = save.isPending || flight.pending;
   return (
     <Sheet visible onClose={onClose} title={t('sanFlow.act.outTitle')} scroll>
+      {choiceSheet}
       <View style={styles.form} testID="checkout-sheet">
         <Text variant="body" weight="600">{solo ? s?.guest?.full_name : party.name}</Text>
         <WholeGroup party={party} on={whole} set={(v) => { setFailure(null); setWhole(v); }} />

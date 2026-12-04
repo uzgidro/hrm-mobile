@@ -12,8 +12,8 @@ import { useBreakpoint } from '../utils/responsive';
 import { buildMonthCells, WEEK_DAY_INDEXES } from '../utils/calendarGrid';
 
 export function DatePickerModal({
-  visible, value, title, onConfirm, onClose,
-}: { visible: boolean; value?: string | null; title: string; onConfirm: (iso: string) => void; onClose: () => void }) {
+  visible, value, title, onConfirm, onClose, min, max,
+}: { visible: boolean; value?: string | null; title: string; onConfirm: (iso: string) => void; onClose: () => void; min?: string | null; max?: string | null }) {
   const dp = useThemedStyles(makeDp);
   const weekDay = useTightLabel();
   const { t } = useTranslation();
@@ -47,8 +47,10 @@ export function DatePickerModal({
               const dt = month.date(day);
               const isSel = selected.format('YYYY-MM-DD') === dt.format('YYYY-MM-DD');
               const isToday = dt.format('YYYY-MM-DD') === dayjs().format('YYYY-MM-DD');
+              const iso = dt.format('YYYY-MM-DD');
+              const outOfRange = (!!min && iso < min) || (!!max && iso > max);
               return (
-                <TouchableOpacity key={day} style={[dp.cell, isToday && dp.cellToday, isSel && dp.cellSel]} onPress={() => setSelected(dt)} activeOpacity={0.7}>
+                <TouchableOpacity key={day} style={[dp.cell, isToday && dp.cellToday, isSel && dp.cellSel, outOfRange && { opacity: 0.3 }]} onPress={() => setSelected(dt)} disabled={outOfRange} activeOpacity={0.7}>
                   <Text style={[dp.cellText, isToday && dp.cellTextToday, isSel && dp.cellTextSel]}>{String(day).padStart(2, '0')}</Text>
                 </TouchableOpacity>
               );
