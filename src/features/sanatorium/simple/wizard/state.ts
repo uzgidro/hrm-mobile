@@ -5,6 +5,7 @@ import type { FamilyRelation, GuestLite, GuestType, SanRequest, StayFull } from 
 import { PASSPORT_RE, PHONE_RE, normalizePhoneInput } from '../../utils/guests';
 import type { ArrivalBody, ArrivalMember, ArrivalOptions, OptionDoctor, Prefill } from '../types';
 import { newClientRef } from '../utils';
+import { buildingName } from '../../utils/sanatorium';
 
 export type StepKey = 'who' | 'room' | 'doctor' | 'meals' | 'review';
 
@@ -473,7 +474,8 @@ export function prefillFromStays(stays: StayFull[]): Prefill | null {
       diet_id: s.diet_id ?? null,
       diet_note: s.diet_note,
       room_id: s.room?.id ?? null,
-      room_number: s.room?.number ?? null,
+      // Same shape as the server's room_number ("6-bino, 2"): numbers repeat across buildings.
+      room_number: s.room ? (s.room.building ? `${buildingName(s.room.building)}, ${s.room.number}` : s.room.number) : null,
     })),
   };
 }

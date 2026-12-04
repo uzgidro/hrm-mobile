@@ -53,7 +53,8 @@ export function filterQueue(items: QueueItem[], query: string): QueueItem[] {
     const names = [i.guest?.full_name, ...(i.members ?? []).map((m) => m.full_name), ...Object.values(i.title_params ?? {}).filter((v): v is string => typeof v === 'string')];
     if (names.some((n) => n && n.toLowerCase().includes(q))) return true;
     if (i.room?.number && i.room.number.toLowerCase().includes(q)) return true;
-    if ((i.members ?? []).some((m) => m.room_number && m.room_number.toLowerCase() === q)) return true;
+    // The server writes a member's room with its building ("6-bino, 2"): match the number at the end too.
+    if ((i.members ?? []).some((m) => { const r = m.room_number?.toLowerCase(); return !!r && (r === q || r.endsWith(`, ${q}`)); })) return true;
     return qd.length >= 3 && !!i.guest?.phone && digits(i.guest.phone).includes(qd);
   });
 }
