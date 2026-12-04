@@ -15,7 +15,9 @@ import { QueryBlock } from '../../components/common';
 import { DateField, ErrorLine, SwitchRow } from '../../components/forms';
 import { ChipWrap, DownloadButton, RowTools, SectionScreen, useConfirmDelete } from '../../components/sections2/kit';
 import { docFileName, emptyOrgDraft, filterOrgs, orgBody, type OrgDraft } from '../../utils/sections2';
-import { fmtDate, fmtMoney, sanErrorMessage, todayIso } from '../../utils/sanatorium';
+import { fmtDate, fmtMoney, sanErrorInfo, sanErrorMessage, todayIso } from '../../utils/sanatorium';
+import { parseOrgDuplicate, withForce } from '../../utils/guestsAudit';
+import { confirmOrgDuplicate } from '../../components/GuestResolve';
 import { PhoneField } from '../../components/sections1/shared';
 import { useSingleFlight } from '../../simple/useSingleFlight';
 
@@ -86,13 +88,19 @@ function OrgForm({ org, onClose }: { org: Organization | null; onClose: () => vo
   const submit = () => flight.run(async () => {
     const r = orgBody(d);
     if (!r.ok) return setError(t(r.error));
-    try {
-      await save.mutateAsync({ id: org?.id, body: r.body });
-      toast.success(t('sanatorium.saved'));
-      onClose();
-    } catch (e) {
-      setError(sanErrorMessage(e, t('errors.generic')));
-    }
+    const send = async (body: Record<string, unknown>): Promise<void> => {
+      try {
+        await save.mutateAsync({ id: org?.id, body });
+        toast.success(t('sanatorium.saved'));
+        onClose();
+      } catch (e) {
+        const info = sanErrorInfo(e);
+        // The same tax number or name already exists: ask, then send the same body with `force`.
+        if (info.code === 'duplicate_organization' && (await confirmOrgDuplicate(parseOrgDuplicate(info.params)))) return send(withForce(body));
+        setError(sanErrorMessage(e, t('errors.generic')));
+      }
+    };
+    await send(r.body);
   });
   return (
     <View testID="org-form">

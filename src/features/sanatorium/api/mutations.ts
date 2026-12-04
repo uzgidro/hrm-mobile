@@ -14,6 +14,7 @@ import {
   SANATORIUM_GUESTS,
   SANATORIUM_GUEST,
   SANATORIUM_GUEST_CREDENTIALS,
+  SANATORIUM_GUEST_MERGE,
   SANATORIUM_REQUESTS,
   SANATORIUM_ROOM,
   SANATORIUM_ROOM_PHOTO,
@@ -53,6 +54,10 @@ export type AcceptBody = {
   planned_to: string;
   with_meals: boolean;
   child_discount: boolean;
+  /** Registrar's decision after a 409 possible_duplicate / identity_mismatch of the requester. */
+  guest_id?: number;
+  force_new?: boolean;
+  confirm_identity?: boolean;
 };
 export type ReferBody = {
   specialty_id?: number;
@@ -113,6 +118,9 @@ export const saveRoom = ({ id, body }: { id?: number; body: Json }) =>
 /** Create returns `credentials` (password shown once); update does not. */
 export const saveGuest = ({ id, body }: { id?: number; body: Json }) =>
   (id ? apiClient.put(SANATORIUM_GUEST(id), body) : apiClient.post(SANATORIUM_GUESTS, body)).then((r) => r.data);
+/** Card `id` is merged INTO `into_id` and deleted; the answer is the kept card. */
+export const mergeGuests = ({ id, into_id }: { id: number; into_id: number }) =>
+  apiClient.post<{ guest: { id: number; full_name: string }; moved?: Record<string, number> }>(SANATORIUM_GUEST_MERGE(id), { into_id }).then((r) => r.data);
 export const resetCredentials = (id: number) => apiClient.post<Credentials>(SANATORIUM_GUEST_CREDENTIALS(id)).then((r) => r.data);
 export const saveFamily = ({ id, body }: { id?: number; body: Json }) =>
   (id ? apiClient.put(SANATORIUM_FAMILY(id), body) : apiClient.post(SANATORIUM_FAMILIES, body)).then((r) => r.data);
@@ -180,6 +188,7 @@ export const useSaveStaff = hook(saveStaff);
 export const useSaveRoom = hook(saveRoom);
 export const useSaveGuest = hook(saveGuest);
 export const useResetCredentials = hook(resetCredentials);
+export const useMergeGuests = hook(mergeGuests);
 export const useSaveFamily = hook(saveFamily);
 export const useAddFamilyMember = hook(addFamilyMember);
 export const useRemoveFamilyMember = hook(removeFamilyMember);

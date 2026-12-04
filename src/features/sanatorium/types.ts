@@ -21,6 +21,8 @@ export type GuestLite = {
   gender?: string | null;
   birth_date?: string | null;
   passport?: string | null;
+  /** passport_uz (default) / id_card / foreign. */
+  document_type?: 'passport_uz' | 'id_card' | 'foreign' | null;
   organization_name?: string | null;
   address?: string | null;
   note?: string | null;
@@ -240,8 +242,11 @@ export type SanRequest = {
   full_name: string;
   birth_date: string | null;
   passport: string | null;
+  document_type?: 'passport_uz' | 'id_card' | 'foreign' | null;
   phone: string | null;
   organization_name: string | null;
+  /** Best existing organization for the free-text name (status `new` only). */
+  organization_suggestion?: { id: number; name: string } | null;
   referral_from: string | null;
   referral_to: string | null;
   guest_type: GuestType | null;

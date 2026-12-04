@@ -1,6 +1,6 @@
 import type { ArrivalOptions, Prefill } from '../../types';
 import {
-  buildBody, clearedHealth, derive, emptyState, memberErrors, memberFromGuest, newMember, prefillFromRequest, prefillFromStays, relationOf, startStep, stateFromPrefill, stepForError,
+  applyResolution, buildBody, clearedHealth, derive, emptyState, memberErrors, memberFromGuest, newMember, prefillFromRequest, prefillFromStays, relationOf, startStep, stateFromPrefill, stepForError,
   stepWarnings, typedPerson, wizardSteps, type WizState,
 } from '../state';
 import { maskDmy } from '../../../components/BirthField';
@@ -152,5 +152,45 @@ describe('steps and errors', () => {
   it('the place loses the part that is already in the title', () => {
     expect(placeOnly({ place: 'Asosiy korpus, 1-qavat, 12-nuqta', building: 'Asosiy korpus', floor: 1 })).toBe('12-nuqta');
     expect(placeOnly({ place: 'Asosiy korpus, 1-qavat', building: 'Asosiy korpus', floor: 1 })).toBeNull();
+  });
+});
+
+describe('guests audit: document type, kind, decisions, organization suggestion', () => {
+  const two = () => walkin([
+    newMember({ full_name: 'Aliyev Vali', birth_date: '1980-01-01', passport: 'аа1234567', document_type: 'id_card' }),
+    newMember({ full_name: 'Aliyeva Zarina', birth_date: '1982-01-01' }),
+  ]);
+  it('sends the folded document with its type, and kind for a party of 2+', () => {
+    const s = two();
+    const b = buildBody(s, derive(s, opts(), 14), ctx);
+    expect(b.members![0]).toMatchObject({ passport: 'AA1234567', document_type: 'id_card' });
+    expect(b.members![1]!.document_type).toBeUndefined();
+    expect(b.kind).toBe('family');
+    const g = { ...s, kind: 'group' as const };
+    expect(buildBody(g, derive(g, opts(), 14), ctx).kind).toBe('group');
+    const one = walkin();
+    expect(buildBody(one, derive(one, opts(), 14), ctx).kind).toBeUndefined();
+  });
+  it('a foreign document needs no AA1234567 shape', () => {
+    expect(memberErrors(newMember({ full_name: 'John Smith', birth_date: '1980-01-01', passport: 'P1234567X', document_type: 'foreign' }))).toEqual({});
+    expect(memberErrors(newMember({ full_name: 'John Smith', birth_date: '1980-01-01', passport: 'P12', document_type: 'foreign' }))).toEqual({ passport: 'passportBad' });
+  });
+  it('a decision of a 409 rides along with that person only', () => {
+    const s = two();
+    const pick = applyResolution(s, 1, { type: 'pick', id: 42 });
+    expect(buildBody(pick, derive(pick, opts(), 14), ctx).members![1]).toMatchObject({ guest_id: 42 });
+    const fresh = applyResolution(pick, 1, { type: 'new' });
+    const m = buildBody(fresh, derive(fresh, opts(), 14), ctx).members!;
+    expect(m[1]).toMatchObject({ force_new: true });
+    expect(m[1]!.guest_id).toBeUndefined();
+    expect(m[0]!.force_new).toBeUndefined();
+    const ok = applyResolution(s, 0, { type: 'confirm' });
+    expect(buildBody(ok, derive(ok, opts(), 14), ctx).members![0]).toMatchObject({ confirm_identity: true });
+    expect(applyResolution(s, 9, { type: 'new' })).toBe(s);
+  });
+  it('the suggested organization is preselected while none is chosen', () => {
+    const p = stayPrefill({ source: 'request', request_id: 3, stay_ids: [], organization_suggestion: { id: 12, name: 'Uzgidro' } });
+    expect(stateFromPrefill(p, T).organizationId).toBe('12');
+    expect(stateFromPrefill({ ...p, organization_id: 5 }, T).organizationId).toBe('5');
   });
 });

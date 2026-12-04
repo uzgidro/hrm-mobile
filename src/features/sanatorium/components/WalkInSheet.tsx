@@ -8,7 +8,8 @@ import { toast } from '@/lib/toast';
 import { Button, Sheet } from '@/ui';
 import { useCreateWalkIn } from '../api/mutations';
 import { publicRoomsQuery } from '../api/queries';
-import { LIMITS, clip, maskPassportInput, normalizePhoneInput, validateGuestFields, type GuestFormErrors } from '../utils/guests';
+import { DEFAULT_DOC_TYPE, LIMITS, clip, docPlaceholder, maskPassportInput, normalizeDocument, normalizePhoneInput, validateGuestFields, type DocType, type GuestFormErrors } from '../utils/guests';
+import { DocTypeField } from './DocTypeField';
 import { fmtMoney, parseDmy, sanErrorInfo, sanErrorMessage, todayIso, roomLabel } from '../utils/sanatorium';
 import { RoomPickerField } from './RoomPickerField';
 import { ChoiceField, DateField, ErrorLine } from './forms';
@@ -31,6 +32,7 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('');
   const [birth, setBirth] = useState('');
   const [passport, setPassport] = useState('');
+  const [docType, setDocType] = useState<DocType>(DEFAULT_DOC_TYPE);
   const [phone, setPhone] = useState('');
   const [org, setOrg] = useState('');
   const [from, setFrom] = useState(todayIso());
@@ -49,7 +51,7 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
 
   const submit = async () => {
     const iso = parseDmy(birth);
-    const errs = validateGuestFields({ name, passport, phone }, 'walkin');
+    const errs = validateGuestFields({ name, passport, phone, docType }, 'walkin');
     setFieldErr(errs);
     if (errs.name || errs.passport || errs.phone) return setError(null);
     if (!iso) return setError(t('sanatorium.birthInvalid'));
@@ -60,7 +62,8 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
       await create.mutateAsync({
         full_name: name.trim(),
         birth_date: iso,
-        passport: passport.trim().toUpperCase(),
+        passport: normalizeDocument(passport, docType),
+        document_type: docType,
         phone: normalizePhoneInput(phone),
         organization_name: org.trim(),
         referral_from: from,
@@ -84,7 +87,8 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
     <View style={styles.form} testID="walkin-sheet">
       <FormInput label={t('sanatorium.fullName')} value={name} onChangeText={(v) => setName(clip(v, LIMITS.name))} required error={msg(fieldErr.name)} testID="wi-name" />
       <FormInput label={t('sanatorium.birthDateInput')} value={birth} onChangeText={setBirth} placeholder="14.03.1985" keyboardType="numbers-and-punctuation" required testID="wi-birth" />
-      <FormInput label={t('sanatorium.passport')} value={passport} onChangeText={(v) => setPassport(maskPassportInput(v))} placeholder="AA1234567" required error={msg(fieldErr.passport)} testID="wi-passport" />
+      <DocTypeField value={docType} onChange={(d) => { setDocType(d); setPassport(maskPassportInput(passport, d)); }} testID="wi-doctype" />
+      <FormInput label={t('sanatorium.passport')} value={passport} onChangeText={(v) => setPassport(maskPassportInput(v, docType))} placeholder={docPlaceholder(docType)} required error={msg(fieldErr.passport)} testID="wi-passport" />
       <FormInput label={t('sanatorium.phone')} value={phone} onChangeText={(v) => setPhone(clip(v, 20))} placeholder="+998901234567" keyboardType="phone-pad" required error={msg(fieldErr.phone)} testID="wi-phone" />
       <FormInput label={t('sanatorium.organization')} value={org} onChangeText={(v) => setOrg(clip(v, LIMITS.short))} required testID="wi-org" />
       <DateField label={t('sanatorium.dateFrom')} value={from} onChange={(v) => { setFrom(v); setRoomId(null); }} />

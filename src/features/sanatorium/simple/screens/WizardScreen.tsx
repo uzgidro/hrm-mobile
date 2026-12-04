@@ -19,6 +19,8 @@ import { fetchCreated, optionsQuery, useCreateArrival } from '../api';
 import { ArrivalResultView } from '../components/ArrivalResultView';
 import { HelpSheet } from '../components/HelpSheet';
 import { Note } from '../components/parts';
+import { DuplicateSheet, confirmIdentity } from '../../components/GuestResolve';
+import { parseDuplicate, parseIdentity, type DupInfo } from '../../utils/guestsAudit';
 import { flowErrorText } from '../errors';
 import type { ArrivalOptions, ArrivalResult, Prefill } from '../types';
 import { parseIds } from '../utils';
@@ -28,7 +30,7 @@ import { StepReview } from '../wizard/StepReview';
 import { StepRoom } from '../wizard/StepRoom';
 import { StepWho } from '../wizard/StepWho';
 import {
-  bedsOf, buildBody, clearedHealth, derive, emptyState, memberErrors, memberFromGuest, newMember, nightsOf, plusDays, prefillFromRequest, prefillFromStays, startStep, stateFromPrefill, stepForError,
+  applyResolution, bedsOf, buildBody, clearedHealth, derive, emptyState, memberErrors, memberFromGuest, newMember, nightsOf, plusDays, prefillFromRequest, prefillFromStays, startStep, stateFromPrefill, stepForError,
   stepWarnings, typedPerson, wizardSteps, type StepKey, type WizState,
 } from '../wizard/state';
 
@@ -109,6 +111,8 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
   const [showErrors, setShowErrors] = useState(false);
   const [failure, setFailure] = useState<unknown>(null);
   const [help, setHelp] = useState(false);
+  // A 409 possible_duplicate waits here for the registrar's choice (which card, or a new one).
+  const [dup, setDup] = useState<{ info: DupInfo & { index: number }; checkIn: boolean } | null>(null);
   const [result, setResult] = useState<{ data: ArrivalResult; checkedIn: boolean; replayed?: boolean } | null>(null);
   // State is set one render later than the second press of a fast double tap.
   const sending = useRef(false);
@@ -166,24 +170,46 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
     return () => sub.remove();
   }, [result]);
 
-  const submit = async (checkIn: boolean) => {
+  const submit = async (checkIn: boolean, st: WizState = s) => {
     if (sending.current) return;
     if (!whoOk) {
       setShowErrors(true);
       return go('who');
     }
     setFailure(null);
+    // The decision of a 409 answer: the same submit once more, from the state that carries it.
+    let retry: WizState | null = null;
     sending.current = true;
     setBusy(checkIn ? 'in' : 'book');
     try {
-      const data = await create.mutateAsync(buildBody(s, d, { checkIn, childLimit: limit, diet: features.on('diet'), documents: features.on('documents'), packages: features.on('packages') }));
+      const dd = st === s ? d : derive(st, o, limit);
+      const data = await create.mutateAsync(buildBody(st, dd, { checkIn, childLimit: limit, diet: features.on('diet'), documents: features.on('documents'), packages: features.on('packages') }));
       setResult({ data, checkedIn: checkIn });
       // The arrival never erases a stored diet or allergy: what was cleared here is cleared on the stay.
-      clearedHealth(s, d, features.on('diet')).forEach((clear, i) => {
+      clearedHealth(st, dd, features.on('diet')).forEach((clear, i) => {
         const id = data.stays[i]?.id;
         if (clear && id) patchStay.mutate({ id, body: clear });
       });
     } catch (err) {
+      const e409 = sanErrorInfo(err);
+      const at = (v: number | null) => (v != null && st.members[v] ? v : null);
+      if (e409.code === 'possible_duplicate') {
+        const info = parseDuplicate(e409.params);
+        const index = at(info.index);
+        if (index != null) {
+          setDup({ info: { ...info, index }, checkIn });
+          return;
+        }
+      }
+      if (e409.code === 'identity_mismatch' && e409.params.can_confirm === true) {
+        const info = parseIdentity(e409.params);
+        const index = at(info.index);
+        if (index != null && (await confirmIdentity(info))) {
+          retry = applyResolution(st, index, { type: 'confirm' });
+          setS(retry);
+          return;
+        }
+      }
       // The first press did get through (its answer was lost): show what it created instead of an error.
       const info = sanErrorInfo(err);
       const made = info.code === 'duplicate_submit' && Array.isArray(info.params.stay_ids) ? (info.params.stay_ids as number[]) : [];
@@ -198,6 +224,17 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
       sending.current = false;
       setBusy(null);
     }
+    if (retry) void submit(checkIn, retry);
+  };
+
+  /** The registrar's choice in the duplicate dialog: that card, or a new one. */
+  const resolveDup = (r: { type: 'pick'; id: number } | { type: 'new' }) => {
+    if (!dup) return;
+    const next = applyResolution(s, dup.info.index, r);
+    const checkIn = dup.checkIn;
+    setS(next);
+    setDup(null);
+    void submit(checkIn, next);
   };
 
   /** The booked period is over: the same number of nights from today. */
@@ -292,6 +329,7 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
         <Button testID="wizard-back" label={idx === 0 ? t('common.cancel') : t('sanFlow.wizard.back')} variant="neutral" full disabled={busy !== null} onPress={() => (idx === 0 ? void leave() : go(steps[idx - 1]!))} />
       </View>
       <HelpSheet open={help} onClose={() => setHelp(false)} />
+      <DuplicateSheet info={dup?.info ?? null} onClose={() => setDup(null)} onPick={(id) => resolveDup({ type: 'pick', id })} onNew={() => resolveDup({ type: 'new' })} />
     </Screen>
   );
 }
