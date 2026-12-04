@@ -2,7 +2,8 @@
 // rules as web v2 `simple/state.ts`).
 import dayjs from 'dayjs';
 import type { FamilyRelation, GuestLite, GuestType, SanRequest, StayFull } from '../../types';
-import { PASSPORT_RE, PHONE_RE, normalizePhoneInput } from '../../utils/guests';
+import { DEFAULT_DOC_TYPE, DOC_TYPES, PHONE_RE, isDocumentValid, normalizeDocument, normalizePhoneInput, type DocType } from '../../utils/guests';
+import type { Resolution } from '../../utils/guestsAudit';
 import type { ArrivalBody, ArrivalMember, ArrivalOptions, OptionDoctor, Prefill } from '../types';
 import { newClientRef } from '../utils';
 import { buildingName } from '../../utils/sanatorium';
@@ -20,8 +21,13 @@ export interface WizMember {
   age?: number | null;
   gender: '' | 'm' | 'f';
   passport: string;
+  document_type: DocType;
   phone: string;
   organization_name: string;
+  /** Decision after a 409 possible_duplicate / identity_mismatch: sent with this person on the next try. */
+  pick_guest_id?: number;
+  force_new?: boolean;
+  confirm_identity?: boolean;
   relation: FamilyRelation | '';
   family_id?: number | null;
   is_child?: boolean;
@@ -37,6 +43,8 @@ export interface WizState {
   members: WizMember[];
   guestType: GuestType;
   contractNote: string;
+  /** `family` links the party into one family, `group` does not (asked when 2+ people). */
+  kind: 'family' | 'group';
   /** A booking as it was opened: only what differs from it is sent, so a family keeps its own rooms and dates. */
   base?: { start: string; end: string; guestType: GuestType; roomId: number | null; packageId: string; organizationId: string; doctorId: number | null; nurseId: string };
   /** What members already had on file: cleared values are erased separately. */
@@ -79,6 +87,7 @@ export const defaultGuestType = (t?: GuestType | null): GuestType => t ?? 'treat
 
 const RELATION_SET = ['head', 'spouse', 'child', 'other'];
 export const relationValue = (r?: string | null): FamilyRelation | '' => (r && RELATION_SET.includes(r) ? (r as FamilyRelation) : '');
+const docOf = (d?: string | null): DocType => (DOC_TYPES.includes(d as DocType) ? (d as DocType) : DEFAULT_DOC_TYPE);
 const genderOf = (g?: string | null): '' | 'm' | 'f' => (g === 'm' || g === 'f' ? g : '');
 
 let seq = 0;
@@ -89,6 +98,7 @@ export const newMember = (patch: Partial<WizMember> = {}): WizMember => ({
   birth_date: '',
   gender: '',
   passport: '',
+  document_type: DEFAULT_DOC_TYPE,
   phone: '',
   organization_name: '',
   relation: '',
@@ -104,6 +114,7 @@ export function memberFromGuest(g: GuestLite, patch: Partial<WizMember> = {}): W
     age: g.age,
     gender: genderOf(g.gender),
     passport: g.passport ?? '',
+    document_type: docOf(g.document_type),
     phone: g.phone ?? '',
     organization_name: g.organization_name ?? '',
     family_id: g.family_id ?? null,
@@ -117,6 +128,7 @@ export const emptyState = (today: string): WizState => ({
   members: [newMember()],
   guestType: defaultGuestType(),
   contractNote: '',
+  kind: 'family',
   start: today,
   end: plusDays(today, DEFAULT_NIGHTS),
   roomId: undefined,
@@ -153,6 +165,7 @@ export function stateFromPrefill(p: Prefill, today: string): WizState {
       birth_date: m.birth_date ?? '',
       gender: genderOf(m.gender),
       passport: m.passport ?? '',
+      document_type: docOf(m.document_type),
       phone: m.phone ?? '',
       organization_name: m.organization_name ?? '',
       relation: relationValue(m.relation),
@@ -184,7 +197,8 @@ export function stateFromPrefill(p: Prefill, today: string): WizState {
     dietNote: diet?.diet_note ?? '',
     allergies,
     packageId: p.package_id ? String(p.package_id) : '',
-    organizationId: p.organization_id ? String(p.organization_id) : '',
+    // The server's guess at the free-text organization is preselected while nobody has chosen one (still editable).
+    organizationId: p.organization_id ? String(p.organization_id) : p.organization_suggestion ? String(p.organization_suggestion.id) : '',
     note: p.note ?? '',
     members: members.length ? members : base.members,
     base:
@@ -235,7 +249,7 @@ export function memberErrors(m: WizMember): MemberErrors {
   const e: MemberErrors = {};
   if (m.full_name.trim().length < 5) e.full_name = 'nameShort';
   if (!m.birth_date) e.birth_date = 'birthMissing';
-  if (m.passport && !PASSPORT_RE.test(m.passport)) e.passport = 'passportBad';
+  if (m.passport && !isDocumentValid(m.passport, m.document_type)) e.passport = 'passportBad';
   if (m.phone && !PHONE_RE.test(m.phone)) e.phone = 'phoneBad';
   return e;
 }
@@ -329,8 +343,12 @@ export function buildBody(s: WizState, d: Derived, ctx: BodyCtx): ArrivalBody {
     return {
       full_name: m.full_name.trim(),
       birth_date: m.birth_date || null,
-      passport: m.passport || null,
+      passport: m.passport ? normalizeDocument(m.passport, m.document_type) : null,
+      ...(m.passport ? { document_type: m.document_type } : {}),
       phone: m.phone || null,
+      ...(m.pick_guest_id ? { guest_id: m.pick_guest_id } : {}),
+      ...(m.force_new ? { force_new: true } : {}),
+      ...(m.confirm_identity ? { confirm_identity: true } : {}),
       ...(m.gender ? { gender: m.gender } : {}),
       ...(m.organization_name.trim() ? { organization_name: m.organization_name.trim() } : {}),
       ...extra,
@@ -380,8 +398,20 @@ export function buildBody(s: WizState, d: Derived, ctx: BodyCtx): ArrivalBody {
   } else {
     if (s.source === 'request') body.request_id = s.requestId;
     body.members = members;
+    if (members.length > 1) body.kind = s.kind;
   }
   return body;
+}
+
+/** The state with the registrar's decision about person `index` (a 409 answer), so every later try carries it. */
+export function applyResolution(s: WizState, index: number, r: Resolution): WizState {
+  const m = s.members[index];
+  if (!m) return s;
+  const next: WizMember = { ...m, pick_guest_id: undefined, force_new: undefined, confirm_identity: undefined };
+  if (r.type === 'pick') next.pick_guest_id = r.id;
+  else if (r.type === 'new') next.force_new = true;
+  else next.confirm_identity = true;
+  return { ...s, members: s.members.map((x, i) => (i === index ? next : x)) };
 }
 
 /**
@@ -441,9 +471,11 @@ export const prefillFromRequest = (r: SanRequest): Prefill => ({
       birth_date: r.birth_date,
       phone: r.phone ? normalizePhoneInput(r.phone) : null,
       passport: r.passport,
+      document_type: r.document_type,
       organization_name: r.organization_name,
     },
   ],
+  organization_suggestion: r.organization_suggestion ?? null,
 });
 
 export function prefillFromStays(stays: StayFull[]): Prefill | null {

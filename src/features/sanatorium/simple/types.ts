@@ -83,7 +83,7 @@ export type ArrivalOptions = {
 /** start / end / people / guest_type may be left out when request_id or stay_id is given. */
 export type OptionsParams = { start?: string; end?: string; people?: number; guest_type?: GuestType; request_id?: number; stay_id?: number; whole_group?: boolean };
 export type PrefillMember = {
-  stay_id: number | null; guest_id: number | null; full_name: string; birth_date?: string | null; phone?: string | null; passport?: string | null;
+  stay_id: number | null; guest_id: number | null; full_name: string; birth_date?: string | null; phone?: string | null; passport?: string | null; document_type?: string | null;
   gender?: string | null; organization_name?: string | null; relation?: string | null; is_child?: boolean; child_discount?: boolean | null;
   diet_id?: number | null; diet_note?: string | null; allergies?: string | null; room_id?: number | null; room_number?: string | null;
 };
@@ -94,12 +94,17 @@ export type Prefill = {
   room_id: number | null; package_id: number | null; organization_id: number | null; with_meals: boolean;
   doctor_staff_id: number | null; nurse_staff_id: number | null; note: string | null;
   existing_guest_id?: number | null; existing_guest_matches?: boolean | null; members: PrefillMember[];
+  /** Best existing organization for the request's free-text name; preselected while none is chosen. */
+  organization_suggestion?: { id: number; name: string } | null;
 };
 
 // ── POST /arrivals ──
 export type ArrivalMember = {
   guest_id?: number; full_name?: string; birth_date?: string | null; phone?: string | null; passport?: string | null;
   gender?: string | null; organization_name?: string | null; relation?: string; child_discount?: boolean; allergies?: string | null;
+  document_type?: string;
+  /** Decision of the registrar after a 409 possible_duplicate / identity_mismatch. */
+  force_new?: boolean; confirm_identity?: boolean;
 };
 /** Everything optional: a booking keeps what is not sent. */
 export type ArrivalBody = {
@@ -113,6 +118,8 @@ export type ArrivalBody = {
   package_id?: number | null;
   organization_id?: number | null;
   members?: ArrivalMember[];
+  /** Only `family` links the party into one family. */
+  kind?: 'family' | 'group';
   contract_note?: string | null;
   doctor_staff_id?: number | null;
   nurse_staff_id?: number | null;

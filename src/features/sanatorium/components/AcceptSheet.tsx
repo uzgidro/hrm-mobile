@@ -11,7 +11,11 @@ import { useAcceptRequest } from '../api/mutations';
 import { applyDietToStays } from '../api/sections2';
 import { familiesQuery } from '../api/queries';
 import type { Credentials, SanRequest } from '../types';
-import { sanErrorMessage, todayIso, roomLabel } from '../utils/sanatorium';
+import type { AcceptBody } from '../api/mutations';
+import { sanErrorInfo, sanErrorMessage, todayIso, roomLabel } from '../utils/sanatorium';
+import { parseDuplicate, parseIdentity, resendBody, type DupInfo } from '../utils/guestsAudit';
+import { useSanFeatures } from '../utils/features';
+import { DuplicateSheet, confirmIdentity } from './GuestResolve';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import { BookingFields, newBookingDraft, type BookingDraft } from './BookingFields';
 import { ChoiceField, ErrorLine, opt, SwitchRow } from './forms';
@@ -46,6 +50,7 @@ function AcceptForm({ request, onAccepted }: { request: SanRequest; onAccepted: 
   const accept = useAcceptRequest();
   const flight = useSingleFlight();
   const families = useQuery(familiesQuery(''));
+  const features = useSanFeatures();
   const from = request.referral_from ?? todayIso();
   const [draft, setDraft] = useState<BookingDraft>(() =>
     newBookingDraft({
@@ -55,38 +60,49 @@ function AcceptForm({ request, onAccepted }: { request: SanRequest; onAccepted: 
       // The room the guest picked is prefilled; the registrar may change it.
       roomId: request.preferred_room?.id ?? null,
       packageId: request.package_id ?? null,
+      // The organization the server matched to the typed name; the registrar may change it (picker exists with the documents section).
+      organizationId: features.on('documents') ? (request.organization_suggestion?.id ?? null) : null,
     }),
   );
   const [child, setChild] = useState(false);
   const [familyId, setFamilyId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [dup, setDup] = useState<{ info: DupInfo; body: AcceptBody } | null>(null);
 
   const submit = async () => {
     if (!dayjs(draft.to).isAfter(dayjs(draft.from))) return setError(t('sanatorium.errors.invalid_period'));
+    await send({
+      guest_type: draft.type,
+      room_id: draft.roomId,
+      planned_from: draft.from,
+      planned_to: draft.to,
+      with_meals: draft.meals,
+      child_discount: child,
+      ...(draft.doctorId ? { doctor_staff_id: draft.doctorId } : {}),
+      ...(draft.nurseId ? { nurse_staff_id: draft.nurseId } : {}),
+      ...(familyId ? { family_id: familyId } : {}),
+      ...(draft.type === 'contract' && opt(draft.contract) ? { contract_note: opt(draft.contract) } : {}),
+      ...(opt(draft.note) ? { note: opt(draft.note) } : {}),
+      ...(draft.packageId ? { package_id: draft.packageId } : {}),
+      ...(draft.organizationId ? { organization_id: draft.organizationId } : {}),
+    });
+  };
+
+  const send = async (body: AcceptBody) => {
     try {
-      const r = await accept.mutateAsync({
-        id: request.id,
-        body: {
-          guest_type: draft.type,
-          room_id: draft.roomId,
-          planned_from: draft.from,
-          planned_to: draft.to,
-          with_meals: draft.meals,
-          child_discount: child,
-          ...(draft.doctorId ? { doctor_staff_id: draft.doctorId } : {}),
-          ...(draft.nurseId ? { nurse_staff_id: draft.nurseId } : {}),
-          ...(familyId ? { family_id: familyId } : {}),
-          ...(draft.type === 'contract' && opt(draft.contract) ? { contract_note: opt(draft.contract) } : {}),
-          ...(opt(draft.note) ? { note: opt(draft.note) } : {}),
-          ...(draft.packageId ? { package_id: draft.packageId } : {}),
-          ...(draft.organizationId ? { organization_id: draft.organizationId } : {}),
-        },
-      });
+      const r = await accept.mutateAsync({ id: request.id, body });
       if (await applyDietToStays([r.stay.id], draft.dietId)) toast.error(t('sanatorium.s2.dietNotSaved'));
       const out = { guestName: r.guest.full_name, credentials: r.credentials };
       accept.reset();
       onAccepted(out);
     } catch (e) {
+      const info = sanErrorInfo(e);
+      // A card without this passport may already exist: the registrar picks it or opens a new one.
+      if (info.code === 'possible_duplicate') return setDup({ info: parseDuplicate(info.params), body });
+      // Same passport, only the written name / birth date differs: «is it the same person?».
+      if (info.code === 'identity_mismatch' && info.params.can_confirm === true && (await confirmIdentity(parseIdentity(info.params)))) {
+        return send(resendBody(body, null, { type: 'confirm' }));
+      }
       setError(sanErrorMessage(e, t('errors.generic')));
     }
   };
@@ -113,6 +129,12 @@ function AcceptForm({ request, onAccepted }: { request: SanRequest; onAccepted: 
       />
       <SwitchRow label={t('sanatorium.childDiscount')} value={child} onChange={setChild} testID="accept-child" />
       <ErrorLine message={error} testID="accept-error" />
+      <DuplicateSheet
+        info={dup?.info ?? null}
+        onClose={() => setDup(null)}
+        onPick={(id) => { const b = dup?.body; setDup(null); if (b) void flight.run(() => send(resendBody(b, null, { type: 'pick', id }))); }}
+        onNew={() => { const b = dup?.body; setDup(null); if (b) void flight.run(() => send(resendBody(b, null, { type: 'new' }))); }}
+      />
       <Button testID="accept-save" label={t('sanatorium.accept')} full loading={accept.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );

@@ -6,13 +6,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
-import { Badge, Button, Card, Chip, Text } from '@/ui';
+import { Badge, Button, Card, Chip, Segmented, Text } from '@/ui';
 import { orgsQuery } from '../../api/sections2';
 import { ChoiceField } from '../../components/forms';
 import { PhoneField } from '../../components/sections1/shared';
 import { GUEST_TYPES, RELATIONS, type GuestType } from '../../types';
 import { useSanFeatures } from '../../utils/features';
-import { clip, LIMITS, maskPassportInput } from '../../utils/guests';
+import { clip, docMaxLength, docPlaceholder, LIMITS, maskPassportInput } from '../../utils/guests';
+import { DocTypeField } from '../../components/DocTypeField';
 import { BirthField } from '../../components/BirthField';
 import { fmtDate } from '../../utils/sanatorium';
 import { familyGuestsQuery, guestMatchesQuery } from '../api';
@@ -49,6 +50,12 @@ export function StepWho({ s, set, limit, percent, showErrors, party }: { s: WizS
           <Button testID="wiz-add-person" label={t('sanFlow.who.addPerson')} variant="soft" icon="plus" onPress={() => set({ members: [...s.members, newMember()] })} />
           <Text variant="caption" tone="muted">{t('sanFlow.who.addPersonHint')}</Text>
         </>
+      )}
+      {s.members.length >= 2 && !fixed && (
+        <View style={styles.stack} testID="wiz-kind">
+          <Text variant="label" tone="muted">{t('sanatorium.partyKind.label')}</Text>
+          <Segmented testID="wiz-kind-seg" value={s.kind} onChange={(kind) => set({ kind })} options={[{ value: 'family', label: t('sanatorium.partyKind.family') }, { value: 'group', label: t('sanatorium.partyKind.group') }]} />
+        </View>
       )}
       <Text variant="heading">{t('sanFlow.who.typeTitle')}</Text>
       <View style={styles.stack} accessibilityRole="radiogroup">
@@ -129,7 +136,8 @@ function PersonCard({
           <BirthField required value={m.birth_date} onChange={(v) => onPatch({ birth_date: v })} error={err('birth_date')} testID={`person-birth-${i}`} />
           <PhoneField label={t('sanatorium.phone')} value={m.phone} onChange={(v) => onPatch({ phone: v })} testID={`person-phone-${i}`} />
           {!!err('phone') && <Text variant="caption" tone="danger" style={styles.hint} testID={`person-phone-error-${i}`}>{err('phone')}</Text>}
-          <FormInput label={t('sanatorium.passport')} value={m.passport} placeholder="AA1234567" maxLength={9} error={err('passport')} onChangeText={(v) => onPatch({ passport: maskPassportInput(v) })} testID={`person-passport-${i}`} />
+          <DocTypeField value={m.document_type} onChange={(d) => onPatch({ document_type: d, passport: maskPassportInput(m.passport, d) })} testID={`person-doctype-${i}`} />
+          <FormInput label={t('sanatorium.passport')} value={m.passport} placeholder={docPlaceholder(m.document_type)} maxLength={docMaxLength(m.document_type)} error={err('passport')} onChangeText={(v) => onPatch({ passport: maskPassportInput(v, m.document_type) })} testID={`person-passport-${i}`} />
           {child && <Text variant="caption" tone="muted" style={styles.hint}>{t('sanFlow.who.passportChild')}</Text>}
           <MoreBlock title={t('sanFlow.common.more')} testID={`person-more-${i}`}>
             <ChoiceField

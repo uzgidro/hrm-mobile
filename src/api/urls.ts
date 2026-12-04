@@ -655,6 +655,7 @@ export const SANATORIUM_STAFF_CANDIDATES = 'sanatorium/staff/candidates';
 export const SANATORIUM_ROOMS = 'sanatorium/rooms';
 export const SANATORIUM_ROOM = (id: number) => `sanatorium/rooms/${id}`;
 export const SANATORIUM_GUEST_CREDENTIALS = (id: number) => `sanatorium/guests/${id}/credentials`;
+export const SANATORIUM_GUEST_MERGE = (id: number) => `sanatorium/guests/${id}/merge`;
 export const SANATORIUM_FAMILIES = 'sanatorium/families';
 export const SANATORIUM_FAMILY = (id: number) => `sanatorium/families/${id}`;
 export const SANATORIUM_FAMILY_MEMBERS = (id: number) => `sanatorium/families/${id}/members`;

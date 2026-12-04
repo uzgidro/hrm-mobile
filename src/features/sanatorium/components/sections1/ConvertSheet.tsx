@@ -14,6 +14,7 @@ import { useConvertWaitlist, waitlistEntryQuery } from '../../api/sections1';
 import { useSimpleAvailable } from '../../simple/useSimpleAvailable';
 import type { WaitlistItem } from '../../types1';
 import { convertDefaults } from '../../utils/sections1';
+import { normalizeDocument } from '../../utils/guests';
 import { fmtDate, sanErrorMessage, todayIso } from '../../utils/sanatorium';
 import { BirthField } from '../BirthField';
 import { ChoiceField, ErrorLine, opt } from '../forms';
@@ -56,7 +57,7 @@ function ConvertForm({ item, onClose, onConverted }: { item: WaitlistItem; onClo
         id: item.id,
         body: {
           ...(roomId != null ? { preferred_room_id: roomId } : {}),
-          ...(opt(passport) ? { passport: passport.trim().toUpperCase() } : {}),
+          ...(opt(passport) ? { passport: normalizeDocument(passport) } : {}),
           ...(birth ? { birth_date: birth } : {}),
           ...(opt(org) ? { organization_name: opt(org) } : {}),
         },

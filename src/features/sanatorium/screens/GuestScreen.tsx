@@ -18,6 +18,7 @@ import { BookingSheet } from '../components/BookingSheet';
 import { CredentialsSheet, type CredentialsShown } from '../components/CredentialsSheet';
 import { GuestCardSheet } from '../components/GuestCardSheet';
 import { GuestSheet } from '../components/GuestSheet';
+import { MergeGuestSheet } from '../components/MergeGuestSheet';
 import { ApptNotes, EventLine, StayMoneyLine, TypeBadge } from '../components/GuestParts';
 import { ProcedureEditSheet } from '../components/ProcedureEditSheet';
 import { sanMeQuery } from '../api/sections2';
@@ -65,6 +66,7 @@ function Profile({ p }: { p: GuestProfile }) {
   const cabinetOn = feat.on('guest_cabinet');
   const telegramOn = feat.on('telegram_bot');
   const [family, setFamily] = useState(false);
+  const [merging, setMerging] = useState(false);
   // The arrival wizard exists only on a server that has the simplified flow.
   const simple = useSimpleAvailable(registrar);
   const [creds, setCreds] = useState<CredentialsShown | null>(null);
@@ -128,6 +130,7 @@ function Profile({ p }: { p: GuestProfile }) {
           {registrar && <Button testID="guest-book" label={t('sanatorium.newBooking')} variant="soft" size="sm" icon="plus" onPress={() => setBooking(true)} />}
           {registrar && simple && <Button testID="guest-arrive" label={t('sanGuests.arrive')} size="sm" icon="check" onPress={arrive} />}
           {registrar && <Button testID="guest-family-add" label={t('sanGuests.addToFamily')} variant="soft" size="sm" icon="users" onPress={() => setFamily(true)} />}
+          {registrar && <Button testID="guest-merge" label={t('sanatorium.merge.action')} variant="soft" size="sm" icon="users" onPress={() => setMerging(true)} />}
           {registrar && <Button testID="guest-card" label={t('sanatorium.idCard')} variant="soft" size="sm" icon="qr" onPress={() => setCard(true)} />}
           {registrar && <Button testID="guest-reset" label={t('sanatorium.resetLogin')} variant="dangerGhost" size="sm" loading={reset.isPending} onPress={() => void resetLogin()} />}
           {dietStay && <Button testID="guest-diet" label={t('sanatorium.s2.dietAndAllergies')} variant="soft" size="sm" onPress={() => setDietOpen(true)} />}
@@ -221,6 +224,7 @@ function Profile({ p }: { p: GuestProfile }) {
       {!p.appointments && !p.events && <EmptyState title={t('sanatorium.limitedView')} />}
       <GuestSheet guest={editing ? g : null} onClose={() => setEditing(false)} onSaved={() => {}} />
       <BookingSheet open={booking ? { guests: [g] } : null} onClose={() => setBooking(false)} onDone={(ids) => ids[0] && router.push({ pathname: '/sanatorium-stay', params: { id: String(ids[0]) } })} />
+      <MergeGuestSheet guest={merging ? { id: g.id, full_name: g.full_name } : null} onClose={() => setMerging(false)} />
       <AddToFamilySheet guest={family ? { id: g.id, full_name: g.full_name } : null} onClose={() => setFamily(false)} />
       <AppointmentSheet stayId={apptStay} from={liveStay?.planned_from} to={liveStay?.planned_to} onClose={() => setApptStay(null)} />
       <StayDietSheet stay={dietOpen && dietStay ? dietStay : null} onClose={() => setDietOpen(false)} />
