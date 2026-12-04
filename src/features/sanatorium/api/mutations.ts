@@ -71,7 +71,7 @@ export type ProcedureBody = {
   place?: string;
   notes?: string;
 };
-export type MenuItemBody = { menu_date: string; meal: Meal; dishes: string; diet_dishes: string | null };
+export type MenuItemBody = { menu_date: string; meal: Meal; dishes: string; diet_items: { diet_id: number | null; dishes: string }[] };
 
 export const checkIn = (id: number) => apiClient.post<Stay>(SANATORIUM_STAY_CHECK_IN(id)).then((r) => r.data);
 export const checkOut = (id: number) => apiClient.post<Stay>(SANATORIUM_STAY_CHECK_OUT(id)).then((r) => r.data);

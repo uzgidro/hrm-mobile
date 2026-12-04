@@ -313,6 +313,7 @@ export default {
     duplicate_diet_code: "Bunday kodli parhez bor",
     diet_in_use: "Parhez turarjoylarda ishlatilgan, nofaol qiling",
     invalid_diet: "Parhez topilmadi",
+    invalid_meal: "Bu ovqat sozlamalardagi ro'yxatda yo'q. Sahifani yangilang",
     stay_not_finished: "Turarjoy hali tugamagan",
     feedback_exists: "Baho allaqachon qoldirilgan",
     invalid_doctor: "Shifokor noto'g'ri",

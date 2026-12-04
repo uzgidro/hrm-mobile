@@ -13,7 +13,7 @@ import { Badge, Button, Card, EmptyState, ListRow, SectionHeader, StatTile, Text
 import type { Dashboard, DashboardEvent, Stay } from '../types';
 import { useSanFeatures } from '../utils/features';
 import { fmtDate, fmtDateTime, fmtMoney, hasSanRole, roomLabel } from '../utils/sanatorium';
-import { dashboardTiles, eventIcon, splitDepartures } from '../utils/staffParity';
+import { dashboardTiles, eventIcon, mealLabel, splitDepartures } from '../utils/staffParity';
 import { ApptRow } from './ApptRow';
 import { BarChart } from './sections2/kit';
 
@@ -54,7 +54,7 @@ function EventRow({ e }: { e: DashboardEvent }) {
 
 /** `afterTiles` lets a screen put its shortcuts between the KPI tiles and the charts. */
 export function DashboardOverview({ d, afterTiles }: { d: Dashboard; afterTiles?: React.ReactNode }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const { on } = useSanFeatures();
   const stats = d.stats ?? {};
@@ -66,7 +66,7 @@ export function DashboardOverview({ d, afterTiles }: { d: Dashboard; afterTiles?
   const { today: leavingToday, tomorrow: leavingTomorrow } = splitDepartures(d.departures ?? [], d.today);
   const appts = d.appointments_today;
   const byType = Object.entries(d.in_house_by_type ?? {});
-  const menu = (d.menu_today ?? []).filter((m) => m.dishes || m.diet_dishes);
+  const menu = (d.menu_today ?? []).filter((m) => m.dishes || m.diet_dishes || m.diet_items?.length);
 
   return (
     <View style={styles.stack} testID="dash-overview">
@@ -164,9 +164,9 @@ export function DashboardOverview({ d, afterTiles }: { d: Dashboard; afterTiles?
           <Card testID="dash-menu">
             {menu.map((m) => (
               <View key={m.meal} style={styles.menuRow}>
-                <Text variant="label" tone="brand">{t(`sanatorium.meal.${m.meal}`)}</Text>
+                <Text variant="label" tone="brand">{mealLabel(m, i18n.language, (k) => t(`sanatorium.meal.${k}`))}</Text>
                 <Text variant="body">{m.dishes || '—'}</Text>
-                {!!m.diet_dishes && <Text variant="caption" tone="muted">{t('sanatorium.diet')}: {m.diet_dishes}</Text>}
+                {!!(m.diet_items?.length ? m.diet_items.map((x) => x.dishes).join('; ') : m.diet_dishes) && <Text variant="caption" tone="muted">{t('sanatorium.diet')}: {m.diet_items?.length ? m.diet_items.map((x) => x.dishes).join('; ') : m.diet_dishes}</Text>}
               </View>
             ))}
           </Card>

@@ -7,7 +7,8 @@ export type StayStatus = 'booked' | 'checked_in' | 'checked_out' | 'early_left' 
 export type RequestStatus = 'new' | 'accepted' | 'rejected';
 export type ApptStatus = 'scheduled' | 'done' | 'cancelled' | 'missed';
 export type ProcStatus = 'active' | 'done' | 'cancelled';
-export type Meal = 'breakfast' | 'lunch' | 'dinner';
+/** A configured meal key: the three built-in ones by default, more can be added in the settings. */
+export type Meal = string;
 
 export const GUEST_TYPES: GuestType[] = ['hotel', 'rest', 'treatment', 'contract'];
 export const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner'];
@@ -131,7 +132,18 @@ export type GuestProfile = {
   family_members?: GuestLite[];
 };
 
-export type MenuMeal = { meal: Meal; dishes: string; diet_dishes: string | null };
+export type MenuDietItem = { diet_id: number | null; dishes: string };
+export type MealDef = { key: string; name_uz: string; name_ru: string | null; time: string };
+export type MenuMeal = {
+  meal: Meal;
+  name_uz?: string;
+  name_ru?: string | null;
+  time?: string;
+  dishes: string;
+  /** Old single text for guests on any diet (same as the `diet_id: null` item). */
+  diet_dishes: string | null;
+  diet_items?: MenuDietItem[];
+};
 export type MenuDay = { date: string; meals: MenuMeal[] };
 export type KitchenDay = {
   date: string;
@@ -142,6 +154,8 @@ export type KitchenDay = {
   arrivals: number;
   checked_in: number;
   departures?: number;
+  /** Per configured meal: arrival day counts from check-in time, departure day until check-out time. */
+  meals?: { meal: Meal; name_uz: string; name_ru: string | null; time: string; total: number; children: number; adults: number; diet: number }[];
 };
 export type KitchenCounts = { start: string; days: KitchenDay[]; early_leaves?: { guest: GuestLite; date: string; planned_to: string }[] };
 export type KitchenPerson = {
@@ -155,6 +169,8 @@ export type KitchenPerson = {
   diet_id?: number | null;
   diet_code?: string | null;
   allergies?: string | null;
+  /** Keys of the meals this guest eats that day. */
+  meals?: string[];
 };
 
 export type Dashboard = {
@@ -260,6 +276,8 @@ export type SanSettings = {
   exam_weekend?: boolean;
   exam_types?: string[];
   meal_times?: { breakfast?: string; lunch?: string; dinner?: string };
+  /** The configured meal list (default: breakfast, lunch, dinner). */
+  meals?: MealDef[];
   checkin_time?: string;
   checkout_time?: string;
 };

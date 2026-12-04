@@ -14,14 +14,16 @@ import { FeatureOff } from '../components/sections1/shared';
 import { KitchenCounts, KitchenFlowStrip, KitchenToday } from '../components/KitchenParts';
 import { KitchenDietView } from '../components/sections2/DietParts';
 import { useSanFeatures } from '../utils/features';
-import { MEALS, type Meal, type MenuDay, type MenuMeal } from '../types';
+import { DietDishesEditor, useDietChoices } from '../components/DietDishesEditor';
+import type { MenuDay, MenuDietItem, MenuMeal } from '../types';
+import { mealLabel } from '../utils/staffParity';
 import { fmtDate, sanErrorMessage, todayIso } from '../utils/sanatorium';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
 type Seg = 'counts' | 'today' | 'menu' | 'diets';
 
 export default function KitchenScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // The registrar (and the view-only chairman) opens the kitchen too, as on the web.
   const allowed = useSanAccess('kitchen', 'registrar');
   const readOnly = useSanReadOnly();
@@ -29,6 +31,7 @@ export default function KitchenScreen() {
   const [seg, setSeg] = useState<Seg>('counts');
   const today = todayIso();
   const menu = useQuery(menuQuery(today, 7, allowed && seg === 'menu'));
+  const viewChoices = useDietChoices(allowed && seg === 'menu');
   const [editing, setEditing] = useState<MenuDay | null>(null);
   const dietOn = useSanFeatures().on('diet');
   const qc = useQueryClient();
@@ -76,16 +79,15 @@ export default function KitchenScreen() {
                       <Text variant="heading" style={styles.flex}>{fmtDate(d.date)}</Text>
                       {!readOnly && <Button label={t("sanatorium.edit")} variant="soft" size="sm" icon="edit" onPress={() => setEditing(d)} testID={`menu-edit-${d.date}`} />}
                     </View>
-                    {MEALS.map((m) => {
-                      const x = d.meals.find((y) => y.meal === m);
-                      return (
-                        <View key={m} style={styles.meal}>
-                          <Text variant="label" tone="brand">{t(`sanatorium.meal.${m}`)}</Text>
-                          <Text variant="body">{x?.dishes || '—'}</Text>
-                          {!!x?.diet_dishes && <Text variant="caption" tone="muted">{t('sanatorium.diet')}: {x.diet_dishes}</Text>}
-                        </View>
-                      );
-                    })}
+                    {d.meals.map((x) => (
+                      <View key={x.meal} style={styles.meal}>
+                        <Text variant="label" tone="brand">{mealLabel(x, i18n.language, (k) => t(`sanatorium.meal.${k}`))}{x.time ? ` · ${x.time}` : ''}</Text>
+                        <Text variant="body">{x.dishes || '—'}</Text>
+                        {dietItems(x).map((it) => (
+                          <Text key={String(it.diet_id)} variant="caption" tone="muted">{`${viewChoices.find((c) => c.id === it.diet_id)?.label ?? t('sanatorium.diet')}: ${it.dishes}`}</Text>
+                        ))}
+                      </View>
+                    ))}
                   </Card>
                 ))}
               </View>
@@ -98,8 +100,10 @@ export default function KitchenScreen() {
   );
 }
 
-type Draft = Record<Meal, { dishes: string; diet: string }>;
-const emptyDraft = (): Draft => ({ breakfast: { dishes: '', diet: '' }, lunch: { dishes: '', diet: '' }, dinner: { dishes: '', diet: '' } });
+type Draft = Record<string, { dishes: string; items: MenuDietItem[] }>;
+/** Dishes per diet of one meal; an old row that only has the single `diet_dishes` text shows it as the "any diet" entry. */
+const dietItems = (m: MenuMeal): MenuDietItem[] =>
+  m.diet_items ?? (m.diet_dishes ? [{ diet_id: null, dishes: m.diet_dishes }] : []);
 
 function MenuEditor({ day, onClose }: { day: MenuDay | null; onClose: () => void }) {
   const { t } = useTranslation();
@@ -112,12 +116,13 @@ function MenuEditor({ day, onClose }: { day: MenuDay | null; onClose: () => void
 
 // Mounted per opening; the draft starts from the day's saved dishes.
 function MenuForm({ day, onClose }: { day: MenuDay; onClose: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const save = usePutMenu();
   const flight = useSingleFlight();
+  const choices = useDietChoices(true);
   const [draft, setDraft] = useState<Draft>(() => {
-    const d = emptyDraft();
-    for (const m of day.meals as MenuMeal[]) d[m.meal] = { dishes: m.dishes ?? '', diet: m.diet_dishes ?? '' };
+    const d: Draft = {};
+    for (const m of day.meals) d[m.meal] = { dishes: m.dishes ?? '', items: dietItems(m).map((x) => ({ ...x })) };
     return d;
   });
   const [error, setError] = useState<string | null>(null);
@@ -125,7 +130,12 @@ function MenuForm({ day, onClose }: { day: MenuDay; onClose: () => void }) {
   const submit = async () => {
     try {
       await save.mutateAsync(
-        MEALS.map((m) => ({ menu_date: day.date, meal: m, dishes: draft[m].dishes.trim(), diet_dishes: draft[m].diet.trim() || null })),
+        day.meals.map((m) => ({
+          menu_date: day.date,
+          meal: m.meal,
+          dishes: draft[m.meal]!.dishes.trim(),
+          diet_items: draft[m.meal]!.items.map((x) => ({ diet_id: x.diet_id, dishes: x.dishes.trim() })).filter((x) => x.dishes),
+        })),
       );
       toast.success(t('sanatorium.menuSaved'));
       onClose();
@@ -136,26 +146,29 @@ function MenuForm({ day, onClose }: { day: MenuDay; onClose: () => void }) {
 
   return (
     <View testID="menu-editor">
-        {MEALS.map((m) => (
-          <View key={m}>
-            <FormInput
-              label={t(`sanatorium.meal.${m}`)}
-              value={draft[m].dishes}
-              onChangeText={(v) => setDraft((d) => ({ ...d, [m]: { ...d[m], dishes: v } }))}
-              multiline
-              maxLength={2000}
-              testID={`menu-${m}`}
-            />
-            <FormInput
-              label={`${t(`sanatorium.meal.${m}`)} · ${t('sanatorium.diet')}`}
-              value={draft[m].diet}
-              onChangeText={(v) => setDraft((d) => ({ ...d, [m]: { ...d[m], diet: v } }))}
-              multiline
-              maxLength={2000}
-              testID={`menu-diet-${m}`}
-            />
-          </View>
-        ))}
+        {day.meals.map((x) => {
+          const m = x.meal;
+          const name = mealLabel(x, i18n.language, (k) => t(`sanatorium.meal.${k}`));
+          return (
+            <View key={m}>
+              <FormInput
+                label={name}
+                value={draft[m]!.dishes}
+                onChangeText={(v) => setDraft((d) => ({ ...d, [m]: { ...d[m]!, dishes: v } }))}
+                multiline
+                maxLength={2000}
+                testID={`menu-${m}`}
+              />
+              <DietDishesEditor
+                mealName={name}
+                items={draft[m]!.items}
+                choices={choices}
+                onChange={(items) => setDraft((d) => ({ ...d, [m]: { ...d[m]!, items } }))}
+                testID={`menu-diet-${m}`}
+              />
+            </View>
+          );
+        })}
         {!!error && <Text variant="label" tone="danger">{error}</Text>}
         <Button testID="menu-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>

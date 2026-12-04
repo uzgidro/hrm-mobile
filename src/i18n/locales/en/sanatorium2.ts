@@ -313,6 +313,7 @@ export default {
     duplicate_diet_code: "A diet with this code already exists",
     diet_in_use: "The diet is in use; deactivate it instead",
     invalid_diet: "Diet not found",
+    invalid_meal: "This meal is not in the settings list. Refresh the page",
     stay_not_finished: "The stay is not finished yet",
     feedback_exists: "Feedback has already been left",
     invalid_doctor: "Invalid doctor",

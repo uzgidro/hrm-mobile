@@ -1,6 +1,6 @@
 import {
   byTime, dashboardTiles, dietLabel, doctorsOfSpecialty, endBeforeStart, externalMayOpen, filterByGuestName, filterStaff, finishBody, finishError,
-  flagLocked, foodLine, isExternalDoctorUser, joinWindow, lockExternal, mealTimesBody, mondayOf, phoneIssue, phoneValue, referError, referSpecialties,
+  flagLocked, foodLine, isExternalDoctorUser, joinWindow, lockExternal, mealLabel, mealTimesBody, mondayOf, phoneIssue, phoneValue, referError, referSpecialties,
   sortSetup, splitDepartures, splitWindow, staffBody, staffError, stepTime, weekdayIndex, windowValid, eventIcon,
 } from '../staffParity';
 import type { Appointment, StaffMember } from '../../types';
@@ -142,6 +142,15 @@ describe('meal windows', () => {
   });
   it('omits empty meals from the body', () => {
     expect(mealTimesBody({ breakfast: ['08:00', '09:00'], lunch: ['', ''], dinner: ['18:00', ''] })).toEqual({ breakfast: '08:00-09:00', dinner: '18:00' });
+  });
+  it('names a configured meal in the UI language, with a fallback for built-in keys', () => {
+    const snack = { meal: 'snack', name_uz: 'Poldnik', name_ru: 'Полдник' };
+    const builtin = (k: string) => `T:${k}`;
+    expect(mealLabel(snack, 'uz-Latn', builtin)).toBe('Poldnik');
+    expect(mealLabel(snack, 'ru', builtin)).toBe('Полдник');
+    expect(mealLabel({ meal: 'snack', name_uz: 'Poldnik', name_ru: null }, 'ru', builtin)).toBe('Poldnik');
+    expect(mealLabel({ meal: 'lunch' }, 'en', builtin)).toBe('T:lunch');
+    expect(mealLabel({ meal: 'brunch' }, 'en', builtin)).toBe('brunch');
   });
   it('steps hours and minutes with wrap-around', () => {
     expect(stepTime('23:00', 'h', 1)).toBe('00:00');
