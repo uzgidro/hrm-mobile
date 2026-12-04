@@ -84,7 +84,7 @@ export type ArrivalOptions = {
 export type OptionsParams = { start?: string; end?: string; people?: number; guest_type?: GuestType; request_id?: number; stay_id?: number; whole_group?: boolean };
 export type PrefillMember = {
   stay_id: number | null; guest_id: number | null; full_name: string; birth_date?: string | null; phone?: string | null; passport?: string | null;
-  gender?: string | null; organization_name?: string | null; relation?: string | null; is_child?: boolean; child_discount?: boolean | null;
+  gender?: string | null; organization_name?: string | null; relation?: string | null; is_child?: boolean; child_discount?: boolean | null; needs_bed?: boolean;
   diet_id?: number | null; diet_note?: string | null; allergies?: string | null; room_id?: number | null; room_number?: string | null;
 };
 /** What the server already knows about a request or a booked group (GET /arrivals/options `prefill`). */
@@ -99,7 +99,7 @@ export type Prefill = {
 // ── POST /arrivals ──
 export type ArrivalMember = {
   guest_id?: number; full_name?: string; birth_date?: string | null; phone?: string | null; passport?: string | null;
-  gender?: string | null; organization_name?: string | null; relation?: string; child_discount?: boolean; allergies?: string | null;
+  gender?: string | null; organization_name?: string | null; relation?: string; child_discount?: boolean; needs_bed?: boolean; allergies?: string | null;
 };
 /** Everything optional: a booking keeps what is not sent. */
 export type ArrivalBody = {

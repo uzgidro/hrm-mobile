@@ -12,7 +12,7 @@ import { candidatesQuery, specialtiesQuery } from '../api/queries';
 import type { SanRole, StaffMember } from '../types';
 import { sanErrorMessage } from '../utils/sanatorium';
 import { flagLocked, lockExternal, staffBody, staffError, phoneIssue } from '../utils/staffParity';
-import { ChoiceField, ErrorLine, SwitchRow } from './forms';
+import { ErrorLine, SwitchRow } from './forms';
 import { PoiField, usePoiOn } from './sections1/PoiField';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
@@ -57,7 +57,8 @@ function StaffForm({ staff, onClose }: { staff: StaffMember | null; onClose: () 
   });
   const poiOn = usePoiOn();
   const [poiId, setPoiId] = useState<number | null>(staff?.poi_id ?? null);
-  const [specialtyId, setSpecialtyId] = useState<number | null>(staff?.specialty_id ?? null);
+  // Several specialties; the first one switched on is the primary.
+  const [specialtyIds, setSpecialtyIds] = useState<number[]>(staff?.specialty_ids ?? (staff?.specialty_id ? [staff.specialty_id] : []));
   const [cabinet, setCabinet] = useState(staff?.cabinet ?? '');
   const [phone, setPhone] = useState(staff?.phone ?? '');
   const [active, setActive] = useState(staff?.is_active ?? true);
@@ -72,7 +73,7 @@ function StaffForm({ staff, onClose }: { staff: StaffMember | null; onClose: () 
     try {
       await save.mutateAsync({
         id: staff?.id,
-        body: staffBody({ flags, specialtyId, cabinet, phone, active, poiId, poiOn, userId: staff ? undefined : picked!.id }),
+        body: staffBody({ flags, specialtyIds, cabinet, phone, active, poiId, poiOn, userId: staff ? undefined : picked!.id }),
       });
       toast.success(t('sanatorium.saved'));
       onClose();
@@ -128,15 +129,19 @@ function StaffForm({ staff, onClose }: { staff: StaffMember | null; onClose: () 
           ))}
           {external && <Text variant="caption" tone="muted" testID="staff-external-hint">{t('sanStaff.staff.externalHint')}</Text>}
           {flags.is_doctor && (
-            <ChoiceField
-              label={t('sanatorium.specialty')}
-              value={specialtyId}
-              noneLabel={t('sanatorium.none')}
-              options={(specialties.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
-              onChange={setSpecialtyId}
-              loading={specialties.isPending}
-              testID="staff-specialty"
-            />
+            <>
+              <Text variant="label" tone="muted">{t('sanatorium.specialty')}</Text>
+              {(specialties.data ?? []).map((s) => (
+                <SwitchRow
+                  key={s.id}
+                  testID={`staff-specialty-${s.id}`}
+                  label={s.name}
+                  value={specialtyIds.includes(s.id)}
+                  onChange={(v) => setSpecialtyIds((l) => (v ? [...l, s.id] : l.filter((x) => x !== s.id)))}
+                />
+              ))}
+              <Text variant="caption" tone="muted">{t('sanatorium.specialtiesHint')}</Text>
+            </>
           )}
           <FormInput label={t('sanatorium.cabinet')} value={cabinet} onChangeText={setCabinet} maxLength={50} testID="staff-cabinet" />
           {flags.is_doctor && <PoiField value={poiId} onChange={setPoiId} testID="staff-poi" />}

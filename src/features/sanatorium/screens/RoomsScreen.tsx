@@ -149,6 +149,9 @@ function RoomForm({ room, onClose, onCreated }: { room: Room | null; onClose: ()
   const buildings = useMemo(() => [...new Set((allRooms.data ?? []).map((r) => r.building).filter((b): b is string => !!b))]
     .sort((x, y) => x.localeCompare(y, undefined, { numeric: true })), [allRooms.data]);
   const [floor, setFloor] = useState(room?.floor != null ? String(room.floor) : '');
+  // Existing room types to pick from: a season rule matches the type by text, so one spelling helps.
+  const roomTypes = useMemo(() => [...new Set((allRooms.data ?? []).map((r) => r.room_type?.trim()).filter((x): x is string => !!x))]
+    .sort((x, y) => x.localeCompare(y)), [allRooms.data]);
   const [type, setType] = useState(room?.room_type ?? '');
   const [capacity, setCapacity] = useState(String(room?.capacity ?? 2));
   const [price, setPrice] = useState(room?.price_per_day ? String(Number(room.price_per_day)) : '0');
@@ -208,6 +211,13 @@ function RoomForm({ room, onClose, onCreated }: { room: Room | null; onClose: ()
       )}
       <FormInput label={t('sanatorium.floorLabel')} value={floor} onChangeText={setFloor} keyboardType="number-pad" testID="room-floor" />
       <FormInput label={t('sanatorium.roomType')} value={type} onChangeText={setType} testID="room-type" />
+      {roomTypes.length > 0 && (
+        <View style={styles.buildings}>
+          {roomTypes.map((x) => (
+            <Chip key={x} testID={`room-type-${x}`} label={x} selected={type.trim().toLowerCase() === x.toLowerCase()} onPress={() => setType(x)} />
+          ))}
+        </View>
+      )}
       <FormInput label={t('sanatorium.capacity')} value={capacity} onChangeText={setCapacity} keyboardType="number-pad" required testID="room-capacity" />
       <FormInput label={t('sanatorium.pricePerDay')} value={price} onChangeText={setPrice} keyboardType="decimal-pad" testID="room-price" />
       <ChoiceField

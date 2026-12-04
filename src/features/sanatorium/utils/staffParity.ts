@@ -123,12 +123,13 @@ export function staffError(f: StaffForm): 'user' | 'role' | 'phone' | null {
 }
 /** Specialty only makes sense for a doctor; the territory point only for a doctor while the territory map is on. */
 export function staffBody(f: {
-  flags: Record<StaffFlag, boolean>; specialtyId: number | null; cabinet: string; phone: string; active: boolean; poiId: number | null; poiOn: boolean; userId?: number;
+  flags: Record<StaffFlag, boolean>; specialtyId?: number | null; /** Every specialty of the doctor; the first one is the primary. */ specialtyIds?: number[]; cabinet: string; phone: string; active: boolean; poiId: number | null; poiOn: boolean; userId?: number;
 }) {
   return {
     ...(f.userId ? { user_id: f.userId } : {}),
     ...f.flags,
-    specialty_id: f.flags.is_doctor ? f.specialtyId : null,
+    specialty_ids: f.flags.is_doctor ? f.specialtyIds ?? (f.specialtyId ? [f.specialtyId] : []) : [],
+    specialty_id: f.flags.is_doctor ? f.specialtyIds?.[0] ?? f.specialtyId ?? null : null,
     cabinet: f.cabinet.trim() || null,
     phone: phoneValue(f.phone),
     is_active: f.active,

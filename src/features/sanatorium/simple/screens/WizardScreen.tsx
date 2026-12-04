@@ -28,7 +28,7 @@ import { StepReview } from '../wizard/StepReview';
 import { StepRoom } from '../wizard/StepRoom';
 import { StepWho } from '../wizard/StepWho';
 import {
-  buildBody, clearedHealth, derive, emptyState, memberErrors, memberFromGuest, newMember, nightsOf, plusDays, prefillFromRequest, prefillFromStays, startStep, stateFromPrefill, stepForError,
+  bedsOf, buildBody, clearedHealth, derive, emptyState, memberErrors, memberFromGuest, newMember, nightsOf, plusDays, prefillFromRequest, prefillFromStays, startStep, stateFromPrefill, stepForError,
   stepWarnings, typedPerson, wizardSteps, type StepKey, type WizState,
 } from '../wizard/state';
 
@@ -99,6 +99,7 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
   const { t } = useTranslation();
   const features = useSanFeatures();
   const settings = useQuery(settingsQuery());
+  const infant = settings.data?.infant_no_bed_age ?? 3;
   const create = useCreateArrival();
   const patchStay = useUpdateStay();
   const today = todayIso();
@@ -119,7 +120,7 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
 
   const opts = useQuery(
     optionsQuery(
-      { start: s.start, end: s.end, people: s.members.length, guest_type: s.guestType, ...(requestId ? { request_id: requestId } : {}), ...(stayId ? { stay_id: stayId } : {}) },
+      { start: s.start, end: s.end, people: bedsOf(s.members, s.start, infant), guest_type: s.guestType, ...(requestId ? { request_id: requestId } : {}), ...(stayId ? { stay_id: stayId } : {}) },
       !result && s.end > s.start,
     ),
   );
@@ -261,7 +262,7 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
             {t(`sanFlow.optWarn.${w}`, { defaultValue: w })}
           </Note>
         ))}
-        {current === 'who' && <StepWho s={s} set={set} limit={limit} percent={percent} showErrors={showErrors} party={known?.party_size ?? o?.prefill?.party_size} />}
+        {current === 'who' && <StepWho s={s} set={set} limit={limit} percent={percent} infant={infant} showErrors={showErrors} party={known?.party_size ?? o?.prefill?.party_size} />}
         {current === 'room' && (
           <StepRoom
             s={s} set={set} o={o} d={d} loading={opts.isPending} failed={opts.isError && !opts.data} onRetry={() => void opts.refetch()}

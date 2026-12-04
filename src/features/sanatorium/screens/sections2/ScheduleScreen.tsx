@@ -1,11 +1,11 @@
 // Procedure schedule: day board (registrar, doctor, nurse) and the procedure rooms catalog (registrar CRUD).
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
 import { toast } from '@/lib/toast';
-import { Badge, Button, Card, EmptyState, Segmented, Sheet, Text } from '@/ui';
+import { Badge, Button, Card, Chip, EmptyState, Segmented, Sheet, Text } from '@/ui';
 import { allSpecialtiesQuery } from '../../api/queries';
 import { procRoomsQuery, useDeleteProcRoom, useSaveProcRoom, type ProcRoom } from '../../api/sections2';
 import { QueryBlock, useSanReadOnly } from '../../components/common';
@@ -13,7 +13,7 @@ import { ChoiceField, ErrorLine, SwitchRow } from '../../components/forms';
 import { ChipWrap, FieldLabel, RowTools, SectionScreen, useConfirmDelete, useWeekdayNames } from '../../components/sections2/kit';
 import { ScheduleBoard } from '../../components/sections2/Schedule';
 import { emptyProcRoomDraft, procRoomBody, toggleValue, weekdaysLabel, type ProcRoomDraft } from '../../utils/sections2';
-import { hasSanRole, sanErrorMessage } from '../../utils/sanatorium';
+import { buildingName, hasSanRole, sanErrorMessage } from '../../utils/sanatorium';
 import { useAuthStore } from '@/store/authStore';
 import { useSingleFlight } from '../../simple/useSingleFlight';
 
@@ -60,7 +60,7 @@ function Rooms({ q, onEdit }: { q: ReturnType<typeof useQuery<ProcRoom[]>>; onEd
             {list.map((r) => (
               <Card key={r.id} testID={`proc-room-${r.id}`}>
                 <View style={styles.head}>
-                  <Text variant="heading" style={styles.flex}>{r.name}</Text>
+                  <Text variant="heading" style={styles.flex}>{r.label ?? r.name}</Text>
                   {!r.is_active && <Badge label={t('sanatorium.s2.inactive')} tone="warning" />}
                 </View>
                 <Text variant="caption" tone="muted">
@@ -81,9 +81,13 @@ function RoomForm({ room, onClose }: { room: ProcRoom | null; onClose: () => voi
   const names = useWeekdayNames();
   const save = useSaveProcRoom();
   const specs = useQuery(allSpecialtiesQuery());
+  // Buildings that already have cabinets: one spelling per building keeps the per-building name rule meaningful.
+  const allRooms = useQuery(procRoomsQuery(true));
+  const buildings = useMemo(() => [...new Set((allRooms.data ?? []).map((r) => r.building).filter((b): b is string => !!b))]
+    .sort((x, y) => x.localeCompare(y, undefined, { numeric: true })), [allRooms.data]);
   const [d, setD] = useState<ProcRoomDraft>(() =>
     room
-      ? { name: room.name, specialtyId: room.specialty_id, capacity: String(room.capacity), slot: String(room.slot_minutes), workFrom: room.work_from.slice(0, 5), workTo: room.work_to.slice(0, 5), weekdays: room.weekdays, description: room.description ?? '', active: room.is_active }
+      ? { name: room.name, building: room.building ?? '', specialtyId: room.specialty_id, capacity: String(room.capacity), slot: String(room.slot_minutes), workFrom: room.work_from.slice(0, 5), workTo: room.work_to.slice(0, 5), weekdays: room.weekdays, description: room.description ?? '', active: room.is_active }
       : emptyProcRoomDraft(),
   );
   const [error, setError] = useState<string | null>(null);
@@ -103,6 +107,14 @@ function RoomForm({ room, onClose }: { room: ProcRoom | null; onClose: () => voi
   return (
     <View testID="proc-room-form">
       <FormInput label={t('sanatorium.s2.procRoomName')} value={d.name} onChangeText={(v) => set({ name: v })} required testID="pr-name" />
+      <FormInput label={t('sanatorium.building')} value={d.building} onChangeText={(v) => set({ building: v })} testID="pr-building" />
+      {buildings.length > 0 && (
+        <View style={styles.buildings}>
+          {buildings.map((b) => (
+            <Chip key={b} testID={`pr-building-${b}`} label={buildingName(b)} selected={d.building.trim() === b} onPress={() => set({ building: b })} />
+          ))}
+        </View>
+      )}
       <ChoiceField label={t('sanatorium.specialty')} value={d.specialtyId} noneLabel={t('sanatorium.none')} options={(specs.data ?? []).filter((s) => s.kind === 'procedure' && s.is_active).map((s) => ({ value: s.id, label: s.name }))} onChange={(v) => set({ specialtyId: v })} loading={specs.isPending} testID="pr-specialty" />
       <FormInput label={t('sanatorium.s2.capacity')} value={d.capacity} onChangeText={(v) => set({ capacity: v })} keyboardType="number-pad" testID="pr-capacity" />
       <FormInput label={t('sanatorium.s2.slotMinutes')} value={d.slot} onChangeText={(v) => set({ slot: v })} keyboardType="number-pad" testID="pr-slot" />
@@ -118,4 +130,4 @@ function RoomForm({ room, onClose }: { room: ProcRoom | null; onClose: () => voi
   );
 }
 
-const styles = StyleSheet.create({ stack: { gap: 10 }, flex: { flex: 1 }, head: { flexDirection: 'row', alignItems: 'center', gap: 8 } });
+const styles = StyleSheet.create({ stack: { gap: 10 }, flex: { flex: 1 }, head: { flexDirection: 'row', alignItems: 'center', gap: 8 }, buildings: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: -4 } });

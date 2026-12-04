@@ -19,7 +19,7 @@ import { BookingFields, newBookingDraft, type BookingDraft } from './BookingFiel
 import { ChoiceField, ErrorLine, opt, SwitchRow } from './forms';
 
 /** `child` null = decided by age (or the relation) against the settings limit; true / false = the registrar's choice. */
-type Member = { id: number; name: string; age: number | null; relation: string | null; child: boolean | null };
+type Member = { id: number; name: string; age: number | null; relation: string | null; child: boolean | null; noBed?: boolean };
 
 /** `open`: null = closed; otherwise the guests to start with. */
 export function BookingSheet({ open, onClose, onDone }: { open: { guests: GuestLite[] } | null; onClose: () => void; onDone?: (stayIds: number[]) => void }) {
@@ -40,8 +40,11 @@ function BookingForm({ initial, onClose, onDone }: { initial: GuestLite[]; onClo
   const settings = useQuery(settingsQuery(registrar));
   const limit = settings.data?.child_age_limit;
   const percent = settings.data?.child_discount_percent;
+  const infant = settings.data?.infant_no_bed_age ?? 3;
   const [members, setMembers] = useState<Member[]>(initial.map((g) => ({ id: g.id, name: g.full_name, age: g.age ?? null, relation: g.relation ?? null, child: null })));
   const isChild = (m: Member) => m.child ?? isChildMember(m.age, m.relation, limit);
+  // `noBed` unset = by age: a baby (under the settings limit) takes no bed.
+  const noBedOf = (m: Member) => m.noBed ?? (infant > 0 && m.age != null && m.age < infant);
   const [familyId, setFamilyId] = useState<number | null>(null);
   const [term, setTerm] = useState('');
   const debounced = useDebouncedValue(term);
@@ -68,7 +71,7 @@ function BookingForm({ initial, onClose, onDone }: { initial: GuestLite[]; onClo
     if (members.length === 0) return setError(t('sanatorium.pickGuests'));
     try {
       const res = await create.mutateAsync({
-        members: members.map((m) => ({ guest_id: m.id, child_discount: isChild(m) })),
+        members: members.map((m) => ({ guest_id: m.id, child_discount: isChild(m), needs_bed: !noBedOf(m) })),
         guest_type: draft.type,
         planned_from: draft.from,
         planned_to: draft.to,
@@ -113,6 +116,12 @@ function BookingForm({ initial, onClose, onDone }: { initial: GuestLite[]; onClo
             onChange={(v) => setMembers((l) => l.map((x) => (x.id === m.id ? { ...x, child: v } : x)))}
             testID={`member-child-${m.id}`}
           />
+          <SwitchRow
+            label={t('sanatorium.noBed')}
+            value={noBedOf(m)}
+            onChange={(v) => setMembers((l) => l.map((x) => (x.id === m.id ? { ...x, noBed: v } : x)))}
+            testID={`member-nobed-${m.id}`}
+          />
           <Button label={t('sanatorium.remove')} variant="dangerGhost" size="sm" onPress={() => setMembers((l) => l.filter((x) => x.id !== m.id))} />
         </View>
       ))}
@@ -120,7 +129,7 @@ function BookingForm({ initial, onClose, onDone }: { initial: GuestLite[]; onClo
       {(found.data ?? []).filter((g) => !members.some((m) => m.id === g.id)).slice(0, 6).map((g) => (
         <ListRow key={g.id} testID={`bs-found-${g.id}`} title={g.full_name} subtitle={g.phone ?? undefined} chevron onPress={() => add(g)} />
       ))}
-      <BookingFields draft={draft} onChange={(p) => setDraft((d) => ({ ...d, ...p }))} need={Math.max(1, members.length)} />
+      <BookingFields draft={draft} onChange={(p) => setDraft((d) => ({ ...d, ...p }))} need={Math.max(1, members.filter((m) => !noBedOf(m)).length)} />
       <ErrorLine message={error} testID="bs-error" />
       <Button testID="bs-save" label={t('sanatorium.createBooking')} full loading={create.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>

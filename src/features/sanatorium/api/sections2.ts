@@ -121,13 +121,14 @@ export type QuoteResult = {
 };
 
 export type ProcRoom = {
-  id: number; name: string; specialty: { id: number; name: string } | null; specialty_id: number | null; capacity: number;
+  id: number; name: string; /** Cabinet names are unique inside a building. */ building?: string | null; /** Name with the building: "6-bino, Massaj". */ label?: string;
+  specialty: { id: number; name: string } | null; specialty_id: number | null; capacity: number;
   slot_minutes: number; work_from: string; work_to: string; weekdays: number[]; description: string | null; is_active: boolean;
 };
 export type SessionStatus = 'planned' | 'done' | 'missed' | 'cancelled';
 export type ProcSession = {
   id: number; procedure_id: number; procedure_name: string; sessions_total: number; sessions_done: number; stay_id: number; guest_id: number;
-  room: { id: number; name: string } | null; starts_at: string; ends_at: string; duration_min: number; status: SessionStatus;
+  room: { id: number; name: string; building?: string | null; label?: string } | null; starts_at: string; ends_at: string; duration_min: number; status: SessionStatus;
   note: string | null; done_at: string | null; guest?: { id: number; full_name: string; phone?: string | null } | null;
 };
 export type SessionBoard = {

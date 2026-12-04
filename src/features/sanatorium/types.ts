@@ -64,6 +64,8 @@ export type Stay = {
   checked_in_at: string | null;
   checked_out_at: string | null;
   with_meals: boolean;
+  /** false = a baby sleeping with the parents: takes no bed of the room. */
+  needs_bed?: boolean;
   diet_note: string | null;
   /** Diet section only. */
   diet_id?: number | null;
@@ -254,6 +256,8 @@ export type SanSettings = {
   about: string | null;
   child_discount_percent: number;
   child_age_limit: number;
+  /** A guest younger than this takes no own bed by default (0 = off). */
+  infant_no_bed_age?: number;
   /** Visit / meal / check-in times (sanatorium simplification, S8); absent on an older server. */
   exam_hours?: string;
   exam_slot_min?: number;
@@ -287,6 +291,8 @@ export type StaffMember = {
   full_name: string;
   specialty_id: number | null;
   specialty: string | null;
+  /** Every specialty of the doctor, the primary (`specialty_id`) first. */
+  specialty_ids?: number[];
   cabinet: string | null;
   phone: string | null;
   is_active: boolean;

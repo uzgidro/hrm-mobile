@@ -52,6 +52,7 @@ function EditForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
     }),
   );
   const [child, setChild] = useState(!!stay.child_discount);
+  const [noBed, setNoBed] = useState(stay.needs_bed === false);
   const [error, setError] = useState<string | null>(null);
   const flight = useSingleFlight();
   const submit = () => flight.run(async () => {
@@ -69,6 +70,7 @@ function EditForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
       put('with_meals', draft.meals, stay.with_meals);
       put('diet_note', draft.meals ? optNull(draft.diet) : null, stay.diet_note ?? null);
       put('child_discount', child, !!stay.child_discount);
+      put('needs_bed', !noBed, stay.needs_bed !== false);
       put('doctor_staff_id', draft.doctorId, stay.doctor?.id ?? null);
       put('nurse_staff_id', draft.nurseId, stay.nurse?.id ?? null);
       put('contract_note', draft.type === 'contract' ? optNull(draft.contract) : null, stay.contract_note ?? null);
@@ -92,6 +94,7 @@ function EditForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
         keepRoom={stay.room ? { id: stay.room.id, label: roomLabel(stay.room) } : null}
       />
       <SwitchRow label={t('sanatorium.childDiscount')} value={child} onChange={setChild} testID="stay-child" />
+      <SwitchRow label={t('sanatorium.noBed')} value={noBed} onChange={setNoBed} testID="stay-no-bed" />
       <ErrorLine message={error} testID="stay-edit-error" />
       <Button testID="stay-edit-save" label={t('common.save')} full loading={save.isPending} onPress={() => void submit()} />
     </View>

@@ -25,6 +25,8 @@ export interface WizMember {
   relation: FamilyRelation | '';
   family_id?: number | null;
   is_child?: boolean;
+  /** undefined = by age (the server decides); false = the person sleeps without an own bed. */
+  needsBed?: boolean;
   /** Room of the booking (a family may be spread over several). */
   room_number?: string | null;
   /** Shown as a ready card instead of inputs (known guest, requester, booked guest). */
@@ -157,6 +159,8 @@ export function stateFromPrefill(p: Prefill, today: string): WizState {
       organization_name: m.organization_name ?? '',
       relation: relationValue(m.relation),
       is_child: m.is_child,
+      // A booking shows the bed it really has; a request is decided by age.
+      needsBed: p.source === 'stay' ? m.needs_bed : undefined,
       room_number: m.room_number,
       locked: true,
     }),
@@ -213,6 +217,15 @@ export const isChild = (m: WizMember, on: string, limit: number) => {
   const a = ageOf(m, on);
   return a !== null ? a <= limit : m.is_child === true;
 };
+
+/** Does the person take a bed? An explicit choice wins, otherwise a baby (under `infant` years) takes none. */
+export function needsBed(m: WizMember, on: string, infant: number): boolean {
+  if (m.needsBed !== undefined) return m.needsBed;
+  const a = ageOf(m, on);
+  return !(infant > 0 && a !== null && a < infant);
+}
+/** People who need a bed (at least one: a party of babies still asks for a room). */
+export const bedsOf = (members: WizMember[], on: string, infant: number) => Math.max(1, members.filter((m) => needsBed(m, on, infant)).length);
 
 /** Relation shown until the receptionist picks one: first person = head, then by age. */
 export function relationOf(m: WizMember, i: number, all: WizMember[], on: string, limit: number): FamilyRelation {
@@ -324,6 +337,7 @@ export function buildBody(s: WizState, d: Derived, ctx: BodyCtx): ArrivalBody {
     const extra: ArrivalMember = {
       ...(many && s.source !== 'stay' ? { relation: relationOf(m, i, s.members, s.start, ctx.childLimit) } : {}),
       ...(ctx.diet && s.allergies[m.key]?.trim() ? { allergies: s.allergies[m.key].trim() } : {}),
+      ...(m.needsBed === undefined ? {} : { needs_bed: m.needsBed }),
     };
     if (m.guest_id && !(s.source === 'request' && i === 0)) return { guest_id: m.guest_id, ...extra };
     return {
@@ -473,6 +487,7 @@ export function prefillFromStays(stays: StayFull[]): Prefill | null {
       phone: s.guest?.phone ?? null,
       diet_id: s.diet_id ?? null,
       diet_note: s.diet_note,
+      needs_bed: s.needs_bed,
       room_id: s.room?.id ?? null,
       // Same shape as the server's room_number ("6-bino, 2"): numbers repeat across buildings.
       room_number: s.room ? (s.room.building ? `${buildingName(s.room.building)}, ${s.room.number}` : s.room.number) : null,

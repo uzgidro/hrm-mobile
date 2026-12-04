@@ -8,7 +8,7 @@ import { FormInput } from '@/components/FormInput';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { Badge, Button, Card, Chip, Text } from '@/ui';
 import { orgsQuery } from '../../api/sections2';
-import { ChoiceField } from '../../components/forms';
+import { ChoiceField, SwitchRow } from '../../components/forms';
 import { PhoneField } from '../../components/sections1/shared';
 import { GUEST_TYPES, RELATIONS, type GuestType } from '../../types';
 import { useSanFeatures } from '../../utils/features';
@@ -17,7 +17,7 @@ import { BirthField } from '../../components/BirthField';
 import { fmtDate } from '../../utils/sanatorium';
 import { familyGuestsQuery, guestMatchesQuery } from '../api';
 import { ChoiceCard, MoreBlock, Note } from '../components/parts';
-import { ageOf, isChild, memberErrors, memberFromGuest, newMember, relationOf, relationValue, type WizMember, type WizState } from './state';
+import { ageOf, isChild, memberErrors, needsBed, memberFromGuest, newMember, relationOf, relationValue, type WizMember, type WizState } from './state';
 
 const TYPE_ICON = { treatment: 'target', rest: 'sun', hotel: 'building', contract: 'doc' } as const;
 /** Most common first. */
@@ -25,7 +25,7 @@ const TYPE_ORDER: GuestType[] = ['treatment', 'rest', 'hotel', 'contract'];
 
 export type StepSet = (p: Partial<WizState>) => void;
 
-export function StepWho({ s, set, limit, percent, showErrors, party }: { s: WizState; set: StepSet; limit: number; percent: number; showErrors: boolean; party?: number | null }) {
+export function StepWho({ s, set, limit, percent, infant, showErrors, party }: { s: WizState; set: StepSet; limit: number; percent: number; infant: number; showErrors: boolean; party?: number | null }) {
   const { t } = useTranslation();
   const features = useSanFeatures();
   const orgs = useQuery(orgsQuery('', false, features.on('documents') && s.guestType === 'contract'));
@@ -38,7 +38,7 @@ export function StepWho({ s, set, limit, percent, showErrors, party }: { s: WizS
       {missing > 0 && <Note tone="info" testID="party-hint">{t('sanFlow.who.partyHint', { n: party!, left: missing })}</Note>}
       {s.members.map((m, i) => (
         <PersonCard
-          key={m.key} m={m} i={i} s={s} limit={limit} percent={percent} showErrors={showErrors} fixed={fixed}
+          key={m.key} m={m} i={i} s={s} limit={limit} percent={percent} infant={infant} showErrors={showErrors} fixed={fixed}
           canRemove={s.members.length > 1 && !(s.source === 'request' && i === 0)}
           onPatch={(p) => patch(m.key, p)} onReplace={(next) => replace(m.key, next)} onRemove={() => set({ members: s.members.filter((x) => x.key !== m.key) })}
         />
@@ -93,9 +93,9 @@ function FamilyChips({ s, onAdd }: { s: WizState; onAdd: (m: WizMember) => void 
 }
 
 function PersonCard({
-  m, i, s, limit, percent, showErrors, fixed, canRemove, onPatch, onReplace, onRemove,
+  m, i, s, limit, percent, infant, showErrors, fixed, canRemove, onPatch, onReplace, onRemove,
 }: {
-  m: WizMember; i: number; s: WizState; limit: number; percent: number; showErrors: boolean; fixed: boolean; canRemove: boolean;
+  m: WizMember; i: number; s: WizState; limit: number; percent: number; infant: number; showErrors: boolean; fixed: boolean; canRemove: boolean;
   onPatch: (p: Partial<WizMember>) => void; onReplace: (m: WizMember) => void; onRemove: () => void;
 }) {
   const { t } = useTranslation();
@@ -111,6 +111,7 @@ function PersonCard({
         <Text variant="heading" style={styles.flex}>{title}</Text>
         {child && <Badge label={t('sanFlow.who.childOff', { p: percent })} tone="success" testID={`person-child-${i}`} />}
       </View>
+      <SwitchRow label={t('sanatorium.noBed')} value={!needsBed(m, s.start, infant)} onChange={(v) => onPatch({ needsBed: !v })} testID={`person-no-bed-${i}`} />
       {m.locked ? (
         <View>
           <Text variant="body" weight="700">{m.full_name}</Text>
