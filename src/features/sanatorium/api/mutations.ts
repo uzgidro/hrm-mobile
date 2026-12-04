@@ -39,6 +39,7 @@ import {
   SANATORIUM_REQUEST_REJECT,
   SANATORIUM_STAY_CHECK_IN,
   SANATORIUM_STAY_CHECK_OUT,
+  SANATORIUM_STAY_UNDO,
   SANATORIUM_STAY_EARLY_LEAVE,
 } from '@/api/urls';
 import { appendFile } from '@/api/formFile';
@@ -75,6 +76,9 @@ export type MenuItemBody = { menu_date: string; meal: Meal; dishes: string; diet
 
 export const checkIn = (id: number) => apiClient.post<Stay>(SANATORIUM_STAY_CHECK_IN(id)).then((r) => r.data);
 export const checkOut = (id: number) => apiClient.post<Stay>(SANATORIUM_STAY_CHECK_OUT(id)).then((r) => r.data);
+/** Takes back the stay's last check-in / check-out / early leave / cancel (same day only). */
+export const undoStay = (id: number) =>
+  apiClient.post<Stay & { warnings?: { code: string; room_number?: string | null; task_status?: string }[] }>(SANATORIUM_STAY_UNDO(id)).then((r) => r.data);
 /** `whole_group` = every in-house member who would stay longer than `leave_date` leaves too (answer carries `stays`). */
 export const earlyLeave = ({ id, leave_date, reason, whole_group }: { id: number; leave_date: string; reason: string; whole_group?: boolean }) =>
   apiClient.post<Stay & { stays?: Stay[] }>(SANATORIUM_STAY_EARLY_LEAVE(id), { leave_date, reason, ...(whole_group ? { whole_group: true } : {}) }).then((r) => r.data);
@@ -156,6 +160,7 @@ const hook = <V, R>(fn: (v: V) => Promise<R>) =>
 
 export const useCheckIn = hook(checkIn);
 export const useCheckOut = hook(checkOut);
+export const useUndoStay = hook(undoStay);
 export const useEarlyLeave = hook(earlyLeave);
 export const useFinishAppointment = hook(finishAppointment);
 export const useReferAppointment = hook(referAppointment);

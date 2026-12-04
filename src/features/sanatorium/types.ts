@@ -71,6 +71,17 @@ export type Stay = {
   group_key?: string | null;
   doctor: StaffLite | null;
   nurse: StaffLite | null;
+  /** Today's last status change that may still be taken back (single-stay answers only). */
+  undo?: StayUndo | null;
+};
+
+export type StayUndoAction = 'check_in' | 'check_out' | 'early_leave' | 'cancel' | 'no_show';
+export type StayUndo = {
+  action: StayUndoAction;
+  /** End of the day the change was made (local time). */
+  until: string;
+  /** People of the same action that come back together (a group no-show / early leave). */
+  count: number;
 };
 
 export type Appointment = {
