@@ -16,7 +16,7 @@ import { RoomGallery, type GalleryState } from '../components/RoomGallery';
 import { EarlyLeaveSheet } from '../components/EarlyLeaveSheet';
 import { StayCard } from '../components/StayCard';
 import type { AvailabilityRoom, Stay } from '../types';
-import { fmtDate, sanErrorInfo, sanErrorMessage, todayIso } from '../utils/sanatorium';
+import { fmtDate, sanErrorInfo, sanErrorMessage, todayIso, buildingName } from '../utils/sanatorium';
 
 type Seg = 'arrivals' | 'departures' | 'rooms';
 
@@ -123,7 +123,7 @@ function RoomCard({ room, onGallery }: { room: AvailabilityRoom; onGallery: () =
         <View style={styles.flex}>
           <Text variant="heading">{t('sanatorium.room')} {room.number}</Text>
           <Text variant="caption" tone="muted">
-            {[room.building, room.floor != null ? `${room.floor}-${t('sanatorium.floor')}` : null].filter(Boolean).join(' · ')}
+            {[buildingName(room.building), room.floor != null ? `${room.floor}-${t('sanatorium.floor')}` : null].filter(Boolean).join(' · ')}
           </Text>
         </View>
         {room.out_of_service ? (

@@ -12,7 +12,7 @@ import { dietsQuery, type Diet } from '../api/sections2';
 import type { Stay } from '../types';
 import { useAuthStore } from '@/store/authStore';
 import { useSanFeatures } from '../utils/features';
-import { fmtDate, hasSanRole, todayIso } from '../utils/sanatorium';
+import { fmtDate, hasSanRole, todayIso, roomLabel } from '../utils/sanatorium';
 import { pickText } from '../utils/sections2';
 import { filterByGuestName, foodLine, KITCHEN_RANGES } from '../utils/staffParity';
 import { DayBar, QueryBlock } from './common';
@@ -144,7 +144,7 @@ function FlowCard({ title, empty, rows, food, testID }: { title: string; empty: 
             key={s.id}
             testID={`${testID}-${s.id}`}
             title={s.guest?.full_name ?? '—'}
-            subtitle={[s.room ? `${t('sanatorium.room')} ${s.room.number}` : t('sanatorium.noRoom'), food(s)].filter(Boolean).join(' · ')}
+            subtitle={[s.room ? `${t('sanatorium.room')} ${roomLabel(s.room)}` : t('sanatorium.noRoom'), food(s)].filter(Boolean).join(' · ')}
             right={<Badge label={t(`sanatorium.stayStatus.${s.status}`)} tone={s.status === 'checked_in' ? 'success' : 'info'} />}
             chevron={canOpen}
             onPress={canOpen ? () => router.push({ pathname: '/sanatorium-stay', params: { id: String(s.id) } }) : undefined}

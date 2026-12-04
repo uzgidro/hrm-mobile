@@ -119,3 +119,12 @@ export function fmtMoney(v?: string | number | null): string {
   const n = Number(v);
   return Number.isFinite(n) ? n.toLocaleString('ru-RU', { maximumFractionDigits: 0 }) : '—';
 }
+
+/** A building named by a bare number ("6") reads as "6-bino"; a named one ("A blok") stays as it is. */
+export const buildingName = (b?: string | null): string => {
+  const v = (b ?? '').trim();
+  return /^\d+$/.test(v) ? i18n.t('sanatorium.buildingN', { n: v }) : v;
+};
+/** Room numbers repeat across buildings, so a room is always shown with its building. */
+export const roomLabel = (r?: { number: string; building?: string | null } | null): string =>
+  r ? `${r.number}${r.building ? ` · ${buildingName(r.building)}` : ''}` : '—';

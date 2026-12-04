@@ -20,7 +20,7 @@ import { RoomCover } from '../components/RoomCover';
 import { RoomGallery, type GalleryState } from '../components/RoomGallery';
 import { RoomPhotoManager } from '../components/RoomPhotoManager';
 import type { AvailabilityRoom, PriceMode, Room } from '../types';
-import { addDays, sanErrorMessage, todayIso } from '../utils/sanatorium';
+import { addDays, sanErrorMessage, todayIso, roomLabel, buildingName } from '../utils/sanatorium';
 
 const DAYS = 14;
 
@@ -78,7 +78,7 @@ function RoomsList() {
           ) : (
             <View style={styles.stack}>
               {items.map((r) => (
-                <RoomCard key={r.id} room={r} occ={byId.get(r.id)} start={start} onEdit={readOnly ? undefined : () => setEdit(r)} onGallery={() => setGallery({ title: `${t('sanatorium.room')} ${r.number}`, photos: r.photos ?? [], index: 0 })} />
+                <RoomCard key={r.id} room={r} occ={byId.get(r.id)} start={start} onEdit={readOnly ? undefined : () => setEdit(r)} onGallery={() => setGallery({ title: `${t('sanatorium.room')} ${roomLabel(r)}`, photos: r.photos ?? [], index: 0 })} />
               ))}
             </View>
           )
@@ -101,7 +101,7 @@ function RoomCard({ room, occ, start, onEdit, onGallery }: { room: Room; occ?: A
         <View style={styles.flex}>
           <Text variant="heading">{t('sanatorium.room')} {room.number}</Text>
           <Text variant="caption" tone="muted">
-            {[room.building, room.floor != null ? `${room.floor}-${t('sanatorium.floor')}` : null, room.room_type, `${room.capacity} ${t('sanatorium.beds')}`].filter(Boolean).join(' · ')}
+            {[buildingName(room.building), room.floor != null ? `${room.floor}-${t('sanatorium.floor')}` : null, room.room_type, `${room.capacity} ${t('sanatorium.beds')}`].filter(Boolean).join(' · ')}
           </Text>
           {!!price && <Text variant="caption" tone="muted">{price}</Text>}
         </View>
@@ -192,7 +192,7 @@ function RoomForm({ room, onClose, onCreated }: { room: Room | null; onClose: ()
   };
   return (
     <View style={styles.form} testID="room-sheet">
-      {room ? <RoomPhotoManager roomId={room.id} title={`${t('sanatorium.room')} ${room.number}`} /> : <Text variant="caption" tone="muted">{t('sanatorium.photosAfterSave')}</Text>}
+      {room ? <RoomPhotoManager roomId={room.id} title={`${t('sanatorium.room')} ${roomLabel(room)}`} /> : <Text variant="caption" tone="muted">{t('sanatorium.photosAfterSave')}</Text>}
       <FormInput label={t('sanatorium.roomNumber')} value={number} onChangeText={setNumber} required testID="room-number" />
       <FormInput label={t('sanatorium.building')} value={building} onChangeText={setBuilding} testID="room-building" />
       <FormInput label={t('sanatorium.floorLabel')} value={floor} onChangeText={setFloor} keyboardType="number-pad" testID="room-floor" />

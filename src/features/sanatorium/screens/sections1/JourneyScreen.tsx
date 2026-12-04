@@ -20,7 +20,7 @@ import { MoveStageSheet, StageSheet } from '../../components/sections1/JourneySh
 import { MoveButtons, SectionGate } from '../../components/sections1/shared';
 import type { JourneyBoard, JourneyCardData, JourneySettings, JourneyStage } from '../../types1';
 import { moveId, pickLang } from '../../utils/sections1';
-import { canSanWrite, fmtDate, fmtDateTime, hasSanRole, isSanReadOnly, sanErrorMessage } from '../../utils/sanatorium';
+import { canSanWrite, fmtDate, fmtDateTime, hasSanRole, isSanReadOnly, sanErrorMessage, roomLabel } from '../../utils/sanatorium';
 
 type Seg = 'board' | 'stages';
 const UNASSIGNED = 0;
@@ -70,7 +70,7 @@ function CardRow({ c, onMove }: { c: JourneyCardData; onMove?: () => void }) {
       testID={`jcard-${c.stay_id}`}
       title={c.guest?.full_name ?? '—'}
       subtitle={[
-        c.room ? `${t('sanatorium.room')} ${c.room.number}` : t('sanatorium.noRoom'),
+        c.room ? `${t('sanatorium.room')} ${roomLabel(c.room)}` : t('sanatorium.noRoom'),
         `${fmtDate(c.planned_from)} → ${fmtDate(c.planned_to)}`,
         c.entered_at ? fmtDateTime(c.entered_at) : null,
       ].filter(Boolean).join(' · ')}

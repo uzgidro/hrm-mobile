@@ -19,7 +19,7 @@ import { WalkInSheet } from '../components/WalkInSheet';
 import { Denied, PagedBlock, PhoneLink, useSanAccess, useSanReadOnly } from '../components/common';
 import type { RequestStatus, SanRequest } from '../types';
 import { LIMITS, clip } from '../utils/guests';
-import { fmtDate, fmtDateTime, maskPassport, requestTone, sanErrorMessage } from '../utils/sanatorium';
+import { fmtDate, fmtDateTime, maskPassport, requestTone, sanErrorMessage, roomLabel } from '../utils/sanatorium';
 
 export default function RequestsScreen() {
   const { t } = useTranslation();
@@ -74,7 +74,7 @@ export default function RequestsScreen() {
                     )}
                     {(!!r.party_size || !!r.preferred_room) && (
                       <Text variant="body" testID={`request-party-${r.id}`}>
-                        {[r.party_size ? `${t('sanatorium.partySize')}: ${r.party_size}` : null, r.preferred_room ? `${t('sanatorium.chosenRoom')}: ${r.preferred_room.number}${r.preferred_room.room_type ? ` (${r.preferred_room.room_type})` : ''}` : null].filter(Boolean).join(' · ')}
+                        {[r.party_size ? `${t('sanatorium.partySize')}: ${r.party_size}` : null, r.preferred_room ? `${t('sanatorium.chosenRoom')}: ${roomLabel(r.preferred_room)}${r.preferred_room.room_type ? ` (${r.preferred_room.room_type})` : ''}` : null].filter(Boolean).join(' · ')}
                       </Text>
                     )}
                     {!!r.note && <Text variant="caption" tone="muted">{r.note}</Text>}

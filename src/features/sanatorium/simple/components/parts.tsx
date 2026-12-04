@@ -10,7 +10,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
 import { toneColors, type Tone } from '@/ui/Chip';
 import { Badge, Button, Text } from '@/ui';
-import { fmtMoney, todayIso } from '../../utils/sanatorium';
+import { fmtMoney, todayIso, buildingName } from '../../utils/sanatorium';
 
 export type ChoiceBadge = { label: string; tone?: Tone };
 
@@ -103,7 +103,7 @@ type RoomLike = { number: string; building?: string | null; floor?: number | nul
 export function useRoomText(): (r: RoomLike) => string {
   const { t } = useTranslation();
   return (r) => {
-    const where = [r.building, r.floor != null ? t('sanFlow.common.floorN', { n: r.floor }) : null].filter(Boolean).join(', ');
+    const where = [buildingName(r.building), r.floor != null ? t('sanFlow.common.floorN', { n: r.floor }) : null].filter(Boolean).join(', ');
     return [t('sanFlow.common.roomN', { n: r.number }), where].filter(Boolean).join(' · ');
   };
 }

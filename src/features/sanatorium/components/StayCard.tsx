@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, Text } from '@/ui';
 import type { Stay } from '../types';
-import { fmtDate, stayTone } from '../utils/sanatorium';
+import { fmtDate, stayTone, roomLabel } from '../utils/sanatorium';
 import { PhoneLink } from './common';
 
 export function StayCard({
@@ -26,7 +26,7 @@ export function StayCard({
   onOpen?: () => void;
 }) {
   const { t } = useTranslation();
-  const room = stay.room ? [stay.room.number, stay.room.building].filter(Boolean).join(' · ') : t('sanatorium.noRoom');
+  const room = stay.room ? roomLabel(stay.room) : t('sanatorium.noRoom');
   return (
     <Card testID={`stay-${stay.id}`}>
       <View style={styles.head}>

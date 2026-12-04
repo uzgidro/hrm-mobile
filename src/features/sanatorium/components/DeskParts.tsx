@@ -11,7 +11,7 @@ import { Badge, Button, Card, EmptyState, ErrorState, LoadingView, ProgressBar, 
 import { useFinishAppointment } from '../api/mutations';
 import { guestQuery } from '../api/queries';
 import type { Appointment, Procedure, QrResolveResult } from '../types';
-import { apptTone, fmtDate, fmtDateTime, fmtTime, procTone, sanErrorMessage, stayTone } from '../utils/sanatorium';
+import { apptTone, fmtDate, fmtDateTime, fmtTime, procTone, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
 import { FINISH_MAX, finishBody, finishError } from '../utils/staffParity';
 import { ErrorLine } from './forms';
 import { useSingleFlight } from '../simple/useSingleFlight';
@@ -137,7 +137,7 @@ export function ResolvedGuestSheet({ result, onClose, onHistory }: { result: QrR
           <Text variant="caption" tone="muted">{t('sanStaff.desk.guestCard')}</Text>
           <InfoRow label={t('sanatorium.phone')} value={g.phone} testID="rg-phone" />
           <InfoRow label={t('sanStaff.desk.age')} value={g.age != null ? String(g.age) : null} testID="rg-age" />
-          <InfoRow label={t('sanatorium.room')} value={s?.room ? `${s.room.number}${s.room.building ? ` · ${s.room.building}` : ''}` : null} testID="rg-room" />
+          <InfoRow label={t('sanatorium.room')} value={s?.room ? roomLabel(s.room) : null} testID="rg-room" />
           <View style={styles.info}>
             <Text variant="caption" tone="muted">{t('sanatorium.statusLabel')}</Text>
             {s ? <Badge label={t(`sanatorium.stayStatus.${s.status}`)} tone={stayTone(s.status)} testID="rg-status" /> : <Text variant="body" testID="rg-status">{t('sanStaff.desk.noStay')}</Text>}

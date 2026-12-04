@@ -13,7 +13,7 @@ import { staffRoleQuery, staysInfinite } from '../../api/queries';
 import { useCreateFeedback } from '../../api/sections2';
 import { ChoiceField, ErrorLine } from '../forms';
 import { FEEDBACK_SOURCES, FEEDBACK_STAY_STATUSES, emptyFeedbackDraft, emptyFeedbackItem, feedbackBody, type FeedbackDraft, type FeedbackFilterDraft, type FeedbackItemDraft } from '../../utils/sections2';
-import { fmtDate, sanErrorMessage } from '../../utils/sanatorium';
+import { fmtDate, sanErrorMessage, roomLabel } from '../../utils/sanatorium';
 import { ChipWrap, FieldLabel } from './kit';
 import { useSingleFlight } from '../../simple/useSingleFlight';
 
@@ -61,7 +61,7 @@ function StayPicker({ onPick, onBack }: { onPick: (s: { id: number; label: strin
           key={s.id}
           testID={`fb-stay-${s.id}`}
           title={s.guest?.full_name ?? '—'}
-          subtitle={`${s.room ? `${t('sanatorium.room')} ${s.room.number} · ` : ''}${fmtDate(s.planned_from)} → ${fmtDate(s.planned_to)}`}
+          subtitle={`${s.room ? `${t('sanatorium.room')} ${roomLabel(s.room)} · ` : ''}${fmtDate(s.planned_from)} → ${fmtDate(s.planned_to)}`}
           onPress={() => onPick({ id: s.id, label: `${s.guest?.full_name ?? '—'} · ${fmtDate(s.planned_from)} → ${fmtDate(s.planned_to)}` })}
         />
       ))}

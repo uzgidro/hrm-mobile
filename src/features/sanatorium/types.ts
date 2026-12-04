@@ -222,7 +222,7 @@ export type SanRequest = {
   /** How many people the guest declared, and the room they picked (a soft hold on its beds). */
   party_size?: number | null;
   package_id?: number | null;
-  preferred_room?: { id: number; number: string; room_type: string | null; capacity: number } | null;
+  preferred_room?: { id: number; number: string; building?: string | null; room_type: string | null; capacity: number } | null;
   existing_guest_id?: number | null;
   /** false = the passport is registered under a different name / birth date. */
   existing_guest_matches?: boolean | null;

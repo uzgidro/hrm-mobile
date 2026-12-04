@@ -19,7 +19,7 @@ import { staysInfinite } from '../../api/queries';
 import { PagedBlock, useSanReadOnly } from '../common';
 import { ChoiceField, DateField, ErrorLine } from '../forms';
 import { canDeleteOrder, canEditOrder, isPastDay, nextOrderStatuses, orderQuantity, pickText, slotCaption, type OrderStatus } from '../../utils/sections2';
-import { fmtDate, fmtDateTime, fmtMoney, fmtTime, sanErrorMessage, todayIso } from '../../utils/sanatorium';
+import { fmtDate, fmtDateTime, fmtMoney, fmtTime, sanErrorMessage, todayIso, roomLabel } from '../../utils/sanatorium';
 import { ChipWrap, FieldLabel, useContentLang } from './kit';
 import type { Tone } from '@/ui/Chip';
 import { useSingleFlight } from '../../simple/useSingleFlight';
@@ -117,7 +117,7 @@ function OrderForm({ stayId, onClose }: { stayId?: number; onClose: () => void }
         <>
           <SearchField testID="or-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.s2.searchStay')} />
           {live.slice(0, 8).map((s) => (
-            <ListRow key={s.id} testID={`or-stay-${s.id}`} title={s.guest?.full_name ?? '—'} subtitle={`${s.room ? `${t('sanatorium.room')} ${s.room.number} · ` : ''}${fmtDate(s.planned_from)} → ${fmtDate(s.planned_to)}`} right={stay === s.id ? <Badge label={t('sanatorium.s2.selected')} tone="success" /> : undefined} onPress={() => setStay(s.id)} />
+            <ListRow key={s.id} testID={`or-stay-${s.id}`} title={s.guest?.full_name ?? '—'} subtitle={`${s.room ? `${t('sanatorium.room')} ${roomLabel(s.room)} · ` : ''}${fmtDate(s.planned_from)} → ${fmtDate(s.planned_to)}`} right={stay === s.id ? <Badge label={t('sanatorium.s2.selected')} tone="success" /> : undefined} onPress={() => setStay(s.id)} />
           ))}
         </>
       )}

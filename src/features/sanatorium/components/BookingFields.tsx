@@ -11,7 +11,7 @@ import { Text } from '@/ui';
 import { availabilityQuery, staffRoleQuery } from '../api/queries';
 import { GUEST_TYPES, type GuestType } from '../types';
 import { roomHasFree } from '../utils/guests';
-import { minFreeBeds, todayIso } from '../utils/sanatorium';
+import { minFreeBeds, todayIso, roomLabel } from '../utils/sanatorium';
 import { ChoiceField, DateField, SwitchRow } from './forms';
 import { RoomPickerField, type RoomOption } from './RoomPickerField';
 import { BookingSectionFields } from './sections2/BookingSectionFields';
@@ -78,7 +78,7 @@ export function BookingFields({
       .filter((x) => roomHasFree(x.r.capacity, x.r.occupancy, need, x.r.id === keepRoom?.id))
       .map(({ r, free }) => ({
         id: r.id,
-        title: [r.number, r.building].filter(Boolean).join(' · '),
+        title: roomLabel(r),
         sub: `${t('sanatorium.freeBeds')}: ${free}/${r.capacity}`,
         photos: r.photos,
       }));

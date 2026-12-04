@@ -10,7 +10,7 @@ import { useSingleFlight } from '../useSingleFlight';
 import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../../components/common';
 import { HistorySheet } from '../../components/DeskParts';
 import { useAuthStore } from '@/store/authStore';
-import { fmtDate, fmtDateTime, hasSanRole, sanErrorMessage } from '../../utils/sanatorium';
+import { fmtDate, fmtDateTime, hasSanRole, sanErrorMessage, roomLabel } from '../../utils/sanatorium';
 import { dietLabel } from '../../utils/staffParity';
 import { myGuestsQuery, useStartExam } from '../api';
 import type { MyGuest } from '../types';
@@ -62,7 +62,7 @@ function GuestCard({ g }: { g: MyGuest }) {
       <Text variant="heading" onPress={open}>{g.guest.full_name}</Text>
       <PhoneLink phone={g.guest.phone} />
       <Text variant="caption" tone="muted">
-        {[g.room ? `${t('sanatorium.room')} ${g.room.number}` : null, g.planned_to ? `${t('sanSimple.my.until')} ${fmtDate(g.planned_to)}` : null, dietLabel(g.diet, i18n.language) || null].filter(Boolean).join(' · ')}
+        {[g.room ? `${t('sanatorium.room')} ${roomLabel(g.room)}` : null, g.planned_to ? `${t('sanSimple.my.until')} ${fmtDate(g.planned_to)}` : null, dietLabel(g.diet, i18n.language) || null].filter(Boolean).join(' · ')}
       </Text>
       <View style={styles.chips}>
         {g.next_appointment ? <Badge label={`${t('sanSimple.my.next')}: ${fmtDateTime(g.next_appointment.scheduled_at)}`} tone="info" /> : <Badge label={t('sanSimple.my.noAppt')} tone="neutral" />}

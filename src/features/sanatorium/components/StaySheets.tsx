@@ -13,7 +13,7 @@ import { Note } from '../simple/components/parts';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import { refundOf } from '../simple/utils';
 import { toastWarnings } from '../simple/warnings';
-import { fmtMoney, sanErrorMessage } from '../utils/sanatorium';
+import { fmtMoney, sanErrorMessage, roomLabel } from '../utils/sanatorium';
 import { BookingFields, newBookingDraft, type BookingDraft } from './BookingFields';
 import { ChoiceField, ErrorLine, optNull, SwitchRow } from './forms';
 
@@ -89,7 +89,7 @@ function EditForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
       <BookingFields
         draft={draft}
         onChange={(p) => setDraft((d) => ({ ...d, ...p }))}
-        keepRoom={stay.room ? { id: stay.room.id, label: [stay.room.number, stay.room.building].filter(Boolean).join(' · ') } : null}
+        keepRoom={stay.room ? { id: stay.room.id, label: roomLabel(stay.room) } : null}
       />
       <SwitchRow label={t('sanatorium.childDiscount')} value={child} onChange={setChild} testID="stay-child" />
       <ErrorLine message={error} testID="stay-edit-error" />

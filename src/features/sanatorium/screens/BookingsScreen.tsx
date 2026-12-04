@@ -24,7 +24,7 @@ import { warningsOf } from '../simple/utils';
 import { useSimpleAvailable } from '../simple/useSimpleAvailable';
 import { GUEST_TYPES, type StayFull } from '../types';
 import { runBulk } from '../utils/guests';
-import { canSanWrite, fmtDate, sanErrorMessage, stayTone } from '../utils/sanatorium';
+import { canSanWrite, fmtDate, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
 
 type F = 'all' | 'booked' | 'checked_in' | 'checked_out' | 'left_early' | 'cancelled';
 const FILTERS: F[] = ['all', 'booked', 'checked_in', 'checked_out', 'left_early', 'cancelled'];
@@ -120,7 +120,7 @@ export default function BookingsScreen() {
         label={t('sanatorium.room')}
         value={roomId}
         noneLabel={t('sanatorium.filter.all')}
-        options={(rooms.data ?? []).map((r) => ({ value: r.id, label: [r.number, r.building].filter(Boolean).join(' · ') }))}
+        options={(rooms.data ?? []).map((r) => ({ value: r.id, label: roomLabel(r) }))}
         onChange={setRoomId}
         loading={rooms.isPending}
         testID="bf-room"
@@ -157,7 +157,7 @@ export default function BookingsScreen() {
                     pressable
                     testID={`booking-${s.id}`}
                     title={s.guest?.full_name ?? '—'}
-                    subtitle={[`${fmtDate(s.planned_from)} → ${fmtDate(s.planned_to)}`, s.room ? `${t('sanatorium.room')} ${s.room.number}` : t('sanatorium.noRoom')].filter(Boolean).join(' · ')}
+                    subtitle={[`${fmtDate(s.planned_from)} → ${fmtDate(s.planned_to)}`, s.room ? `${t('sanatorium.room')} ${roomLabel(s.room)}` : t('sanatorium.noRoom')].filter(Boolean).join(' · ')}
                     left={
                       selecting && booked ? (
                         <Pressable

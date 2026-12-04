@@ -11,7 +11,7 @@ import { useAcceptRequest } from '../api/mutations';
 import { applyDietToStays } from '../api/sections2';
 import { familiesQuery } from '../api/queries';
 import type { Credentials, SanRequest } from '../types';
-import { sanErrorMessage, todayIso } from '../utils/sanatorium';
+import { sanErrorMessage, todayIso, roomLabel } from '../utils/sanatorium';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import { BookingFields, newBookingDraft, type BookingDraft } from './BookingFields';
 import { ChoiceField, ErrorLine, opt, SwitchRow } from './forms';
@@ -100,7 +100,7 @@ function AcceptForm({ request, onAccepted }: { request: SanRequest; onAccepted: 
         onChange={(p) => setDraft((d) => ({ ...d, ...p }))}
         showDiet={false}
         need={Math.max(1, request.party_size ?? 1)}
-        keepRoom={request.preferred_room ? { id: request.preferred_room.id, label: request.preferred_room.number } : null}
+        keepRoom={request.preferred_room ? { id: request.preferred_room.id, label: roomLabel(request.preferred_room) } : null}
       />
       <ChoiceField
         label={t('sanatorium.family')}

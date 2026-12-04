@@ -9,7 +9,7 @@ import { Button, Sheet } from '@/ui';
 import { useCreateWalkIn } from '../api/mutations';
 import { publicRoomsQuery } from '../api/queries';
 import { LIMITS, clip, maskPassportInput, normalizePhoneInput, validateGuestFields, type GuestFormErrors } from '../utils/guests';
-import { fmtMoney, parseDmy, sanErrorInfo, sanErrorMessage, todayIso } from '../utils/sanatorium';
+import { fmtMoney, parseDmy, sanErrorInfo, sanErrorMessage, todayIso, roomLabel } from '../utils/sanatorium';
 import { RoomPickerField } from './RoomPickerField';
 import { ChoiceField, DateField, ErrorLine } from './forms';
 import dayjs from 'dayjs';
@@ -97,7 +97,7 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
         loading={rooms.isPending && periodOk}
         options={(rooms.data ?? []).map((r) => ({
           id: r.id,
-          title: [r.number, r.building].filter(Boolean).join(' · '),
+          title: roomLabel(r),
           sub: `${t('sanatorium.freeBeds')}: ${r.free_beds}/${r.capacity} · ${fmtMoney(r.price_per_day)} / ${t(r.price_mode === 'per_room' ? 'sanatorium.perRoom' : 'sanatorium.perBed')}`,
           photos: r.photos,
         }))}

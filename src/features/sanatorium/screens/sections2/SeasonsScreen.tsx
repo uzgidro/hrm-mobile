@@ -13,7 +13,7 @@ import { QueryBlock } from '../../components/common';
 import { ChoiceField, DateField, ErrorLine, SwitchRow } from '../../components/forms';
 import { ChipWrap, FieldLabel, RowTools, SectionScreen, useConfirmDelete, useContentLang } from '../../components/sections2/kit';
 import { SEASON_SCOPES, emptySeasonDraft, filterSeasons, pickText, seasonBody, seasonScopeText, toggleValue, type SeasonDraft } from '../../utils/sections2';
-import { fmtDate, sanErrorMessage, todayIso } from '../../utils/sanatorium';
+import { fmtDate, sanErrorMessage, todayIso, roomLabel } from '../../utils/sanatorium';
 import { useSingleFlight } from '../../simple/useSingleFlight';
 
 export default function SeasonsScreen() {
@@ -30,7 +30,7 @@ export default function SeasonsScreen() {
   const lookup = (r: SeasonRule) => (id: string) => {
     if (r.scope === 'rooms') {
       const room = (rooms.data ?? []).find((x) => String(x.id) === String(id));
-      return room ? [room.number, room.building].filter(Boolean).join(' · ') : id;
+      return room ? roomLabel(room) : id;
     }
     const pkg = (packages.data ?? []).find((x) => String(x.id) === String(id));
     return pkg ? pickText(pkg as never, 'name', lang) : id;
@@ -87,7 +87,7 @@ function SeasonForm({ rule, onClose }: { rule: SeasonRule | null; onClose: () =>
   const set = (p: Partial<SeasonDraft>) => setD((x) => ({ ...x, ...p }));
   const options = useMemo(() => {
     if (d.scope === 'room_type') return [...new Set((rooms.data ?? []).map((r) => r.room_type).filter((x): x is string => !!x))].map((x) => ({ value: x, label: x }));
-    if (d.scope === 'rooms') return (rooms.data ?? []).map((r) => ({ value: String(r.id), label: [r.number, r.building].filter(Boolean).join(' · ') }));
+    if (d.scope === 'rooms') return (rooms.data ?? []).map((r) => ({ value: String(r.id), label: roomLabel(r) }));
     if (d.scope === 'packages') return (packages.data ?? []).map((p) => ({ value: String(p.id), label: pickText(p as never, 'name', lang) }));
     return [];
   }, [d.scope, rooms.data, packages.data, lang]);

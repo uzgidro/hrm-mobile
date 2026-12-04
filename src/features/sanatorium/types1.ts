@@ -29,7 +29,7 @@ export type JourneyStage = {
 export type JourneyCardData = {
   stay_id: number;
   guest: Pick<GuestLite, 'id' | 'full_name' | 'phone'> | null;
-  room: { id: number; number: string } | null;
+  room: { id: number; number: string; building?: string | null } | null;
   planned_from: string;
   planned_to: string;
   status: string;

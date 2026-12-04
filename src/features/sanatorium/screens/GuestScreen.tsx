@@ -30,7 +30,7 @@ import { arriveTarget } from '../utils/guests';
 import { ApptRow } from '../components/ApptRow';
 import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
 import type { GuestProfile, Procedure } from '../types';
-import { fmtDate, canSanWrite, fmtDateTime, hasSanRole, maskPassport, procTone, sanErrorMessage, stayTone } from '../utils/sanatorium';
+import { fmtDate, canSanWrite, fmtDateTime, hasSanRole, maskPassport, procTone, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
 
 export default function GuestScreen() {
   const { t } = useTranslation();
@@ -142,7 +142,7 @@ function Profile({ p }: { p: GuestProfile }) {
           <ListRow
             key={s.id}
             title={`${fmtDate(s.planned_from)} → ${fmtDate(s.planned_to)}`}
-            subtitle={s.room ? `${t('sanatorium.room')} ${s.room.number}` : t('sanatorium.noRoom')}
+            subtitle={s.room ? `${t('sanatorium.room')} ${roomLabel(s.room)}` : t('sanatorium.noRoom')}
             testID={`guest-stay-${s.id}`}
             below={<StayMoneyLine id={s.id} total={s.total_amount} debt={s.debt} status={s.payment_status} />}
             titleAddon={<TypeBadge type={s.guest_type} />}

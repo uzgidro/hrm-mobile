@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Card, ListRow, SectionHeader, Text } from '@/ui';
-import { fmtDate } from '../../utils/sanatorium';
+import { fmtDate, roomLabel } from '../../utils/sanatorium';
 import { todayQuery } from '../api';
 import type { QueueItem } from '../types';
 
@@ -23,7 +23,7 @@ export function ArrivalsStrip({ enabled }: { enabled: boolean }) {
     <ListRow
       key={i.key}
       title={`${i.guest?.full_name ?? '—'}${(i.group_size ?? 1) > 1 ? ` +${(i.group_size ?? 1) - 1}` : ''}`}
-      subtitle={[i.room ? `${t('sanatorium.room')} ${i.room.number}` : t('sanatorium.noRoom'), i.planned_to ? fmtDate(i.planned_to) : null].filter(Boolean).join(' · ')}
+      subtitle={[i.room ? `${t('sanatorium.room')} ${roomLabel(i.room)}` : t('sanatorium.noRoom'), i.planned_to ? fmtDate(i.planned_to) : null].filter(Boolean).join(' · ')}
       chevron={!!i.stay_id}
       onPress={i.stay_id ? () => router.push({ pathname: '/sanatorium-stay', params: { id: String(i.stay_id) } }) : undefined}
     />

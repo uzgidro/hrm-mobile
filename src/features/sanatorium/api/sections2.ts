@@ -112,7 +112,7 @@ export type DocTemplate = {
 
 export type QuoteResult = {
   start: string; end: string; nights: number; adults: number; children: number; children_discounted: number;
-  room: { id: number; number: string; price_per_day: string; price_mode: string } | null;
+  room: { id: number; number: string; building?: string | null; price_per_day: string; price_mode: string } | null;
   package: { id: number; name_uz: string; name_ru?: string | null; name_en?: string | null; nights: number; price_mode: string; amount: string } | null;
   night_lines: { date: string; unit_price: string; persons_charged: number; amount: string; season: string | { name: string } | null }[];
   child_discount: { percent: number; amount: string };

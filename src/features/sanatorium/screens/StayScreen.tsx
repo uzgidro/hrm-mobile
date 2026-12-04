@@ -24,7 +24,7 @@ import { toastWarnings } from '../simple/warnings';
 import { useSanFeatures } from '../utils/features';
 import { StaySheets, type StaySheetKind } from '../components/StaySheets';
 import type { StayFull } from '../types';
-import { fmtDate, fmtDateTime, fmtMoney, hasSanRole, isSanReadOnly, sanErrorInfo, sanErrorMessage, stayTone } from '../utils/sanatorium';
+import { fmtDate, fmtDateTime, fmtMoney, hasSanRole, isSanReadOnly, sanErrorInfo, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
 
 export default function StayScreen() {
   const { t } = useTranslation();
@@ -102,7 +102,7 @@ function Detail({ stay }: { stay: StayFull }) {
         </View>
         <PhoneLink phone={stay.guest?.phone} />
         <Row label={t('sanatorium.guestTypeLabel')} value={t(`sanatorium.guestType.${stay.guest_type}`)} />
-        <Row label={t('sanatorium.room')} value={stay.room ? [stay.room.number, stay.room.building].filter(Boolean).join(' · ') : t('sanatorium.noRoom')} />
+        <Row label={t('sanatorium.room')} value={stay.room ? roomLabel(stay.room) : t('sanatorium.noRoom')} />
         <Row label={t('sanatorium.period')} value={`${fmtDate(stay.planned_from)} → ${fmtDate(stay.planned_to)} (${stay.nights})`} />
         {stay.left_early && <Row label={t('sanatorium.leftEarly')} value={`${fmtDate(stay.early_leave_date)}${stay.early_leave_reason ? ` · ${stay.early_leave_reason}` : ''}`} />}
         {stay.days_left != null && live && <Row label={t('sanFlow.stay.daysLeft')} value={String(stay.days_left)} />}

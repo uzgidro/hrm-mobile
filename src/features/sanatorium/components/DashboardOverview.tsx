@@ -12,7 +12,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Badge, Button, Card, EmptyState, ListRow, SectionHeader, StatTile, Text } from '@/ui';
 import type { Dashboard, DashboardEvent, Stay } from '../types';
 import { useSanFeatures } from '../utils/features';
-import { fmtDate, fmtDateTime, fmtMoney, hasSanRole } from '../utils/sanatorium';
+import { fmtDate, fmtDateTime, fmtMoney, hasSanRole, roomLabel } from '../utils/sanatorium';
 import { dashboardTiles, eventIcon, splitDepartures } from '../utils/staffParity';
 import { ApptRow } from './ApptRow';
 import { BarChart } from './sections2/kit';
@@ -23,7 +23,7 @@ function StayLine({ s, testID }: { s: Stay; testID?: string }) {
     <ListRow
       testID={testID}
       title={s.guest?.full_name ?? '—'}
-      subtitle={[s.room ? `${t('sanatorium.room')} ${s.room.number}` : t('sanatorium.noRoom'), `${fmtDate(s.planned_from)} → ${fmtDate(s.planned_to)}`].join(' · ')}
+      subtitle={[s.room ? `${t('sanatorium.room')} ${roomLabel(s.room)}` : t('sanatorium.noRoom'), `${fmtDate(s.planned_from)} → ${fmtDate(s.planned_to)}`].join(' · ')}
       right={<Badge label={t(`sanatorium.stayStatus.${s.status}`)} tone={s.status === 'checked_in' ? 'success' : 'info'} />}
       chevron
       onPress={() => router.push({ pathname: '/sanatorium-stay', params: { id: String(s.id) } })}
