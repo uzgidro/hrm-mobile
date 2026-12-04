@@ -31,6 +31,8 @@ export type GuestLite = {
   relation?: string | null;
   family_id?: number | null;
   family_relation?: string | null;
+  employee_id?: number | null;
+  employee_name?: string | null;
   allergies?: string | null;
   /** Registrar's guest list: what a departed guest still owes. */
   debt_left?: string | null;
@@ -329,6 +331,8 @@ export type StaffMember = {
   specialty: string | null;
   /** Every specialty of the doctor, the primary (`specialty_id`) first. */
   specialty_ids?: number[];
+  /** Every specialty with its name (the list output). */
+  specialties?: { id: number; name: string }[];
   cabinet: string | null;
   phone: string | null;
   is_active: boolean;

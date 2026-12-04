@@ -16,6 +16,7 @@ import { parseDuplicate, resendBody } from '../utils/guestsAudit';
 import { router } from 'expo-router';
 import { DocTypeField } from './DocTypeField';
 import { DuplicateSheet } from './GuestResolve';
+import { EmployeeLinkField, type EmployeeLink } from './EmployeeLinkField';
 import { parseDmy, sanErrorInfo, sanErrorMessage } from '../utils/sanatorium';
 import { ChoiceField, ErrorLine, optNull } from './forms';
 import { useSingleFlight } from '../simple/useSingleFlight';
@@ -56,6 +57,7 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
   const [org, setOrg] = useState(guest?.organization_name ?? '');
   const [address, setAddress] = useState(guest?.address ?? '');
   const [note, setNote] = useState(guest?.note ?? '');
+  const [employee, setEmployee] = useState<EmployeeLink>(guest?.employee_id ? { id: guest.employee_id, name: guest.employee_name ?? `#${guest.employee_id}` } : null);
   const [familyId, setFamilyId] = useState<number | null>(null);
   const [relation, setRelation] = useState<string | null>(guest?.relation ?? null);
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +81,7 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
       organization_name: optNull(org),
       address: optNull(address),
       note: optNull(note),
+      employee_id: employee?.id ?? null,
       ...(familyId ? { family_id: familyId, family_relation: relation ?? 'other' } : {}),
     };
     await send(body);
@@ -116,6 +119,7 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
       <FormInput label={t('sanatorium.organization')} value={org} onChangeText={(v) => setOrg(clip(v, LIMITS.short))} testID="guest-org" />
       <FormInput label={t('sanatorium.address')} value={address} onChangeText={(v) => setAddress(clip(v, LIMITS.short))} testID="guest-address" />
       <FormInput label={t('sanatorium.notes')} value={note} onChangeText={(v) => setNote(clip(v, LIMITS.note))} multiline testID="guest-note" />
+      <EmployeeLinkField value={employee} onChange={setEmployee} testID="guest-employee" />
       <ChoiceField
         label={t('sanatorium.family')}
         value={familyId}

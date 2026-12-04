@@ -108,6 +108,7 @@ function Detail({ stay }: { stay: StayFull }) {
             {stay.guest?.full_name}
           </Text>
           <Badge label={t(`sanatorium.stayStatus.${stay.status}`)} tone={stayTone(stay.status)} />
+          {stay.needs_bed === false && <Badge testID="stay-no-bed-badge" label={t('sanatorium.noBedBadge')} tone="neutral" />}
         </View>
         <PhoneLink phone={stay.guest?.phone} />
         <Row label={t('sanatorium.guestTypeLabel')} value={t(`sanatorium.guestType.${stay.guest_type}`)} />

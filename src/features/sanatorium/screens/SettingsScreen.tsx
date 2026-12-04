@@ -96,7 +96,7 @@ export default function SettingsScreen() {
                         pressable
                         testID={`staff-${m.id}`}
                         title={m.full_name}
-                        subtitle={[...staffRoles(m).map((r) => t(`sanatorium.role.${r}`)), m.specialty].filter(Boolean).join(' · ')}
+                        subtitle={[...staffRoles(m).map((r) => t(`sanatorium.role.${r}`)), ...(m.specialties?.length ? m.specialties.map((x) => x.name) : [m.specialty])].filter(Boolean).join(' · ')}
                         below={
                           !!m.cabinet || !!m.phone || m.is_external ? (
                             <View style={styles.badges}>
