@@ -172,7 +172,7 @@ export function PhotoField({ value, onChange, testID }: { value: PhotoValue; onC
 // ── Files ──
 /** Authenticated download of a document; the user picks where to save it (existing app approach). */
 export function DownloadButton({
-  label, url, params, filename, format = 'pdf', size = 'sm', variant = 'soft', testID, onError, disabled,
+  label, url, params, filename, format = 'pdf', size = 'sm', variant = 'soft', testID, onError, disabled, onSaved,
 }: {
   label: string;
   url: string;
@@ -185,6 +185,8 @@ export function DownloadButton({
   /** Called with the error instead of the default toast; the caller may fall back (e.g. to another file). */
   onError?: (e: unknown) => void;
   disabled?: boolean;
+  /** Called after the file was fetched (the server may have changed something, e.g. given an invoice number). */
+  onSaved?: () => void;
 }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
@@ -194,6 +196,7 @@ export function DownloadButton({
       const mime = format === 'xlsx' ? undefined : DOC_MIME[format];
       const r = await downloadAndSave({ url, params }, filename, mime);
       if (r === 'saved') toast.success(t('sanatorium.s2.fileSaved'));
+      onSaved?.();
     } catch (e) {
       if (onError) onError(e);
       else toast.error(sanErrorMessage(e, t('sanatorium.s2.downloadFail')));

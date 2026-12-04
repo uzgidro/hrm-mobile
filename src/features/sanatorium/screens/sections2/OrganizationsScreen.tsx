@@ -136,14 +136,20 @@ function InvoiceView({ org }: { org: Organization }) {
         <QueryBlock query={q}>
           {(inv) => (
             <View>
+              {inv.invoice !== undefined && (
+                inv.invoice
+                  ? <Text variant="body" weight="600" testID="inv-number">{t('sanatorium.money.invNumber', { number: inv.invoice.number, date: fmtDate(inv.invoice.issued_at) })}</Text>
+                  : <Text variant="caption" tone="muted" testID="inv-number-later">{t('sanatorium.money.invNumberLater')}</Text>
+              )}
+              {inv.rows.some((r) => r.stay_nights != null) && <Text variant="caption" tone="muted">{t('sanatorium.money.invNights')}</Text>}
               {inv.rows.length === 0 && <Text variant="body" tone="muted">{t('sanatorium.s2.noInvoiceRows')}</Text>}
               {inv.rows.map((r) => (
                 <ListRow
                   key={r.stay_id}
                   testID={`inv-row-${r.stay_id}`}
                   title={`${r.no}. ${r.guest}`}
-                  subtitle={`${r.room ? `${t('sanatorium.room')} ${r.room} · ` : ''}${fmtDate(r.planned_from)} → ${fmtDate(r.planned_to)} (${r.nights})`}
-                  below={<Text variant="caption" tone="muted">{`${t('sanatorium.s2.accommodationTotal')}: ${fmtMoney(r.accommodation)} · ${t('sanatorium.s2.servicesTotal')}: ${fmtMoney(r.services)} · ${t('sanatorium.paidAmount')}: ${fmtMoney(r.paid)}`}</Text>}
+                  subtitle={`${r.room ? `${t('sanatorium.room')} ${r.room} · ` : ''}${fmtDate(r.bill_from ?? r.planned_from)} → ${fmtDate(r.bill_to ?? r.planned_to)} (${r.stay_nights != null ? `${r.nights} / ${r.stay_nights}` : r.nights})`}
+                  below={<Text variant="caption" tone="muted">{`${r.discount ? `${r.discount} · ` : ''}${t('sanatorium.s2.accommodationTotal')}: ${fmtMoney(r.accommodation)} · ${t('sanatorium.s2.servicesTotal')}: ${fmtMoney(r.services)} · ${t('sanatorium.paidAmount')}: ${fmtMoney(r.paid)}`}</Text>}
                   right={<Text variant="body">{fmtMoney(r.total)}</Text>}
                 />
               ))}
@@ -153,8 +159,8 @@ function InvoiceView({ org }: { org: Organization }) {
               <ListRow title={t('sanatorium.paidAmount')} right={<Text variant="body" testID="inv-paid">{fmtMoney(inv.paid_amount)}</Text>} />
               <ListRow title={t('sanatorium.debt')} right={<Text variant="heading" testID="inv-debt">{fmtMoney(inv.debt)}</Text>} />
               <View style={styles.actions}>
-                <DownloadButton testID="inv-pdf" label="PDF" format="pdf" url={SANATORIUM_ORG_INVOICE_FILE(org.id)} params={{ start: from, end: to, format: 'pdf' }} filename={docFileName('org-invoice', org.id, 'pdf')} />
-                <DownloadButton testID="inv-docx" label="DOCX" format="docx" url={SANATORIUM_ORG_INVOICE_FILE(org.id)} params={{ start: from, end: to, format: 'docx' }} filename={docFileName('org-invoice', org.id, 'docx')} />
+                <DownloadButton testID="inv-pdf" label="PDF" format="pdf" url={SANATORIUM_ORG_INVOICE_FILE(org.id)} params={{ start: from, end: to, format: 'pdf' }} filename={docFileName('org-invoice', org.id, 'pdf')} onSaved={() => void q.refetch()} />
+                <DownloadButton testID="inv-docx" label="DOCX" format="docx" url={SANATORIUM_ORG_INVOICE_FILE(org.id)} params={{ start: from, end: to, format: 'docx' }} filename={docFileName('org-invoice', org.id, 'docx')} onSaved={() => void q.refetch()} />
               </View>
             </View>
           )}

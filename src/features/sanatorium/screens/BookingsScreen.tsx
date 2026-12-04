@@ -23,7 +23,8 @@ import { warningText } from '../simple/warnings';
 import { warningsOf } from '../simple/utils';
 import { useSimpleAvailable } from '../simple/useSimpleAvailable';
 import { GUEST_TYPES, type StayFull } from '../types';
-import { runBulk } from '../utils/guests';
+import { runBulkWithChoice } from '../utils/stayChoice';
+import { useStayChoice } from '../components/StayChoiceSheet';
 import { canSanWrite, fmtDate, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
 
 type F = 'all' | 'booked' | 'checked_in' | 'checked_out' | 'left_early' | 'cancelled';
@@ -47,6 +48,7 @@ export default function BookingsScreen() {
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const choice = useStayChoice();
   const q = useDebouncedValue(term);
   const rooms = useQuery(roomsQuery(allowed));
   const early = f === 'left_early';
@@ -73,7 +75,7 @@ export default function BookingsScreen() {
     if (!(await confirm({ title: t('sanGuests.bulkCheckIn'), message: t('sanFlow.bulk.ask', { n: picked.length }), confirmLabel: t('sanGuests.bulkCheckIn'), cancelLabel: t('common.cancel') }))) return;
     const names = new Map(rows.map((r) => [r.id, r.guest?.full_name ?? `#${r.id}`]));
     setProgress({ done: 0, total: picked.length });
-    const res = await runBulk(picked, (id) => checkIn(id), (e) => sanErrorMessage(e, t('errors.generic')), (done, total) => setProgress({ done, total }));
+    const res = await runBulkWithChoice(picked, (id, body) => checkIn({ id, body }), (e) => sanErrorMessage(e, t('errors.generic')), choice.ask, (done, total) => setProgress({ done, total }));
     setProgress(null);
     void qc.invalidateQueries({ queryKey: sanKeys.all });
     // One toast per distinct warning (room not ready, room full ...), not one per stay.
@@ -209,6 +211,7 @@ export default function BookingsScreen() {
           />
         </View>
       )}
+      {choice.sheet}
       <BookingSheet open={booking ? { guests: [] } : null} onClose={() => setBooking(false)} />
     </Screen>
   );

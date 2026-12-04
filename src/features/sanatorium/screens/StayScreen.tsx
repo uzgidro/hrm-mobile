@@ -9,6 +9,9 @@ import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/store/authStore';
 import { Badge, Button, Card, PageHeader, Screen, Text } from '@/ui';
 import { useCheckIn, useCheckOut } from '../api/mutations';
+import { useStayChoice } from '../components/StayChoiceSheet';
+import { discountLines } from '../utils/stayDiscount';
+import { callWithChoice } from '../utils/stayChoice';
 import { stayQuery } from '../api/queries';
 import { AppointmentSheet } from '../components/AppointmentSheet';
 import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
@@ -69,10 +72,13 @@ function Detail({ stay }: { stay: StayFull }) {
   const features = useSanFeatures();
   const live = stay.status === 'booked' || stay.status === 'checked_in';
 
+  const choice = useStayChoice();
   const flight = useSingleFlight();
   const run = (kind: 'in' | 'out') => flight.run(async () => {
     try {
-      const res = await (kind === 'in' ? checkIn : checkOut).mutateAsync(stay.id);
+      const res = await callWithChoice((body) => (kind === 'in' ? checkIn : checkOut).mutateAsync({ id: stay.id, body }), choice.ask);
+      // Late arrival / overstay dialog cancelled: nothing happened.
+      if (!res) return;
       toast.success(t(kind === 'in' ? 'sanatorium.checkedIn' : 'sanatorium.checkedOut'));
       toastWarnings(res, ['refund']);
       // Money to give back is shown until it is read (the registrar only gets it).
@@ -122,6 +128,7 @@ function Detail({ stay }: { stay: StayFull }) {
       {registrar && stay.total_amount != null && (
         <Card title={t('sanatorium.payment')} icon="wallet" tint="green" testID="stay-money">
           <Row label={t('sanatorium.pricePerDay')} value={`${fmtMoney(stay.price_per_day)}${stay.child_discount ? ` · -${stay.discount_percent ?? 0}%` : ''}`} />
+          {discountLines(stay.price_lines, (k, o) => t(k, o)).map((l) => <Row key={l.key} label={l.label} value={fmtMoney(l.amount)} />)}
           <Row label={t('sanatorium.total')} value={fmtMoney(stay.total_amount)} />
           <Row label={t('sanatorium.paidAmount')} value={fmtMoney(stay.paid_amount)} />
           <Row label={t('sanatorium.debt')} value={fmtMoney(stay.debt)} />
@@ -149,6 +156,7 @@ function Detail({ stay }: { stay: StayFull }) {
         {stay.status === 'booked' && registrar && <Button testID="stay-cancel" label={t('sanatorium.cancelStay')} variant="dangerGhost" onPress={() => setSheet('cancel')} />}
       </View>}
 
+      {choice.sheet}
       <StaySheets stay={stay} kind={sheet} onClose={() => setSheet(null)} />
       {/* The card stays open after an early leave: today it still offers «Qaytarish». */}
       <EarlyLeaveSheet stay={early ? stay : null} onClose={() => setEarly(false)} />

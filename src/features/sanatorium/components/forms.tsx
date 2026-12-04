@@ -64,18 +64,23 @@ export function DateField({
   value,
   onChange,
   testID,
+  min,
+  max,
 }: {
   label: string;
   value: string | null;
   onChange: (iso: string) => void;
   testID?: string;
+  /** Days outside min..max (ISO) cannot be picked. */
+  min?: string | null;
+  max?: string | null;
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <SelectField label={label} value={value ? fmtDate(value) : undefined} placeholder="—" icon="calendar" onPress={() => setOpen(true)} testID={testID} />
       {/* Mounted per opening: the calendar always starts from the current value. */}
-      {open && <DatePickerModal visible value={value} title={label} onConfirm={onChange} onClose={() => setOpen(false)} />}
+      {open && <DatePickerModal visible value={value} title={label} min={min} max={max} onConfirm={onChange} onClose={() => setOpen(false)} />}
     </>
   );
 }

@@ -12,6 +12,7 @@ import {
 import type { Appointment, GuestLite, Stay, StayFull } from '../types';
 import { sanKeys } from '../api/queries';
 import { checkIn, checkOut, updatePayment, updateStay } from '../api/mutations';
+import type { ChoiceBody } from '../utils/stayChoice';
 import type { EarlyPreview, ArrivalBody, ArrivalOptions, ArrivalResult, MyGuest, OptionsParams, RouteSheet, SetupStatus, TodayData } from './types';
 import { isMissingEndpoint, normalizeSlots, rejectsClientRef } from './utils';
 
@@ -175,29 +176,29 @@ export const markNoShow = ({ id, reason, whole_group }: { id: number; reason?: s
   apiClient.post<ShortResult>(SANATORIUM_STAY_NO_SHOW(id), { ...(reason ? { reason } : {}), ...(whole_group ? { whole_group: true } : {}) }).then((r) => r.data);
 type GroupWarning = { code: string; room_number?: string; hk_status?: string };
 /** Whole family at once; an older server has no group endpoints, so the classic single calls run one by one. */
-export async function groupCheckIn(stay_ids: number[]) {
+export async function groupCheckIn(stay_ids: number[], choice?: ChoiceBody) {
   try {
-    return await apiClient.post<{ stays?: Stay[]; warnings?: GroupWarning[] }>(SANATORIUM_STAYS_GROUP_CHECK_IN, { stay_ids }).then((r) => r.data);
+    return await apiClient.post<{ stays?: Stay[]; warnings?: GroupWarning[] }>(SANATORIUM_STAYS_GROUP_CHECK_IN, { stay_ids, ...choice }).then((r) => r.data);
   } catch (e) {
     if (!isMissingEndpoint(e)) throw e;
     const stays: Stay[] = [];
-    for (const id of stay_ids) stays.push(await checkIn(id));
+    for (const id of stay_ids) stays.push(await checkIn(choice ? { id, body: choice } : id));
     return { stays, warnings: [] as GroupWarning[] };
   }
 }
-export async function groupCheckOut({ stay_ids, allow_debt }: { stay_ids: number[]; allow_debt?: boolean }) {
+export async function groupCheckOut({ stay_ids, allow_debt, choice }: { stay_ids: number[]; allow_debt?: boolean; choice?: ChoiceBody }) {
   try {
-    return await apiClient.post<{ stays?: Stay[]; warnings?: unknown[] }>(SANATORIUM_STAYS_GROUP_CHECK_OUT, { stay_ids, ...(allow_debt ? { allow_debt: true } : {}) }).then((r) => r.data);
+    return await apiClient.post<{ stays?: Stay[]; warnings?: unknown[] }>(SANATORIUM_STAYS_GROUP_CHECK_OUT, { stay_ids, ...(allow_debt ? { allow_debt: true } : {}), ...choice }).then((r) => r.data);
   } catch (e) {
     if (!isMissingEndpoint(e)) throw e;
     const stays: Stay[] = [];
-    for (const id of stay_ids) stays.push(await checkOut(id));
+    for (const id of stay_ids) stays.push(await checkOut(choice ? { id, body: choice } : id));
     return { stays, warnings: [] as unknown[] };
   }
 }
 /** `group`: the all-or-nothing endpoint that also checks the debt (falls back to the classic calls on an older server). */
-export const checkOutStays = ({ ids, allow_debt, group }: { ids: number[]; allow_debt?: boolean; group?: boolean }): Promise<unknown> =>
-  group || ids.length > 1 ? groupCheckOut({ stay_ids: ids, allow_debt }) : checkOut(ids[0]!);
+export const checkOutStays = ({ ids, allow_debt, group, choice }: { ids: number[]; allow_debt?: boolean; group?: boolean; choice?: ChoiceBody }): Promise<unknown> =>
+  group || ids.length > 1 ? groupCheckOut({ stay_ids: ids, allow_debt, choice }) : checkOut(choice ? { id: ids[0]!, body: choice } : ids[0]!);
 export const startExam = (stayId: number) => apiClient.post<Appointment>(SANATORIUM_STAY_START_EXAM(stayId)).then((r) => r.data);
 
 const meta = { skipErrorToast: true };
@@ -231,7 +232,7 @@ export const useMoveStay = hook(moveStay);
 export const useAddPayment = hook(addPayment);
 export const useNoShow = hook(markNoShow);
 export const useCheckOutStays = hook(checkOutStays);
-export const useGroupCheckIn = hook(groupCheckIn);
+export const useGroupCheckIn = hook(({ ids, choice }: { ids: number[]; choice?: ChoiceBody }) => groupCheckIn(ids, choice));
 export const useStartExam = hook(startExam);
 
 /** Server `debt` warnings of a check-out / short action response. */

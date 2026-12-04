@@ -290,6 +290,8 @@ export type SanSettings = {
   child_age_limit: number;
   /** A guest younger than this takes no own bed by default (0 = off). */
   infant_no_bed_age?: number;
+  /** 0 = off; absent on an older server. */
+  employee_discount_percent?: number;
   /** Visit / meal / check-in times (sanatorium simplification, S8); absent on an older server. */
   exam_hours?: string;
   exam_slot_min?: number;
@@ -348,12 +350,20 @@ export type Family = {
   members: (GuestLite & { relation?: string | null })[];
 };
 
+export type PriceDiscount = { kind: 'child' | 'employee' | 'manual'; percent: string; amount: string; reason: string | null };
+export type PriceLines = { gross: string; total: string; discounts: PriceDiscount[] };
+
 /** Money / notes the server adds to a stay for the registrar only. */
 export type StayMoney = {
   contract_note?: string | null;
   early_leave_reason?: string | null;
   child_discount?: boolean;
   discount_percent?: number;
+  /** Registrar view (`level=full`) of a newer server only. */
+  manual_discount_percent?: string;
+  discount_reason?: string | null;
+  employee_discount_percent?: string;
+  price_lines?: PriceLines;
   price_per_day?: string;
   total_amount?: string;
   paid_amount?: string;

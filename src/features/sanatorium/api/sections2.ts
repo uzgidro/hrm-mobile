@@ -100,7 +100,13 @@ export type Organization = {
 };
 export type OrgInvoice = {
   organization: Organization; period_from: string; period_to: string;
-  rows: { no: number; stay_id: number; guest: string; room: string | null; planned_from: string; planned_to: string; nights: number; accommodation: string; services: string; total: string; paid: string }[];
+  rows: {
+    no: number; stay_id: number; guest: string; room: string | null; planned_from: string; planned_to: string; nights: number; accommodation: string; services: string; total: string; paid: string;
+    /** Newer server: nights inside the period / whole stay, the billed range and the whole-stay total, discount text. */
+    stay_nights?: number; bill_from?: string | null; bill_to?: string | null; stay_total?: string; discount?: string | null;
+  }[];
+  /** Null until the first file print gives the number; absent on an older server. */
+  invoice?: { number: string; issued_at: string; amount?: string } | null;
   accommodation_total: string; services_total: string; grand_total: string; paid_amount: string; debt: string;
 };
 
