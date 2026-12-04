@@ -316,6 +316,7 @@ export default {
     duplicate_diet_code: "Диета с таким кодом уже есть",
     diet_in_use: "Диета используется, деактивируйте её",
     invalid_diet: "Диета не найдена",
+    invalid_meal: "Этого приёма пищи нет в списке настроек. Обновите страницу",
     stay_not_finished: "Проживание ещё не завершено",
     feedback_exists: "Отзыв уже оставлен",
     invalid_doctor: "Неверный врач",

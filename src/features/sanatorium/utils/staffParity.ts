@@ -137,6 +137,14 @@ export function staffBody(f: {
   };
 }
 
+// ── Configured meals ──
+/** Name of a configured meal in the UI language (the built-in meals fall back to their translation). */
+export function mealLabel(m: { meal?: string; key?: string; name_uz?: string; name_ru?: string | null }, lang: string, builtin: (key: string) => string): string {
+  const key = m.meal ?? m.key ?? '';
+  const own = lang === 'ru' ? m.name_ru || m.name_uz : m.name_uz;
+  return own || (['breakfast', 'lunch', 'dinner'].includes(key) ? builtin(key) : key);
+}
+
 // ── Settings: meal windows ──
 /** `"08:00-09:00"` -> ['08:00', '09:00']; a single time gives an empty end. */
 export function splitWindow(v: string | null | undefined): [string, string] {
