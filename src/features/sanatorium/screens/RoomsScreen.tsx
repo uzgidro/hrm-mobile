@@ -1,5 +1,5 @@
 // Registrar's rooms: capacity, price, a 14-day occupancy strip per room and create / edit.
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
 import { toast } from '@/lib/toast';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Badge, Button, Card, EmptyState, PageHeader, Screen, Segmented, Sheet, Text } from '@/ui';
+import { Badge, Button, Card, Chip, EmptyState, PageHeader, Screen, Segmented, Sheet, Text } from '@/ui';
 import { toneColors } from '@/ui/Chip';
 import { useSaveRoom } from '../api/mutations';
 import { useSingleFlight } from '../simple/useSingleFlight';
@@ -144,6 +144,10 @@ function RoomForm({ room, onClose, onCreated }: { room: Room | null; onClose: ()
   const flight = useSingleFlight();
   const [number, setNumber] = useState(room?.number ?? '');
   const [building, setBuilding] = useState(room?.building ?? '');
+  // Existing buildings to pick from: one spelling per building keeps the per-building number rule meaningful.
+  const allRooms = useQuery(roomsQuery());
+  const buildings = useMemo(() => [...new Set((allRooms.data ?? []).map((r) => r.building).filter((b): b is string => !!b))]
+    .sort((x, y) => x.localeCompare(y, undefined, { numeric: true })), [allRooms.data]);
   const [floor, setFloor] = useState(room?.floor != null ? String(room.floor) : '');
   const [type, setType] = useState(room?.room_type ?? '');
   const [capacity, setCapacity] = useState(String(room?.capacity ?? 2));
@@ -195,6 +199,13 @@ function RoomForm({ room, onClose, onCreated }: { room: Room | null; onClose: ()
       {room ? <RoomPhotoManager roomId={room.id} title={`${t('sanatorium.room')} ${roomLabel(room)}`} /> : <Text variant="caption" tone="muted">{t('sanatorium.photosAfterSave')}</Text>}
       <FormInput label={t('sanatorium.roomNumber')} value={number} onChangeText={setNumber} required testID="room-number" />
       <FormInput label={t('sanatorium.building')} value={building} onChangeText={setBuilding} testID="room-building" />
+      {buildings.length > 0 && (
+        <View style={styles.buildings}>
+          {buildings.map((b) => (
+            <Chip key={b} testID={`room-building-${b}`} label={buildingName(b)} selected={building.trim() === b} onPress={() => setBuilding(b)} />
+          ))}
+        </View>
+      )}
       <FormInput label={t('sanatorium.floorLabel')} value={floor} onChangeText={setFloor} keyboardType="number-pad" testID="room-floor" />
       <FormInput label={t('sanatorium.roomType')} value={type} onChangeText={setType} testID="room-type" />
       <FormInput label={t('sanatorium.capacity')} value={capacity} onChangeText={setCapacity} keyboardType="number-pad" required testID="room-capacity" />
@@ -222,6 +233,7 @@ const styles = StyleSheet.create({
   stack: { gap: 10 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   strip: { flexDirection: 'row', flexWrap: 'wrap', gap: 3, marginTop: 10 },
+  buildings: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: -4 },
   cell: { width: 22, borderRadius: 6, alignItems: 'center', paddingVertical: 2 },
   form: { gap: 2, paddingBottom: 8 },
 });
