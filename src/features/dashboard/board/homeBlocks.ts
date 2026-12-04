@@ -22,7 +22,7 @@ export type HomeBoardKind = Extract<HomeBoard, 'employee' | 'leader'>;
 export const HOME_BLOCK_KEYS = [
   'sanatorium', 'health', 'trip', 'leaves',
   'hero', 'timeline', 'stats', 'week',
-  'tiles', 'live', 'status', 'birthdays', 'composition', 'discipline',
+  'tiles', 'live', 'status', 'quiz', 'birthdays', 'composition', 'discipline',
 ] as const;
 export type BuiltinKey = (typeof HOME_BLOCK_KEYS)[number];
 export type CustomKind = 'mod' | 'page' | 'note';
@@ -87,6 +87,9 @@ export const HOME_BLOCKS: Record<BuiltinKey, HomeBlockDef> = {
   tiles: { titleKey: 'dashboard.customise.blockTiles', icon: 'grid', tint: 'violet', available: apparatus },
   live: { titleKey: 'dashboard.home.live', icon: 'eye', tint: 'green', available: apparatus },
   status: { titleKey: 'dashboard.home.todayStatus', icon: 'chart', tint: 'violet', available: apparatus },
+  // «Eng zukko xodimlar» (daily quiz): offered to everyone, drawn only where the server says the
+  // quiz runs (Gidro, BFD) — HomeBlocks drops it from the layout otherwise.
+  quiz: { titleKey: 'dashboard.home.quizTop', icon: 'graduation', tint: 'amber', available: () => true },
   birthdays: { titleKey: 'dashboard.home.birthdays', icon: 'gift', tint: 'pink', available: () => true },
   composition: { titleKey: 'dashboard.home.composition', icon: 'users', tint: 'violet', available: apparatus },
   discipline: { titleKey: 'dashboard.home.discipline', icon: 'checklist', tint: 'pink', available: apparatus },
@@ -130,10 +133,10 @@ export const DAY_BLOCKS: readonly HomeBlockKey[] = ['tiles', 'live', 'status'];
  * later gets the card where the design puts it.
  */
 const BUILTIN: Record<HomeBoardKind, readonly HomeBlockKey[]> = {
-  employee: ['sanatorium', 'health', 'trip', 'hero', 'timeline', 'stats', 'week', 'birthdays'],
+  employee: ['sanatorium', 'health', 'trip', 'hero', 'timeline', 'stats', 'week', 'quiz', 'birthdays'],
   leader: [
     'sanatorium', 'health', 'trip', 'leaves',
-    'tiles', 'live', 'status', 'birthdays', 'composition', 'discipline',
+    'tiles', 'live', 'status', 'quiz', 'birthdays', 'composition', 'discipline',
   ],
 };
 export const builtinHome = (board: HomeBoardKind): HomeBlockKey[] => [...BUILTIN[board]];

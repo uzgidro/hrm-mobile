@@ -8,6 +8,7 @@ import {
   TURNSTILE_ATTENDANCE_EVENTS,
   TURNSTILE_ATTENDANCE_NORMALIZED,
   EMPLOYEES_BIRTHDAYS,
+  DASHBOARD_QUIZ_TOP,
   TURNSTILE_DAY_BOARD,
   DASHBOARD_EMPLOYEES_BY_CATEGORY,
   DASHBOARD_EMPLOYEE_COUNT,
@@ -367,5 +368,56 @@ export function homeBirthdaysQuery(branchId: number | undefined) {
         .get(EMPLOYEES_BIRTHDAYS, { params: branchParams(branchId) })
         .then((r) => (Array.isArray(r.data) ? r.data : unwrapList<EmployeeBirthday>(r.data)) as EmployeeBirthday[]),
     staleTime: 60 * 60 * 1000,
+  });
+}
+
+/* ── «Eng zukko xodimlar» (daily quiz) ───────────────────────────────── */
+
+export interface QuizTopRow {
+  rank: number;
+  /** The AD display name the quiz sends. */
+  full_name: string;
+  department: string | null;
+  score: number | null;
+  max_score: number | null;
+  percent: number;
+  duration_s: number | null;
+  /** The linked HR employee — null when the name fit no one for certain. */
+  employee_id: number | null;
+  legal_name: string | null;
+  job_position_name: string | null;
+  hr_department: string | null;
+  photo_path: string | null;
+  photo_thumb_path: string | null;
+}
+
+export interface QuizTop {
+  /** false — this branch (or the person's own) has no quiz: the block is not drawn. */
+  enabled: boolean;
+  configured?: boolean;
+  available?: boolean;
+  stale?: boolean;
+  date?: string | null;
+  participants?: number;
+  avg_percent?: number | null;
+  items: QuizTopRow[];
+}
+
+/**
+ * The daily quiz's top ten of its latest day (web v2 `features/monitoring/quizTop`).
+ * `branchId` — the leader board's chosen branch; omitted, the server goes by the
+ * person's own branch. The quiz runs in Gidro and BFD only (`QUIZ_BRANCH_IDS`).
+ */
+export function homeQuizTopQuery(branchId: number | undefined, enabled = true) {
+  return queryOptions({
+    queryKey: ['quiz-top', branchId ?? 'mine'] as const,
+    queryFn: () =>
+      apiClient
+        .get<QuizTop>(DASHBOARD_QUIZ_TOP, { params: { limit: 10, ...(branchId ? { organization_branch_id: branchId } : {}) } })
+        .then((r) => r.data),
+    enabled,
+    staleTime: 2 * 60 * 1000,
+    refetchInterval: 3 * 60 * 1000,
+    retry: false,
   });
 }

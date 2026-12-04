@@ -46,8 +46,8 @@ describe('standardHome', () => {
 });
 
 describe("the standard shows exactly today's blocks per role", () => {
-  const LEADER: HomeBlockKey[] = ['tiles', 'live', 'status', 'birthdays', 'composition', 'discipline'];
-  const EMPLOYEE: HomeBlockKey[] = ['trip', 'hero', 'timeline', 'stats', 'week', 'birthdays'];
+  const LEADER: HomeBlockKey[] = ['tiles', 'live', 'status', 'quiz', 'birthdays', 'composition', 'discipline'];
+  const EMPLOYEE: HomeBlockKey[] = ['trip', 'hero', 'timeline', 'stats', 'week', 'quiz', 'birthdays'];
   const show = (u: User, board: 'employee' | 'leader') => visibleHome(builtinHome(board), u, board);
 
   it('employee', () => expect(show(employee, 'employee')).toEqual(EMPLOYEE));

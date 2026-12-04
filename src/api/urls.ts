@@ -113,6 +113,8 @@ export const MENU_BADGES = 'notifications/menu-badges';
 // Employees list
 export const EMPLOYEES_LIST = 'employees';
 export const EMPLOYEES_BIRTHDAYS = 'employees/birthdays';
+/** «Eng zukko xodimlar» — daily quiz (quiz.uge.uz) top ten via the API; Gidro and BFD only. */
+export const DASHBOARD_QUIZ_TOP = 'dashboard/quiz-top';
 // Company phone book — light, no PII, served to every role without scoping.
 export const PHONE_DIRECTORY = 'employees/phone-directory';
 // XODIM TANLAGICHLARI uchun yengil ro'yxat — BARCHA filiallar bo'yicha, PII'siz.

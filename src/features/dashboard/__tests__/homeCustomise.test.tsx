@@ -214,7 +214,7 @@ describe('own home screen', () => {
 
     it('lists the blocks on home and the ones that can be added; Save waits for a change', async () => {
       await open();
-      expect(rows('customise-on')).toEqual(['trip', 'hero', 'timeline', 'stats', 'week', 'birthdays']);
+      expect(rows('customise-on')).toEqual(['trip', 'hero', 'timeline', 'stats', 'week', 'quiz', 'birthdays']);
       expect(rows('customise-off')).toEqual(['leaves']);
       expect(disabled('customise-save')).toBe(true);
       expect(disabled('customise-reset')).toBe(true);
@@ -225,10 +225,12 @@ describe('own home screen', () => {
 
     it('move, remove, add, save', async () => {
       await open();
+      // Twice: past the quiz, then past the week.
+      await fireEvent.press(screen.getByTestId('up-birthdays'));
       await fireEvent.press(screen.getByTestId('up-birthdays'));
       await fireEvent.press(screen.getByTestId('remove-stats'));
       await fireEvent.press(screen.getByTestId('add-leaves'));
-      expect(rows('customise-on')).toEqual(['trip', 'hero', 'timeline', 'birthdays', 'week', 'leaves']);
+      expect(rows('customise-on')).toEqual(['trip', 'hero', 'timeline', 'birthdays', 'week', 'quiz', 'leaves']);
       expect(rows('customise-off')).toEqual(['stats']);
       expect(screen.getByTestId('customise-unsaved')).toBeTruthy();
       await fireEvent.press(screen.getByTestId('customise-save'));
@@ -236,7 +238,7 @@ describe('own home screen', () => {
       // Blocks this account cannot see right now keep their places.
       expect(saved).toEqual({
         board: 'employee',
-        blocks: ['sanatorium', 'health', 'trip', 'hero', 'timeline', 'birthdays', 'week', 'leaves'],
+        blocks: ['sanatorium', 'health', 'trip', 'hero', 'timeline', 'birthdays', 'week', 'quiz', 'leaves'],
       });
       await waitFor(() => expect(mockFiles.get('u1/home-board')).toMatchObject({ custom: true }));
     });
@@ -247,15 +249,15 @@ describe('own home screen', () => {
     it('drag by the handle, save; unseen blocks keep their places', async () => {
       await open();
       expect(screen.getByTestId('drag-hero', { includeHiddenElements: true })).toBeTruthy();
-      await drag(5, 0);
-      expect(rows('customise-on')).toEqual(['birthdays', 'trip', 'hero', 'timeline', 'stats', 'week']);
+      await drag(6, 0);
+      expect(rows('customise-on')).toEqual(['birthdays', 'trip', 'hero', 'timeline', 'stats', 'week', 'quiz']);
       await drag(2, 4);
-      expect(rows('customise-on')).toEqual(['birthdays', 'trip', 'timeline', 'stats', 'hero', 'week']);
+      expect(rows('customise-on')).toEqual(['birthdays', 'trip', 'timeline', 'stats', 'hero', 'week', 'quiz']);
       await fireEvent.press(screen.getByTestId('customise-save'));
       await waitFor(() => expect(router.back).toHaveBeenCalled());
       expect(saved).toEqual({
         board: 'employee',
-        blocks: ['sanatorium', 'health', 'birthdays', 'trip', 'timeline', 'stats', 'hero', 'week'],
+        blocks: ['sanatorium', 'health', 'birthdays', 'trip', 'timeline', 'stats', 'hero', 'week', 'quiz'],
       });
     });
 
@@ -278,7 +280,7 @@ describe('own home screen', () => {
       await open();
       await drag(1, 0);
       expect(say).toHaveBeenCalledWith(
-        i18n.t('dashboard.customise.moved', { name: i18n.t('dashboard.home.myDay'), n: 1, total: 6 }),
+        i18n.t('dashboard.customise.moved', { name: i18n.t('dashboard.home.myDay'), n: 1, total: 7 }),
       );
     });
 
@@ -305,7 +307,7 @@ describe('own home screen', () => {
       await open();
       await fireEvent.press(screen.getByTestId('remove-hero'));
       await fireEvent.press(screen.getByTestId('customise-reset'));
-      expect(rows('customise-on')).toEqual(['trip', 'hero', 'timeline', 'stats', 'week', 'birthdays']);
+      expect(rows('customise-on')).toEqual(['trip', 'hero', 'timeline', 'stats', 'week', 'quiz', 'birthdays']);
       expect(mock.history.delete).toEqual([]);
     });
 

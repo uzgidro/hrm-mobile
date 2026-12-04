@@ -11,6 +11,7 @@ import {
   WORK_LEAVES,
   MENU_BADGES,
   EMPLOYEES_BIRTHDAYS,
+  DASHBOARD_QUIZ_TOP,
 } from '@/api/urls';
 import { HomeBlocks } from '../components/HomeBlocks';
 import { builtinHome, visibleHome } from '../board/homeBlocks';
@@ -82,5 +83,35 @@ describe('EmployeeBoard', () => {
     await waitFor(() => expect(screen.getByTestId(`week-${today}`)).toHaveTextContent(i18n.t('timesheet.codeWorkLeave')));
     const req = mock.history.get.find((g) => g.url === TURNSTILE_ATTENDANCE_NORMALIZED);
     expect(req?.params).toMatchObject({ employee_id: 7, date_to: today });
+  });
+  // «Eng zukko xodimlar»: drawn only where the server says the quiz runs (Gidro, BFD).
+  const quizRow = (rank: number, extra: object = {}) => ({
+    rank, full_name: `AD Name ${rank}`, department: 'Rahbariyat', score: 5, max_score: 5, percent: 100,
+    duration_s: 92, employee_id: null, legal_name: null, job_position_name: null, hr_department: null,
+    photo_path: null, photo_thumb_path: null, ...extra,
+  });
+
+  it('«Eng zukko xodimlar»: in a quiz branch — the day, then the ranked rows with the HR name', async () => {
+    mock.onGet(EMPLOYEES_BIRTHDAYS).reply(200, []);
+    mock.onGet(DASHBOARD_QUIZ_TOP).reply(200, {
+      enabled: true, configured: true, available: true, date: today, participants: 137, avg_percent: 78.4,
+      items: [quizRow(1, { legal_name: 'Ayitbayev Ruslonbek Axmadjanovich', job_position_name: "Bo'lim boshlig'i" }), quizRow(2)],
+    });
+    await renderWithProviders(<EmployeeBoard />);
+    expect(await screen.findByTestId('card-quiz-top')).toBeTruthy();
+    expect(screen.getByText(i18n.t('dashboard.home.quizTop'))).toBeTruthy();
+    expect(screen.getByText('1. Ayitbayev Ruslonbek Axmadjanovich')).toBeTruthy();
+    expect(screen.getByText("Bo'lim boshlig'i · 5/5 · 1:32")).toBeTruthy();
+    expect(screen.getByText('2. AD Name 2')).toBeTruthy();
+    expect(screen.getByTestId('quiz-summary').props.children).toContain('137');
+  });
+
+  it('«Eng zukko xodimlar»: outside the quiz branches — no card at all', async () => {
+    mock.onGet(EMPLOYEES_BIRTHDAYS).reply(200, [{ id: 3, legal_name: 'Urunov Jasur', days_left: 4 }]);
+    mock.onGet(DASHBOARD_QUIZ_TOP).reply(200, { enabled: false, items: [] });
+    await renderWithProviders(<EmployeeBoard />);
+    expect(await screen.findByText('Urunov Jasur')).toBeTruthy();
+    await waitFor(() => expect(mock.history.get.some((r) => r.url === DASHBOARD_QUIZ_TOP)).toBe(true));
+    expect(screen.queryByTestId('card-quiz-top')).toBeNull();
   });
 });

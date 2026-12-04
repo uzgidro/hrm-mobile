@@ -15,19 +15,28 @@ const TOP = ['[sanatorium]', '[health]', '[trip]'];
 describe('the standard layout is the one shown before blocks could be arranged', () => {
   it.each(['compact', 'medium'] as const)('leader, %s', (size) =>
     expect(lay('leader', builtinHome('leader'), size)).toEqual([
-      ...TOP, '[leaves]', '[tiles]', 'live status', 'birthdays composition discipline',
+      ...TOP, '[leaves]', '[tiles]', 'live status', 'quiz', 'birthdays composition discipline',
     ]));
   it('leader, expanded', () =>
     expect(lay('leader', builtinHome('leader'), 'expanded')).toEqual([
-      ...TOP, '[leaves]', 'live composition tiles', 'status birthdays discipline',
+      ...TOP, '[leaves]', 'live composition tiles', 'quiz', 'status birthdays discipline',
     ]));
   it.each(['compact', 'medium'] as const)('employee, %s', (size) =>
-    expect(lay('employee', builtinHome('employee'), size)).toEqual([...TOP, 'hero timeline+stats', 'week birthdays']));
+    expect(lay('employee', builtinHome('employee'), size)).toEqual([...TOP, 'hero timeline+stats', 'quiz', 'week birthdays']));
   it('employee, expanded', () =>
-    expect(lay('employee', builtinHome('employee'), 'expanded')).toEqual([...TOP, 'hero timeline+stats:2', 'week birthdays']));
+    expect(lay('employee', builtinHome('employee'), 'expanded')).toEqual([...TOP, 'hero timeline+stats:2', 'quiz', 'week birthdays']));
 });
 
 describe('a missing block', () => {
+  // Outside Gidro and BFD the server says the quiz is off and HomeBlocks drops the key:
+  // the board is exactly the one before the quiz existed.
+  it('no quiz — the design without its row', () => {
+    const noQuiz = (b: HomeBoardKind) => builtinHome(b).filter((k) => k !== 'quiz');
+    expect(lay('employee', noQuiz('employee'), 'medium')).toEqual([...TOP, 'hero timeline+stats', 'week birthdays']);
+    expect(lay('leader', noQuiz('leader'), 'expanded')).toEqual([
+      ...TOP, '[leaves]', 'live composition tiles', 'status birthdays discipline',
+    ]);
+  });
   it('leaves the rest of the design in place', () => {
     expect(lay('leader', ['tiles', 'status', 'discipline'], 'expanded')).toEqual(['tiles', 'status discipline']);
     expect(lay('employee', ['hero', 'stats', 'birthdays'], 'expanded')).toEqual(['hero stats:2', 'birthdays']);
@@ -54,10 +63,10 @@ describe('own order', () => {
 describe('day data failed', () => {
   it('one error where the first day block stood, the other cards stay', () => {
     expect(lay('leader', builtinHome('leader'), 'medium', true)).toEqual([
-      ...TOP, '[leaves]', '!', 'birthdays composition discipline',
+      ...TOP, '[leaves]', '!', 'quiz', 'birthdays composition discipline',
     ]);
     expect(lay('leader', builtinHome('leader'), 'expanded', true)).toEqual([
-      ...TOP, '[leaves]', '!composition', 'birthdays discipline',
+      ...TOP, '[leaves]', '!composition', 'quiz', 'birthdays discipline',
     ]);
   });
 });

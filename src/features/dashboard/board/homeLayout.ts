@@ -42,16 +42,19 @@ export function followsDesign(keys: readonly HomeBlockKey[], board: HomeBoardKin
 
 function designed(board: HomeBoardKind, sizeClass: SizeClass, bentoColumns: number, has: (k: HomeBlockKey) => boolean): HomeSection[] {
   const top: HomeSection[] = WIDE.map((k) => ({ wide: true, cells: [cell([k])] }));
+  // «Eng zukko xodimlar» — ten rows, a row of its own; absent where the quiz does not run.
+  const quiz: HomeSection[] = has('quiz') ? [{ cells: [cell(['quiz'])] }] : [];
   if (board === 'employee') {
     const side: HomeCell[] = has('hero')
       ? [cell(['timeline', 'stats'], bentoColumns >= 3 ? 2 : 1)]
       : [cell(['timeline']), cell(['stats'])];
-    return [...top, { cells: [cell(['hero']), ...side] }, { cells: [cell(['week']), cell(['birthdays'])] }];
+    return [...top, { cells: [cell(['hero']), ...side] }, ...quiz, { cells: [cell(['week']), cell(['birthdays'])] }];
   }
   if (sizeClass === 'expanded') {
     return [
       ...top,
       { cells: [cell(['live']), cell(['composition']), cell(['tiles'])] },
+      ...quiz,
       { cells: [cell(['status']), cell(['birthdays']), cell(['discipline'])] },
     ];
   }
@@ -59,6 +62,7 @@ function designed(board: HomeBoardKind, sizeClass: SizeClass, bentoColumns: numb
     ...top,
     { wide: true, cells: [cell(['tiles'])] },
     { cells: [cell(['live']), cell(['status'])] },
+    ...quiz,
     { cells: [cell(['birthdays']), cell(['composition']), cell(['discipline'])] },
   ];
 }

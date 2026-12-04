@@ -3,6 +3,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
 import { resolveEmployeeBranchId } from '@/utils/branch';
@@ -30,6 +31,8 @@ import { TodayStatusCard } from './leader/TodayStatusCard';
 import { CompositionCard } from './leader/CompositionCard';
 import { DisciplineCard } from './leader/DisciplineCard';
 import { BirthdaysCard } from './shared/BirthdaysCard';
+import { QuizTopCard } from './shared/QuizTopCard';
+import { homeQuizTopQuery } from '../api/queries';
 import { HeroBlock, StatsBlock, TimelineBlock, WeekBlock } from './employee/myDayBlocks';
 
 const NO_ITEMS: Record<string, BlockLook> = {};
@@ -76,7 +79,11 @@ export function HomeBlocks({
   // The trip card speaks only on trip days. A silent one is not laid out — on a tablet it
   // would break a row in two for nothing.
   const tripShown = useTripCardShown(blocks.includes('trip'));
-  const keys = blocks.filter((k) => k !== 'trip' || tripShown);
+  // The quiz runs in two branches (Gidro, BFD): elsewhere the server answers enabled=false
+  // and the block is not laid out at all, so it leaves no hole in a bento row.
+  const quizBranch = board === 'employee' ? undefined : activeBranchId;
+  const quiz = useQuery(homeQuizTopQuery(quizBranch, blocks.includes('quiz')));
+  const keys = blocks.filter((k) => (k !== 'trip' || tripShown) && (k !== 'quiz' || quiz.data?.enabled === true));
 
   const day = useBoardDay(activeBranchId, keys.some((k) => DAY_BLOCKS.includes(k)));
   const sections = homeLayout({ board, keys, sizeClass, bentoColumns, dayError: day.isError });
@@ -123,6 +130,8 @@ export function HomeBlocks({
         return <LiveFeedCard board={day.hydrated} loading={day.isPending} />;
       case 'status':
         return <TodayStatusCard counts={day.counts} />;
+      case 'quiz':
+        return <QuizTopCard data={quiz.data} loading={quiz.isPending} />;
       case 'birthdays':
         return <BirthdaysCard branchId={birthdaysBranch} />;
       case 'composition':
