@@ -11,7 +11,7 @@ import { Text } from '@/ui';
 import { availabilityQuery, staffRoleQuery } from '../api/queries';
 import { GUEST_TYPES, type GuestType } from '../types';
 import { roomHasFree } from '../utils/guests';
-import { minFreeBeds, todayIso } from '../utils/sanatorium';
+import { minFreeBeds, todayIso, roomLabel } from '../utils/sanatorium';
 import { ChoiceField, DateField, SwitchRow } from './forms';
 import { RoomPickerField, type RoomOption } from './RoomPickerField';
 import { BookingSectionFields } from './sections2/BookingSectionFields';
@@ -56,6 +56,7 @@ export function BookingFields({
   showDiet = true,
   keepRoom,
   need = 1,
+  fromRange,
 }: {
   draft: BookingDraft;
   onChange: (patch: Partial<BookingDraft>) => void;
@@ -64,6 +65,8 @@ export function BookingFields({
   keepRoom?: { id: number; label: string } | null;
   /** People to seat: only rooms with at least this many free beds on every night are offered. */
   need?: number;
+  /** Checked-in stay being edited: the start may only move inside this range and keeps the room. */
+  fromRange?: { min: string; max: string } | null;
 }) {
   const { t } = useTranslation();
   const valid = dayjs(draft.to).isAfter(dayjs(draft.from));
@@ -78,7 +81,7 @@ export function BookingFields({
       .filter((x) => roomHasFree(x.r.capacity, x.r.occupancy, need, x.r.id === keepRoom?.id))
       .map(({ r, free }) => ({
         id: r.id,
-        title: [r.number, r.building].filter(Boolean).join(' · '),
+        title: roomLabel(r),
         sub: `${t('sanatorium.freeBeds')}: ${free}/${r.capacity}`,
         photos: r.photos,
       }));
@@ -95,7 +98,7 @@ export function BookingFields({
         onChange={(v) => v && onChange({ type: v })}
         testID="bk-type"
       />
-      <DateField label={t('sanatorium.dateFrom')} value={draft.from} onChange={(v) => onChange({ from: v, roomId: null })} testID="bk-from" />
+      <DateField label={t('sanatorium.dateFrom')} value={draft.from} min={fromRange?.min} max={fromRange?.max} onChange={(v) => onChange(fromRange ? { from: v } : { from: v, roomId: null })} testID="bk-from" />
       <DateField label={t('sanatorium.dateTo')} value={draft.to} onChange={(v) => onChange({ to: v, roomId: null })} testID="bk-to" />
       {!valid && <Text variant="label" tone="danger">{t('sanatorium.errors.invalid_period')}</Text>}
       <RoomPickerField

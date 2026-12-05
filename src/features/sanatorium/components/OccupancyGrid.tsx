@@ -15,7 +15,7 @@ import { toneColors } from '@/ui/Chip';
 import { availabilityQuery } from '../api/queries';
 import type { AvailabilityRoom } from '../types';
 import { cellTone, type CellTone } from '../utils/guests';
-import { addDays, fmtDate, stayTone, todayIso } from '../utils/sanatorium';
+import { addDays, fmtDate, stayTone, todayIso, roomLabel } from '../utils/sanatorium';
 import { QueryBlock } from './common';
 import { RoomCover } from './RoomCover';
 import { RoomGallery, type GalleryState } from './RoomGallery';
@@ -87,7 +87,7 @@ export function OccupancyGrid() {
                     <Pressable key={r.id} onPress={() => setOpen(r.id)} style={[styles.nameCell, { borderBottomColor: c.border }]} accessibilityRole="button" testID={`grid-room-${r.id}`}>
                       <RoomCover photos={r.photos} size={32} onOpen={() => setGallery({ title: `${t('sanatorium.room')} ${r.number}`, photos: r.photos ?? [], index: 0 })} testID={`grid-cover-${r.id}`} />
                       <View style={styles.flex}>
-                        <Text variant="label" weight="700" numberOfLines={1}>{r.number}{r.building ? ` · ${r.building}` : ''}</Text>
+                        <Text variant="label" weight="700" numberOfLines={1}>{roomLabel(r)}</Text>
                         <Text variant="caption" tone="subtle" numberOfLines={1}>{[r.room_type, r.capacity].filter(Boolean).join(' · ')}</Text>
                       </View>
                     </Pressable>

@@ -100,7 +100,13 @@ export type Organization = {
 };
 export type OrgInvoice = {
   organization: Organization; period_from: string; period_to: string;
-  rows: { no: number; stay_id: number; guest: string; room: string | null; planned_from: string; planned_to: string; nights: number; accommodation: string; services: string; total: string; paid: string }[];
+  rows: {
+    no: number; stay_id: number; guest: string; room: string | null; planned_from: string; planned_to: string; nights: number; accommodation: string; services: string; total: string; paid: string;
+    /** Newer server: nights inside the period / whole stay, the billed range and the whole-stay total, discount text. */
+    stay_nights?: number; bill_from?: string | null; bill_to?: string | null; stay_total?: string; discount?: string | null;
+  }[];
+  /** Null until the first file print gives the number; absent on an older server. */
+  invoice?: { number: string; issued_at: string; amount?: string } | null;
   accommodation_total: string; services_total: string; grand_total: string; paid_amount: string; debt: string;
 };
 
@@ -112,7 +118,7 @@ export type DocTemplate = {
 
 export type QuoteResult = {
   start: string; end: string; nights: number; adults: number; children: number; children_discounted: number;
-  room: { id: number; number: string; price_per_day: string; price_mode: string } | null;
+  room: { id: number; number: string; building?: string | null; price_per_day: string; price_mode: string } | null;
   package: { id: number; name_uz: string; name_ru?: string | null; name_en?: string | null; nights: number; price_mode: string; amount: string } | null;
   night_lines: { date: string; unit_price: string; persons_charged: number; amount: string; season: string | { name: string } | null }[];
   child_discount: { percent: number; amount: string };
@@ -121,13 +127,14 @@ export type QuoteResult = {
 };
 
 export type ProcRoom = {
-  id: number; name: string; specialty: { id: number; name: string } | null; specialty_id: number | null; capacity: number;
+  id: number; name: string; /** Cabinet names are unique inside a building. */ building?: string | null; /** Name with the building: "6-bino, Massaj". */ label?: string;
+  specialty: { id: number; name: string } | null; specialty_id: number | null; capacity: number;
   slot_minutes: number; work_from: string; work_to: string; weekdays: number[]; description: string | null; is_active: boolean;
 };
 export type SessionStatus = 'planned' | 'done' | 'missed' | 'cancelled';
 export type ProcSession = {
   id: number; procedure_id: number; procedure_name: string; sessions_total: number; sessions_done: number; stay_id: number; guest_id: number;
-  room: { id: number; name: string } | null; starts_at: string; ends_at: string; duration_min: number; status: SessionStatus;
+  room: { id: number; name: string; building?: string | null; label?: string } | null; starts_at: string; ends_at: string; duration_min: number; status: SessionStatus;
   note: string | null; done_at: string | null; guest?: { id: number; full_name: string; phone?: string | null } | null;
 };
 export type SessionBoard = {

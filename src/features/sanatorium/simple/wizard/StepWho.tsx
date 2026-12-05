@@ -6,18 +6,19 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
-import { Badge, Button, Card, Chip, Text } from '@/ui';
+import { Badge, Button, Card, Chip, Segmented, Text } from '@/ui';
 import { orgsQuery } from '../../api/sections2';
-import { ChoiceField } from '../../components/forms';
+import { ChoiceField, SwitchRow } from '../../components/forms';
 import { PhoneField } from '../../components/sections1/shared';
 import { GUEST_TYPES, RELATIONS, type GuestType } from '../../types';
 import { useSanFeatures } from '../../utils/features';
-import { clip, LIMITS, maskPassportInput } from '../../utils/guests';
+import { clip, docMaxLength, docPlaceholder, LIMITS, maskPassportInput } from '../../utils/guests';
+import { DocTypeField } from '../../components/DocTypeField';
 import { BirthField } from '../../components/BirthField';
 import { fmtDate } from '../../utils/sanatorium';
 import { familyGuestsQuery, guestMatchesQuery } from '../api';
 import { ChoiceCard, MoreBlock, Note } from '../components/parts';
-import { ageOf, isChild, memberErrors, memberFromGuest, newMember, relationOf, relationValue, type WizMember, type WizState } from './state';
+import { ageOf, isChild, memberErrors, needsBed, memberFromGuest, newMember, relationOf, relationValue, type WizMember, type WizState } from './state';
 
 const TYPE_ICON = { treatment: 'target', rest: 'sun', hotel: 'building', contract: 'doc' } as const;
 /** Most common first. */
@@ -25,7 +26,7 @@ const TYPE_ORDER: GuestType[] = ['treatment', 'rest', 'hotel', 'contract'];
 
 export type StepSet = (p: Partial<WizState>) => void;
 
-export function StepWho({ s, set, limit, percent, showErrors, party }: { s: WizState; set: StepSet; limit: number; percent: number; showErrors: boolean; party?: number | null }) {
+export function StepWho({ s, set, limit, percent, infant, showErrors, party }: { s: WizState; set: StepSet; limit: number; percent: number; infant: number; showErrors: boolean; party?: number | null }) {
   const { t } = useTranslation();
   const features = useSanFeatures();
   const orgs = useQuery(orgsQuery('', false, features.on('documents') && s.guestType === 'contract'));
@@ -38,7 +39,7 @@ export function StepWho({ s, set, limit, percent, showErrors, party }: { s: WizS
       {missing > 0 && <Note tone="info" testID="party-hint">{t('sanFlow.who.partyHint', { n: party!, left: missing })}</Note>}
       {s.members.map((m, i) => (
         <PersonCard
-          key={m.key} m={m} i={i} s={s} limit={limit} percent={percent} showErrors={showErrors} fixed={fixed}
+          key={m.key} m={m} i={i} s={s} limit={limit} percent={percent} infant={infant} showErrors={showErrors} fixed={fixed}
           canRemove={s.members.length > 1 && !(s.source === 'request' && i === 0)}
           onPatch={(p) => patch(m.key, p)} onReplace={(next) => replace(m.key, next)} onRemove={() => set({ members: s.members.filter((x) => x.key !== m.key) })}
         />
@@ -49,6 +50,12 @@ export function StepWho({ s, set, limit, percent, showErrors, party }: { s: WizS
           <Button testID="wiz-add-person" label={t('sanFlow.who.addPerson')} variant="soft" icon="plus" onPress={() => set({ members: [...s.members, newMember()] })} />
           <Text variant="caption" tone="muted">{t('sanFlow.who.addPersonHint')}</Text>
         </>
+      )}
+      {s.members.length >= 2 && !fixed && (
+        <View style={styles.stack} testID="wiz-kind">
+          <Text variant="label" tone="muted">{t('sanatorium.partyKind.label')}</Text>
+          <Segmented testID="wiz-kind-seg" value={s.kind} onChange={(kind) => set({ kind })} options={[{ value: 'family', label: t('sanatorium.partyKind.family') }, { value: 'group', label: t('sanatorium.partyKind.group') }]} />
+        </View>
       )}
       <Text variant="heading">{t('sanFlow.who.typeTitle')}</Text>
       <View style={styles.stack} accessibilityRole="radiogroup">
@@ -93,9 +100,9 @@ function FamilyChips({ s, onAdd }: { s: WizState; onAdd: (m: WizMember) => void 
 }
 
 function PersonCard({
-  m, i, s, limit, percent, showErrors, fixed, canRemove, onPatch, onReplace, onRemove,
+  m, i, s, limit, percent, infant, showErrors, fixed, canRemove, onPatch, onReplace, onRemove,
 }: {
-  m: WizMember; i: number; s: WizState; limit: number; percent: number; showErrors: boolean; fixed: boolean; canRemove: boolean;
+  m: WizMember; i: number; s: WizState; limit: number; percent: number; infant: number; showErrors: boolean; fixed: boolean; canRemove: boolean;
   onPatch: (p: Partial<WizMember>) => void; onReplace: (m: WizMember) => void; onRemove: () => void;
 }) {
   const { t } = useTranslation();
@@ -111,6 +118,7 @@ function PersonCard({
         <Text variant="heading" style={styles.flex}>{title}</Text>
         {child && <Badge label={t('sanFlow.who.childOff', { p: percent })} tone="success" testID={`person-child-${i}`} />}
       </View>
+      <SwitchRow label={t('sanatorium.noBed')} value={!needsBed(m, s.start, infant)} onChange={(v) => onPatch({ needsBed: !v })} testID={`person-no-bed-${i}`} />
       {m.locked ? (
         <View>
           <Text variant="body" weight="700">{m.full_name}</Text>
@@ -129,7 +137,8 @@ function PersonCard({
           <BirthField required value={m.birth_date} onChange={(v) => onPatch({ birth_date: v })} error={err('birth_date')} testID={`person-birth-${i}`} />
           <PhoneField label={t('sanatorium.phone')} value={m.phone} onChange={(v) => onPatch({ phone: v })} testID={`person-phone-${i}`} />
           {!!err('phone') && <Text variant="caption" tone="danger" style={styles.hint} testID={`person-phone-error-${i}`}>{err('phone')}</Text>}
-          <FormInput label={t('sanatorium.passport')} value={m.passport} placeholder="AA1234567" maxLength={9} error={err('passport')} onChangeText={(v) => onPatch({ passport: maskPassportInput(v) })} testID={`person-passport-${i}`} />
+          <DocTypeField value={m.document_type} onChange={(d) => onPatch({ document_type: d, passport: maskPassportInput(m.passport, d) })} testID={`person-doctype-${i}`} />
+          <FormInput label={t('sanatorium.passport')} value={m.passport} placeholder={docPlaceholder(m.document_type)} maxLength={docMaxLength(m.document_type)} error={err('passport')} onChangeText={(v) => onPatch({ passport: maskPassportInput(v, m.document_type) })} testID={`person-passport-${i}`} />
           {child && <Text variant="caption" tone="muted" style={styles.hint}>{t('sanFlow.who.passportChild')}</Text>}
           <MoreBlock title={t('sanFlow.common.more')} testID={`person-more-${i}`}>
             <ChoiceField

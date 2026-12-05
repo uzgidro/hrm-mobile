@@ -104,7 +104,8 @@ describe('grid + timeline + arrive', () => {
     expect(cellTone(0, 2, true)).toBe('oos');
   });
   it('every web chronology kind has its own icon + tone, unknown ones fall back', () => {
-    expect(Object.keys(TIMELINE_KINDS)).toHaveLength(19);
+    expect(Object.keys(TIMELINE_KINDS)).toHaveLength(20);
+    expect(timelineKind('discount').icon).toBe('gift');
     expect(timelineKind('payment')).toEqual({ icon: 'wallet', tone: 'success' });
     expect(timelineKind('nope').tone).toBe('neutral');
   });

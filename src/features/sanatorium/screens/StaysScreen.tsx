@@ -9,6 +9,8 @@ import { toast } from '@/lib/toast';
 import { Badge, Card, EmptyState, PageHeader, Screen, Segmented, Text } from '@/ui';
 import { availabilityQuery, dashboardQuery } from '../api/queries';
 import { useCheckIn, useCheckOut } from '../api/mutations';
+import { useStayChoice } from '../components/StayChoiceSheet';
+import { callWithChoice } from '../utils/stayChoice';
 import { toastWarnings } from '../simple/warnings';
 import { Denied, PhoneLink, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
 import { RoomCover } from '../components/RoomCover';
@@ -16,7 +18,7 @@ import { RoomGallery, type GalleryState } from '../components/RoomGallery';
 import { EarlyLeaveSheet } from '../components/EarlyLeaveSheet';
 import { StayCard } from '../components/StayCard';
 import type { AvailabilityRoom, Stay } from '../types';
-import { fmtDate, sanErrorInfo, sanErrorMessage, todayIso } from '../utils/sanatorium';
+import { fmtDate, sanErrorInfo, sanErrorMessage, todayIso, buildingName } from '../utils/sanatorium';
 
 type Seg = 'arrivals' | 'departures' | 'rooms';
 
@@ -32,11 +34,13 @@ export default function StaysScreen() {
   const checkIn = useCheckIn();
   const checkOut = useCheckOut();
   const [busyId, setBusyId] = useState<number | null>(null);
+  const choice = useStayChoice();
 
   const run = async (stay: Stay, kind: 'in' | 'out') => {
     setBusyId(stay.id);
     try {
-      const res = await (kind === 'in' ? checkIn : checkOut).mutateAsync(stay.id);
+      const res = await callWithChoice((body) => (kind === 'in' ? checkIn : checkOut).mutateAsync({ id: stay.id, body }), choice.ask);
+      if (!res) return;
       toast.success(t(kind === 'in' ? 'sanatorium.checkedIn' : 'sanatorium.checkedOut'));
       // room_not_ready, room_occupied, prepaid ... never block the action; they tell what to do next.
       toastWarnings(res);
@@ -107,6 +111,7 @@ export default function StaysScreen() {
           </QueryBlock>
         )}
       </View>
+      {choice.sheet}
       <EarlyLeaveSheet stay={early} onClose={() => setEarly(null)} />
       <RoomGallery state={gallery} onClose={() => setGallery(null)} />
     </Screen>
@@ -123,7 +128,7 @@ function RoomCard({ room, onGallery }: { room: AvailabilityRoom; onGallery: () =
         <View style={styles.flex}>
           <Text variant="heading">{t('sanatorium.room')} {room.number}</Text>
           <Text variant="caption" tone="muted">
-            {[room.building, room.floor != null ? `${room.floor}-${t('sanatorium.floor')}` : null].filter(Boolean).join(' · ')}
+            {[buildingName(room.building), room.floor != null ? `${room.floor}-${t('sanatorium.floor')}` : null].filter(Boolean).join(' · ')}
           </Text>
         </View>
         {room.out_of_service ? (

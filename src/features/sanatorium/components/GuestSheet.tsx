@@ -11,8 +11,13 @@ import { Button, Sheet } from '@/ui';
 import { useSaveGuest } from '../api/mutations';
 import { familiesQuery } from '../api/queries';
 import { RELATIONS, type Credentials, type GuestLite } from '../types';
-import { LIMITS, clip, maskPassportInput, normalizePhoneInput, validateGuestFields, type GuestFormErrors } from '../utils/guests';
-import { parseDmy, sanErrorMessage } from '../utils/sanatorium';
+import { DEFAULT_DOC_TYPE, LIMITS, clip, docPlaceholder, maskPassportInput, normalizeDocument, normalizePhoneInput, validateGuestFields, type DocType, type GuestFormErrors } from '../utils/guests';
+import { parseDuplicate, resendBody } from '../utils/guestsAudit';
+import { router } from 'expo-router';
+import { DocTypeField } from './DocTypeField';
+import { DuplicateSheet } from './GuestResolve';
+import { EmployeeLinkField, type EmployeeLink } from './EmployeeLinkField';
+import { parseDmy, sanErrorInfo, sanErrorMessage } from '../utils/sanatorium';
 import { ChoiceField, ErrorLine, optNull } from './forms';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
@@ -46,10 +51,13 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
   const [gender, setGender] = useState<'m' | 'f' | null>((guest?.gender as 'm' | 'f' | null) ?? null);
   // The full passport is only entered, never prefilled from the masked server value.
   const [passport, setPassport] = useState('');
+  const [docType, setDocType] = useState<DocType>((guest?.document_type as DocType | null | undefined) ?? DEFAULT_DOC_TYPE);
+  const [dup, setDup] = useState<{ info: ReturnType<typeof parseDuplicate>; body: Record<string, unknown> } | null>(null);
   const [phone, setPhone] = useState(guest?.phone ?? '');
   const [org, setOrg] = useState(guest?.organization_name ?? '');
   const [address, setAddress] = useState(guest?.address ?? '');
   const [note, setNote] = useState(guest?.note ?? '');
+  const [employee, setEmployee] = useState<EmployeeLink>(guest?.employee_id ? { id: guest.employee_id, name: guest.employee_name ?? `#${guest.employee_id}` } : null);
   const [familyId, setFamilyId] = useState<number | null>(null);
   const [relation, setRelation] = useState<string | null>(guest?.relation ?? null);
   const [error, setError] = useState<string | null>(null);
@@ -57,31 +65,38 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
   const msg = (k?: string) => (k ? t(k) : undefined);
 
   const submit = async () => {
-    const errs = validateGuestFields({ name, passport, phone }, 'guest');
+    const errs = validateGuestFields({ name, passport, phone, docType }, 'guest');
     setFieldErr(errs);
     if (errs.name || errs.passport || errs.phone) return setError(null);
     const iso = birth.trim() ? parseDmy(birth) : null;
     if (birth.trim() && !iso) return setError(t('sanatorium.birthInvalid'));
+    const body = {
+      full_name: name.trim(),
+      birth_date: iso,
+      gender,
+      // Blank passport on edit = leave as is: the server PUT keeps the stored value only if sent as-is.
+      ...(passport.trim() || !guest ? { passport: optNull(normalizeDocument(passport, docType)) } : {}),
+      ...(passport.trim() || !guest ? { document_type: docType } : {}),
+      phone: optNull(normalizePhoneInput(phone)),
+      organization_name: optNull(org),
+      address: optNull(address),
+      note: optNull(note),
+      employee_id: employee?.id ?? null,
+      ...(familyId ? { family_id: familyId, family_relation: relation ?? 'other' } : {}),
+    };
+    await send(body);
+  };
+
+  const send = async (body: Record<string, unknown>) => {
     try {
-      const res = await save.mutateAsync({
-        id: guest?.id,
-        body: {
-          full_name: name.trim(),
-          birth_date: iso,
-          gender,
-          // Blank passport on edit = leave as is: the server PUT keeps the stored value only if sent as-is.
-          ...(passport.trim() || !guest ? { passport: optNull(passport) } : {}),
-          phone: optNull(normalizePhoneInput(phone)),
-          organization_name: optNull(org),
-          address: optNull(address),
-          note: optNull(note),
-          ...(familyId ? { family_id: familyId, family_relation: relation ?? 'other' } : {}),
-        },
-      });
+      const res = await save.mutateAsync({ id: guest?.id, body });
       toast.success(t('sanatorium.saved'));
       onSaved({ id: res.id, guestName: name.trim(), credentials: res.credentials ?? null });
       onClose();
     } catch (e) {
+      const info = sanErrorInfo(e);
+      // A card without a passport that may already exist: the registrar decides (create only, the edit never asks).
+      if (info.code === 'possible_duplicate') return setDup({ info: parseDuplicate(info.params), body });
       setError(sanErrorMessage(e, t('errors.generic')));
     }
   };
@@ -98,11 +113,13 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
         onChange={setGender}
         testID="guest-gender"
       />
-      <FormInput label={t('sanatorium.passport')} value={passport} onChangeText={(v) => setPassport(maskPassportInput(v))} placeholder={guest ? t('sanatorium.passportKeep') : 'AA1234567'} error={msg(fieldErr.passport)} testID="guest-passport" />
+      <DocTypeField value={docType} onChange={(d) => { setDocType(d); setPassport(maskPassportInput(passport, d)); }} testID="guest-doctype" />
+      <FormInput label={t('sanatorium.passport')} value={passport} onChangeText={(v) => setPassport(maskPassportInput(v, docType))} placeholder={guest ? t('sanatorium.passportKeep') : docPlaceholder(docType)} error={msg(fieldErr.passport)} testID="guest-passport" />
       <FormInput label={t('sanatorium.phone')} value={phone} onChangeText={(v) => setPhone(clip(v, 20))} placeholder="+998901234567" keyboardType="phone-pad" error={msg(fieldErr.phone)} testID="guest-phone" />
       <FormInput label={t('sanatorium.organization')} value={org} onChangeText={(v) => setOrg(clip(v, LIMITS.short))} testID="guest-org" />
       <FormInput label={t('sanatorium.address')} value={address} onChangeText={(v) => setAddress(clip(v, LIMITS.short))} testID="guest-address" />
       <FormInput label={t('sanatorium.notes')} value={note} onChangeText={(v) => setNote(clip(v, LIMITS.note))} multiline testID="guest-note" />
+      <EmployeeLinkField value={employee} onChange={setEmployee} testID="guest-employee" />
       <ChoiceField
         label={t('sanatorium.family')}
         value={familyId}
@@ -122,6 +139,13 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
         />
       )}
       <ErrorLine message={error} testID="guest-error" />
+      <DuplicateSheet
+        info={dup?.info ?? null}
+        onClose={() => setDup(null)}
+        // «This card»: the person already has one, so open it instead of creating a second.
+        onPick={(id) => { setDup(null); onClose(); router.push({ pathname: '/sanatorium-guest', params: { id: String(id) } }); }}
+        onNew={() => { const b = dup?.body; setDup(null); if (b) void flight.run(() => send(resendBody(b, null, { type: 'new' }))); }}
+      />
       <Button testID="guest-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );

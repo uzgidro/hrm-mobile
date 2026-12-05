@@ -9,6 +9,9 @@ import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/store/authStore';
 import { Badge, Button, Card, PageHeader, Screen, Text } from '@/ui';
 import { useCheckIn, useCheckOut } from '../api/mutations';
+import { useStayChoice } from '../components/StayChoiceSheet';
+import { discountLines } from '../utils/stayDiscount';
+import { callWithChoice } from '../utils/stayChoice';
 import { stayQuery } from '../api/queries';
 import { AppointmentSheet } from '../components/AppointmentSheet';
 import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
@@ -23,8 +26,9 @@ import { refundOf } from '../simple/utils';
 import { toastWarnings } from '../simple/warnings';
 import { useSanFeatures } from '../utils/features';
 import { StaySheets, type StaySheetKind } from '../components/StaySheets';
+import { StayUndoCard } from '../components/StayUndo';
 import type { StayFull } from '../types';
-import { fmtDate, fmtDateTime, fmtMoney, hasSanRole, isSanReadOnly, sanErrorInfo, sanErrorMessage, stayTone } from '../utils/sanatorium';
+import { fmtDate, fmtDateTime, fmtMoney, hasSanRole, isSanReadOnly, sanErrorInfo, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
 
 export default function StayScreen() {
   const { t } = useTranslation();
@@ -68,17 +72,21 @@ function Detail({ stay }: { stay: StayFull }) {
   const features = useSanFeatures();
   const live = stay.status === 'booked' || stay.status === 'checked_in';
 
+  const choice = useStayChoice();
   const flight = useSingleFlight();
   const run = (kind: 'in' | 'out') => flight.run(async () => {
     try {
-      const res = await (kind === 'in' ? checkIn : checkOut).mutateAsync(stay.id);
+      const res = await callWithChoice((body) => (kind === 'in' ? checkIn : checkOut).mutateAsync({ id: stay.id, body }), choice.ask);
+      // Late arrival / overstay dialog cancelled: nothing happened.
+      if (!res) return;
       toast.success(t(kind === 'in' ? 'sanatorium.checkedIn' : 'sanatorium.checkedOut'));
       toastWarnings(res, ['refund']);
       // Money to give back is shown until it is read (the registrar only gets it).
       const back = refundOf(res);
       if (kind === 'out' && back > 0) return setRefund(back);
       // Who has left is out of the room keeper's sight: the card would only answer 404.
-      if (kind === 'out' && !registrar) leaveCard();
+      // Except today, while the check-out may still be undone (the server keeps the card readable).
+      if (kind === 'out' && !registrar && !res.undo) leaveCard();
     } catch (e) {
       if (kind === 'out' && sanErrorInfo(e).code === 'use_early_leave') setEarly(true);
       else toast.error(sanErrorMessage(e, t('errors.generic')));
@@ -88,6 +96,7 @@ function Detail({ stay }: { stay: StayFull }) {
 
   return (
     <View style={styles.stack}>
+      {canWrite && <StayUndoCard stay={stay} />}
       {registrar && <StayNext stay={stay} readOnly={!canWrite} />}
       <Card testID="stay-detail">
         <View style={styles.row}>
@@ -99,10 +108,11 @@ function Detail({ stay }: { stay: StayFull }) {
             {stay.guest?.full_name}
           </Text>
           <Badge label={t(`sanatorium.stayStatus.${stay.status}`)} tone={stayTone(stay.status)} />
+          {stay.needs_bed === false && <Badge testID="stay-no-bed-badge" label={t('sanatorium.noBedBadge')} tone="neutral" />}
         </View>
         <PhoneLink phone={stay.guest?.phone} />
         <Row label={t('sanatorium.guestTypeLabel')} value={t(`sanatorium.guestType.${stay.guest_type}`)} />
-        <Row label={t('sanatorium.room')} value={stay.room ? [stay.room.number, stay.room.building].filter(Boolean).join(' · ') : t('sanatorium.noRoom')} />
+        <Row label={t('sanatorium.room')} value={stay.room ? roomLabel(stay.room) : t('sanatorium.noRoom')} />
         <Row label={t('sanatorium.period')} value={`${fmtDate(stay.planned_from)} → ${fmtDate(stay.planned_to)} (${stay.nights})`} />
         {stay.left_early && <Row label={t('sanatorium.leftEarly')} value={`${fmtDate(stay.early_leave_date)}${stay.early_leave_reason ? ` · ${stay.early_leave_reason}` : ''}`} />}
         {stay.days_left != null && live && <Row label={t('sanFlow.stay.daysLeft')} value={String(stay.days_left)} />}
@@ -119,6 +129,7 @@ function Detail({ stay }: { stay: StayFull }) {
       {registrar && stay.total_amount != null && (
         <Card title={t('sanatorium.payment')} icon="wallet" tint="green" testID="stay-money">
           <Row label={t('sanatorium.pricePerDay')} value={`${fmtMoney(stay.price_per_day)}${stay.child_discount ? ` · -${stay.discount_percent ?? 0}%` : ''}`} />
+          {discountLines(stay.price_lines, (k, o) => t(k, o)).map((l) => <Row key={l.key} label={l.label} value={fmtMoney(l.amount)} />)}
           <Row label={t('sanatorium.total')} value={fmtMoney(stay.total_amount)} />
           <Row label={t('sanatorium.paidAmount')} value={fmtMoney(stay.paid_amount)} />
           <Row label={t('sanatorium.debt')} value={fmtMoney(stay.debt)} />
@@ -146,8 +157,10 @@ function Detail({ stay }: { stay: StayFull }) {
         {stay.status === 'booked' && registrar && <Button testID="stay-cancel" label={t('sanatorium.cancelStay')} variant="dangerGhost" onPress={() => setSheet('cancel')} />}
       </View>}
 
+      {choice.sheet}
       <StaySheets stay={stay} kind={sheet} onClose={() => setSheet(null)} />
-      <EarlyLeaveSheet stay={early ? stay : null} onDone={registrar ? undefined : leaveCard} onClose={() => setEarly(false)} />
+      {/* The card stays open after an early leave: today it still offers «Qaytarish». */}
+      <EarlyLeaveSheet stay={early ? stay : null} onClose={() => setEarly(false)} />
       {refund > 0 && <RefundSheet name={stay.guest?.full_name ?? ''} amount={refund} kind="refund" onClose={() => setRefund(0)} />}
       <AppointmentSheet stayId={appt ? stay.id : null} from={stay.planned_from} to={stay.planned_to} onClose={() => setAppt(false)} />
       <StayDietSheet stay={dietOpen ? stay : null} onClose={() => setDietOpen(false)} />

@@ -123,17 +123,26 @@ export function staffError(f: StaffForm): 'user' | 'role' | 'phone' | null {
 }
 /** Specialty only makes sense for a doctor; the territory point only for a doctor while the territory map is on. */
 export function staffBody(f: {
-  flags: Record<StaffFlag, boolean>; specialtyId: number | null; cabinet: string; phone: string; active: boolean; poiId: number | null; poiOn: boolean; userId?: number;
+  flags: Record<StaffFlag, boolean>; specialtyId?: number | null; /** Every specialty of the doctor; the first one is the primary. */ specialtyIds?: number[]; cabinet: string; phone: string; active: boolean; poiId: number | null; poiOn: boolean; userId?: number;
 }) {
   return {
     ...(f.userId ? { user_id: f.userId } : {}),
     ...f.flags,
-    specialty_id: f.flags.is_doctor ? f.specialtyId : null,
+    specialty_ids: f.flags.is_doctor ? f.specialtyIds ?? (f.specialtyId ? [f.specialtyId] : []) : [],
+    specialty_id: f.flags.is_doctor ? f.specialtyIds?.[0] ?? f.specialtyId ?? null : null,
     cabinet: f.cabinet.trim() || null,
     phone: phoneValue(f.phone),
     is_active: f.active,
     ...(f.poiOn && f.flags.is_doctor ? { poi_id: f.poiId } : {}),
   };
+}
+
+// ── Configured meals ──
+/** Name of a configured meal in the UI language (the built-in meals fall back to their translation). */
+export function mealLabel(m: { meal?: string; key?: string; name_uz?: string; name_ru?: string | null }, lang: string, builtin: (key: string) => string): string {
+  const key = m.meal ?? m.key ?? '';
+  const own = lang === 'ru' ? m.name_ru || m.name_uz : m.name_uz;
+  return own || (['breakfast', 'lunch', 'dinner'].includes(key) ? builtin(key) : key);
 }
 
 // ── Settings: meal windows ──
@@ -219,9 +228,9 @@ export const splitDepartures = <T extends { planned_to: string }>(rows: T[], tod
   tomorrow: rows.filter((r) => r.planned_to > today),
 });
 /** Event kind -> icon of the activity feed. */
-export const EVENT_ICONS: Record<string, 'user' | 'check' | 'calendar' | 'arrowDown' | 'arrowUp' | 'logout' | 'close' | 'edit' | 'wallet' | 'lock' | 'users' | 'bell' | 'checklist' | 'doc'> = {
+export const EVENT_ICONS: Record<string, 'user' | 'check' | 'calendar' | 'arrowDown' | 'arrowUp' | 'logout' | 'close' | 'edit' | 'gift' | 'wallet' | 'lock' | 'users' | 'bell' | 'checklist' | 'doc'> = {
   registered: 'user', request_accepted: 'check', booked: 'calendar', checked_in: 'arrowDown', checked_out: 'arrowUp', early_leave: 'logout',
-  cancelled: 'close', no_show: 'close', stay_changed: 'edit', payment: 'wallet', credentials: 'lock', family: 'users', appointment: 'calendar',
+  cancelled: 'close', no_show: 'close', stay_changed: 'edit', discount: 'gift', payment: 'wallet', credentials: 'lock', family: 'users', appointment: 'calendar',
   appointment_moved: 'calendar', appointment_done: 'checklist', referral: 'doc', nurse_notified: 'bell', procedure: 'checklist', procedure_done: 'check',
 };
 export const eventIcon = (kind: string) => EVENT_ICONS[kind] ?? 'clock';

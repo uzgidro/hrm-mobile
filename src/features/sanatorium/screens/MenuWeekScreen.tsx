@@ -16,7 +16,9 @@ import { Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../components/
 import { useWeekdayNames } from '../components/sections2/kit';
 import { FeatureOff } from '../components/sections1/shared';
 import { useSanFeatures } from '../utils/features';
-import { MEALS, type Meal, type MenuDay } from '../types';
+import { DietDishesEditor, useDietChoices } from '../components/DietDishesEditor';
+import type { MenuDay, MenuDietItem } from '../types';
+import { mealLabel } from '../utils/staffParity';
 import { addDays, fmtDate, sanErrorMessage, todayIso } from '../utils/sanatorium';
 import { mondayOf, weekdayIndex } from '../utils/staffParity';
 import { useSingleFlight } from '../simple/useSingleFlight';
@@ -51,20 +53,29 @@ export default function MenuWeekScreen() {
   );
 }
 
-type Cell = { dishes: string; diet: string };
+type Cell = { dishes: string; items: MenuDietItem[] };
 type Draft = Record<string, Cell>; // key = `${date}|${meal}`
 
 function WeekForm({ start, days, dirty, onDirty }: { start: string; days: MenuDay[]; dirty: boolean; onDirty: (v: boolean) => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const save = usePutMenu();
   const flight = useSingleFlight();
   const readOnly = useSanReadOnly();
   const wd = useWeekdayNames();
+  const choices = useDietChoices(true);
+  // The configured meals (settings); every day of the answer carries the same list.
+  const meals = days[0]?.meals ?? [];
   const dates = Array.from({ length: DAYS }, (_, i) => addDays(start, i));
   const fromDays = (): Draft => {
     const d: Draft = {};
-    for (const date of dates) for (const m of MEALS) d[`${date}|${m}`] = { dishes: '', diet: '' };
-    for (const day of days) for (const m of day.meals) d[`${day.date}|${m.meal}`] = { dishes: m.dishes ?? '', diet: m.diet_dishes ?? '' };
+    for (const date of dates) for (const m of meals) d[`${date}|${m.meal}`] = { dishes: '', items: [] };
+    for (const day of days) {
+      for (const m of day.meals) {
+        // An old row with only the single `diet_dishes` text shows it as the "any diet" entry.
+        const items = m.diet_items ?? (m.diet_dishes ? [{ diet_id: null, dishes: m.diet_dishes }] : []);
+        d[`${day.date}|${m.meal}`] = { dishes: m.dishes ?? '', items: items.map((x) => ({ ...x })) };
+      }
+    }
     return d;
   };
   const [draft, setDraft] = useState<Draft>(fromDays);
@@ -85,7 +96,10 @@ function WeekForm({ start, days, dirty, onDirty }: { start: string; days: MenuDa
     try {
       await save.mutateAsync(
         dates.flatMap((date) =>
-          MEALS.map((m: Meal) => ({ menu_date: date, meal: m, dishes: draft[`${date}|${m}`]!.dishes.trim(), diet_dishes: draft[`${date}|${m}`]!.diet.trim() || null })),
+          meals.map((m) => {
+            const c = draft[`${date}|${m.meal}`]!;
+            return { menu_date: date, meal: m.meal, dishes: c.dishes.trim(), diet_items: c.items.map((x) => ({ diet_id: x.diet_id, dishes: x.dishes.trim() })).filter((x) => x.dishes) };
+          }),
         ),
       );
       setError(null);
@@ -104,12 +118,16 @@ function WeekForm({ start, days, dirty, onDirty }: { start: string; days: MenuDa
       {dates.map((date) => (
         <Card key={date} testID={`week-${date}`}>
           <Text variant="heading" style={styles.dayTitle}>{`${wd[weekdayIndex(date)] ?? ''} · ${fmtDate(date)}${date === todayIso() ? ` · ${t('sanatorium.today')}` : ''}`}</Text>
-          {MEALS.map((m) => (
-            <View key={m}>
-              <FormInput label={t(`sanatorium.meal.${m}`)} value={draft[`${date}|${m}`]!.dishes} onChangeText={(v) => (readOnly ? undefined : set(`${date}|${m}`, { dishes: v }))} multiline maxLength={2000} testID={`wk-${date}-${m}`} />
-              <FormInput label={`${t(`sanatorium.meal.${m}`)} · ${t('sanatorium.diet')}`} value={draft[`${date}|${m}`]!.diet} onChangeText={(v) => (readOnly ? undefined : set(`${date}|${m}`, { diet: v }))} multiline maxLength={2000} testID={`wk-diet-${date}-${m}`} />
-            </View>
-          ))}
+          {meals.map((x) => {
+            const m = x.meal;
+            const name = mealLabel(x, i18n.language, (k) => t(`sanatorium.meal.${k}`));
+            return (
+              <View key={m}>
+                <FormInput label={x.time ? `${name} · ${x.time}` : name} value={draft[`${date}|${m}`]!.dishes} onChangeText={(v) => (readOnly ? undefined : set(`${date}|${m}`, { dishes: v }))} multiline maxLength={2000} testID={`wk-${date}-${m}`} />
+                <DietDishesEditor mealName={name} items={draft[`${date}|${m}`]!.items} choices={choices} readOnly={readOnly} onChange={(items) => set(`${date}|${m}`, { items })} testID={`wk-diet-${date}-${m}`} />
+              </View>
+            );
+          })}
         </Card>
       ))}
       <ErrorLine message={error} />

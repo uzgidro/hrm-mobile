@@ -19,7 +19,7 @@ import { ChoiceField, DateField, ErrorLine, opt } from '../../components/forms';
 import { askDelete, SectionGate } from '../../components/sections1/shared';
 import { HK_KINDS, HK_STATUSES, type HkKind, type HkRoom, type HkStatus, type HkTask, type HkTaskStatus } from '../../types1';
 import { hkAllowedStatuses, hkTaskTone, hkTone } from '../../utils/sections1';
-import { canSanWrite, fmtDate, hasSanRole, isSanReadOnly, sanErrorMessage } from '../../utils/sanatorium';
+import { canSanWrite, fmtDate, hasSanRole, isSanReadOnly, sanErrorMessage, roomLabel, buildingName } from '../../utils/sanatorium';
 
 type Tab = 'mine' | 'board' | 'tasks' | 'settings';
 
@@ -104,7 +104,7 @@ function Board({ supervisor, readOnly }: { supervisor: boolean; readOnly: boolea
                   testID={`hk-room-${r.id}`}
                   title={`${t('sanatorium.room')} ${r.number}`}
                   subtitle={[
-                    [r.building, r.floor != null ? t('sanPlaces.hk.floorN', { n: r.floor }) : null].filter(Boolean).join(' · ') || null,
+                    [buildingName(r.building), r.floor != null ? t('sanPlaces.hk.floorN', { n: r.floor }) : null].filter(Boolean).join(' · ') || null,
                     r.in_house ? t('san1.hk.inHouse') : null,
                     r.arriving_today ? t('san1.hk.arriving') : null,
                     r.open_tasks.length ? t('sanPlaces.hk.openN', { n: r.open_tasks.length }) : null,
@@ -123,7 +123,7 @@ function Board({ supervisor, readOnly }: { supervisor: boolean; readOnly: boolea
           </View>
         )}
       </QueryBlock>
-      <Sheet visible={!!room} onClose={() => setRoom(null)} title={room ? `${t('sanatorium.room')} ${room.number}` : ''} scroll>
+      <Sheet visible={!!room} onClose={() => setRoom(null)} title={room ? `${t('sanatorium.room')} ${roomLabel(room)}` : ''} scroll>
         {room && <RoomStatusForm key={room.id} room={room} supervisor={supervisor} onClose={() => setRoom(null)} />}
       </Sheet>
     </View>
@@ -164,7 +164,7 @@ function RoomStatusForm({ room, supervisor, onClose }: { room: HkRoom; superviso
 
 // ── Tasks ──
 const taskTitle = (t: (k: string) => string, k: HkTask) =>
-  `${t('sanatorium.room')} ${k.room.number}${k.room.building ? ` · ${k.room.building}` : ''} · ${t(`san1.hk.kind.${k.kind}`)}`;
+  `${t('sanatorium.room')} ${roomLabel(k.room)} · ${t(`san1.hk.kind.${k.kind}`)}`;
 
 function TaskLine({ k, onPress, right }: { k: HkTask; onPress?: () => void; right?: React.ReactNode }) {
   const { t } = useTranslation();
@@ -272,12 +272,12 @@ function TaskForm({ task, onClose }: { task: HkTask | null; onClose: () => void 
   return (
     <View style={styles.form} testID="hk-task-sheet">
       {task ? (
-        <Text variant="heading">{`${t('sanatorium.room')} ${task.room.number}`}</Text>
+        <Text variant="heading">{`${t('sanatorium.room')} ${roomLabel(task.room)}`}</Text>
       ) : (
         <ChoiceField
           label={t('sanatorium.room')}
           value={roomId}
-          options={(board.data?.rooms ?? []).map((r) => ({ value: r.id, label: `${t('sanatorium.room')} ${r.number}`, sub: r.building ?? undefined }))}
+          options={(board.data?.rooms ?? []).map((r) => ({ value: r.id, label: `${t('sanatorium.room')} ${roomLabel(r)}` }))}
           onChange={setRoomId}
           loading={board.isPending}
           testID="hk-task-room"

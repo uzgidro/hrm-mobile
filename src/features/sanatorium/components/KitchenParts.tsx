@@ -7,14 +7,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Badge, Card, Chip, EmptyState, ListRow, SearchField, SectionHeader, Text } from '@/ui';
 import { dayStaysQuery } from '../api/staffQueries';
-import { countsQuery, kitchenDayQuery } from '../api/queries';
+import { countsQuery, kitchenDayQuery, settingsQuery } from '../api/queries';
 import { dietsQuery, type Diet } from '../api/sections2';
 import type { Stay } from '../types';
 import { useAuthStore } from '@/store/authStore';
 import { useSanFeatures } from '../utils/features';
-import { fmtDate, hasSanRole, todayIso } from '../utils/sanatorium';
+import { fmtDate, hasSanRole, todayIso, roomLabel } from '../utils/sanatorium';
 import { pickText } from '../utils/sections2';
-import { filterByGuestName, foodLine, KITCHEN_RANGES } from '../utils/staffParity';
+import { filterByGuestName, foodLine, KITCHEN_RANGES, mealLabel } from '../utils/staffParity';
 import { DayBar, QueryBlock } from './common';
 import { DateField } from './forms';
 
@@ -30,9 +30,15 @@ export function useDietNames(enabled: boolean): (id: number | null | undefined, 
 
 // ── Today ──
 export function KitchenToday({ enabled }: { enabled: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [day, setDay] = useState(todayIso());
   const [search, setSearch] = useState('');
+  const [meal, setMeal] = useState('');
+  const mealDefs = useQuery(settingsQuery(enabled)).data?.meals ?? [];
+  const mealName = (key: string) => {
+    const m = mealDefs.find((x) => x.key === key);
+    return m ? mealLabel(m, i18n.language, (k) => t(`sanatorium.meal.${k}`)) : key;
+  };
   const { on } = useSanFeatures();
   const dietOn = on('diet');
   const q = useQuery(kitchenDayQuery(day, enabled));
@@ -41,9 +47,17 @@ export function KitchenToday({ enabled }: { enabled: boolean }) {
     <View style={styles.stack} testID="kitchen-today">
       <DayBar value={day} onChange={setDay} />
       <SearchField testID="kitchen-search" value={search} onChangeText={setSearch} placeholder={t('sanStaff.kitchen.search')} />
+      {mealDefs.length > 0 && (
+        <View style={styles.chips}>
+          <Chip testID="kitchen-meal-all" label={t('sanatorium.allMeals')} selected={meal === ''} onPress={() => setMeal('')} />
+          {mealDefs.map((m) => (
+            <Chip key={m.key} testID={`kitchen-meal-${m.key}`} label={mealName(m.key)} selected={meal === m.key} onPress={() => setMeal(m.key)} />
+          ))}
+        </View>
+      )}
       <QueryBlock query={q}>
         {(items) => {
-          const rows = filterByGuestName(items, search);
+          const rows = filterByGuestName(items, search).filter((p) => !meal || p.meals?.includes(meal));
           return (
             <>
               <Text variant="label" tone="muted" testID="kitchen-eating-count">{t('sanStaff.kitchen.eatingCount', { n: rows.length })}</Text>
@@ -58,7 +72,7 @@ export function KitchenToday({ enabled }: { enabled: boolean }) {
                         key={p.stay_id}
                         testID={`eat-${p.stay_id}`}
                         title={p.guest.full_name}
-                        subtitle={p.room ? `${t('sanatorium.room')} ${p.room}` : undefined}
+                        subtitle={[p.room ? `${t('sanatorium.room')} ${p.room}` : '', p.meals?.length ? `${t('sanatorium.mealsEaten')}: ${p.meals.map(mealName).join(', ')}` : ''].filter(Boolean).join(' · ') || undefined}
                         below={
                           !!diet || !!p.allergies || p.is_child ? (
                             <View style={styles.badges}>
@@ -83,7 +97,7 @@ export function KitchenToday({ enabled }: { enabled: boolean }) {
 
 // ── Counts ──
 export function KitchenCounts({ enabled }: { enabled: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [start, setStart] = useState(todayIso());
   const [days, setDays] = useState<number>(7);
   const q = useQuery(countsQuery(start, days, enabled));
@@ -114,6 +128,12 @@ export function KitchenCounts({ enabled }: { enabled: boolean }) {
                     ...(d.departures !== undefined ? [`${t('sanatorium.departures')}: ${d.departures}`] : []),
                   ].join(' · ')}
                 </Text>
+                {/* Per configured meal: arrivals count from check-in time, departures until check-out time. */}
+                {!!d.meals?.length && (
+                  <Text variant="caption" tone="muted" testID={`count-meals-${d.date}`}>
+                    {d.meals.map((m) => `${mealLabel(m, i18n.language, (k) => t(`sanatorium.meal.${k}`))}: ${m.total}`).join(' · ')}
+                  </Text>
+                )}
               </Card>
             ))}
             <Card title={t('sanatorium.earlyLeaves')} icon="logout" tint="amber" testID="kitchen-early">
@@ -144,7 +164,7 @@ function FlowCard({ title, empty, rows, food, testID }: { title: string; empty: 
             key={s.id}
             testID={`${testID}-${s.id}`}
             title={s.guest?.full_name ?? '—'}
-            subtitle={[s.room ? `${t('sanatorium.room')} ${s.room.number}` : t('sanatorium.noRoom'), food(s)].filter(Boolean).join(' · ')}
+            subtitle={[s.room ? `${t('sanatorium.room')} ${roomLabel(s.room)}` : t('sanatorium.noRoom'), food(s)].filter(Boolean).join(' · ')}
             right={<Badge label={t(`sanatorium.stayStatus.${s.status}`)} tone={s.status === 'checked_in' ? 'success' : 'info'} />}
             chevron={canOpen}
             onPress={canOpen ? () => router.push({ pathname: '/sanatorium-stay', params: { id: String(s.id) } }) : undefined}

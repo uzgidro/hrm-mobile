@@ -7,7 +7,8 @@ export type StayStatus = 'booked' | 'checked_in' | 'checked_out' | 'early_left' 
 export type RequestStatus = 'new' | 'accepted' | 'rejected';
 export type ApptStatus = 'scheduled' | 'done' | 'cancelled' | 'missed';
 export type ProcStatus = 'active' | 'done' | 'cancelled';
-export type Meal = 'breakfast' | 'lunch' | 'dinner';
+/** A configured meal key: the three built-in ones by default, more can be added in the settings. */
+export type Meal = string;
 
 export const GUEST_TYPES: GuestType[] = ['hotel', 'rest', 'treatment', 'contract'];
 export const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner'];
@@ -20,6 +21,8 @@ export type GuestLite = {
   gender?: string | null;
   birth_date?: string | null;
   passport?: string | null;
+  /** passport_uz (default) / id_card / foreign. */
+  document_type?: 'passport_uz' | 'id_card' | 'foreign' | null;
   organization_name?: string | null;
   address?: string | null;
   note?: string | null;
@@ -28,6 +31,8 @@ export type GuestLite = {
   relation?: string | null;
   family_id?: number | null;
   family_relation?: string | null;
+  employee_id?: number | null;
+  employee_name?: string | null;
   allergies?: string | null;
   /** Registrar's guest list: what a departed guest still owes. */
   debt_left?: string | null;
@@ -64,6 +69,8 @@ export type Stay = {
   checked_in_at: string | null;
   checked_out_at: string | null;
   with_meals: boolean;
+  /** false = a baby sleeping with the parents: takes no bed of the room. */
+  needs_bed?: boolean;
   diet_note: string | null;
   /** Diet section only. */
   diet_id?: number | null;
@@ -71,6 +78,17 @@ export type Stay = {
   group_key?: string | null;
   doctor: StaffLite | null;
   nurse: StaffLite | null;
+  /** Today's last status change that may still be taken back (single-stay answers only). */
+  undo?: StayUndo | null;
+};
+
+export type StayUndoAction = 'check_in' | 'check_out' | 'early_leave' | 'cancel' | 'no_show';
+export type StayUndo = {
+  action: StayUndoAction;
+  /** End of the day the change was made (local time). */
+  until: string;
+  /** People of the same action that come back together (a group no-show / early leave). */
+  count: number;
 };
 
 export type Appointment = {
@@ -131,7 +149,18 @@ export type GuestProfile = {
   family_members?: GuestLite[];
 };
 
-export type MenuMeal = { meal: Meal; dishes: string; diet_dishes: string | null };
+export type MenuDietItem = { diet_id: number | null; dishes: string };
+export type MealDef = { key: string; name_uz: string; name_ru: string | null; time: string };
+export type MenuMeal = {
+  meal: Meal;
+  name_uz?: string;
+  name_ru?: string | null;
+  time?: string;
+  dishes: string;
+  /** Old single text for guests on any diet (same as the `diet_id: null` item). */
+  diet_dishes: string | null;
+  diet_items?: MenuDietItem[];
+};
 export type MenuDay = { date: string; meals: MenuMeal[] };
 export type KitchenDay = {
   date: string;
@@ -142,6 +171,8 @@ export type KitchenDay = {
   arrivals: number;
   checked_in: number;
   departures?: number;
+  /** Per configured meal: arrival day counts from check-in time, departure day until check-out time. */
+  meals?: { meal: Meal; name_uz: string; name_ru: string | null; time: string; total: number; children: number; adults: number; diet: number }[];
 };
 export type KitchenCounts = { start: string; days: KitchenDay[]; early_leaves?: { guest: GuestLite; date: string; planned_to: string }[] };
 export type KitchenPerson = {
@@ -155,6 +186,8 @@ export type KitchenPerson = {
   diet_id?: number | null;
   diet_code?: string | null;
   allergies?: string | null;
+  /** Keys of the meals this guest eats that day. */
+  meals?: string[];
 };
 
 export type Dashboard = {
@@ -211,8 +244,11 @@ export type SanRequest = {
   full_name: string;
   birth_date: string | null;
   passport: string | null;
+  document_type?: 'passport_uz' | 'id_card' | 'foreign' | null;
   phone: string | null;
   organization_name: string | null;
+  /** Best existing organization for the free-text name (status `new` only). */
+  organization_suggestion?: { id: number; name: string } | null;
   referral_from: string | null;
   referral_to: string | null;
   guest_type: GuestType | null;
@@ -222,7 +258,7 @@ export type SanRequest = {
   /** How many people the guest declared, and the room they picked (a soft hold on its beds). */
   party_size?: number | null;
   package_id?: number | null;
-  preferred_room?: { id: number; number: string; room_type: string | null; capacity: number } | null;
+  preferred_room?: { id: number; number: string; building?: string | null; room_type: string | null; capacity: number } | null;
   existing_guest_id?: number | null;
   /** false = the passport is registered under a different name / birth date. */
   existing_guest_matches?: boolean | null;
@@ -254,12 +290,18 @@ export type SanSettings = {
   about: string | null;
   child_discount_percent: number;
   child_age_limit: number;
+  /** A guest younger than this takes no own bed by default (0 = off). */
+  infant_no_bed_age?: number;
+  /** 0 = off; absent on an older server. */
+  employee_discount_percent?: number;
   /** Visit / meal / check-in times (sanatorium simplification, S8); absent on an older server. */
   exam_hours?: string;
   exam_slot_min?: number;
   exam_weekend?: boolean;
   exam_types?: string[];
   meal_times?: { breakfast?: string; lunch?: string; dinner?: string };
+  /** The configured meal list (default: breakfast, lunch, dinner). */
+  meals?: MealDef[];
   checkin_time?: string;
   checkout_time?: string;
 };
@@ -287,6 +329,10 @@ export type StaffMember = {
   full_name: string;
   specialty_id: number | null;
   specialty: string | null;
+  /** Every specialty of the doctor, the primary (`specialty_id`) first. */
+  specialty_ids?: number[];
+  /** Every specialty with its name (the list output). */
+  specialties?: { id: number; name: string }[];
   cabinet: string | null;
   phone: string | null;
   is_active: boolean;
@@ -308,12 +354,20 @@ export type Family = {
   members: (GuestLite & { relation?: string | null })[];
 };
 
+export type PriceDiscount = { kind: 'child' | 'employee' | 'manual'; percent: string; amount: string; reason: string | null };
+export type PriceLines = { gross: string; total: string; discounts: PriceDiscount[] };
+
 /** Money / notes the server adds to a stay for the registrar only. */
 export type StayMoney = {
   contract_note?: string | null;
   early_leave_reason?: string | null;
   child_discount?: boolean;
   discount_percent?: number;
+  /** Registrar view (`level=full`) of a newer server only. */
+  manual_discount_percent?: string;
+  discount_reason?: string | null;
+  employee_discount_percent?: string;
+  price_lines?: PriceLines;
   price_per_day?: string;
   total_amount?: string;
   paid_amount?: string;

@@ -96,7 +96,7 @@ export default function SettingsScreen() {
                         pressable
                         testID={`staff-${m.id}`}
                         title={m.full_name}
-                        subtitle={[...staffRoles(m).map((r) => t(`sanatorium.role.${r}`)), m.specialty].filter(Boolean).join(' · ')}
+                        subtitle={[...staffRoles(m).map((r) => t(`sanatorium.role.${r}`)), ...(m.specialties?.length ? m.specialties.map((x) => x.name) : [m.specialty])].filter(Boolean).join(' · ')}
                         below={
                           !!m.cabinet || !!m.phone || m.is_external ? (
                             <View style={styles.badges}>
@@ -199,12 +199,18 @@ function TextsForm({ s }: { s: SanSettings }) {
   const [about, setAbout] = useState(s.about ?? '');
   const [percent, setPercent] = useState(String(s.child_discount_percent ?? 0));
   const [age, setAge] = useState(String(s.child_age_limit ?? 0));
+  const [infant, setInfant] = useState(String(s.infant_no_bed_age ?? 3));
+  const [emp, setEmp] = useState(String(s.employee_discount_percent ?? 0));
   const [error, setError] = useState<string | null>(null);
   const submit = async () => {
     const p = Number.parseInt(percent, 10);
     const a = Number.parseInt(age, 10);
     if (!Number.isFinite(p) || p < 0 || p > 100) return setError(t('sanatorium.percentRange'));
     if (!Number.isFinite(a) || a < 0 || a > 18) return setError(t('sanatorium.ageRange'));
+    const inf = Number.parseInt(infant, 10);
+    if (!Number.isFinite(inf) || inf < 0 || inf > 10) return setError(t('sanatorium.infantRange'));
+    const ep = Number.parseInt(emp, 10);
+    if (!Number.isFinite(ep) || ep < 0 || ep > 100) return setError(t('sanatorium.percentRange'));
     try {
       await save.mutateAsync({
         contacts: optNull(contacts),
@@ -213,6 +219,9 @@ function TextsForm({ s }: { s: SanSettings }) {
         about: optNull(about),
         child_discount_percent: p,
         child_age_limit: a,
+        infant_no_bed_age: inf,
+        // An older server does not know the field.
+        ...(s.employee_discount_percent !== undefined || ep > 0 ? { employee_discount_percent: ep } : {}),
       });
       setError(null);
       toast.success(t('sanatorium.saved'));
@@ -228,6 +237,10 @@ function TextsForm({ s }: { s: SanSettings }) {
       <FormInput label={t('sanatorium.about')} value={about} onChangeText={readOnly ? () => {} : setAbout} multiline maxLength={2000} testID="set-about" />
       <FormInput label={t('sanatorium.childDiscountPercent')} value={percent} onChangeText={readOnly ? () => {} : setPercent} keyboardType="number-pad" testID="set-percent" />
       <FormInput label={t('sanatorium.childAgeLimit')} value={age} onChangeText={readOnly ? () => {} : setAge} keyboardType="number-pad" testID="set-age" />
+      <FormInput label={t('sanatorium.infantAge')} value={infant} onChangeText={readOnly ? () => {} : setInfant} keyboardType="number-pad" testID="set-infant" />
+      <Text variant="caption" tone="muted">{t('sanatorium.infantAgeHint')}</Text>
+      <FormInput label={t('sanatorium.money.employeeDiscount')} value={emp} onChangeText={readOnly ? () => {} : setEmp} keyboardType="number-pad" testID="set-emp-percent" />
+      <Text variant="caption" tone="muted">{t('sanatorium.money.employeeDiscountHint')}</Text>
       <ErrorLine message={error} />
       {!readOnly && <Button testID="settings-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />}
       <Text variant="caption" tone="muted" style={styles.hint}>{t('sanatorium.textsHint')}</Text>

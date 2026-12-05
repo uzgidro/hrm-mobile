@@ -13,13 +13,38 @@ export const LIMITS = { name: 255, short: 255, note: 2000, reason: 1000, family:
 
 export const clip = (s: string, max: number): string => (s.length > max ? s.slice(0, max) : s);
 
-/** Passport as typed: two Latin letters, then up to seven digits (same rule as the web input). */
-export function maskPassportInput(raw: string): string {
-  const up = raw.toUpperCase();
+export type DocType = 'passport_uz' | 'id_card' | 'foreign';
+export const DOC_TYPES: DocType[] = ['passport_uz', 'id_card', 'foreign'];
+export const DEFAULT_DOC_TYPE: DocType = 'passport_uz';
+/** Uzbek documents are 2 letters + 7 digits; a foreign one is 5-20 Latin letters / digits. */
+export const FOREIGN_DOC_RE = /^[A-Z0-9]{5,20}$/;
+
+// Cyrillic letters that look like Latin ones (А В Е К М Н О Р С Т Х): the server folds them the same way.
+const LOOKALIKE: Record<string, string> = { А: 'A', В: 'B', Е: 'E', К: 'K', М: 'M', Н: 'H', О: 'O', Р: 'P', С: 'C', Т: 'T', Х: 'X' };
+
+/** Cyrillic look-alike letters (any case) -> Latin upper case; everything else is left as it is. */
+export const foldLookalikes = (s: string): string => s.replace(/[АВЕКМНОРСТХавекмнорстх]/g, (ch) => LOOKALIKE[ch.toUpperCase()] ?? ch);
+
+/** Document number as it is sent: look-alikes folded, upper case, no spaces / dashes. */
+export const normalizeDocument = (raw: string, _type: DocType = DEFAULT_DOC_TYPE): string => foldLookalikes(raw).toUpperCase().replace(/[\s-]/g, '');
+
+export function isDocumentValid(raw: string, type: DocType = DEFAULT_DOC_TYPE): boolean {
+  const v = normalizeDocument(raw, type);
+  return type === 'foreign' ? FOREIGN_DOC_RE.test(v) : PASSPORT_RE.test(v);
+}
+
+/** Document number as typed: Uzbek types = two letters, then up to seven digits; foreign = up to 20 letters / digits. */
+export function maskPassportInput(raw: string, type: DocType = DEFAULT_DOC_TYPE): string {
+  const up = foldLookalikes(raw).toUpperCase();
+  if (type === 'foreign') return up.replace(/[^A-Z0-9]/g, '').slice(0, 20);
   const letters = up.replace(/[^A-Z]/g, '').slice(0, 2);
   const digits = up.replace(/^[^0-9]*/, '').replace(/[^0-9]/g, '').slice(0, 7);
   return letters + digits;
 }
+
+/** Hint inside the empty document input. */
+export const docPlaceholder = (type: DocType): string => (type === 'foreign' ? 'AB12345' : 'AA1234567');
+export const docMaxLength = (type: DocType): number => (type === 'foreign' ? 20 : 9);
 
 /** Blank -> '' (no phone); a UZ number in any common shape -> `+998XXXXXXXXX`; anything else stays as typed. */
 export function normalizePhoneInput(raw: string): string {
@@ -34,14 +59,15 @@ export type GuestFormErrors = { name?: string; passport?: string; phone?: string
  * the walk-in request (`walkin`: name >= 5, passport and phone required). Values are i18n keys.
  */
 export function validateGuestFields(
-  v: { name: string; passport: string; phone: string },
+  v: { name: string; passport: string; phone: string; docType?: DocType },
   mode: 'guest' | 'walkin',
 ): GuestFormErrors {
   const e: GuestFormErrors = {};
   const name = v.name.trim();
   if (mode === 'walkin' ? name.length < 5 : name.length < 3) e.name = mode === 'walkin' ? 'sanatorium.nameShort5' : 'sanGuests.nameMin';
   const passport = v.passport.trim();
-  if (mode === 'walkin' ? !PASSPORT_RE.test(passport.toUpperCase()) : passport !== '' && !PASSPORT_RE.test(passport.toUpperCase())) e.passport = 'sanGuests.passportBad';
+  const doc = v.docType ?? DEFAULT_DOC_TYPE;
+  if (mode === 'walkin' ? !isDocumentValid(passport, doc) : passport !== '' && !isDocumentValid(passport, doc)) e.passport = 'sanGuests.passportBad';
   const phone = normalizePhoneInput(v.phone);
   if (mode === 'walkin' ? !PHONE_RE.test(phone) : phone !== '' && !PHONE_RE.test(phone)) e.phone = 'sanGuests.phoneBad';
   return e;
@@ -149,6 +175,7 @@ export const TIMELINE_KINDS: Record<string, { icon: IconName; tone: Tone }> = {
   cancelled: { icon: 'close', tone: 'danger' },
   no_show: { icon: 'close', tone: 'danger' },
   stay_changed: { icon: 'edit', tone: 'neutral' },
+  discount: { icon: 'gift', tone: 'info' },
   payment: { icon: 'wallet', tone: 'success' },
   credentials: { icon: 'lock', tone: 'brand' },
   family: { icon: 'users', tone: 'brand' },

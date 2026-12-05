@@ -3,6 +3,7 @@
 // the mutation is `reset()` by the screen right after it has read the result.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
+import type { ChoiceBody } from '../utils/stayChoice';
 import {
   SANATORIUM_APPOINTMENT,
   SANATORIUM_APPOINTMENTS,
@@ -14,6 +15,7 @@ import {
   SANATORIUM_GUESTS,
   SANATORIUM_GUEST,
   SANATORIUM_GUEST_CREDENTIALS,
+  SANATORIUM_GUEST_MERGE,
   SANATORIUM_REQUESTS,
   SANATORIUM_ROOM,
   SANATORIUM_ROOM_PHOTO,
@@ -39,6 +41,7 @@ import {
   SANATORIUM_REQUEST_REJECT,
   SANATORIUM_STAY_CHECK_IN,
   SANATORIUM_STAY_CHECK_OUT,
+  SANATORIUM_STAY_UNDO,
   SANATORIUM_STAY_EARLY_LEAVE,
 } from '@/api/urls';
 import { appendFile } from '@/api/formFile';
@@ -52,6 +55,10 @@ export type AcceptBody = {
   planned_to: string;
   with_meals: boolean;
   child_discount: boolean;
+  /** Registrar's decision after a 409 possible_duplicate / identity_mismatch of the requester. */
+  guest_id?: number;
+  force_new?: boolean;
+  confirm_identity?: boolean;
 };
 export type ReferBody = {
   specialty_id?: number;
@@ -71,10 +78,23 @@ export type ProcedureBody = {
   place?: string;
   notes?: string;
 };
-export type MenuItemBody = { menu_date: string; meal: Meal; dishes: string; diet_dishes: string | null };
+export type MenuItemBody = { menu_date: string; meal: Meal; dishes: string; diet_items: { diet_id: number | null; dishes: string }[] };
 
-export const checkIn = (id: number) => apiClient.post<Stay>(SANATORIUM_STAY_CHECK_IN(id)).then((r) => r.data);
-export const checkOut = (id: number) => apiClient.post<Stay>(SANATORIUM_STAY_CHECK_OUT(id)).then((r) => r.data);
+/** `body`: the answer to a 409 late_arrival / overstay (`start` / `extend`); without it the server decides or asks. */
+export type StayStepArg = number | { id: number; body?: ChoiceBody };
+const stepArg = (a: StayStepArg): [number, ChoiceBody | undefined] => (typeof a === 'number' ? [a, undefined] : [a.id, a.body]);
+const bodyArg = (b?: ChoiceBody): [ChoiceBody] | [] => (b && Object.keys(b).length ? [b] : []);
+export const checkIn = (a: StayStepArg) => {
+  const [id, body] = stepArg(a);
+  return apiClient.post<Stay>(SANATORIUM_STAY_CHECK_IN(id), ...bodyArg(body)).then((r) => r.data);
+};
+export const checkOut = (a: StayStepArg) => {
+  const [id, body] = stepArg(a);
+  return apiClient.post<Stay>(SANATORIUM_STAY_CHECK_OUT(id), ...bodyArg(body)).then((r) => r.data);
+};
+/** Takes back the stay's last check-in / check-out / early leave / cancel (same day only). */
+export const undoStay = (id: number) =>
+  apiClient.post<Stay & { warnings?: { code: string; room_number?: string | null; task_status?: string }[] }>(SANATORIUM_STAY_UNDO(id)).then((r) => r.data);
 /** `whole_group` = every in-house member who would stay longer than `leave_date` leaves too (answer carries `stays`). */
 export const earlyLeave = ({ id, leave_date, reason, whole_group }: { id: number; leave_date: string; reason: string; whole_group?: boolean }) =>
   apiClient.post<Stay & { stays?: Stay[] }>(SANATORIUM_STAY_EARLY_LEAVE(id), { leave_date, reason, ...(whole_group ? { whole_group: true } : {}) }).then((r) => r.data);
@@ -109,6 +129,9 @@ export const saveRoom = ({ id, body }: { id?: number; body: Json }) =>
 /** Create returns `credentials` (password shown once); update does not. */
 export const saveGuest = ({ id, body }: { id?: number; body: Json }) =>
   (id ? apiClient.put(SANATORIUM_GUEST(id), body) : apiClient.post(SANATORIUM_GUESTS, body)).then((r) => r.data);
+/** Card `id` is merged INTO `into_id` and deleted; the answer is the kept card. */
+export const mergeGuests = ({ id, into_id }: { id: number; into_id: number }) =>
+  apiClient.post<{ guest: { id: number; full_name: string }; moved?: Record<string, number> }>(SANATORIUM_GUEST_MERGE(id), { into_id }).then((r) => r.data);
 export const resetCredentials = (id: number) => apiClient.post<Credentials>(SANATORIUM_GUEST_CREDENTIALS(id)).then((r) => r.data);
 export const saveFamily = ({ id, body }: { id?: number; body: Json }) =>
   (id ? apiClient.put(SANATORIUM_FAMILY(id), body) : apiClient.post(SANATORIUM_FAMILIES, body)).then((r) => r.data);
@@ -156,6 +179,7 @@ const hook = <V, R>(fn: (v: V) => Promise<R>) =>
 
 export const useCheckIn = hook(checkIn);
 export const useCheckOut = hook(checkOut);
+export const useUndoStay = hook(undoStay);
 export const useEarlyLeave = hook(earlyLeave);
 export const useFinishAppointment = hook(finishAppointment);
 export const useReferAppointment = hook(referAppointment);
@@ -175,6 +199,7 @@ export const useSaveStaff = hook(saveStaff);
 export const useSaveRoom = hook(saveRoom);
 export const useSaveGuest = hook(saveGuest);
 export const useResetCredentials = hook(resetCredentials);
+export const useMergeGuests = hook(mergeGuests);
 export const useSaveFamily = hook(saveFamily);
 export const useAddFamilyMember = hook(addFamilyMember);
 export const useRemoveFamilyMember = hook(removeFamilyMember);

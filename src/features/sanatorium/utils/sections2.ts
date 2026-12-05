@@ -209,11 +209,11 @@ export function orgBody(d: OrgDraft): Built<Record<string, unknown>> {
 
 // ── Procedure rooms ──
 export type ProcRoomDraft = {
-  name: string; specialtyId: number | null; capacity: string; slot: string;
+  name: string; building: string; specialtyId: number | null; capacity: string; slot: string;
   workFrom: string; workTo: string; weekdays: number[]; description: string; active: boolean;
 };
 export const emptyProcRoomDraft = (): ProcRoomDraft => ({
-  name: '', specialtyId: null, capacity: '1', slot: '20', workFrom: '09:00', workTo: '18:00', weekdays: [0, 1, 2, 3, 4, 5], description: '', active: true,
+  name: '', building: '', specialtyId: null, capacity: '1', slot: '20', workFrom: '09:00', workTo: '18:00', weekdays: [0, 1, 2, 3, 4, 5], description: '', active: true,
 });
 export function procRoomBody(d: ProcRoomDraft): Built<Record<string, unknown>> {
   if (d.name.trim().length < 2) return fail('sanatorium.nameShort');
@@ -226,7 +226,7 @@ export function procRoomBody(d: ProcRoomDraft): Built<Record<string, unknown>> {
   return {
     ok: true,
     body: {
-      name: d.name.trim(), specialty_id: d.specialtyId, capacity, slot_minutes: slot, work_from: d.workFrom.trim(),
+      name: d.name.trim(), building: trimOrNull(d.building), specialty_id: d.specialtyId, capacity, slot_minutes: slot, work_from: d.workFrom.trim(),
       work_to: d.workTo.trim(), weekdays: d.weekdays, description: trimOrNull(d.description), is_active: d.active,
     },
   };
@@ -446,16 +446,18 @@ export function canEditStayDiet(
 export const remainingSessions = (p: { sessions_total: number; sessions_done: number }): number => Math.max(1, p.sessions_total - p.sessions_done);
 /** Start of the form: the procedure's own start date when it is in the future, otherwise today. */
 export const scheduleStart = (p: { start_date?: string | null }, today: string): string => (p.start_date && p.start_date > today ? p.start_date : today);
-export type ScheduleDraft = { roomId: number | null; start: string | null; time: string; count: string };
+export type ScheduleDraft = { roomId: number | null; start: string | null; time: string; count: string; /** Sessions per day, 1-4 (blank = 1). */ perDay?: string };
 export function scheduleBody(d: ScheduleDraft, remaining: number, today: string): Built<Record<string, unknown>> {
   if (!d.roomId) return fail('sanatorium.s2.pickProcRoom');
   if (d.start && d.start < today) return fail('sanCatalog.sched.startPast');
   if (d.time.trim() && !isHhmm(d.time)) return fail('sanatorium.s2.hoursInvalid');
   const n = d.count.trim() ? parseIntIn(d.count, 1, remaining) : null;
   if (d.count.trim() && n == null) return fail('sanCatalog.sched.countRange');
+  const perDay = d.perDay?.trim() ? parseIntIn(d.perDay, 1, 4) : 1;
+  if (perDay == null) return fail('sanatorium.s2.perDayRange');
   return {
     ok: true,
-    body: { room_id: d.roomId, ...(d.start ? { start_date: d.start } : {}), ...(d.time.trim() ? { preferred_time: d.time.trim() } : {}), ...(n ? { sessions: n } : {}) },
+    body: { room_id: d.roomId, ...(d.start ? { start_date: d.start } : {}), ...(d.time.trim() ? { preferred_time: d.time.trim() } : {}), ...(n ? { sessions: n } : {}), ...(perDay > 1 ? { per_day: perDay } : {}) },
   };
 }
 /** Body of a session move: the room is sent only when the user picked another one («no change» = null). */
