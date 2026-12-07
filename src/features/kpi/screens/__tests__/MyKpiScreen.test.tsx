@@ -1,10 +1,11 @@
 import React from 'react';
 import MockAdapter from 'axios-mock-adapter';
 import { apiClient } from '@/api/client';
+import { waitFor } from '@testing-library/react-native';
 import { renderWithProviders, screen } from '@/test/renderWithProviders';
 import { useAuthStore } from '@/store/authStore';
 import i18n from '@/i18n';
-import { KPI_MY_SCORECARD, KPI_MY_TEAM } from '@/api/urls';
+import { KPI_MY_SCORECARD, KPI_MY_TEAM, KPI_CORPORATE_ACCESS } from '@/api/urls';
 import MyKpiScreen from '../MyKpiScreen';
 
 jest.mock('expo-router', () => ({
@@ -47,5 +48,36 @@ describe('MyKpiScreen', () => {
     await renderWithProviders(<MyKpiScreen />);
     expect(await screen.findByText(i18n.t('kpi.noEmployeeTitle'))).toBeTruthy();
     expect(screen.queryByText(i18n.t('kpi.loadError'))).toBeNull();
+  });
+
+  describe('corporate KPI entry', () => {
+    const master = {
+      id: 1, type: 'master-admin', employee: null, master_admin: { id: 1, email: 'm@x.uz' }, kpi_enabled: true,
+    };
+
+    it('is shown when kpi/corporate/access says view', async () => {
+      mock.onGet(KPI_CORPORATE_ACCESS).reply(200, { view: true, edit: false, manage: false, stakeholder: true });
+      setUser(master);
+      await renderWithProviders(<MyKpiScreen />);
+      expect(await screen.findByLabelText(i18n.t('kpiCorp.title'))).toBeTruthy();
+    });
+
+    it('stays hidden on a backend without the module (404) — nothing crashes', async () => {
+      mock.onGet(KPI_CORPORATE_ACCESS).reply(404, { detail: 'Not Found' });
+      setUser(master);
+      await renderWithProviders(<MyKpiScreen />);
+      expect(await screen.findByText(i18n.t('kpi.noEmployeeTitle'))).toBeTruthy();
+      await waitFor(() => expect(mock.history.get.some((r) => r.url === KPI_CORPORATE_ACCESS)).toBe(true));
+      expect(screen.queryByLabelText(i18n.t('kpiCorp.title'))).toBeNull();
+    });
+
+    it('stays hidden when the request fails outright (network error)', async () => {
+      mock.onGet(KPI_CORPORATE_ACCESS).networkError();
+      setUser(master);
+      await renderWithProviders(<MyKpiScreen />);
+      expect(await screen.findByText(i18n.t('kpi.noEmployeeTitle'))).toBeTruthy();
+      await waitFor(() => expect(mock.history.get.some((r) => r.url === KPI_CORPORATE_ACCESS)).toBe(true));
+      expect(screen.queryByLabelText(i18n.t('kpiCorp.title'))).toBeNull();
+    });
   });
 });

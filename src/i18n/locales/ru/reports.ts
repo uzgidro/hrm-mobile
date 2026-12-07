@@ -84,6 +84,8 @@ export default {
   drillHint: 'Нажмите на выделенную ячейку-ссылку, чтобы открыть подробный список.',
   // Katalog izohlari (kod bo'yicha)
   desc: {
+    kpi_corporate: 'Корпоративные KPI «Таблица 2»: итог по обществу за квартал, срез по филиалам и список KPI (колонки Verifix КПЭ)',
+    kpi_corporate_dynamics: 'План, факт и результат каждого корпоративного показателя по кварталам года',
     timesheet: 'Табель по сотрудникам: план/факт, опоздания, коды отпусков, итоги',
     kpi_report:
       'Месячные результаты КПЭ: подразделение → сотрудник, сумма фактов по группам показателей, утверждение с QR',
@@ -126,6 +128,8 @@ export default {
   },
   // Hisobot nomlari — server `title_key` (r.*)
   r: {
+    kpi_corporate: 'Корпоративные KPI (таблица 2)',
+    kpi_corporate_dynamics: 'Динамика корпоративных KPI (кварталы)',
     timesheet: 'Табель',
     timesheet_employee_detail: 'Посещаемость сотрудника по дням',
     kpi_report: 'Отчёт KPI',
@@ -166,6 +170,15 @@ export default {
   },
   // Parametr yorliqlari — server `label_key` (p.*)
   p: {
+    year: 'Год',
+    quarter: 'Квартал',
+    q1: 'I квартал',
+    q2: 'II квартал',
+    q3: 'III квартал',
+    q4: 'IV квартал',
+    corp_kinds: 'Вид',
+    kind_main: 'Основной',
+    kind_extra: 'Дополнительный',
     period: 'Период',
     month: 'Месяц',
     date: 'Дата',
@@ -207,6 +220,8 @@ export default {
   },
   // Sozlama yorliqlari — server `label_key` (pref.*)
   pref: {
+    corp_only_done: 'Только завершённые',
+    corp_doc_columns: 'Колонки документа (таблица 2)',
     col_staff_number: 'Столбец «Табельный номер»',
     col_branch: 'Столбец «Организация»',
     col_division: 'Столбец «Подразделение»',
@@ -248,6 +263,24 @@ export default {
   },
   // Jadval sarlavhalari / info yorliqlari — server `k` (reports.h.*)
   h: {
+    corp_indicator: 'Название показателя KPI',
+    corp_kind: 'Основной / дополнительный',
+    corp_applies: 'Структурные подразделения и направления, к которым применяется показатель',
+    corp_level: 'Категория и уровень должности',
+    corp_measure: 'Единица измерения показателя',
+    corp_target: 'Целевое значение показателя',
+    corp_calc: 'Порядок расчёта показателя',
+    corp_result: 'Результат %',
+    corp_owner: 'Подразделение',
+    corp_type: 'Тип показателя',
+    corp_begin: 'Дата начала',
+    corp_end: 'Дата окончания',
+    corp_company: 'По обществу',
+    corp_done_count: 'Завершено',
+    corp_year_avg: '% за год',
+    sheet_corp_table: 'Таблица 2',
+    sheet_corp_branches: 'Филиалы',
+    sheet_corp_list: 'Список',
     job_division: 'Должность / подразделение',
     period: 'Период',
     month: 'Месяц',

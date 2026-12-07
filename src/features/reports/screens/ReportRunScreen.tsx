@@ -18,6 +18,7 @@ import { ParamsForm } from '../components/ParamsForm';
 import { ReportTableView } from '../components/ReportTableView';
 import { reportDesc, reportLabel } from '../utils/labels';
 import {
+  applyRouteParams,
   buildRunBody,
   canGenerate,
   initialParams,
@@ -34,7 +35,8 @@ type Mode = 'params' | 'view';
 
 export default function ReportRunScreen() {
   const { t, i18n } = useTranslation();
-  const { code: raw } = useLocalSearchParams<{ code?: string }>();
+  const route = useLocalSearchParams<Record<string, string | string[]>>();
+  const raw = route.code;
   const code = typeof raw === 'string' ? raw : '';
   const user = useAuthStore((s) => s.user);
   const catalog = useQuery(reportCatalogQuery());
@@ -89,7 +91,7 @@ export default function ReportRunScreen() {
   }
 
   // Parametrlar: definitsiya defaultlari + v2 sarlavha filiali (`branch_ids` / `branch_id`); o'zgartirilgach — qoralama.
-  const params = draft ?? initialParams(defn.params, reportHomeBranchId(user));
+  const params = draft ?? applyRouteParams(defn.params, initialParams(defn.params, reportHomeBranchId(user)), route);
   const errors = paramErrors(defn.params, params);
   const ready = canGenerate(defn.params, params);
   const lang = reportLang(i18n.language);

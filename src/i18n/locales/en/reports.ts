@@ -80,6 +80,8 @@ export default {
   drillHint: 'Tap a highlighted link cell to open the detailed list.',
   // Katalog izohlari (kod bo'yicha)
   desc: {
+    kpi_corporate: 'Corporate KPI «Table 2»: company result per quarter, branch breakdown and KPI list (Verifix КПЭ columns)',
+    kpi_corporate_dynamics: 'Plan, fact and result of every corporate indicator by quarter over the year',
     timesheet: 'Daily attendance grid per employee: planned/actual time, lateness, leave codes, totals',
     kpi_report: 'Monthly KPI results: division → employee, actual totals by indicator group, QR approval',
     employee_attendance_analysis: '4 sheets: lateness, absence, on time, early leave — employee ranking',
@@ -119,6 +121,8 @@ export default {
   },
   // Hisobot nomlari — server `title_key` (r.*)
   r: {
+    kpi_corporate: 'Corporate KPI (table 2)',
+    kpi_corporate_dynamics: 'Corporate KPI dynamics (quarters)',
     timesheet: 'Timesheet (attendance grid)',
     timesheet_employee_detail: "Employee's daily attendance",
     kpi_report: 'KPI report',
@@ -159,6 +163,15 @@ export default {
   },
   // Parametr yorliqlari — server `label_key` (p.*)
   p: {
+    year: 'Year',
+    quarter: 'Quarter',
+    q1: 'Q1',
+    q2: 'Q2',
+    q3: 'Q3',
+    q4: 'Q4',
+    corp_kinds: 'Kind',
+    kind_main: 'Main',
+    kind_extra: 'Extra',
     period: 'Period',
     month: 'Month',
     date: 'Date',
@@ -200,6 +213,8 @@ export default {
   },
   // Sozlama yorliqlari — server `label_key` (pref.*)
   pref: {
+    corp_only_done: 'Completed only',
+    corp_doc_columns: 'Document columns (table 2)',
     col_staff_number: 'Timesheet number column',
     col_branch: 'Branch column',
     col_division: 'Division column',
@@ -241,6 +256,24 @@ export default {
   },
   // Jadval sarlavhalari / info yorliqlari — server `k` (reports.h.*)
   h: {
+    corp_indicator: 'KPI indicator name',
+    corp_kind: 'Main / extra',
+    corp_applies: 'Units and directions the indicator applies to',
+    corp_level: 'Position category and level',
+    corp_measure: 'Indicator unit of measure',
+    corp_target: 'Indicator target value',
+    corp_calc: 'Indicator calculation method',
+    corp_result: 'Result %',
+    corp_owner: 'Unit',
+    corp_type: 'Indicator type',
+    corp_begin: 'Start date',
+    corp_end: 'End date',
+    corp_company: 'Company total',
+    corp_done_count: 'Completed',
+    corp_year_avg: 'Year %',
+    sheet_corp_table: 'Table 2',
+    sheet_corp_branches: 'Branches',
+    sheet_corp_list: 'List',
     job_division: 'Position / division',
     period: 'Period',
     month: 'Month',

@@ -80,6 +80,8 @@ export default {
   drillHint: 'Рангли ҳавола-катакни босиб батафсил рўйхатни очинг.',
   // Katalog izohlari (kod bo'yicha)
   desc: {
+    kpi_corporate: 'Корпоратив KPI «2-жадвал»: чорак бўйича жамият натижаси, филиаллар кесими ва KPI рўйхати (Verifix КПЭ устунлари)',
+    kpi_corporate_dynamics: 'Ҳар бир корпоратив кўрсаткичнинг йил давомида чораклар бўйича режа, факт ва натижаси',
     timesheet: 'Ходимлар бўйича кунлик давомат жадвали: режа/факт вақт, кечикиш, таътил кодлари, жами кўрсаткичлар',
     kpi_report: 'Ойлик KPI натижалари: бўлим → ходим, кўрсаткич гуруҳлари бўйича факт йиғиндиси, QR билан тасдиқлаш',
     employee_attendance_analysis: '4 варақ: кечикиш, йўқлик, ўз вақтида, эрта чиқиш — ходимлар рейтинги',
@@ -119,6 +121,8 @@ export default {
   },
   // Hisobot nomlari — server `title_key` (r.*)
   r: {
+    kpi_corporate: 'Корпоратив KPI (2-жадвал)',
+    kpi_corporate_dynamics: 'Корпоратив KPI динамикаси (чораклар)',
     timesheet: 'Табел (давомат жадвали)',
     timesheet_employee_detail: 'Ходимнинг кунлик давомати',
     kpi_report: 'KPI ҳисоботи',
@@ -159,6 +163,15 @@ export default {
   },
   // Parametr yorliqlari — server `label_key` (p.*)
   p: {
+    year: 'Йил',
+    quarter: 'Чорак',
+    q1: 'I чорак',
+    q2: 'II чорак',
+    q3: 'III чорак',
+    q4: 'IV чорак',
+    corp_kinds: 'Тури',
+    kind_main: 'Асосий',
+    kind_extra: 'Қўшимча',
     period: 'Давр',
     month: 'Ой',
     date: 'Сана',
@@ -200,6 +213,8 @@ export default {
   },
   // Sozlama yorliqlari — server `label_key` (pref.*)
   pref: {
+    corp_only_done: 'Фақат якунланганлар',
+    corp_doc_columns: 'Ҳужжат устунлари (2-жадвал)',
     col_staff_number: 'Табел рақами устуни',
     col_branch: 'Филиал устуни',
     col_division: 'Бўлим устуни',
@@ -241,6 +256,24 @@ export default {
   },
   // Jadval sarlavhalari / info yorliqlari — server `k` (reports.h.*)
   h: {
+    corp_indicator: 'KPI кўрсаткичи номи',
+    corp_kind: 'Асосий / қўшимча',
+    corp_applies: 'Кўрсаткич тадбиқ этиладиган таркибий бўлинма ва йўналишлар номи',
+    corp_level: 'Лавозим тоифаси ва даражаси',
+    corp_measure: 'Кўрсаткич ўлчов бирлиги',
+    corp_target: 'Кўрсаткич мақсадли қиймати',
+    corp_calc: 'Кўрсаткич ҳисоблаш тартиби',
+    corp_result: 'Натижа %',
+    corp_owner: 'Бўлинма',
+    corp_type: 'Кўрсаткич тури',
+    corp_begin: 'Бошланиш санаси',
+    corp_end: 'Тугаш санаси',
+    corp_company: 'Жамият бўйича',
+    corp_done_count: 'Якунланган',
+    corp_year_avg: 'Йил бўйича %',
+    sheet_corp_table: '2-жадвал',
+    sheet_corp_branches: 'Филиаллар',
+    sheet_corp_list: 'Рўйхат',
     job_division: 'Лавозим / бўлим',
     period: 'Давр',
     month: 'Ой',
