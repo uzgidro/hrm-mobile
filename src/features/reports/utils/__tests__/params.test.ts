@@ -1,4 +1,5 @@
 import {
+  applyRouteParams,
   branchDeps,
   buildRunBody,
   canGenerate,
@@ -216,5 +217,27 @@ describe('tanlov yordamchilari', () => {
     ]);
     // Filial nomi mos — filial qoladi (bo'limlari qidiruvga mos kelmasa ham bo'sh).
     expect(divisionTree(opts, 'farhod').map((n) => [n.branch.value, n.depts.length])).toEqual([['b2', 0]]);
+  });
+});
+
+describe('corporate KPI report defaults and deep links', () => {
+  const corp = [
+    def({ name: 'year', kind: 'int', default: 'current_year' }),
+    def({ name: 'quarter', kind: 'enum', default: 'current_quarter', choices: ['1', '2', '3', '4'].map((v) => ({ value: v, label_key: `p.q${v}` })) }),
+    def({ name: 'kinds', kind: 'enum', multiple: true, choices: [{ value: 'main', label_key: 'p.kind_main' }, { value: 'extra', label_key: 'p.kind_extra' }] }),
+  ];
+
+  it('current_year is a number, current_quarter a string of the quarter', () => {
+    expect(defaultParams(corp, new Date(2026, 11, 7))).toEqual({ year: 2026, quarter: '4' });
+    expect(defaultParams(corp, new Date(2027, 0, 1))).toEqual({ year: 2027, quarter: '1' });
+    expect(defaultParams(corp, new Date(2026, 5, 30)).quarter).toBe('2');
+  });
+
+  it('applyRouteParams overrides int / enum from the route and ignores garbage', () => {
+    const base = defaultParams(corp, new Date(2026, 11, 7));
+    expect(applyRouteParams(corp, base, { year: '2025', quarter: '2' })).toEqual({ year: 2025, quarter: '2' });
+    expect(applyRouteParams(corp, base, { year: 'abc', quarter: '9' })).toEqual(base);
+    expect(applyRouteParams(corp, base, { kinds: 'main', other: '1' })).toEqual(base);
+    expect(applyRouteParams(corp, base, { year: ['2024'] }).year).toBe(2024);
   });
 });

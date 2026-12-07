@@ -62,7 +62,33 @@ export function defaultParams(defs: ParamDef[], today: Date = new Date()): Repor
       out[d.name] = localISO(new Date(today.getFullYear(), today.getMonth() - 1, 1)).slice(0, 7);
     } else if (d.default === 'twelve_months_ago') {
       out[d.name] = localISO(new Date(today.getFullYear(), today.getMonth() - 11, 1)).slice(0, 7);
-    } else if (d.default != null) out[d.name] = d.default;
+    } else if (d.default === 'current_year') out[d.name] = today.getFullYear();
+    else if (d.default === 'current_quarter') out[d.name] = String(Math.floor(today.getMonth() / 3) + 1);
+    else if (d.default != null) out[d.name] = d.default;
+  }
+  return out;
+}
+
+/**
+ * Deep-link overrides (v2 reads `?year=&quarter=` into the form): the corporate KPI screen opens
+ * the report for the period on screen. Only names the report really declares are touched; an
+ * `int` param stays a number, an `enum` one a string; garbage is ignored.
+ */
+export function applyRouteParams(
+  defs: ParamDef[],
+  base: ReportParams,
+  route: Record<string, string | string[] | undefined>,
+): ReportParams {
+  const out: ReportParams = { ...base };
+  for (const d of defs) {
+    const raw = route[d.name];
+    const v = Array.isArray(raw) ? raw[0] : raw;
+    if (v == null || v === '') continue;
+    if (d.kind === 'int') {
+      if (/^-?\d+$/.test(v)) out[d.name] = Number(v);
+    } else if (d.kind === 'enum' && !d.multiple) {
+      if (!d.choices.length || d.choices.some((c) => c.value === v)) out[d.name] = v;
+    }
   }
   return out;
 }

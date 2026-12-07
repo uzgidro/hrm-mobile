@@ -17,6 +17,7 @@ import { EmployeeAvatar } from '@/components/EmployeeAvatar';
 import { monthName } from '@/i18n/dates';
 import type { KpiEntry } from '@/types';
 import { myScorecardQuery, myTeamQuery } from '../api/queries';
+import { corporateAccessQuery } from '../corporate/api/queries';
 import { KpiGauge } from '../components/KpiGauge';
 import {
   entryStatusKey, isPenaltyEntry, scorecardTotals, entryResultDisplay, resultColorKey,
@@ -62,6 +63,8 @@ export default function MyKpiScreen() {
   // screen. Empty employees[] for a non-supervisor, so this is safe for everyone.
   const teamQ = useQuery({ ...myTeamQuery(), enabled: !subordinateId });
   const hasTeam = (teamQ.data?.employees?.length ?? 0) > 0;
+  // Corporate KPI: opens for a screen grant or a stakeholder row (403 = no access, never retried).
+  const corpAccess = useQuery({ ...corporateAccessQuery(!subordinateId), select: (a) => a.view }).data === true;
 
   const profile = data?.profile;
   // TUZOQ: `data` massiv bo'lib qolsa (API shakli o'zgarsa yoki xato javob
@@ -99,8 +102,17 @@ export default function MyKpiScreen() {
       <ScreenHeader
         title={subordinateId ? (profile?.legal_name || t('kpi.title')) : t('kpi.title')}
         right={
-          !subordinateId && hasTeam ? (
-            <HeaderAction icon="users" onPress={() => router.push('/kpi-team')} />
+          !subordinateId && (hasTeam || corpAccess) ? (
+            <View style={{ flexDirection: 'row' }}>
+              {corpAccess && (
+                <HeaderAction
+                  icon="building"
+                  accessibilityLabel={t('kpiCorp.title')}
+                  onPress={() => router.push('/kpi-corporate')}
+                />
+              )}
+              {hasTeam && <HeaderAction icon="users" onPress={() => router.push('/kpi-team')} />}
+            </View>
           ) : undefined
         }
       />

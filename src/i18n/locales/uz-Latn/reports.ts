@@ -80,6 +80,8 @@ export default {
   drillHint: "Rangli havola-katakni bosib batafsil ro'yxatni oching.",
   // Katalog izohlari (kod bo'yicha)
   desc: {
+    kpi_corporate: "Korporativ KPI «2-jadval»: chorak bo'yicha jamiyat natijasi, filiallar kesimi va KPI ro'yxati (Verifix КПЭ ustunlari)",
+    kpi_corporate_dynamics: "Har bir korporativ ko'rsatkichning yil davomida choraklar bo'yicha reja, fakt va natijasi",
     timesheet:
       "Xodimlar bo'yicha kunlik davomat jadvali: reja/fakt vaqt, kechikish, ta'til kodlari, jami ko'rsatkichlar",
     kpi_report:
@@ -122,6 +124,8 @@ export default {
   },
   // Hisobot nomlari — server `title_key` (r.*)
   r: {
+    kpi_corporate: 'Korporativ KPI (2-jadval)',
+    kpi_corporate_dynamics: 'Korporativ KPI dinamikasi (choraklar)',
     timesheet: 'Tabel (davomat jadvali)',
     timesheet_employee_detail: 'Xodimning kunlik davomati',
     kpi_report: 'KPI hisoboti',
@@ -162,6 +166,15 @@ export default {
   },
   // Parametr yorliqlari — server `label_key` (p.*)
   p: {
+    year: 'Yil',
+    quarter: 'Chorak',
+    q1: 'I chorak',
+    q2: 'II chorak',
+    q3: 'III chorak',
+    q4: 'IV chorak',
+    corp_kinds: 'Turi',
+    kind_main: 'Asosiy',
+    kind_extra: "Qo'shimcha",
     period: 'Davr',
     month: 'Oy',
     date: 'Sana',
@@ -203,6 +216,8 @@ export default {
   },
   // Sozlama yorliqlari — server `label_key` (pref.*)
   pref: {
+    corp_only_done: 'Faqat yakunlanganlar',
+    corp_doc_columns: 'Hujjat ustunlari (2-jadval)',
     col_staff_number: 'Tabel raqami ustuni',
     col_branch: 'Filial ustuni',
     col_division: "Bo'lim ustuni",
@@ -244,6 +259,24 @@ export default {
   },
   // Jadval sarlavhalari / info yorliqlari — server `k` (reports.h.*)
   h: {
+    corp_indicator: "KPI ko'rsatkichi nomi",
+    corp_kind: "Asosiy / qo'shimcha",
+    corp_applies: "Ko'rsatkich tadbiq etiladigan tarkibiy bo'linma va yo'nalishlar nomi",
+    corp_level: 'Lavozim toifasi va darajasi',
+    corp_measure: "Ko'rsatkich o'lchov birligi",
+    corp_target: "Ko'rsatkich maqsadli qiymati",
+    corp_calc: "Ko'rsatkich hisoblash tartibi",
+    corp_result: 'Natija %',
+    corp_owner: "Bo'linma",
+    corp_type: "Ko'rsatkich turi",
+    corp_begin: 'Boshlanish sanasi',
+    corp_end: 'Tugash sanasi',
+    corp_company: "Jamiyat bo'yicha",
+    corp_done_count: 'Yakunlangan',
+    corp_year_avg: "Yil bo'yicha %",
+    sheet_corp_table: '2-jadval',
+    sheet_corp_branches: 'Filiallar',
+    sheet_corp_list: "Ro'yxat",
     job_division: "Lavozim / bo'lim",
     period: 'Davr',
     month: 'Oy',

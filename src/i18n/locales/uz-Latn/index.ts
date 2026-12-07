@@ -14,6 +14,7 @@ import dashboard from './dashboard';
 import visitors from './visitors';
 import documents from './documents';
 import kpi from './kpi';
+import kpiCorp from './kpiCorp';
 import timesheet from './timesheet';
 import assistant from './assistant';
 import projects from './projects';
@@ -92,6 +93,7 @@ export default {
   visitors,
   documents,
   kpi,
+  kpiCorp,
   timesheet,
   assistant,
   projects,

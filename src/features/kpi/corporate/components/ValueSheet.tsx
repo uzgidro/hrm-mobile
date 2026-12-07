@@ -1,0 +1,125 @@
+// The value form of one KPI (Verifix opens a КПЭ row in its form): plan / fact / note, each field
+// only writable with its own right (can_plan / can_fact; note with either); closed (D) rows are
+// locked; the fact of an auto (ijro) row is never writable.
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import dayjs from 'dayjs';
+import { getApiErrorMessage } from '@/api/errors';
+import { toast } from '@/lib/toast';
+import { FormInput } from '@/components/FormInput';
+import { Button, Sheet, Text } from '@/ui';
+import { useSaveCorporateValues } from '../api/mutations';
+import { buildValueItem, fieldLocks, fmt, type ListRow } from '../utils';
+import type { CorporateGrid } from '../types';
+import { ReadField, StatusBadge } from './shared';
+
+export function ValueSheet({
+  row,
+  grid,
+  onClose,
+}: {
+  row: ListRow;
+  grid: CorporateGrid | undefined;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const save = useSaveCorporateValues();
+  const [plan, setPlan] = useState(row.plan == null ? '' : String(row.plan));
+  const [fact, setFact] = useState(row.fact == null ? '' : String(row.fact));
+  const [note, setNote] = useState(row.note ?? '');
+  const [error, setError] = useState<string | null>(null);
+  const locks = fieldLocks(row, !!grid?.can_edit);
+  const measure = row.indicator.measure ? ` (${row.indicator.measure})` : '';
+  const begin = grid ? dayjs(grid.period_start).format('DD.MM.YYYY') : '';
+  const end = grid ? dayjs(grid.period_end).format('DD.MM.YYYY') : '';
+
+  const submit = async () => {
+    if (!grid) return;
+    const item = buildValueItem(row, { plan, fact, note }, locks);
+    if (item === 'bad') return setError(t('kpiCorp.badNumber'));
+    if (item === null) return onClose();
+    try {
+      await save.mutateAsync({ year: grid.year, quarter: grid.quarter, items: [item] });
+      toast.success(t('kpiCorp.saved'));
+      onClose();
+    } catch (e) {
+      setError(getApiErrorMessage(e));
+    }
+  };
+
+  return (
+    <Sheet
+      visible
+      onClose={onClose}
+      scroll
+      title={locks.readOnly ? t('kpiCorp.viewValue') : row.exists ? t('kpiCorp.editValue') : t('kpiCorp.createValue')}
+    >
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+        <ReadField label={t('kpiCorp.colIndicatorType')} value={row.indicator.name} />
+        <ReadField label={t('kpiCorp.colOwner')} value={row.branch_name} />
+        <ReadField label={`${t('kpiCorp.colBegin')} — ${t('kpiCorp.colEnd')}`} value={`${begin} — ${end}`} />
+        {locks.plan ? (
+          <ReadField label={`${t('kpiCorp.plan')}${measure}`} value={row.plan == null ? '' : fmt(row.plan)} />
+        ) : (
+          <FormInput
+            testID="value-plan"
+            label={`${t('kpiCorp.plan')}${measure}`}
+            value={plan}
+            onChangeText={setPlan}
+            keyboardType="decimal-pad"
+          />
+        )}
+        {locks.fact ? (
+          <ReadField label={`${t('kpiCorp.fact')}${measure}`} value={row.fact == null ? '' : fmt(row.fact)} />
+        ) : (
+          <FormInput
+            testID="value-fact"
+            label={`${t('kpiCorp.fact')}${measure}`}
+            value={fact}
+            onChangeText={setFact}
+            keyboardType="decimal-pad"
+          />
+        )}
+        {row.auto && (
+          <Text variant="caption" tone="muted">
+            {t('kpiCorp.autoHint')}
+          </Text>
+        )}
+        {locks.note ? (
+          <ReadField label={t('kpiCorp.note')} value={row.note ?? ''} />
+        ) : (
+          <FormInput testID="value-note" label={t('kpiCorp.note')} value={note} onChangeText={setNote} multiline />
+        )}
+        <View style={styles.statusRow}>
+          <Text variant="label" tone="muted">
+            {t('kpiCorp.colStatus')}:
+          </Text>
+          <StatusBadge status={row.status} />
+          {row.status === 'D' && (
+            <Text variant="caption" tone="subtle">
+              {t('kpiCorp.doneLocked')}
+            </Text>
+          )}
+        </View>
+        {!!error && (
+          <Text variant="label" tone="danger" testID="value-error">
+            {error}
+          </Text>
+        )}
+        <View style={styles.footer}>
+          <Button label={locks.readOnly ? t('common.close') : t('common.cancel')} variant="neutral" onPress={onClose} />
+          {!locks.readOnly && (
+            <Button testID="value-save" label={t('common.save')} onPress={() => void submit()} loading={save.isPending} />
+          )}
+        </View>
+      </ScrollView>
+    </Sheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  body: { gap: 12, paddingBottom: 8 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  footer: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
+});

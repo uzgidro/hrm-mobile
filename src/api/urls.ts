@@ -336,6 +336,21 @@ export const KPI_TASK_SET_GRADE = (id: number) => `kpi/tasks/${id}/set-grade`;
 export const KPI_TASK_STATUSES = 'kpi/task-statuses';
 export const KPI_BONUSES = 'kpi/bonuses';
 
+// Corporate KPI («Korporativ KPI») — company/branch indicators evaluated per quarter
+// (plan / fact / percent). Rights come from the grid answer (can_plan/can_fact/can_status
+// per row); `access` only decides whether the module opens at all.
+export const KPI_CORPORATE_ACCESS = 'kpi/corporate/access';
+export const KPI_CORPORATE_GRID = 'kpi/corporate/grid';
+export const KPI_CORPORATE_VALUES = 'kpi/corporate/values';
+export const KPI_CORPORATE_STATUS = 'kpi/corporate/status';
+export const KPI_CORPORATE_VALUES_DELETE = 'kpi/corporate/values/delete';
+export const KPI_CORPORATE_VALUES_COPY = 'kpi/corporate/values/copy';
+export const KPI_CORPORATE_HISTORY = 'kpi/corporate/history';
+export const KPI_CORPORATE_EXPORT = 'kpi/corporate/export';
+export const KPI_CORPORATE_INDICATORS = 'kpi/corporate/indicators';
+export const KPI_CORPORATE_INDICATOR = (id: number) => `kpi/corporate/indicators/${id}`;
+export const KPI_CORPORATE_STAKEHOLDERS = (id: number) => `kpi/corporate/indicators/${id}/stakeholders`;
+
 // Support tickets (Texnik yordam / АКТ helpdesk). Create is multipart (optional
 // image/video attachments). Employees create + see their own; AKT specialists
 // take/done; the creator rates/reopens.

@@ -124,6 +124,7 @@ export const DETAIL_OWNER: Readonly<Record<string, PageKey>> = {
   '/hujjat-viewer': 'documents',
   '/kpi-entry': 'kpi',
   '/kpi-team': 'kpi',
+  '/kpi-corporate': 'kpi',
   '/navbatchilik-grid': 'duty',
   '/chairman-task-form': 'chairman',
   '/leave-detail': 'requests',
