@@ -2,6 +2,7 @@
 // only writable with its own right (can_plan / can_fact; note with either); closed (D) rows are
 // locked; the fact of an auto (ijro) row is never writable.
 import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
@@ -9,9 +10,11 @@ import { getApiErrorMessage } from '@/api/errors';
 import { toast } from '@/lib/toast';
 import { FormInput } from '@/components/FormInput';
 import { Button, Sheet, Text } from '@/ui';
-import { useSaveCorporateValues } from '../api/mutations';
+import { useSaveCorporateStakeholders, useSaveCorporateValues } from '../api/mutations';
+import { corporateStakeholdersQuery } from '../api/queries';
 import { buildValueItem, fieldLocks, fmt, fmtDateTime, type ListRow } from '../utils';
-import type { CorporateGrid } from '../types';
+import type { CorporateGrid, CorporateStakeholder } from '../types';
+import { StakeholdersSection } from './StakeholdersSection';
 import { ReadField, StatusBadge } from './shared';
 
 export function ValueSheet({
@@ -25,6 +28,18 @@ export function ValueSheet({
 }) {
   const { t } = useTranslation();
   const save = useSaveCorporateValues();
+  // Verifix КПЭ form tab «Заинтересованные лица»: per KPI, loaded and saved with the form.
+  const kpi = row.value_id && grid ? { indicator_id: row.indicator.id, branch_id: row.branch_id, year: grid.year, quarter: grid.quarter } : null;
+  const stake = useQuery(corporateStakeholdersQuery(kpi));
+  const saveStake = useSaveCorporateStakeholders();
+  const [people, setPeople] = useState<CorporateStakeholder[] | null>(null);
+  const [seenStake, setSeenStake] = useState<unknown>(undefined);
+  if (stake.data && stake.data !== seenStake) {
+    setSeenStake(stake.data);
+    setPeople(stake.data.items);
+  }
+  const stakeEditable = !!stake.data?.can_manage;
+  const peopleDirty = stakeEditable && !!people && JSON.stringify(people) !== JSON.stringify(stake.data?.items ?? []);
   const [plan, setPlan] = useState(row.plan == null ? '' : String(row.plan));
   const [fact, setFact] = useState(row.fact == null ? '' : String(row.fact));
   const [note, setNote] = useState(row.note ?? '');
@@ -38,9 +53,10 @@ export function ValueSheet({
     if (!grid) return;
     const item = buildValueItem(row, { plan, fact, note }, locks);
     if (item === 'bad') return setError(t('kpiCorp.badNumber'));
-    if (item === null) return onClose();
+    if (item === null && !peopleDirty) return onClose();
     try {
-      await save.mutateAsync({ year: grid.year, quarter: grid.quarter, items: [item] });
+      if (item !== null) await save.mutateAsync({ year: grid.year, quarter: grid.quarter, items: [item] });
+      if (peopleDirty && kpi && people) await saveStake.mutateAsync({ kpi, items: people });
       toast.success(t('kpiCorp.saved'));
       onClose();
     } catch (e) {
@@ -107,15 +123,28 @@ export function ValueSheet({
             </Text>
           )}
         </View>
+        {kpi ? (
+          <StakeholdersSection
+            people={people ?? []}
+            loading={stake.isLoading}
+            readOnly={!stakeEditable}
+            error={saveStake.error ? getApiErrorMessage(saveStake.error) : null}
+            onChange={setPeople}
+          />
+        ) : (
+          <Text variant="caption" tone="subtle" testID="stake-save-first">
+            {t('kpiCorp.stakeSaveFirst')}
+          </Text>
+        )}
         {!!error && (
           <Text variant="label" tone="danger" testID="value-error">
             {error}
           </Text>
         )}
         <View style={styles.footer}>
-          <Button label={locks.readOnly ? t('common.close') : t('common.cancel')} variant="neutral" onPress={onClose} />
-          {!locks.readOnly && (
-            <Button testID="value-save" label={t('common.save')} onPress={() => void submit()} loading={save.isPending} />
+          <Button label={locks.readOnly && !stakeEditable ? t('common.close') : t('common.cancel')} variant="neutral" onPress={onClose} />
+          {(!locks.readOnly || stakeEditable) && (
+            <Button testID="value-save" label={t('common.save')} onPress={() => void submit()} loading={save.isPending || saveStake.isPending} />
           )}
         </View>
       </ScrollView>

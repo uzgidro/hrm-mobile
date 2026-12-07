@@ -97,6 +97,8 @@ export default function KpiCorporateScreen() {
       <PageHeader
         title={t('kpiCorp.title')}
         right={
+          // A stakeholder-only user gets 403 on reports and export — hide both.
+          data?.can_report === false ? undefined : (
           <View style={styles.right}>
             <IconButton icon="chart" accessibilityLabel={t('kpiCorp.report')} onPress={openReport} testID="corp-report" />
             <IconButton
@@ -107,6 +109,7 @@ export default function KpiCorporateScreen() {
               testID="corp-export"
             />
           </View>
+          )
         }
       />
       <View style={styles.controls}>

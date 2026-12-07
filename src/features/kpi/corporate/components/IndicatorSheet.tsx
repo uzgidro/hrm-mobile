@@ -1,142 +1,29 @@
-// Create / edit form of a corporate indicator (v2 IndicatorModal) with the «Qiziqish bildirgan
-// shaxslar» section: people who work this indicator for every branch without the screen's edit
-// grant. Stakeholders are saved together with the form (only when changed).
+// Create / edit form of a corporate indicator (v2 IndicatorModal). Stakeholders are per KPI now
+// and live in the value form, not here.
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getApiErrorMessage } from '@/api/errors';
 import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
-import { useEmployeeOptionsPicker } from '@/lib/useInfinitePicker';
-import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
 import { FormInput } from '@/components/FormInput';
-import { PickerModal } from '@/components/PickerModal';
-import { Button, IconButton, Segmented, Sheet, Skeleton, Text, Toggle } from '@/ui';
+import { Button, Segmented, Sheet, Text, Toggle } from '@/ui';
 import {
   useCreateCorporateIndicator,
   useDeleteCorporateIndicator,
-  useSaveCorporateStakeholders,
   useUpdateCorporateIndicator,
 } from '../api/mutations';
-import { corporateStakeholdersQuery } from '../api/queries';
-import { EMPTY_INDICATOR, hasNoFlag } from '../utils';
-import type { CorporateIndicator, CorporateIndicatorInput, CorporateStakeholder } from '../types';
-
-const FLAGS = [
-  ['can_edit', 'stakeEdit'],
-  ['can_fact', 'stakeFact'],
-  ['can_status', 'stakeStatus'],
-] as const;
+import { EMPTY_INDICATOR } from '../utils';
+import type { CorporateIndicator, CorporateIndicatorInput } from '../types';
 
 const orNull = (v: string): string | null => (v.trim() === '' ? null : v);
-
-function Stakeholders({ indicatorId, onChange }: { indicatorId: number; onChange: (next: CorporateStakeholder[]) => void }) {
-  const { t } = useTranslation();
-  const { colors: c } = useTheme();
-  const q = useQuery(corporateStakeholdersQuery(indicatorId));
-  const [people, setPeople] = useState<CorporateStakeholder[] | null>(null);
-  const [seen, setSeen] = useState<CorporateStakeholder[] | undefined>(undefined);
-  if (q.data && q.data !== seen) {
-    setSeen(q.data);
-    setPeople(q.data);
-  }
-  const [picking, setPicking] = useState(false);
-  const [search, setSearch] = useState('');
-  // Organisation-wide: a stakeholder may be from any branch.
-  const candidates = useEmployeeOptionsPicker(search, { enabled: picking });
-  const list = people ?? [];
-  const update = (next: CorporateStakeholder[]) => {
-    setPeople(next);
-    onChange(next);
-  };
-  const patch = (id: number, p: Partial<CorporateStakeholder>) =>
-    update(list.map((x) => (x.employee_id === id ? { ...x, ...p } : x)));
-
-  return (
-    <View style={[styles.section, { borderColor: c.border }]} testID="stakeholders">
-      <Text variant="label" weight="700">
-        {t('kpiCorp.stakeholders')}
-      </Text>
-      <Text variant="caption" tone="muted">
-        {t('kpiCorp.stakeholdersHint')}
-      </Text>
-      {q.isLoading ? (
-        <Skeleton height={60} />
-      ) : (
-        list.map((p) => (
-          <View key={p.employee_id} style={styles.person} testID={`stake-${p.employee_id}`}>
-            <View style={styles.personHead}>
-              <Text variant="label" weight="600" style={styles.flex}>
-                {p.employee_name ?? `#${p.employee_id}`}
-              </Text>
-              <IconButton
-                icon="close"
-                accessibilityLabel={t('kpiCorp.stakeRemove')}
-                onPress={() => update(list.filter((x) => x.employee_id !== p.employee_id))}
-              />
-            </View>
-            {FLAGS.map(([flag, key]) => (
-              <View key={flag} style={styles.flagRow}>
-                <Text variant="caption" style={styles.flex}>
-                  {t(`kpiCorp.${key}` as const)}
-                </Text>
-                <Toggle
-                  testID={`stake-${p.employee_id}-${flag}`}
-                  value={p[flag]}
-                  onValueChange={(v) => patch(p.employee_id, { [flag]: v })}
-                  accessibilityLabel={`${p.employee_name ?? ''} — ${t(`kpiCorp.${key}` as const)}`}
-                />
-              </View>
-            ))}
-          </View>
-        ))
-      )}
-      <Button testID="stake-add" label={t('kpiCorp.stakeAdd')} icon="plus" variant="soft" size="sm" onPress={() => setPicking(true)} />
-      {list.some(hasNoFlag) && (
-        <Text variant="caption" style={{ color: c.warning }}>
-          {t('kpiCorp.stakeNoFlag')}
-        </Text>
-      )}
-      {picking && (
-        <PickerModal
-          visible
-          title={t('kpiCorp.stakeEmployee')}
-          loading={candidates.loading}
-          loadingMore={candidates.loadingMore}
-          onEndReached={candidates.onEndReached}
-          options={candidates.rows.map((e) => ({
-            value: e.id,
-            label: e.legal_name || `#${e.id}`,
-            subLabel: e.job_position_name ?? undefined,
-            photo: e.photo_path,
-          }))}
-          selected={null}
-          onSearchChange={setSearch}
-          onClose={() => setPicking(false)}
-          onSelect={(id) => {
-            const e = candidates.rows.find((r) => r.id === id);
-            if (e && !list.some((x) => x.employee_id === id)) {
-              update([
-                ...list,
-                { employee_id: id, employee_name: e.legal_name, can_edit: false, can_fact: true, can_status: false },
-              ]);
-            }
-            setPicking(false);
-          }}
-        />
-      )}
-    </View>
-  );
-}
 
 export function IndicatorSheet({ row, onClose }: { row: CorporateIndicator | null; onClose: () => void }) {
   const { t } = useTranslation();
   const create = useCreateCorporateIndicator();
   const update = useUpdateCorporateIndicator();
   const remove = useDeleteCorporateIndicator();
-  const saveStake = useSaveCorporateStakeholders();
   const [f, setF] = useState<CorporateIndicatorInput>(() => {
     if (!row) return EMPTY_INDICATOR;
     const { id: _id, ...rest } = row;
@@ -145,10 +32,9 @@ export function IndicatorSheet({ row, onClose }: { row: CorporateIndicator | nul
   });
   const [order, setOrder] = useState(String(row?.order_no ?? 0));
   const [tried, setTried] = useState(false);
-  const [people, setPeople] = useState<CorporateStakeholder[] | null>(null);
   const set = <K extends keyof CorporateIndicatorInput>(k: K, v: CorporateIndicatorInput[K]) => setF((p) => ({ ...p, [k]: v }));
   const nameBad = tried && !f.name.trim();
-  const busy = create.isPending || update.isPending || saveStake.isPending || remove.isPending;
+  const busy = create.isPending || update.isPending || remove.isPending;
 
   const submit = async () => {
     setTried(true);
@@ -156,7 +42,6 @@ export function IndicatorSheet({ row, onClose }: { row: CorporateIndicator | nul
     const body = { ...f, name: f.name.trim(), order_no: Number(order) || 0 };
     try {
       if (row) {
-        if (people) await saveStake.mutateAsync({ id: row.id, items: people });
         await update.mutateAsync({ id: row.id, body });
       } else {
         await create.mutateAsync(body);
@@ -263,7 +148,6 @@ export function IndicatorSheet({ row, onClose }: { row: CorporateIndicator | nul
           </Text>
           <Toggle testID="ind-active" value={f.is_active} onValueChange={(v) => set('is_active', v)} accessibilityLabel={t('kpiCorp.active')} />
         </View>
-        {row && <Stakeholders indicatorId={row.id} onChange={setPeople} />}
         <View style={styles.footer}>
           {row && <Button testID="ind-delete" label={t('common.delete')} variant="dangerGhost" onPress={() => void askDelete()} disabled={busy} />}
           <View style={styles.flex} />

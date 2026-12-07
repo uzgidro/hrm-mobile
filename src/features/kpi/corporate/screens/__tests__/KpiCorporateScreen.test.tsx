@@ -5,7 +5,7 @@ import { apiClient } from '@/api/client';
 import { renderWithProviders, screen } from '@/test/renderWithProviders';
 import { useAuthStore } from '@/store/authStore';
 import i18n from '@/i18n';
-import { KPI_CORPORATE_INDICATORS, KPI_CORPORATE_INDICATOR, KPI_CORPORATE_ACCESS, KPI_CORPORATE_GRID, KPI_CORPORATE_VALUES, KPI_CORPORATE_HISTORY, KPI_CORPORATE_VALUES_COPY } from '@/api/urls';
+import { KPI_CORPORATE_INDICATORS, KPI_CORPORATE_INDICATOR, KPI_CORPORATE_ACCESS, KPI_CORPORATE_GRID, KPI_CORPORATE_VALUES, KPI_CORPORATE_HISTORY, KPI_CORPORATE_VALUES_COPY, KPI_CORPORATE_VALUES_STAKEHOLDERS } from '@/api/urls';
 import KpiCorporateScreen from '../KpiCorporateScreen';
 import { rowId } from '../../utils';
 
@@ -226,5 +226,71 @@ describe('KpiCorporateScreen', () => {
     await fireEvent.press(screen.getByTestId('corp-sort-btn'));
     await fireEvent.press(await screen.findByText(`${i18n.t('kpiCorp.sort_plan')} ↓`));
     expect(await screen.findByText(`${i18n.t('kpiCorp.sort_plan')} ↓`)).toBeTruthy();
+  });
+
+  it('stakeholders live in the value form: loaded per KPI, editable with can_manage, saved with the form', async () => {
+    mock.onGet(KPI_CORPORATE_VALUES_STAKEHOLDERS).reply(200, {
+      can_manage: true,
+      exists: true,
+      items: [{ employee_id: 9, employee_name: 'Vali', can_edit: false, can_fact: true, can_status: false }],
+    });
+    mock.onPut(KPI_CORPORATE_VALUES_STAKEHOLDERS).reply(200, { can_manage: true, exists: true, items: [] });
+    await renderWithProviders(<KpiCorporateScreen />);
+    await fireEvent.press(await screen.findByTestId(`corp-row-${rowId(1, 1)}`));
+    expect(await screen.findByTestId('stake-9')).toBeTruthy();
+    expect(mock.history.get.find((r) => r.url === KPI_CORPORATE_VALUES_STAKEHOLDERS)?.params).toEqual({
+      indicator_id: 1, branch_id: 1, year: 2026, quarter: 4,
+    });
+    await fireEvent(screen.getByTestId('stake-9-can_edit'), 'valueChange', true);
+    await fireEvent.press(screen.getByTestId('value-save'));
+    await waitFor(() => expect(mock.history.put.filter((r) => r.url === KPI_CORPORATE_VALUES_STAKEHOLDERS)).toHaveLength(1));
+    const sent = JSON.parse(mock.history.put.find((r) => r.url === KPI_CORPORATE_VALUES_STAKEHOLDERS)!.data);
+    expect(sent).toMatchObject({ indicator_id: 1, branch_id: 1, year: 2026, quarter: 4 });
+    expect(sent.items[0]).toEqual({ employee_id: 9, can_edit: true, can_fact: true, can_status: false });
+    // The value itself was not changed: no values PUT.
+    expect(mock.history.put.some((r) => r.url === KPI_CORPORATE_VALUES)).toBe(false);
+  });
+
+  it('stakeholders are read-only without can_manage', async () => {
+    mock.onGet(KPI_CORPORATE_VALUES_STAKEHOLDERS).reply(200, {
+      can_manage: false,
+      exists: true,
+      items: [{ employee_id: 9, employee_name: 'Vali', can_edit: false, can_fact: true, can_status: false }],
+    });
+    await renderWithProviders(<KpiCorporateScreen />);
+    await fireEvent.press(await screen.findByTestId(`corp-row-${rowId(1, 1)}`));
+    expect(await screen.findByTestId('stake-9')).toBeTruthy();
+    expect(screen.queryByTestId('stake-add')).toBeNull();
+  });
+
+  it('an unsaved KPI shows the «save first» hint instead of the list', async () => {
+    await renderWithProviders(<KpiCorporateScreen />);
+    await screen.findByTestId(`corp-row-${rowId(1, 1)}`);
+    await fireEvent(screen.getByTestId('corp-show-empty'), 'valueChange', true);
+    await fireEvent.press(await screen.findByTestId(`corp-row-${rowId(1, 2)}`));
+    expect(await screen.findByTestId('stake-save-first')).toBeTruthy();
+    expect(screen.queryByTestId('stakeholders')).toBeNull();
+  });
+
+  it('report and Excel are hidden when can_report is false', async () => {
+    mock.onGet(KPI_CORPORATE_GRID).reply(200, { ...GRID, can_report: false });
+    await renderWithProviders(<KpiCorporateScreen />);
+    await screen.findByTestId(`corp-row-${rowId(1, 1)}`);
+    expect(screen.queryByTestId('corp-report')).toBeNull();
+    expect(screen.queryByTestId('corp-export')).toBeNull();
+  });
+
+  it('report and Excel are shown by default', async () => {
+    await renderWithProviders(<KpiCorporateScreen />);
+    await screen.findByTestId(`corp-row-${rowId(1, 1)}`);
+    expect(screen.getByTestId('corp-report')).toBeTruthy();
+    expect(screen.getByTestId('corp-export')).toBeTruthy();
+  });
+
+  it('a backend without the module (404 on access): no-access state, no crash, grid never requested', async () => {
+    mock.onGet(KPI_CORPORATE_ACCESS).reply(404, { detail: 'Not Found' });
+    await renderWithProviders(<KpiCorporateScreen />);
+    expect(await screen.findByText(i18n.t('common.pageNoAccess'))).toBeTruthy();
+    expect(mock.history.get.some((r) => r.url === KPI_CORPORATE_GRID)).toBe(false);
   });
 });

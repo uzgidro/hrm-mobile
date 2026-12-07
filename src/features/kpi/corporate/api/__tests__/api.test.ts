@@ -6,7 +6,7 @@ import {
   KPI_CORPORATE_HISTORY,
   KPI_CORPORATE_INDICATOR,
   KPI_CORPORATE_INDICATORS,
-  KPI_CORPORATE_STAKEHOLDERS,
+  KPI_CORPORATE_VALUES_STAKEHOLDERS,
   KPI_CORPORATE_STATUS,
   KPI_CORPORATE_VALUES,
   KPI_CORPORATE_VALUES_COPY,
@@ -64,14 +64,34 @@ describe('corporate KPI reads', () => {
     expect(mock.history.get[0].params).toEqual({ include_inactive: true });
   });
 
-  it('GET stakeholders of an indicator', async () => {
-    mock.onGet(KPI_CORPORATE_STAKEHOLDERS(5)).reply(200, [{ employee_id: 1, can_edit: true, can_fact: false, can_status: false }]);
-    expect(await fetchCorporateStakeholders(5)).toHaveLength(1);
+  it('GET stakeholders of ONE KPI (indicator x branch x period)', async () => {
+    mock.onGet(KPI_CORPORATE_VALUES_STAKEHOLDERS).reply(200, {
+      can_manage: true,
+      exists: true,
+      items: [{ employee_id: 1, can_edit: true, can_fact: false, can_status: false }],
+    });
+    const r = await fetchCorporateStakeholders({ indicator_id: 5, branch_id: 2, year: 2026, quarter: 4 });
+    expect(r.items).toHaveLength(1);
+    expect(mock.history.get[0].params).toEqual({ indicator_id: 5, branch_id: 2, year: 2026, quarter: 4 });
+  });
+
+  it('access: 404 / 403 / 500 mean «no access» (old backend), a network error still rejects', async () => {
+    for (const status of [404, 403, 500]) {
+      mock.onGet(KPI_CORPORATE_ACCESS).replyOnce(status, { detail: 'x' });
+      expect(await fetchCorporateAccess()).toEqual({ view: false, edit: false, manage: false, stakeholder: false });
+    }
+    mock.onGet(KPI_CORPORATE_ACCESS).networkErrorOnce();
+    await expect(fetchCorporateAccess()).rejects.toBeTruthy();
+  });
+
+  it('access: a non-object answer degrades to no access', async () => {
+    mock.onGet(KPI_CORPORATE_ACCESS).reply(200, '<html>');
+    expect((await fetchCorporateAccess()).view).toBe(false);
   });
 
   it('query keys share the invalidation prefix', () => {
     expect(corpKeys.grid(2026, 1).slice(0, 1)).toEqual(corpKeys.all);
-    expect(corpKeys.stakeholders(2).slice(0, 1)).toEqual(corpKeys.all);
+    expect(corpKeys.stakeholders({ indicator_id: 2, branch_id: 1, year: 2026, quarter: 4 }).slice(0, 1)).toEqual(corpKeys.all);
   });
 });
 
@@ -139,11 +159,14 @@ describe('corporate KPI writes', () => {
     await expect(deleteCorporateIndicator(7)).rejects.toMatchObject({ response: { status: 409 } });
   });
 
-  it('PUT stakeholders sends only the flag fields', async () => {
-    mock.onPut(KPI_CORPORATE_STAKEHOLDERS(7)).reply(200, []);
-    await saveCorporateStakeholders(7, [
+  it('PUT stakeholders: KPI ref + only the flag fields', async () => {
+    mock.onPut(KPI_CORPORATE_VALUES_STAKEHOLDERS).reply(200, { can_manage: true, exists: true, items: [] });
+    await saveCorporateStakeholders({ indicator_id: 7, branch_id: 3, year: 2026, quarter: 4 }, [
       { employee_id: 4, employee_name: 'Ali', can_edit: true, can_fact: false, can_status: true },
     ]);
-    expect(body(0, 'put')).toEqual({ items: [{ employee_id: 4, can_edit: true, can_fact: false, can_status: true }] });
+    expect(body(0, 'put')).toEqual({
+      indicator_id: 7, branch_id: 3, year: 2026, quarter: 4,
+      items: [{ employee_id: 4, can_edit: true, can_fact: false, can_status: true }],
+    });
   });
 });

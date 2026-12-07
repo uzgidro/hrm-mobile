@@ -3,7 +3,7 @@ import { apiClient } from '@/api/client';
 import {
   KPI_CORPORATE_INDICATOR,
   KPI_CORPORATE_INDICATORS,
-  KPI_CORPORATE_STAKEHOLDERS,
+  KPI_CORPORATE_VALUES_STAKEHOLDERS,
   KPI_CORPORATE_STATUS,
   KPI_CORPORATE_VALUES,
   KPI_CORPORATE_VALUES_COPY,
@@ -13,7 +13,9 @@ import type {
   CorporateCellRef,
   CorporateIndicator,
   CorporateIndicatorInput,
+  CorporateKpiRef,
   CorporateStakeholder,
+  CorporateStakeholderList,
   CorporateStatus,
   CorporateValueItem,
 } from '../types';
@@ -58,9 +60,11 @@ export const updateCorporateIndicator = (id: number, body: Partial<CorporateIndi
 export const deleteCorporateIndicator = (id: number) =>
   apiClient.delete(KPI_CORPORATE_INDICATOR(id)).then(() => undefined);
 
-export const saveCorporateStakeholders = (id: number, items: CorporateStakeholder[]) =>
+/** 404 when the KPI is not saved yet. */
+export const saveCorporateStakeholders = (kpi: CorporateKpiRef, items: CorporateStakeholder[]) =>
   apiClient
-    .put<CorporateStakeholder[]>(KPI_CORPORATE_STAKEHOLDERS(id), {
+    .put<CorporateStakeholderList>(KPI_CORPORATE_VALUES_STAKEHOLDERS, {
+      ...kpi,
       items: items.map(({ employee_id, can_edit, can_fact, can_status }) => ({
         employee_id,
         can_edit,
@@ -89,4 +93,4 @@ export const useUpdateCorporateIndicator = () =>
   useInvalidating((v: { id: number; body: Partial<CorporateIndicatorInput> }) => updateCorporateIndicator(v.id, v.body));
 export const useDeleteCorporateIndicator = () => useInvalidating(deleteCorporateIndicator);
 export const useSaveCorporateStakeholders = () =>
-  useInvalidating((v: { id: number; items: CorporateStakeholder[] }) => saveCorporateStakeholders(v.id, v.items));
+  useInvalidating((v: { kpi: CorporateKpiRef; items: CorporateStakeholder[] }) => saveCorporateStakeholders(v.kpi, v.items));

@@ -349,7 +349,8 @@ export const KPI_CORPORATE_HISTORY = 'kpi/corporate/history';
 export const KPI_CORPORATE_EXPORT = 'kpi/corporate/export';
 export const KPI_CORPORATE_INDICATORS = 'kpi/corporate/indicators';
 export const KPI_CORPORATE_INDICATOR = (id: number) => `kpi/corporate/indicators/${id}`;
-export const KPI_CORPORATE_STAKEHOLDERS = (id: number) => `kpi/corporate/indicators/${id}/stakeholders`;
+// Stakeholders belong to ONE KPI (indicator x branch x year x quarter), not to the indicator type.
+export const KPI_CORPORATE_VALUES_STAKEHOLDERS = 'kpi/corporate/values/stakeholders';
 
 // Support tickets (Texnik yordam / АКТ helpdesk). Create is multipart (optional
 // image/video attachments). Employees create + see their own; AKT specialists

@@ -44,6 +44,8 @@ export interface CorporateRow extends CorporateTotal {
   can_fact: boolean;
   /** Verifix «Holatlarni o'zgartirish». */
   can_status: boolean;
+  /** May edit this KPI's stakeholder list. */
+  can_stake?: boolean;
   /** The fact is computed by the server (source `ijro`) — read-only. */
   auto: boolean;
   /** Stored value id (null when nothing is stored). */
@@ -67,6 +69,8 @@ export interface CorporateGrid {
   period_end: string;
   can_edit: boolean;
   can_manage: boolean;
+  /** False for a stakeholder-only user: no reports / export (the server answers 403). */
+  can_report?: boolean;
   indicators: CorporateGridIndicator[];
 }
 
@@ -116,4 +120,18 @@ export interface CorporateAccess {
 export interface CorporatePeriod {
   year: number;
   quarter: number;
+}
+
+/** One KPI = one stored value: indicator x branch x year x quarter. */
+export interface CorporateKpiRef {
+  indicator_id: number;
+  branch_id: number;
+  year: number;
+  quarter: number;
+}
+
+export interface CorporateStakeholderList {
+  can_manage: boolean;
+  exists: boolean;
+  items: CorporateStakeholder[];
 }

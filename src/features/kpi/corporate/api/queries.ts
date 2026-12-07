@@ -5,7 +5,7 @@ import {
   KPI_CORPORATE_GRID,
   KPI_CORPORATE_HISTORY,
   KPI_CORPORATE_INDICATORS,
-  KPI_CORPORATE_STAKEHOLDERS,
+  KPI_CORPORATE_VALUES_STAKEHOLDERS,
 } from '@/api/urls';
 import type {
   CorporateAccess,
@@ -13,7 +13,8 @@ import type {
   CorporateGrid,
   CorporateHistoryItem,
   CorporateIndicator,
-  CorporateStakeholder,
+  CorporateKpiRef,
+  CorporateStakeholderList,
 } from '../types';
 
 // Hierarchical keys: invalidating `corpKeys.all` refreshes access, every grid, catalogue,
@@ -25,12 +26,26 @@ export const corpKeys = {
   history: (cell: CorporateCellRef & { year: number; quarter: number }) =>
     [...corpKeys.all, 'history', cell.indicator_id, cell.branch_id, cell.year, cell.quarter] as const,
   indicators: () => [...corpKeys.all, 'indicators'] as const,
-  stakeholders: (id: number) => [...corpKeys.all, 'stakeholders', id] as const,
+  stakeholders: (k: CorporateKpiRef) =>
+    [...corpKeys.all, 'stakeholders', k.indicator_id, k.branch_id, k.year, k.quarter] as const,
 };
 
 // Request functions (pure; unit-tested with axios-mock-adapter).
+const NO_ACCESS: CorporateAccess = { view: false, edit: false, manage: false, stakeholder: false };
+
+/**
+ * A backend without the corporate module (404 / 405 / 5xx) or one that refuses (403) simply means
+ * «no access» — the entry stays hidden and nothing throws. A network failure still rejects so the
+ * screen can offer a retry.
+ */
 export const fetchCorporateAccess = (): Promise<CorporateAccess> =>
-  apiClient.get<CorporateAccess>(KPI_CORPORATE_ACCESS).then((r) => r.data);
+  apiClient
+    .get<CorporateAccess>(KPI_CORPORATE_ACCESS)
+    .then((r) => ({ ...NO_ACCESS, ...(r.data && typeof r.data === 'object' ? r.data : {}) }))
+    .catch((e: { response?: { status?: number } }) => {
+      if (e?.response?.status != null) return NO_ACCESS;
+      throw e;
+    });
 
 export const fetchCorporateGrid = (year: number, quarter: number): Promise<CorporateGrid> =>
   apiClient.get<CorporateGrid>(KPI_CORPORATE_GRID, { params: { year, quarter } }).then((r) => r.data);
@@ -54,8 +69,8 @@ export const fetchCorporateIndicators = (): Promise<CorporateIndicator[]> =>
     .get<CorporateIndicator[]>(KPI_CORPORATE_INDICATORS, { params: { include_inactive: true } })
     .then((r) => r.data);
 
-export const fetchCorporateStakeholders = (id: number): Promise<CorporateStakeholder[]> =>
-  apiClient.get<CorporateStakeholder[]>(KPI_CORPORATE_STAKEHOLDERS(id)).then((r) => r.data);
+export const fetchCorporateStakeholders = (k: CorporateKpiRef): Promise<CorporateStakeholderList> =>
+  apiClient.get<CorporateStakeholderList>(KPI_CORPORATE_VALUES_STAKEHOLDERS, { params: k }).then((r) => r.data);
 
 /** Whether the module opens: a grant on the screen or a stakeholder row. 403 = not allowed. */
 export const corporateAccessQuery = (enabled = true) =>
@@ -65,6 +80,8 @@ export const corporateAccessQuery = (enabled = true) =>
     enabled,
     staleTime: 60_000,
     retry: false,
+    // An older backend answers 404: that is not an error worth a toast.
+    meta: { skipErrorToast: true },
   });
 
 export const corporateGridQuery = (year: number, quarter: number, enabled = true) =>
@@ -85,9 +102,10 @@ export const corporateHistoryQuery = (cell: (CorporateCellRef & { year: number; 
 export const corporateIndicatorsQuery = (enabled = true) =>
   queryOptions({ queryKey: corpKeys.indicators(), queryFn: fetchCorporateIndicators, enabled });
 
-export const corporateStakeholdersQuery = (id: number | null) =>
+/** `null` = the KPI is not saved yet (no stakeholders to load). */
+export const corporateStakeholdersQuery = (kpi: CorporateKpiRef | null) =>
   queryOptions({
-    queryKey: corpKeys.stakeholders(id ?? 0),
-    queryFn: () => fetchCorporateStakeholders(id!),
-    enabled: id != null,
+    queryKey: kpi ? corpKeys.stakeholders(kpi) : [...corpKeys.all, 'stakeholders', null],
+    queryFn: () => fetchCorporateStakeholders(kpi!),
+    enabled: kpi != null,
   });
