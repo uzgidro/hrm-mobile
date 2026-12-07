@@ -260,8 +260,8 @@ export interface MemberErrors {
 export function memberErrors(m: WizMember): MemberErrors {
   if (m.locked) return {};
   const e: MemberErrors = {};
-  if (m.full_name.trim().length < 5) e.full_name = 'nameShort';
-  if (!m.birth_date) e.birth_date = 'birthMissing';
+  // Only the name is required; without a birth date the age is unknown (an adult by default).
+  if (m.full_name.trim().length < 3) e.full_name = 'nameShort';
   if (m.passport && !isDocumentValid(m.passport, m.document_type)) e.passport = 'passportBad';
   if (m.phone && !PHONE_RE.test(m.phone)) e.phone = 'phoneBad';
   return e;

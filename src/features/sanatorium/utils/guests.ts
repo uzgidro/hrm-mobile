@@ -62,14 +62,17 @@ export function validateGuestFields(
   v: { name: string; passport: string; phone: string; docType?: DocType },
   mode: 'guest' | 'walkin',
 ): GuestFormErrors {
+  // Both modes: only the name is required (reception adds a guest with the name only);
+  // a passport or phone that is typed must still be valid. `mode` is kept for callers.
+  void mode;
   const e: GuestFormErrors = {};
   const name = v.name.trim();
-  if (mode === 'walkin' ? name.length < 5 : name.length < 3) e.name = mode === 'walkin' ? 'sanatorium.nameShort5' : 'sanGuests.nameMin';
+  if (name.length < 3) e.name = 'sanGuests.nameMin';
   const passport = v.passport.trim();
   const doc = v.docType ?? DEFAULT_DOC_TYPE;
-  if (mode === 'walkin' ? !isDocumentValid(passport, doc) : passport !== '' && !isDocumentValid(passport, doc)) e.passport = 'sanGuests.passportBad';
+  if (passport !== '' && !isDocumentValid(passport, doc)) e.passport = 'sanGuests.passportBad';
   const phone = normalizePhoneInput(v.phone);
-  if (mode === 'walkin' ? !PHONE_RE.test(phone) : phone !== '' && !PHONE_RE.test(phone)) e.phone = 'sanGuests.phoneBad';
+  if (phone !== '' && !PHONE_RE.test(phone)) e.phone = 'sanGuests.phoneBad';
   return e;
 }
 

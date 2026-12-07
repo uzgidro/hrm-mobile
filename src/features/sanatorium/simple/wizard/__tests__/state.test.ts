@@ -24,8 +24,9 @@ const stayPrefill = (over: Partial<Prefill> = {}): Prefill => ({
 });
 
 describe('people', () => {
-  it('name and birth date are required, passport and phone only when they are wrong', () => {
-    expect(memberErrors(newMember())).toEqual({ full_name: 'nameShort', birth_date: 'birthMissing' });
+  it('only the name is required; passport and phone only when they are wrong', () => {
+    expect(memberErrors(newMember())).toEqual({ full_name: 'nameShort' });
+    expect(memberErrors(newMember({ full_name: 'Ali Vali' }))).toEqual({});
     expect(memberErrors(newMember({ full_name: 'Aliyev Vali', birth_date: '1980-01-01', passport: 'AA1', phone: '+99890' }))).toEqual({ passport: 'passportBad', phone: 'phoneBad' });
     expect(memberErrors(newMember({ locked: true }))).toEqual({});
   });
