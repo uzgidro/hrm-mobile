@@ -10,7 +10,7 @@ import { toast } from '@/lib/toast';
 import { FormInput } from '@/components/FormInput';
 import { Button, Sheet, Text } from '@/ui';
 import { useSaveCorporateValues } from '../api/mutations';
-import { buildValueItem, fieldLocks, fmt, type ListRow } from '../utils';
+import { buildValueItem, fieldLocks, fmt, fmtDateTime, type ListRow } from '../utils';
 import type { CorporateGrid } from '../types';
 import { ReadField, StatusBadge } from './shared';
 
@@ -91,6 +91,11 @@ export function ValueSheet({
         ) : (
           <FormInput testID="value-note" label={t('kpiCorp.note')} value={note} onChangeText={setNote} multiline />
         )}
+        <ReadField label={t('kpiCorp.colId')} value={row.value_id == null ? '—' : String(row.value_id)} />
+        <ReadField label={t('kpiCorp.colCreatedBy')} value={row.created_by ?? '—'} />
+        <ReadField label={t('kpiCorp.colCreatedAt')} value={fmtDateTime(row.created_at)} />
+        <ReadField label={t('kpiCorp.colUpdatedBy')} value={row.updated_by ?? '—'} />
+        <ReadField label={t('kpiCorp.colUpdatedAt')} value={fmtDateTime(row.updated_at)} />
         <View style={styles.statusRow}>
           <Text variant="label" tone="muted">
             {t('kpiCorp.colStatus')}:

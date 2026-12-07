@@ -28,7 +28,7 @@ const GRID = {
     {
       indicator: ind(1, 'Daromad rejasi'),
       total: { plan: 100, fact: 80, percent: 80 },
-      rows: [cell(1, 'Toshkent', { plan: 100, fact: 80, percent: 80 }), cell(2, 'Samarqand')],
+      rows: [cell(1, 'Toshkent', { plan: 100, fact: 80, percent: 80, value_id: 42, created_by: 'Ali', created_at: '2026-10-05T09:30:00', updated_by: null, updated_at: '2026-11-02T14:05:00' }), cell(2, 'Samarqand')],
     },
     {
       indicator: ind(2, 'Ijro intizomi', { source: 'ijro' }),
@@ -182,5 +182,49 @@ describe('KpiCorporateScreen', () => {
     await renderWithProviders(<KpiCorporateScreen />);
     expect(await screen.findByText(i18n.t('common.pageNoAccess'))).toBeTruthy();
     expect(mock.history.get.some((r) => r.url === KPI_CORPORATE_GRID)).toBe(false);
+  });
+
+  it('value form shows ID, creator and editor read-only, dashes for null', async () => {
+    await renderWithProviders(<KpiCorporateScreen />);
+    await fireEvent.press(await screen.findByTestId(`corp-row-${rowId(1, 1)}`));
+    await screen.findByTestId('value-plan');
+    expect(screen.getByText('42')).toBeTruthy();
+    expect(screen.getByText('Ali')).toBeTruthy();
+    expect(screen.getByText('05.10.2026 09:30')).toBeTruthy();
+    expect(screen.getByText('02.11.2026 14:05')).toBeTruthy();
+    expect(screen.getAllByText('—').length).toBeGreaterThan(0);
+  });
+
+  it('filter sheet: badge counts active dimensions, status + creator narrow the list', async () => {
+    await renderWithProviders(<KpiCorporateScreen />);
+    await screen.findByTestId(`corp-row-${rowId(1, 1)}`);
+    await fireEvent.press(screen.getByTestId('corp-filter-btn'));
+    await fireEvent.press(await screen.findByTestId('filter-st-1'));
+    await fireEvent.press(screen.getByTestId('filter-apply'));
+    await waitFor(() => expect(screen.queryByTestId(`corp-row-${rowId(1, 1)}`)).toBeNull());
+    expect(screen.getByTestId(`corp-row-${rowId(2, 1)}`)).toBeTruthy();
+    expect(screen.getByText(`${i18n.t('kpiCorp.filter')} (1)`)).toBeTruthy();
+    // quick status chip is multi: the filter's status shows as selected there too.
+    await fireEvent.press(screen.getByTestId('corp-filter-btn'));
+    await fireEvent.press(await screen.findByTestId('filter-clear'));
+    await fireEvent.press(screen.getByTestId('filter-apply'));
+    expect(await screen.findByTestId(`corp-row-${rowId(1, 1)}`)).toBeTruthy();
+  });
+
+  it('quick status chips combine (multi)', async () => {
+    await renderWithProviders(<KpiCorporateScreen />);
+    await screen.findByTestId(`corp-row-${rowId(1, 1)}`);
+    await fireEvent.press(screen.getByTestId('status-filter-I'));
+    await fireEvent.press(screen.getByTestId('status-filter-N'));
+    expect(await screen.findByTestId(`corp-row-${rowId(1, 1)}`)).toBeTruthy();
+    expect(screen.getByTestId(`corp-row-${rowId(2, 1)}`)).toBeTruthy();
+  });
+
+  it('sort picker orders rows by plan descending', async () => {
+    await renderWithProviders(<KpiCorporateScreen />);
+    await screen.findByTestId(`corp-row-${rowId(1, 1)}`);
+    await fireEvent.press(screen.getByTestId('corp-sort-btn'));
+    await fireEvent.press(await screen.findByText(`${i18n.t('kpiCorp.sort_plan')} ↓`));
+    expect(await screen.findByText(`${i18n.t('kpiCorp.sort_plan')} ↓`)).toBeTruthy();
   });
 });

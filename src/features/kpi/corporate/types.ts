@@ -46,7 +46,12 @@ export interface CorporateRow extends CorporateTotal {
   can_status: boolean;
   /** The fact is computed by the server (source `ijro`) — read-only. */
   auto: boolean;
+  /** Stored value id (null when nothing is stored). */
+  value_id?: number | null;
+  created_at?: string | null;
+  created_by?: string | null;
   updated_at: string | null;
+  updated_by?: string | null;
 }
 
 export interface CorporateGridIndicator {

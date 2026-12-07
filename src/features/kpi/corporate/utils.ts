@@ -1,4 +1,5 @@
 // Pure helpers of the corporate KPI module (web v2 KpiCorporateList.tsx / KpiCorporateTab.tsx).
+import dayjs from 'dayjs';
 import { foldText } from '@/utils/searchFold';
 import type {
   CorporateCellRef,
@@ -22,6 +23,11 @@ export interface ListRow {
   note: string | null;
   status: CorporateStatus;
   auto: boolean;
+  value_id: number | null;
+  created_at: string | null;
+  created_by: string | null;
+  updated_at: string | null;
+  updated_by: string | null;
   editable: boolean;
   can_plan: boolean;
   can_fact: boolean;
@@ -59,6 +65,11 @@ export function flatten(data: CorporateGrid | undefined): ListRow[] {
         note: r.note,
         status,
         auto: !!r.auto,
+        value_id: r.value_id ?? null,
+        created_at: r.created_at ?? null,
+        created_by: r.created_by ?? null,
+        updated_at: r.updated_at ?? null,
+        updated_by: r.updated_by ?? null,
         editable: !!r.editable,
         can_plan: !!r.can_plan,
         can_fact: !!r.can_fact,
@@ -75,10 +86,106 @@ export function flatten(data: CorporateGrid | undefined): ListRow[] {
   );
 }
 
+/** The list filter — Verifix КПЭ «Фильтр» (web v2 CorporateFilter.tsx). */
+export interface CorpFilter {
+  ind: number[];
+  st: CorporateStatus[];
+  br: number[];
+  pmin: number | null;
+  pmax: number | null;
+  cby: string;
+  uby: string;
+  cfrom: string;
+  cto: string;
+  ufrom: string;
+  uto: string;
+  vid: number | null;
+}
+
+const STATUS_CODES: CorporateStatus[] = ['N', 'I', 'D'];
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const idList = (v: string | undefined) =>
+  (v ?? '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0);
+const numOrNull = (v: string | undefined) => (v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
+const isoOrEmpty = (v: string | undefined) => (v && ISO_DAY.test(v) ? v : '');
+
+export function parseCorpFilter(p: Record<string, string>): CorpFilter {
+  return {
+    ind: idList(p.ind),
+    st: (p.st ?? '').split(',').filter((s): s is CorporateStatus => (STATUS_CODES as string[]).includes(s)),
+    br: idList(p.br),
+    pmin: numOrNull(p.pmin),
+    pmax: numOrNull(p.pmax),
+    cby: p.cby ?? '',
+    uby: p.uby ?? '',
+    cfrom: isoOrEmpty(p.cfrom),
+    cto: isoOrEmpty(p.cto),
+    ufrom: isoOrEmpty(p.ufrom),
+    uto: isoOrEmpty(p.uto),
+    vid: numOrNull(p.vid),
+  };
+}
+
+export const EMPTY_CORP_FILTER: CorpFilter = parseCorpFilter({});
+
+export function corpFilterToParams(f: CorpFilter): Record<string, string | null> {
+  const s = (v: string | number | null) => (v == null || v === '' ? null : String(v));
+  return {
+    ind: f.ind.length ? f.ind.join(',') : null,
+    st: f.st.length ? f.st.join(',') : null,
+    br: f.br.length ? f.br.join(',') : null,
+    pmin: s(f.pmin),
+    pmax: s(f.pmax),
+    cby: s(f.cby),
+    uby: s(f.uby),
+    cfrom: s(f.cfrom),
+    cto: s(f.cto),
+    ufrom: s(f.ufrom),
+    uto: s(f.uto),
+    vid: s(f.vid),
+  };
+}
+
+/** Active filter dimensions, for the badge on the Filter button. */
+export function corpDialogCount(f: CorpFilter): number {
+  return [
+    f.ind.length > 0,
+    f.st.length > 0,
+    f.br.length > 0,
+    f.pmin != null || f.pmax != null,
+    !!f.cby,
+    !!f.uby,
+    !!(f.cfrom || f.cto),
+    !!(f.ufrom || f.uto),
+    f.vid != null,
+  ].filter(Boolean).length;
+}
+
+const dayOf = (v: string | null) => (v ? dayjs(v).format('YYYY-MM-DD') : '');
+const inRange = (d: string, from: string, to: string) => (!from || (!!d && d >= from)) && (!to || (!!d && d <= to));
+
+export function matchCorpFilter(r: ListRow, f: CorpFilter): boolean {
+  if (f.ind.length && !f.ind.includes(r.indicator.id)) return false;
+  if (f.st.length && !f.st.includes(r.status)) return false;
+  if (f.br.length && !f.br.includes(r.branch_id)) return false;
+  if (f.pmin != null && (r.percent == null || r.percent < f.pmin)) return false;
+  if (f.pmax != null && (r.percent == null || r.percent > f.pmax)) return false;
+  if (f.cby && r.created_by !== f.cby) return false;
+  if (f.uby && r.updated_by !== f.uby) return false;
+  if (!inRange(dayOf(r.created_at), f.cfrom, f.cto)) return false;
+  if (!inRange(dayOf(r.updated_at), f.ufrom, f.uto)) return false;
+  if (f.vid != null && r.value_id !== f.vid) return false;
+  return true;
+}
+
+/** Distinct, sorted names for the «Kim yaratgan / Kim o'zgartirgan» pickers. */
+export function distinctPeople(rows: ListRow[], key: 'created_by' | 'updated_by'): string[] {
+  return [...new Set(rows.map((r) => r[key]).filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b, 'uz'));
+}
+
 export interface ListFilter {
   search: string;
-  indicatorId: number;
-  status: CorporateStatus | '';
+  filter: CorpFilter;
   showEmpty: boolean;
 }
 
@@ -87,12 +194,44 @@ export function filterRows(all: ListRow[], f: ListFilter): ListRow[] {
   const needle = foldText(f.search.trim());
   return all.filter((r) => {
     if (!f.showEmpty && !r.exists) return false;
-    if (f.indicatorId && r.indicator.id !== f.indicatorId) return false;
-    if (f.status && r.status !== f.status) return false;
+    if (!matchCorpFilter(r, f.filter)) return false;
     if (needle && !foldText(`${r.branch_name} ${r.indicator.name}`).includes(needle)) return false;
     return true;
   });
 }
+
+export type SortKey = 'owner' | 'result' | 'plan' | 'fact' | 'status' | 'created' | 'updated';
+export type SortDir = 'asc' | 'desc';
+export const SORT_KEYS: SortKey[] = ['owner', 'result', 'plan', 'fact', 'status', 'created', 'updated'];
+
+const sortValue = (r: ListRow, k: SortKey): number | string | null => {
+  switch (k) {
+    case 'owner': return r.branch_name;
+    case 'result': return r.percent;
+    case 'plan': return r.plan;
+    case 'fact': return r.fact;
+    case 'status': return r.status;
+    case 'created': return r.created_at;
+    case 'updated': return r.updated_at;
+  }
+};
+
+/** Sorted copy; empty values always last, whatever the direction. `null` key = original order. */
+export function sortRows(rows: ListRow[], key: SortKey | null, dir: SortDir): ListRow[] {
+  if (!key) return rows;
+  const sign = dir === 'asc' ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const x = sortValue(a, key);
+    const y = sortValue(b, key);
+    if (x == null && y == null) return 0;
+    if (x == null) return 1;
+    if (y == null) return -1;
+    return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'uz')) * sign;
+  });
+}
+
+/** DD.MM.YYYY HH:mm, «—» for null. */
+export const fmtDateTime = (v: string | null | undefined): string => (v ? dayjs(v).format('DD.MM.YYYY HH:mm') : '—');
 
 /** Only rows this caller may write can be ticked (a branch HR: own branch). */
 export const selectableRows = (rows: ListRow[]): ListRow[] => rows.filter((r) => r.editable);

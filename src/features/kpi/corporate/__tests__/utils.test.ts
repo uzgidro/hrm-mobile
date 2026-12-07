@@ -1,5 +1,13 @@
 import {
   buildValueItem,
+  corpDialogCount,
+  corpFilterToParams,
+  distinctPeople,
+  EMPTY_CORP_FILTER,
+  fmtDateTime,
+  matchCorpFilter,
+  parseCorpFilter,
+  sortRows,
   canCopyRow,
   copyOwnerOptions,
   isOwnOnly,
@@ -73,7 +81,7 @@ const grid = (): CorporateGrid => ({
     {
       indicator: ind(1),
       total: { plan: 30, fact: 20, percent: 66.67 },
-      rows: [row(1, { plan: 10, fact: 5, percent: 50 }), row(2), row(3, { editable: false, can_plan: false, can_fact: false, can_status: false, status: 'I', plan: 5 })],
+      rows: [row(1, { plan: 10, fact: 5, percent: 50, value_id: 11, created_by: 'Ali', created_at: '2026-10-05T09:30:00', updated_by: 'Vali', updated_at: '2026-11-02T14:05:00' }), row(2), row(3, { editable: false, can_plan: false, can_fact: false, can_status: false, status: 'I', plan: 5 })],
     },
     { indicator: ind(2, { kind: 'extra', source: 'ijro' }), total: { plan: null, fact: null, percent: null }, rows: [row(1, { note: 'x' }), row(2, { auto: true })] },
   ],
@@ -105,14 +113,14 @@ describe('flatten', () => {
 
 describe('filterRows', () => {
   const all = flatten(grid());
-  const base = { search: '', indicatorId: 0, status: '' as const, showEmpty: false };
+  const base = { search: '', filter: EMPTY_CORP_FILTER, showEmpty: false };
   it('hides empty rows by default (no value and status N)', () => {
     expect(filterRows(all, base)).toHaveLength(3);
     expect(filterRows(all, { ...base, showEmpty: true })).toHaveLength(5);
   });
   it('filters by indicator, status and folded search', () => {
-    expect(filterRows(all, { ...base, showEmpty: true, indicatorId: 2 })).toHaveLength(2);
-    expect(filterRows(all, { ...base, status: 'I' })).toHaveLength(1);
+    expect(filterRows(all, { ...base, showEmpty: true, filter: { ...EMPTY_CORP_FILTER, ind: [2] } })).toHaveLength(2);
+    expect(filterRows(all, { ...base, filter: { ...EMPTY_CORP_FILTER, st: ['I'] as ('I')[] } })).toHaveLength(1);
     expect(filterRows(all, { ...base, showEmpty: true, search: 'branch 2' })).toHaveLength(2);
   });
 });
@@ -266,5 +274,76 @@ describe('copy', () => {
     expect(isOwnOnly([1], [1])).toBe(true);
     expect(isOwnOnly([1, 2], [1])).toBe(false);
     expect(isOwnOnly([2], [1])).toBe(false);
+  });
+});
+
+describe('corporate list filter (web v2 CorporateFilter)', () => {
+  const rows = flatten(grid());
+  const f = (o: Partial<typeof EMPTY_CORP_FILTER>) => ({ ...EMPTY_CORP_FILTER, ...o });
+  const ids = (x: typeof rows) => x.map((r) => r.id).sort();
+
+  it('parse / toParams round-trip and ignore garbage', () => {
+    const p = parseCorpFilter({ ind: '1,x,2', st: 'N,Z,D', br: '3', pmin: '10', pmax: 'abc', cfrom: '2026-10-01', cto: 'bad', vid: '5' });
+    expect(p).toMatchObject({ ind: [1, 2], st: ['N', 'D'], br: [3], pmin: 10, pmax: null, cfrom: '2026-10-01', cto: '', vid: 5 });
+    expect(corpFilterToParams(p)).toMatchObject({ ind: '1,2', st: 'N,D', pmax: null, vid: '5', cto: null });
+    expect(parseCorpFilter({})).toEqual(EMPTY_CORP_FILTER);
+  });
+
+  it('corpDialogCount counts active dimensions (a range counts once)', () => {
+    expect(corpDialogCount(EMPTY_CORP_FILTER)).toBe(0);
+    expect(corpDialogCount(f({ ind: [1], st: ['N'], pmin: 1, pmax: 2, cfrom: '2026-01-01', cto: '2026-02-01', vid: 3 }))).toBe(5);
+  });
+
+  it('matches multi indicator, status, branch', () => {
+    expect(ids(rows.filter((r) => matchCorpFilter(r, f({ ind: [1, 2] }))))).toHaveLength(5);
+    expect(rows.filter((r) => matchCorpFilter(r, f({ br: [3] })))).toHaveLength(1);
+    expect(rows.filter((r) => matchCorpFilter(r, f({ st: ['N', 'I'] })))).toHaveLength(5);
+  });
+
+  it('matches percent range, id, people and date ranges', () => {
+    expect(rows.filter((r) => matchCorpFilter(r, f({ pmin: 40 }))).map((r) => r.id)).toEqual([rowId(1, 1)]);
+    expect(rows.filter((r) => matchCorpFilter(r, f({ pmax: 40 })))).toHaveLength(0);
+    expect(rows.filter((r) => matchCorpFilter(r, f({ vid: 11 })))).toHaveLength(1);
+    expect(rows.filter((r) => matchCorpFilter(r, f({ cby: 'Ali' })))).toHaveLength(1);
+    expect(rows.filter((r) => matchCorpFilter(r, f({ uby: 'Nobody' })))).toHaveLength(0);
+    expect(rows.filter((r) => matchCorpFilter(r, f({ cfrom: '2026-10-05', cto: '2026-10-05' })))).toHaveLength(1);
+    expect(rows.filter((r) => matchCorpFilter(r, f({ ufrom: '2026-11-03' })))).toHaveLength(0);
+  });
+
+  it('distinctPeople lists unique names sorted', () => {
+    expect(distinctPeople(rows, 'created_by')).toEqual(['Ali']);
+    expect(distinctPeople(rows, 'updated_by')).toEqual(['Vali']);
+  });
+});
+
+describe('sortRows', () => {
+  const rows = flatten(grid());
+  it('keeps the order without a key', () => {
+    expect(sortRows(rows, null, 'asc')).toBe(rows);
+  });
+  it('sorts by percent, nulls last in both directions', () => {
+    const asc = sortRows(rows, 'result', 'asc');
+    const desc = sortRows(rows, 'result', 'desc');
+    expect(asc[0].percent).toBe(50);
+    expect(desc[0].percent).toBe(50);
+    expect(asc.slice(1).every((r) => r.percent == null)).toBe(true);
+    expect(desc.slice(1).every((r) => r.percent == null)).toBe(true);
+  });
+  it('sorts by plan numerically and by owner alphabetically', () => {
+    expect(sortRows(rows, 'plan', 'asc').map((r) => r.plan).slice(0, 3)).toEqual([5, 10, null]);
+    expect(sortRows(rows, 'plan', 'desc').map((r) => r.plan).slice(0, 3)).toEqual([10, 5, null]);
+    expect(sortRows(rows, 'owner', 'desc')[0].branch_name).toBe('Branch 3');
+  });
+  it('sorts by updated date with empty last', () => {
+    const asc = sortRows(rows, 'updated', 'asc');
+    expect(asc[0].updated_at).toBe('2026-11-02T14:05:00');
+    expect(asc[1].updated_at).toBeNull();
+  });
+});
+
+describe('fmtDateTime', () => {
+  it('formats DD.MM.YYYY HH:mm and shows a dash for null', () => {
+    expect(fmtDateTime('2026-10-05T09:30:00')).toBe('05.10.2026 09:30');
+    expect(fmtDateTime(null)).toBe('—');
   });
 });

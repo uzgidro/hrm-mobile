@@ -24,7 +24,14 @@ import {
   cellRef,
   copyTargets,
   deleteTargets,
+  corpDialogCount,
+  EMPTY_CORP_FILTER,
   filterRows,
+  SORT_KEYS,
+  sortRows,
+  type CorpFilter,
+  type SortDir,
+  type SortKey,
   flatten,
   selectableRows,
   type ListRow,
@@ -32,6 +39,7 @@ import {
 import type { CorporateGrid, CorporatePeriod, CorporateStatus } from '../types';
 import { CopySheet } from './CopySheet';
 import { CreateSheet } from './CreateSheet';
+import { FilterSheet } from './FilterSheet';
 import { HistorySheet } from './HistorySheet';
 import { PercentBar, PlanFact, StatusBadge } from './shared';
 
@@ -54,8 +62,11 @@ export function CorporateList({
   const canEdit = !!data?.can_edit;
 
   const [search, setSearch] = useState('');
-  const [indicatorId, setIndicatorId] = useState(0);
-  const [status, setStatusFilter] = useState<CorporateStatus | ''>('');
+  const [filter, setFilter] = useState<CorpFilter>(EMPTY_CORP_FILTER);
+  const [sortKey, setSortKey] = useState<SortKey | null>(null);
+  const [sortDir, setSortDir] = useState<SortDir>('asc');
+  const [filtering, setFiltering] = useState(false);
+  const [sortPicker, setSortPicker] = useState(false);
   const [showEmpty, setShowEmpty] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -66,13 +77,13 @@ export function CorporateList({
 
   const all = useMemo(() => flatten(data), [data]);
   const rows = useMemo(
-    () => filterRows(all, { search, indicatorId, status, showEmpty }),
-    [all, search, indicatorId, status, showEmpty],
+    () => sortRows(filterRows(all, { search, filter, showEmpty }), sortKey, sortDir),
+    [all, search, filter, showEmpty, sortKey, sortDir],
   );
   const writable = useMemo(() => selectableRows(rows), [rows]);
 
   // A new period or filter drops the selection (rows are not the same any more).
-  const resetKey = `${period.year}|${period.quarter}|${search}|${indicatorId}|${status}|${showEmpty}`;
+  const resetKey = `${period.year}|${period.quarter}|${search}|${JSON.stringify(filter)}|${showEmpty}`;
   const [seenKey, setSeenKey] = useState(resetKey);
   if (seenKey !== resetKey) {
     setSeenKey(resetKey);
@@ -163,7 +174,12 @@ export function CorporateList({
 
   const begin = data ? dayjs(data.period_start).format('DD.MM.YYYY') : '';
   const end = data ? dayjs(data.period_end).format('DD.MM.YYYY') : '';
-  const indicator = data?.indicators.find((g) => g.indicator.id === indicatorId)?.indicator;
+  const indLabel = filter.ind.length
+    ? filter.ind.map((id) => data?.indicators.find((g) => g.indicator.id === id)?.indicator.name ?? `#${id}`).join(', ')
+    : t('kpiCorp.indicatorAll');
+  const toggleSt = (s: CorporateStatus) =>
+    setFilter((f) => ({ ...f, st: f.st.includes(s) ? f.st.filter((x) => x !== s) : [...f.st, s] }));
+  const activeCount = corpDialogCount(filter);
 
   const header = (
     <View style={styles.header}>
@@ -171,21 +187,39 @@ export function CorporateList({
       <SelectField
         testID="corp-indicator-filter"
         label={t('kpiCorp.colIndicatorType')}
-        value={indicator?.name ?? t('kpiCorp.indicatorAll')}
+        value={indLabel}
         onPress={() => setIndPicker(true)}
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-        <Chip label={t('common.all')} selected={status === ''} onPress={() => setStatusFilter('')} />
+        <Chip label={t('common.all')} selected={filter.st.length === 0} onPress={() => setFilter((f) => ({ ...f, st: [] }))} />
         {STATUSES.map((s) => (
           <Chip
             key={s}
             testID={`status-filter-${s}`}
             label={t(`kpiCorp.status${s}` as const)}
-            selected={status === s}
-            onPress={() => setStatusFilter(status === s ? '' : s)}
+            selected={filter.st.includes(s)}
+            onPress={() => toggleSt(s)}
           />
         ))}
       </ScrollView>
+      <View style={styles.actions}>
+        <Button
+          testID="corp-filter-btn"
+          label={activeCount ? `${t('kpiCorp.filter')} (${activeCount})` : t('kpiCorp.filter')}
+          icon="filter"
+          variant="soft"
+          size="sm"
+          onPress={() => setFiltering(true)}
+        />
+        <Button
+          testID="corp-sort-btn"
+          label={sortKey ? `${t(`kpiCorp.sort_${sortKey}` as const)} ${sortDir === 'asc' ? '↑' : '↓'}` : t('kpiCorp.sort')}
+          icon={sortDir === 'asc' ? 'arrowUp' : 'arrowDown'}
+          variant="soft"
+          size="sm"
+          onPress={() => setSortPicker(true)}
+        />
+      </View>
       <View style={styles.switchRow}>
         <Text variant="label" tone="muted" style={styles.flex}>
           {t('kpiCorp.showEmpty')}
@@ -357,16 +391,50 @@ export function CorporateList({
         <PickerModal
           visible
           avatars={false}
+          multiple
           title={t('kpiCorp.colIndicatorType')}
-          options={[
-            { value: 0, label: t('kpiCorp.indicatorAll') },
-            ...(data?.indicators ?? []).map((g) => ({ value: g.indicator.id, label: g.indicator.name })),
-          ]}
-          selected={indicatorId}
+          options={(data?.indicators ?? []).map((g) => ({ value: g.indicator.id, label: g.indicator.name }))}
+          selected={filter.ind}
           onClose={() => setIndPicker(false)}
+          onSelect={() => undefined}
+          onToggle={(v) =>
+            setFilter((f) => ({ ...f, ind: f.ind.includes(v) ? f.ind.filter((x) => x !== v) : [...f.ind, v] }))
+          }
+        />
+      )}
+      {filtering && (
+        <FilterSheet
+          value={filter}
+          rows={all}
+          indicators={(data?.indicators ?? []).map((g) => g.indicator)}
+          onClose={() => setFiltering(false)}
+          onApply={(next) => {
+            setFilter(next);
+            setFiltering(false);
+          }}
+        />
+      )}
+      {sortPicker && (
+        <PickerModal
+          visible
+          avatars={false}
+          title={t('kpiCorp.sort')}
+          options={[
+            ...SORT_KEYS.flatMap((k, i) => [
+              { value: i * 2, label: `${t(`kpiCorp.sort_${k}` as const)} ↑` },
+              { value: i * 2 + 1, label: `${t(`kpiCorp.sort_${k}` as const)} ↓` },
+            ]),
+            { value: -1, label: t('kpiCorp.sortNone') },
+          ]}
+          selected={sortKey ? SORT_KEYS.indexOf(sortKey) * 2 + (sortDir === 'asc' ? 0 : 1) : -1}
+          onClose={() => setSortPicker(false)}
           onSelect={(v) => {
-            setIndicatorId(v);
-            setIndPicker(false);
+            if (v < 0) setSortKey(null);
+            else {
+              setSortKey(SORT_KEYS[Math.floor(v / 2)]!);
+              setSortDir(v % 2 === 0 ? 'asc' : 'desc');
+            }
+            setSortPicker(false);
           }}
         />
       )}
