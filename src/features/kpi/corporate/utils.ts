@@ -156,7 +156,8 @@ export const canDeleteRow = (r: ListRow): boolean => r.can_plan && r.status === 
 
 /** Copy needs can_plan. */
 export function copyTargets(picked: ListRow[]): BulkSplit {
-  const ok = picked.filter((r) => r.can_plan);
+  // Only rows with a plan can be copied (the plan is what gets copied).
+  const ok = picked.filter((r) => r.can_plan && r.plan != null);
   return { ok, skipped: picked.length - ok.length };
 }
 

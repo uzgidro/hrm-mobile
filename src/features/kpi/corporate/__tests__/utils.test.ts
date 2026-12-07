@@ -134,8 +134,11 @@ describe('selection rights', () => {
     expect(r.skipped).toBe(3);
     expect(canDeleteRow(all.find((x) => x.id === rowId(1, 3))!)).toBe(false);
   });
-  it('copy targets need can_plan', () => {
-    expect(copyTargets(all).ok).toHaveLength(4);
+  it('copy targets need can_plan and a stored plan', () => {
+    const ok = copyTargets(all).ok;
+    expect(ok.length).toBeGreaterThan(0);
+    expect(ok.every((r) => r.can_plan && r.plan != null)).toBe(true);
+    expect(copyTargets(all).skipped).toBe(all.length - ok.length);
   });
 });
 

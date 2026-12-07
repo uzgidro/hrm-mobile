@@ -158,6 +158,9 @@ export function CorporateList({
     setCopying(ok);
   };
 
+  const copyCount = copyTargets(pickedRows).ok.length;
+  const deleteCount = deleteTargets(pickedRows).ok.length;
+
   const begin = data ? dayjs(data.period_start).format('DD.MM.YYYY') : '';
   const end = data ? dayjs(data.period_end).format('DD.MM.YYYY') : '';
   const indicator = data?.indicators.find((g) => g.indicator.id === indicatorId)?.indicator;
@@ -333,8 +336,19 @@ export function CorporateList({
                 {t('kpiCorp.noMove')}
               </Text>
             )}
-            <Button testID="bulk-copy" label={t('kpiCorp.copy')} variant="soft" size="sm" onPress={copyRows} />
-            <Button testID="bulk-delete" label={t('common.delete')} variant="dangerGhost" size="sm" onPress={() => void deleteRows(picked())} />
+            {/* Like Verifix «Удалить N»: only the actions the picked rows allow, with counts. */}
+            {copyCount > 0 && (
+              <Button testID="bulk-copy" label={`${t('kpiCorp.copy')} ${copyCount}`} variant="soft" size="sm" onPress={copyRows} />
+            )}
+            {deleteCount > 0 && (
+              <Button
+                testID="bulk-delete"
+                label={`${t('common.delete')} ${deleteCount}`}
+                variant="dangerGhost"
+                size="sm"
+                onPress={() => void deleteRows(picked())}
+              />
+            )}
           </ScrollView>
         </View>
       )}
