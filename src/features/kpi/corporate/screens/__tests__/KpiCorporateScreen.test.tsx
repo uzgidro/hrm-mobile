@@ -5,7 +5,7 @@ import { apiClient } from '@/api/client';
 import { renderWithProviders, screen } from '@/test/renderWithProviders';
 import { useAuthStore } from '@/store/authStore';
 import i18n from '@/i18n';
-import { KPI_CORPORATE_INDICATORS, KPI_CORPORATE_INDICATOR, KPI_CORPORATE_ACCESS, KPI_CORPORATE_GRID, KPI_CORPORATE_VALUES, KPI_CORPORATE_HISTORY } from '@/api/urls';
+import { KPI_CORPORATE_INDICATORS, KPI_CORPORATE_INDICATOR, KPI_CORPORATE_ACCESS, KPI_CORPORATE_GRID, KPI_CORPORATE_VALUES, KPI_CORPORATE_HISTORY, KPI_CORPORATE_VALUES_COPY } from '@/api/urls';
 import KpiCorporateScreen from '../KpiCorporateScreen';
 import { rowId } from '../../utils';
 
@@ -104,9 +104,33 @@ describe('KpiCorporateScreen', () => {
     await fireEvent.press(await screen.findByTestId('corp-select-toggle'));
     await fireEvent.press(screen.getByTestId(`corp-row-${rowId(1, 1)}`));
     expect(await screen.findByTestId('corp-bulk-bar')).toBeTruthy();
-    expect(screen.getByTestId('bulk-progress')).toBeTruthy();
-    expect(screen.getByTestId('bulk-finalize')).toBeTruthy();
-    expect(screen.getByTestId('bulk-new')).toBeTruthy();
+    // Row (1,1) is status N: «Jarayonda» and «Yakunlash» apply, reopen / draft do not.
+    expect(screen.getByTestId('bulk-bulkToI')).toBeTruthy();
+    expect(screen.getByTestId('bulk-bulkToD')).toBeTruthy();
+    expect(screen.queryByTestId('bulk-bulkReopen')).toBeNull();
+    expect(screen.queryByTestId('bulk-bulkToDraft')).toBeNull();
+    expect(screen.queryByTestId('bulk-no-move')).toBeNull();
+  });
+
+  it('status N is labelled «Qoralama»', async () => {
+    await renderWithProviders(<KpiCorporateScreen />);
+    await screen.findByTestId(`corp-row-${rowId(1, 1)}`);
+    expect(i18n.t('kpiCorp.statusN')).toBe('Qoralama');
+    expect(screen.getAllByTestId('status-N').length).toBeGreaterThan(0);
+  });
+
+  it('row copy opens the sheet; own-only copy omits target_branch_ids, picking another owner sends them', async () => {
+    mock.onPost(KPI_CORPORATE_VALUES_COPY).reply(200, { created: 1, skipped: 0 });
+    await renderWithProviders(<KpiCorporateScreen />);
+    await fireEvent.press(await screen.findByTestId(`copy-btn-${rowId(1, 1)}`));
+    await fireEvent.press(await screen.findByTestId('copy-submit'));
+    await waitFor(() => expect(mock.history.post).toHaveLength(1));
+    expect('target_branch_ids' in JSON.parse(mock.history.post[0].data)).toBe(false);
+    await fireEvent.press(await screen.findByTestId(`copy-btn-${rowId(1, 1)}`));
+    await fireEvent.press(await screen.findByTestId('copy-owner-2'));
+    await fireEvent.press(screen.getByTestId('copy-submit'));
+    await waitFor(() => expect(mock.history.post).toHaveLength(2));
+    expect(JSON.parse(mock.history.post[1].data).target_branch_ids).toEqual([1, 2]);
   });
 
   it('hides the catalogue tab without can_manage', async () => {

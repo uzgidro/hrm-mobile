@@ -110,6 +110,42 @@ export function statusTargets(picked: ListRow[]): BulkSplit {
   return { ok, skipped: picked.length - ok.length };
 }
 
+export interface StatusMove {
+  key: 'bulkToI' | 'bulkToD' | 'bulkReopen' | 'bulkToDraft';
+  next: CorporateStatus;
+  from: readonly CorporateStatus[];
+}
+
+/** Verifix «Изменить статус» menu; reopening a closed KPI needs manage (web v2 MOVES). */
+export function statusMoves(canManage: boolean): StatusMove[] {
+  return [
+    { key: 'bulkToI', next: 'I', from: ['N'] },
+    { key: 'bulkToD', next: 'D', from: ['N', 'I'] },
+    { key: 'bulkReopen', next: 'I', from: canManage ? ['D'] : [] },
+    { key: 'bulkToDraft', next: 'N', from: canManage ? ['I', 'D'] : ['I'] },
+  ];
+}
+
+/** Rows a move applies to: can_status and a matching current status. */
+export const movableRows = (picked: ListRow[], from: readonly CorporateStatus[]): ListRow[] =>
+  picked.filter((r) => r.can_status && from.includes(r.status));
+
+/** Copy-sheet owners: branches of the same indicators the caller may plan (name-sorted). */
+export function copyOwnerOptions(all: ListRow[], rows: ListRow[]): { id: number; name: string }[] {
+  const ids = new Set(rows.map((r) => r.indicator.id));
+  const m = new Map<number, string>();
+  for (const r of all) if (ids.has(r.indicator.id) && r.can_plan) m.set(r.branch_id, r.branch_name);
+  return [...m.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, 'uz'));
+}
+
+/** True when the chosen targets are exactly the source branches (then target_branch_ids is omitted). */
+export function isOwnOnly(targets: number[], sources: number[]): boolean {
+  return targets.length === sources.length && targets.every((b) => sources.includes(b));
+}
+
+/** Per-row copy action: a stored plan and the right to plan. */
+export const canCopyRow = (r: ListRow): boolean => r.can_plan && r.plan != null;
+
 /** Verifix deletes only new KPIs; needs can_plan. */
 export function deleteTargets(picked: ListRow[]): BulkSplit {
   const ok = picked.filter((r) => r.can_plan && r.status === 'N' && r.exists);

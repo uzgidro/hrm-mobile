@@ -111,6 +111,16 @@ describe('corporate KPI writes', () => {
       items: [{ indicator_id: 1, branch_id: 2 }],
     });
     expect(body()).toMatchObject({ target_year: 2027, target_quarter: 1 });
+    expect('target_branch_ids' in body()).toBe(false);
+  });
+
+  it('POST values/copy sends target_branch_ids when given', async () => {
+    mock.onPost(KPI_CORPORATE_VALUES_COPY).reply(200, { created: 2, skipped: 0 });
+    await copyCorporateValues({
+      year: 2026, quarter: 4, target_year: 2026, target_quarter: 4,
+      items: [{ indicator_id: 1, branch_id: 2 }], target_branch_ids: [3, 4],
+    });
+    expect(body().target_branch_ids).toEqual([3, 4]);
   });
 
   it('indicator CRUD', async () => {

@@ -17,14 +17,16 @@ import { Icon } from '@/components/Icon';
 import { Badge, Button, Chip, EmptyState, ErrorState, IconButton, LoadingView, SearchField, SelectField, Text, Toggle } from '@/ui';
 import { useDeleteCorporateValues, useSetCorporateStatus } from '../api/mutations';
 import {
+  canCopyRow,
   canDeleteRow,
+  movableRows,
+  statusMoves,
   cellRef,
   copyTargets,
   deleteTargets,
   filterRows,
   flatten,
   selectableRows,
-  statusTargets,
   type ListRow,
 } from '../utils';
 import type { CorporateGrid, CorporatePeriod, CorporateStatus } from '../types';
@@ -102,8 +104,12 @@ export function CorporateList({
     else toast.info(t('kpiCorp.partial', { done, skipped }));
   };
 
-  const bulkStatus = async (next: CorporateStatus) => {
-    const { ok, skipped } = statusTargets(picked());
+  const canManage = !!data?.can_manage;
+  const moves = useMemo(() => statusMoves(canManage), [canManage]);
+  const pickedRows = picked();
+
+  const bulkStatus = async (next: CorporateStatus, from: readonly CorporateStatus[]) => {
+    const ok = movableRows(picked(), from);
     if (ok.length === 0) return toast.info(t('kpiCorp.noRight'));
     const go = await confirm({
       title: t('kpiCorp.changeStatus'),
@@ -120,7 +126,7 @@ export function CorporateList({
         items: ok.map(cellRef),
       });
       clearSelection();
-      report(r.changed, r.skipped + skipped, t('kpiCorp.bulkStatusDone', { count: r.changed }), 'status');
+      report(r.changed, r.skipped, t('kpiCorp.bulkStatusDone', { count: r.changed }), 'status');
     } catch (e) {
       toast.error(getApiErrorMessage(e));
     }
@@ -282,6 +288,14 @@ export function CorporateList({
               {!selecting && (
                 <View style={styles.rowActions}>
                   <IconButton icon="clock" accessibilityLabel={t('kpiCorp.audit')} onPress={() => setAuditing(r)} testID={`audit-btn-${r.id}`} />
+                  {canCopyRow(r) && (
+                    <IconButton
+                      icon="doc"
+                      accessibilityLabel={t('kpiCorp.copy')}
+                      onPress={() => setCopying([r])}
+                      testID={`copy-btn-${r.id}`}
+                    />
+                  )}
                   {canDeleteRow(r) && (
                     <IconButton
                       icon="trash"
@@ -301,9 +315,24 @@ export function CorporateList({
         <View style={[styles.bulk, { backgroundColor: c.elevated, borderColor: c.border }]} testID="corp-bulk-bar">
           <Text variant="caption" tone="muted">{`${t('kpiCorp.changeStatus')}:`}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.bulkBtns}>
-            <Button testID="bulk-progress" label={t('kpiCorp.bulkInProgress')} variant="soft" size="sm" onPress={() => void bulkStatus('I')} />
-            <Button testID="bulk-finalize" label={t('kpiCorp.bulkFinalize')} size="sm" onPress={() => void bulkStatus('D')} />
-            <Button testID="bulk-new" label={t('kpiCorp.bulkToNew')} variant="soft" size="sm" onPress={() => void bulkStatus('N')} />
+            {moves.map((m) => {
+              const n = movableRows(pickedRows, m.from).length;
+              return n === 0 ? null : (
+                <Button
+                  key={m.key}
+                  testID={`bulk-${m.key}`}
+                  label={`${t(`kpiCorp.${m.key}` as const)} ${n}`}
+                  variant={m.next === 'D' ? 'primary' : 'soft'}
+                  size="sm"
+                  onPress={() => void bulkStatus(m.next, m.from)}
+                />
+              );
+            })}
+            {moves.every((m) => movableRows(pickedRows, m.from).length === 0) && (
+              <Text variant="caption" tone="subtle" testID="bulk-no-move">
+                {t('kpiCorp.noMove')}
+              </Text>
+            )}
             <Button testID="bulk-copy" label={t('kpiCorp.copy')} variant="soft" size="sm" onPress={copyRows} />
             <Button testID="bulk-delete" label={t('common.delete')} variant="dangerGhost" size="sm" onPress={() => void deleteRows(picked())} />
           </ScrollView>
@@ -340,6 +369,7 @@ export function CorporateList({
       {copying && (
         <CopySheet
           rows={copying}
+          all={all}
           period={period}
           onClose={() => setCopying(null)}
           onDone={(created, skipped) => {

@@ -1,5 +1,10 @@
 import {
   buildValueItem,
+  canCopyRow,
+  copyOwnerOptions,
+  isOwnOnly,
+  movableRows,
+  statusMoves,
   canDeleteRow,
   copyTargets,
   creatableIndicators,
@@ -216,5 +221,47 @@ describe('matrix', () => {
     // only branches with a stored plan or fact: branch 1 (plan 10) and 3 (plan 5).
     const filled = filterMatrix(g, { kind: '', search: '', onlyFilled: true });
     expect([...new Set(filled.rows.map((r) => r.branch_id))].sort()).toEqual([1, 3]);
+  });
+});
+
+describe('status moves (web v2 MOVES)', () => {
+  const all = flatten(grid());
+  it('without manage: reopen is empty and draft only from I', () => {
+    const m = statusMoves(false);
+    expect(m.map((x) => x.key)).toEqual(['bulkToI', 'bulkToD', 'bulkReopen', 'bulkToDraft']);
+    expect(m[2].from).toEqual([]);
+    expect(m[3].from).toEqual(['I']);
+  });
+  it('with manage: reopen from D, draft from I and D', () => {
+    const m = statusMoves(true);
+    expect(m[2]).toMatchObject({ next: 'I', from: ['D'] });
+    expect(m[3]).toMatchObject({ next: 'N', from: ['I', 'D'] });
+  });
+  it('movableRows needs can_status and a matching status', () => {
+    const [toI, toD] = statusMoves(false);
+    // (1,3) is status I but not writable (no can_status).
+    expect(movableRows(all, toI.from)).toHaveLength(4);
+    expect(movableRows(all, toD.from)).toHaveLength(4);
+    expect(movableRows(all, statusMoves(false)[3].from)).toHaveLength(0);
+    const closed = all.map((r) => (r.id === rowId(1, 1) ? { ...r, status: 'D' as const } : r));
+    expect(movableRows(closed, statusMoves(true)[2].from).map((r) => r.id)).toEqual([rowId(1, 1)]);
+  });
+});
+
+describe('copy', () => {
+  const all = flatten(grid());
+  it('row copy needs a stored plan and can_plan', () => {
+    expect(canCopyRow(all.find((r) => r.id === rowId(1, 1))!)).toBe(true);
+    expect(canCopyRow(all.find((r) => r.id === rowId(1, 2))!)).toBe(false);
+    expect(canCopyRow(all.find((r) => r.id === rowId(1, 3))!)).toBe(false);
+  });
+  it('owner options: branches of the same indicators with can_plan', () => {
+    const src = all.filter((r) => r.id === rowId(1, 1));
+    expect(copyOwnerOptions(all, src).map((o) => o.id)).toEqual([1, 2]);
+  });
+  it('isOwnOnly compares targets with the source branches', () => {
+    expect(isOwnOnly([1], [1])).toBe(true);
+    expect(isOwnOnly([1, 2], [1])).toBe(false);
+    expect(isOwnOnly([2], [1])).toBe(false);
   });
 });

@@ -44,6 +44,8 @@ export const copyCorporateValues = (body: {
   target_year: number;
   target_quarter: number;
   items: CorporateCellRef[];
+  /** Omitted = the rows' own branches. */
+  target_branch_ids?: number[];
 }) => apiClient.post<{ created: number; skipped: number }>(KPI_CORPORATE_VALUES_COPY, body).then((r) => r.data);
 
 export const createCorporateIndicator = (body: CorporateIndicatorInput) =>
