@@ -134,7 +134,7 @@ function PersonCard({
           <FormInput label={t('sanatorium.fullName')} required value={m.full_name} maxLength={LIMITS.name} error={err('full_name')} onChangeText={(v) => onPatch({ full_name: v })} testID={`person-name-${i}`} />
           {i === 0 && !m.full_name && <Text variant="caption" tone="muted" style={styles.hint}>{t('sanFlow.who.nameHint')}</Text>}
           {!requester && <Matches q={m.full_name} exclude={s.members.map((x) => x.guest_id ?? 0)} onPick={onReplace} />}
-          <BirthField required value={m.birth_date} onChange={(v) => onPatch({ birth_date: v })} error={err('birth_date')} testID={`person-birth-${i}`} />
+          <BirthField value={m.birth_date} onChange={(v) => onPatch({ birth_date: v })} error={err('birth_date')} testID={`person-birth-${i}`} />
           <PhoneField label={t('sanatorium.phone')} value={m.phone} onChange={(v) => onPatch({ phone: v })} testID={`person-phone-${i}`} />
           {!!err('phone') && <Text variant="caption" tone="danger" style={styles.hint} testID={`person-phone-error-${i}`}>{err('phone')}</Text>}
           <DocTypeField value={m.document_type} onChange={(d) => onPatch({ document_type: d, passport: maskPassportInput(m.passport, d) })} testID={`person-doctype-${i}`} />

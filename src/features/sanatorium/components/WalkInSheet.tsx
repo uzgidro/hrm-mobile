@@ -54,18 +54,18 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
     const errs = validateGuestFields({ name, passport, phone, docType }, 'walkin');
     setFieldErr(errs);
     if (errs.name || errs.passport || errs.phone) return setError(null);
-    if (!iso) return setError(t('sanatorium.birthInvalid'));
-    if (org.trim().length < 2) return setError(t('sanatorium.orgRequired'));
+    // Only the name is required; a birth date that is typed must be a real date.
+    if (birth.trim() && !iso) return setError(t('sanatorium.birthInvalid'));
     if (!dayjs(to).isAfter(dayjs(from))) return setError(t('sanatorium.errors.invalid_period'));
     if (party.trim() && !(Number.parseInt(party, 10) >= 1 && Number.parseInt(party, 10) <= 20)) return setError(t('sanatorium.partyRange'));
     try {
       await create.mutateAsync({
         full_name: name.trim(),
-        birth_date: iso,
-        passport: normalizeDocument(passport, docType),
+        birth_date: iso || null,
+        passport: passport.trim() ? normalizeDocument(passport, docType) : null,
         document_type: docType,
-        phone: normalizePhoneInput(phone),
-        organization_name: org.trim(),
+        phone: phone.trim() ? normalizePhoneInput(phone) : null,
+        organization_name: org.trim() || null,
         referral_from: from,
         referral_to: to,
         lang: lang ?? 'uz',
@@ -86,11 +86,11 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
   return (
     <View style={styles.form} testID="walkin-sheet">
       <FormInput label={t('sanatorium.fullName')} value={name} onChangeText={(v) => setName(clip(v, LIMITS.name))} required error={msg(fieldErr.name)} testID="wi-name" />
-      <FormInput label={t('sanatorium.birthDateInput')} value={birth} onChangeText={setBirth} placeholder="14.03.1985" keyboardType="numbers-and-punctuation" required testID="wi-birth" />
+      <FormInput label={t('sanatorium.birthDateInput')} value={birth} onChangeText={setBirth} placeholder="14.03.1985" keyboardType="numbers-and-punctuation" testID="wi-birth" />
       <DocTypeField value={docType} onChange={(d) => { setDocType(d); setPassport(maskPassportInput(passport, d)); }} testID="wi-doctype" />
-      <FormInput label={t('sanatorium.passport')} value={passport} onChangeText={(v) => setPassport(maskPassportInput(v, docType))} placeholder={docPlaceholder(docType)} required error={msg(fieldErr.passport)} testID="wi-passport" />
-      <FormInput label={t('sanatorium.phone')} value={phone} onChangeText={(v) => setPhone(clip(v, 20))} placeholder="+998901234567" keyboardType="phone-pad" required error={msg(fieldErr.phone)} testID="wi-phone" />
-      <FormInput label={t('sanatorium.organization')} value={org} onChangeText={(v) => setOrg(clip(v, LIMITS.short))} required testID="wi-org" />
+      <FormInput label={t('sanatorium.passport')} value={passport} onChangeText={(v) => setPassport(maskPassportInput(v, docType))} placeholder={docPlaceholder(docType)} error={msg(fieldErr.passport)} testID="wi-passport" />
+      <FormInput label={t('sanatorium.phone')} value={phone} onChangeText={(v) => setPhone(clip(v, 20))} placeholder="+998901234567" keyboardType="phone-pad" error={msg(fieldErr.phone)} testID="wi-phone" />
+      <FormInput label={t('sanatorium.organization')} value={org} onChangeText={(v) => setOrg(clip(v, LIMITS.short))} testID="wi-org" />
       <DateField label={t('sanatorium.dateFrom')} value={from} onChange={(v) => { setFrom(v); setRoomId(null); }} />
       <DateField label={t('sanatorium.dateTo')} value={to} onChange={(v) => { setTo(v); setRoomId(null); }} />
       <FormInput label={t('sanatorium.partySize')} value={party} onChangeText={(v) => { setParty(v.replace(/\D/g, '')); setRoomId(null); }} keyboardType="number-pad" placeholder="1" testID="wi-party" />

@@ -29,10 +29,12 @@ describe('validateGuestFields', () => {
     expect(validateGuestFields({ name: 'Ali', passport: 'AA1234567', phone: '12345' }, 'guest').phone).toBe('sanGuests.phoneBad');
     expect(validateGuestFields({ name: 'Ali', passport: 'aa1234567', phone: '901234567' }, 'guest')).toEqual({});
   });
-  it('walk-in: name >= 5, passport and phone required', () => {
-    const e = validateGuestFields({ name: 'Ali', passport: '', phone: '' }, 'walkin');
-    expect(e).toEqual({ name: 'sanatorium.nameShort5', passport: 'sanGuests.passportBad', phone: 'sanGuests.phoneBad' });
-    expect(firstError(e)).toBe('sanatorium.nameShort5');
+  it('walk-in: only the name is required, a typed passport or phone must be valid', () => {
+    expect(validateGuestFields({ name: 'Al', passport: '', phone: '' }, 'walkin')).toEqual({ name: 'sanGuests.nameMin' });
+    expect(validateGuestFields({ name: 'Ali Valiyev', passport: '', phone: '' }, 'walkin')).toEqual({});
+    const e = validateGuestFields({ name: 'Ali Valiyev', passport: 'AB12', phone: '+99890' }, 'walkin');
+    expect(e).toEqual({ passport: 'sanGuests.passportBad', phone: 'sanGuests.phoneBad' });
+    expect(firstError(e)).toBe('sanGuests.passportBad');
     expect(validateGuestFields({ name: 'Ali Valiyev', passport: 'AB1234567', phone: '+998901234567' }, 'walkin')).toEqual({});
   });
 });
