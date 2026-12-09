@@ -39,6 +39,7 @@ export default {
   faceStepFront: "Look straight at the camera",
   faceStepLeft: "Turn your head to the left",
   faceStepRight: "Turn your head to the right",
+  faceDemoCaption: "This is how the check works: first look straight ahead, then turn your head to the side shown",
   faceVerifying: "Verifying…",
   facePermission: "Allow camera access to sign in with your face",
   facePermissionButton: "Allow",

@@ -39,6 +39,7 @@ export default {
   faceStepFront: "Камерага тўғри қаранг",
   faceStepLeft: "Бошингизни чапга буранг",
   faceStepRight: "Бошингизни ўнгга буранг",
+  faceDemoCaption: "Текширув шундай ўтади: аввал тўғри қаранг, кейин кўрсатилган томонга бошингизни буринг",
   faceVerifying: "Текширилмоқда…",
   facePermission: "Юз орқали кириш учун камерага рухсат беринг",
   facePermissionButton: "Рухсат бериш",

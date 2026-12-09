@@ -11,6 +11,8 @@ import type { ThemeColors } from "@/theme/palettes";
 import { ff } from "@/theme/typography";
 import { radii, space } from "@/theme/tokens";
 import { Button } from "@/ui/Button";
+import { useTextScale } from "@/store/textSizeStore";
+import { HeadTurnGuide } from "./HeadTurnGuide";
 import type { User } from "@/types";
 import {
   faceErrorKey,
@@ -255,6 +257,13 @@ function FaceLoginBody({
     }
   }, [onSuccess, stopFlash, t]);
 
+  // Large text leaves less room in the camera frame, so the drawing shrinks a little.
+  const textScale = useTextScale();
+  const guideSize = textScale >= 1.25 ? 72 : 100;
+  const guideMode = phase === "ready" ? "demo" : (step ?? "front");
+  const guideLabel =
+    phase === "ready" ? t("auth.faceDemoCaption") : step ? t(STEP_KEY[step] as never) : "";
+
   const busy = phase === "step" || phase === "verifying";
   useEffect(() => onBusy(busy), [busy, onBusy]);
 
@@ -295,14 +304,18 @@ function FaceLoginBody({
             />
           </View>
         )}
-        {phase === "step" && step && (
-          <View style={styles.prompt}>
-            <Text style={styles.promptText}>
-              {STEP_ARROW[step]}
-              {t(STEP_KEY[step] as never)}
-              {STEP_ARROW_AFTER[step]}
-              {`  ·  ${countdown}`}
-            </Text>
+        {permission?.granted && (phase === "ready" || (phase === "step" && step)) && !flashColor && (
+          <View pointerEvents="none" style={styles.bottomStack}>
+            <View style={styles.guidePlate}>
+              <HeadTurnGuide mode={guideMode} label={guideLabel} size={guideSize} />
+            </View>
+            <View style={styles.prompt}>
+              <Text style={phase === "ready" ? styles.demoText : styles.promptText}>
+                {phase === "ready"
+                  ? guideLabel
+                  : `${STEP_ARROW[step!]}${guideLabel}${STEP_ARROW_AFTER[step!]}  ·  ${countdown}`}
+              </Text>
+            </View>
           </View>
         )}
         {phase === "verifying" && (
@@ -349,6 +362,14 @@ function FaceLoginBody({
     {flashColor && (
       <View pointerEvents="none" style={[FILL, styles.flash, { backgroundColor: flashColor }]}>
         <Text style={styles.flashText}>{t("auth.faceFlashPrompt")}</Text>
+        {/* The flash covers the whole screen; the guide is repeated above it so it stays visible. */}
+        {step && (
+          <View style={styles.flashGuide}>
+            <View style={styles.guidePlate}>
+              <HeadTurnGuide mode={step} label={guideLabel} size={guideSize} />
+            </View>
+          </View>
+        )}
       </View>
     )}
     </>
@@ -391,13 +412,27 @@ const makeStyles = (c: ThemeColors) =>
       borderWidth: 3,
       borderColor: "rgba(255,255,255,0.75)",
     },
+    // Guide above its caption, pinned to the lower part of the camera frame.
+    bottomStack: { position: "absolute", left: 0, right: 0, bottom: 0, alignItems: "center" },
+    guidePlate: {
+      marginBottom: space[2],
+      paddingHorizontal: space[3],
+      paddingVertical: space[2],
+      borderRadius: radii.xl,
+      backgroundColor: "rgba(0,0,0,0.45)",
+    },
+    flashGuide: { position: "absolute", left: 0, right: 0, bottom: "18%", alignItems: "center" },
     prompt: {
-      position: "absolute",
-      left: 0,
-      right: 0,
-      bottom: 0,
+      alignSelf: "stretch",
       paddingVertical: space[3],
+      paddingHorizontal: space[3],
       backgroundColor: "rgba(0,0,0,0.55)",
+    },
+    demoText: {
+      color: "white",
+      fontSize: 15,
+      textAlign: "center",
+      ...ff("600", "text"),
     },
     promptText: {
       color: "white",
