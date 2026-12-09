@@ -42,6 +42,7 @@ export default {
   faceStepFront: "Kameraga to'g'ri qarang",
   faceStepLeft: "Boshingizni chapga burang",
   faceStepRight: "Boshingizni o'ngga burang",
+  faceDemoCaption: "Tekshiruv shunday o'tadi: avval to'g'ri qarang, keyin ko'rsatilgan tomonga boshingizni buring",
   faceVerifying: "Tekshirilmoqda…",
   facePermission: "Yuz orqali kirish uchun kameraga ruxsat bering",
   facePermissionButton: "Ruxsat berish",

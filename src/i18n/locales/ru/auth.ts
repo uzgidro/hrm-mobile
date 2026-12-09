@@ -39,6 +39,7 @@ export default {
   faceStepFront: "Смотрите прямо в камеру",
   faceStepLeft: "Поверните голову влево",
   faceStepRight: "Поверните голову вправо",
+  faceDemoCaption: "Проверка проходит так: сначала смотрите прямо, затем поверните голову в указанную сторону",
   faceVerifying: "Проверка…",
   facePermission: "Для входа по лицу разрешите доступ к камере",
   facePermissionButton: "Разрешить",
