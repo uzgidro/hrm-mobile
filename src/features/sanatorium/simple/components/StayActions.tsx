@@ -22,6 +22,7 @@ import { debtFromWarnings, optionsQuery, useAddPayment, useCheckOutStays, useExt
 import { flowErrorText } from '../errors';
 import type { OptionRoom } from '../types';
 import { useSingleFlight } from '../useSingleFlight';
+import { isQueue } from '../../utils/apptWhen';
 import { debtNumber, isMissingEndpoint, newClientRef, partyOfStays, refundOf, warningsOf, type Party } from '../utils';
 import { toastWarnings } from '../warnings';
 import { plusDays } from '../wizard/state';
@@ -368,12 +369,14 @@ function AssignDoctorSheet({ party, onClose }: { party: Party; onClose: () => vo
   const doctors = q.data?.doctors ?? [];
   const current = docId ?? s?.doctor?.id ?? q.data?.suggested_doctor_id ?? doctors[0]?.staff_id ?? null;
   const doc = doctors.find((x) => x.staff_id === current) ?? null;
-  const time = at || (doc && doc.staff_id === q.data?.suggested_doctor_id ? q.data?.suggested_exam_at ?? '' : '') || doc?.next_slots[0] || '';
+  const time = isQueue(at) ? '' : at || (doc && doc.staff_id === q.data?.suggested_doctor_id ? q.data?.suggested_exam_at ?? '' : '') || doc?.next_slots[0] || '';
+  // No free time (or the queue chosen): the visit has no time and goes to the doctor's live queue.
+  const queue = !!doc && !time;
   const minutes = q.data?.exam_slot_min ?? 20;
   const submit = () => flight.run(async () => {
-    if (!doc || !time) return;
+    if (!doc) return;
     try {
-      await create.mutateAsync({ stay_id: party.stayId, doctor_staff_id: doc.staff_id, ...(doc.specialty_id ? { specialty_id: doc.specialty_id } : {}), scheduled_at: time, duration_min: minutes });
+      await create.mutateAsync({ stay_id: party.stayId, doctor_staff_id: doc.staff_id, ...(doc.specialty_id ? { specialty_id: doc.specialty_id } : {}), ...(queue ? (start > todayIso() ? { day: start } : {}) : { scheduled_at: time }), duration_min: minutes });
       if (s && !s.doctor) await patch.mutateAsync({ id: party.stayId, body: { doctor_staff_id: doc.staff_id } });
       toast.success(t('sanFlow.act.doctorDone'));
       onClose();
@@ -401,11 +404,11 @@ function AssignDoctorSheet({ party, onClose }: { party: Party; onClose: () => vo
         {!!doc && (
           <>
             <Text variant="heading">{t('sanFlow.doctor.when')}</Text>
-            <SlotPicker key={doc.staff_id} staffId={doc.staff_id} slots={doc.next_slots} value={time} onChange={(v) => { setAt(v); setError(null); }} min={start} max={plusDays(end, -1)} minutes={minutes} testID="assign-slots" />
+            <SlotPicker key={doc.staff_id} staffId={doc.staff_id} slots={doc.next_slots} value={time} onChange={(v) => { setAt(v); setError(null); }} min={start} max={plusDays(end, -1)} minutes={minutes} queue={queue} onQueue={() => { setAt('queue'); setError(null); }} testID="assign-slots" />
           </>
         )}
         <ErrorLine message={error} testID="assign-error" />
-        <Button testID="assign-save" label={t('sanFlow.act.doctorOk')} full disabled={!doc || !time} loading={create.isPending || patch.isPending || flight.pending} onPress={() => void submit()} />
+        <Button testID="assign-save" label={t('sanFlow.act.doctorOk')} full disabled={!doc} loading={create.isPending || patch.isPending || flight.pending} onPress={() => void submit()} />
       </View>
     </Sheet>
   );

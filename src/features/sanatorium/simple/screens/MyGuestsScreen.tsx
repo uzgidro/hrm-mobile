@@ -8,9 +8,11 @@ import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, PageHeader, Screen, Text } from '@/ui';
 import { useSingleFlight } from '../useSingleFlight';
 import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../../components/common';
+import { CarePathButton } from '../../components/CarePathButton';
 import { HistorySheet } from '../../components/DeskParts';
 import { useAuthStore } from '@/store/authStore';
-import { fmtDate, fmtDateTime, hasSanRole, sanErrorMessage, roomLabel } from '../../utils/sanatorium';
+import { fmtDate, hasSanRole, sanErrorMessage, roomLabel } from '../../utils/sanatorium';
+import { apptDateTime } from '../../utils/apptWhen';
 import { dietLabel } from '../../utils/staffParity';
 import { myGuestsQuery, useStartExam } from '../api';
 import type { MyGuest } from '../types';
@@ -65,13 +67,14 @@ function GuestCard({ g }: { g: MyGuest }) {
         {[g.room ? `${t('sanatorium.room')} ${roomLabel(g.room)}` : null, g.planned_to ? `${t('sanSimple.my.until')} ${fmtDate(g.planned_to)}` : null, dietLabel(g.diet, i18n.language) || null].filter(Boolean).join(' · ')}
       </Text>
       <View style={styles.chips}>
-        {g.next_appointment ? <Badge label={`${t('sanSimple.my.next')}: ${fmtDateTime(g.next_appointment.scheduled_at)}`} tone="info" /> : <Badge label={t('sanSimple.my.noAppt')} tone="neutral" />}
+        {g.next_appointment ? <Badge label={`${t('sanSimple.my.next')}: ${apptDateTime(g.next_appointment, t)}`} tone="info" /> : <Badge label={t('sanSimple.my.noAppt')} tone="neutral" />}
         {doctor && g.has_exam === false && <Badge label={t('sanSimple.my.noExam')} tone="warning" />}
         {!!g.guest.allergies && <Badge testID={`my-allergy-${g.stay_id}`} label={`${t('sanStaff.my.allergy')}: ${g.guest.allergies}`} tone="danger" />}
       </View>
       <View style={styles.actions}>
         {doctor && (g.can_start_exam ?? !g.has_exam) && <Button testID={`my-start-${g.stay_id}`} label={t('sanSimple.my.start')} full loading={start.isPending || flight.pending} onPress={() => void begin()} />}
         {doctor && <Button testID={`my-history-${g.stay_id}`} label={t('sanStaff.desk.history')} variant="ghost" full onPress={() => setHist(true)} />}
+        <CarePathButton stayId={g.stay_id} testID={`my-care-${g.stay_id}`} />
         <Button testID={`my-open-${g.stay_id}`} label={t('sanSimple.my.open')} variant="soft" full onPress={open} />
       </View>
       <HistorySheet guest={hist ? { id: g.guest.id, name: g.guest.full_name } : null} onClose={() => setHist(false)} />

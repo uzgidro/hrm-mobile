@@ -16,6 +16,7 @@ import { MoneyInput, MoreBlock, Note, useRoomText, useWhen } from '../components
 import type { ArrivalOptions, OptionPackage } from '../types';
 import { estimateBody, nightsOf, plusDays, type Derived, type StepKey, type WizState } from './state';
 import { dietLabel } from './StepMeals';
+import { isQueue } from '../../utils/apptWhen';
 import type { StepSet } from './StepWho';
 
 function Row({ title, lines, onEdit, testID }: { title: string; lines: (string | null | undefined | false)[]; onEdit?: () => void; testID?: string }) {
@@ -48,6 +49,7 @@ export function StepReview({ s, set, o, d, limit, go, mealsStep }: { s: WizState
   const { t, i18n } = useTranslation();
   const features = useSanFeatures();
   const when = useWhen();
+  const whenOf = (v: string) => (isQueue(v) ? t('sanCare.queue') : when(v));
   const roomText = useRoomText();
   const orgs = useQuery(orgsQuery('', false, features.on('documents') && s.guestType !== 'contract'));
   const { owed, changed } = useBookedDebt(s, d);
@@ -76,7 +78,7 @@ export function StepReview({ s, set, o, d, limit, go, mealsStep }: { s: WizState
           testID="rev-doctor" title={t('sanFlow.steps.doctor')} onEdit={() => go('doctor')}
           lines={[
             d.doctor ? d.doctor.full_name : t('sanFlow.doctor.notNeeded'),
-            !!d.doctor && (o?.has_exam ? t('sanFlow.doctor.already') : visits.length === 0 ? t('sanFlow.review.noTime') : visits.map((m) => (many ? `${m.full_name}: ${when(d.exams[m.key]!)}` : when(d.exams[m.key]!))).join(' · ')),
+            !!d.doctor && (o?.has_exam ? t('sanFlow.doctor.already') : visits.length === 0 ? t('sanFlow.review.noTime') : visits.map((m) => (many ? `${m.full_name}: ${whenOf(d.exams[m.key]!)}` : whenOf(d.exams[m.key]!))).join(' · ')),
           ]}
         />
         <Row

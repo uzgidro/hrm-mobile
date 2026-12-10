@@ -10,6 +10,8 @@ import { useAuthStore } from '@/store/authStore';
 import { ListRow, LoadingView, PageHeader, Screen } from '@/ui';
 import { dashboardQuery } from '../api/queries';
 import { DashboardOverview } from '../components/DashboardOverview';
+import { isDoctorOnly } from '../utils/doctorDesk';
+import DoctorScreen from './DoctorScreen';
 import { Denied, QueryBlock, useSanAccess } from '../components/common';
 import { todayQuery } from '../simple/api';
 import { ArrivalsStrip } from '../simple/components/ArrivalsStrip';
@@ -32,7 +34,7 @@ const LINKS: { route: string; icon: IconName; labelKey: string; roles: SanRole[]
   { route: '/sanatorium-nurse', icon: 'bell', labelKey: 'sanatorium.nav.nurse', roles: ['nurse'] },
   { route: '/sanatorium-kitchen', icon: 'gift', labelKey: 'sanatorium.nav.kitchen', roles: ['registrar', 'kitchen'], feature: 'kitchen_menu' },
   // Sections round: each one hides when the registrar switches its section off.
-  { route: '/sanatorium-journey', icon: 'target', labelKey: 'san1.nav.journey', roles: ['registrar', 'room_keeper', 'doctor', 'nurse'], feature: 'journey' },
+  { route: '/sanatorium-journey', icon: 'target', labelKey: 'san1.nav.journey', roles: ['registrar', 'room_keeper', 'nurse'], feature: 'journey' },
   { route: '/sanatorium-waitlist', icon: 'clock', labelKey: 'san1.nav.waitlist', roles: ['registrar'], feature: 'waitlist' },
   { route: '/sanatorium-transfers', icon: 'arrowDown', labelKey: 'san1.nav.transfers', roles: ['registrar'], feature: 'transfer' },
   { route: '/sanatorium-housekeeping', icon: 'checklist', labelKey: 'san1.nav.housekeeping', roles: ['registrar', 'room_keeper', 'housekeeper'], feature: 'housekeeping' },
@@ -46,7 +48,9 @@ export default function SanatoriumHomeScreen() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const allowed = useSanAccess();
-  const q = useQuery(dashboardQuery(allowed));
+  // A person whose only role is doctor works on the desk screen: no beds, charts, menu or departures.
+  const doctorOnly = isDoctorOnly(user);
+  const q = useQuery(dashboardQuery(allowed && !doctorOnly));
   const { on } = useSanFeatures();
   const registrar = hasSanRole(user, 'registrar');
   // The work queue replaces the old home for the registrar; an older server (404) keeps the classic one.
@@ -55,6 +59,7 @@ export default function SanatoriumHomeScreen() {
   const keeper = hasSanRole(user, 'room_keeper') && !registrar;
   const keeperToday = useQuery(todayQuery(allowed && keeper));
   if (!allowed) return <Denied />;
+  if (doctorOnly) return <DoctorScreen />;
   if (registrar && today.isPending) {
     return (
       <Screen testID="sanatorium-screen">

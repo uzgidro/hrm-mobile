@@ -28,6 +28,7 @@ import { StayDocumentsCard } from '../components/sections2/StayDocuments';
 import { useSimpleAvailable } from '../simple/useSimpleAvailable';
 import { useSanFeatures } from '../utils/features';
 import { arriveTarget } from '../utils/guests';
+import { CarePathButton } from '../components/CarePathButton';
 import { ApptRow } from '../components/ApptRow';
 import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
 import type { GuestProfile, Procedure } from '../types';
@@ -155,6 +156,8 @@ function Profile({ p }: { p: GuestProfile }) {
           />
         ))}
       </Card>
+
+      {hasSanRole(user, 'doctor', 'nurse', 'registrar') && p.stays.filter((s) => s.status !== 'cancelled').slice(0, 3).map((s) => <CarePathButton key={`care-${s.id}`} stayId={s.id} testID={`guest-care-${s.id}`} />)}
 
       {hasSanRole(user, 'doctor') && !registrar && p.stays.map((s) => <StayDocumentsCard key={`doc-${s.id}`} stay={s} />)}
 

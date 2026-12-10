@@ -16,7 +16,7 @@ export const SECTION_GROUPS: SectionGroup[] = [
       { route: '/sanatorium-bookings', icon: 'orders', labelKey: 'sanatorium.nav.bookings', roles: ['registrar', 'room_keeper'] },
       { route: '/sanatorium-stays', icon: 'building', labelKey: 'sanatorium.nav.stays', roles: ['registrar', 'room_keeper'] },
       { route: '/sanatorium-waitlist', icon: 'clock', labelKey: 'san1.nav.waitlist', roles: R, feature: 'waitlist' },
-      { route: '/sanatorium-journey', icon: 'target', labelKey: 'san1.nav.journey', roles: ['registrar', 'room_keeper', 'doctor', 'nurse'], feature: 'journey' },
+      { route: '/sanatorium-journey', icon: 'target', labelKey: 'san1.nav.journey', roles: ['registrar', 'room_keeper', 'nurse'], feature: 'journey' },
     ],
   },
   {
@@ -30,7 +30,7 @@ export const SECTION_GROUPS: SectionGroup[] = [
     key: 'service', icon: 'gift', links: [
       { route: '/sanatorium-kitchen', icon: 'gift', labelKey: 'sanatorium.nav.kitchen', roles: ['registrar', 'kitchen'], feature: 'kitchen_menu' },
       { route: '/sanatorium-diets', icon: 'checklist', labelKey: 'sanatorium.s2.diets', roles: ['registrar', 'kitchen'], feature: 'diet' },
-      { route: '/sanatorium-schedule', icon: 'board', labelKey: 'sanatorium.s2.schedule', roles: ['registrar', 'doctor', 'nurse'], feature: 'procedure_schedule' },
+      { route: '/sanatorium-schedule', icon: 'board', labelKey: 'sanatorium.s2.schedule', roles: ['registrar', 'nurse'], feature: 'procedure_schedule' },
       { route: '/sanatorium-services', icon: 'orders', labelKey: 'sanatorium.s2.services', roles: R, feature: 'paid_services' },
     ],
   },

@@ -55,6 +55,7 @@ import sanatorium2 from './sanatorium2';
 import san1 from './san1';
 import sanSimple from './sanSimple';
 import sanFlow from './sanFlow';
+import sanCare from './sanCare';
 import sanGuests from './sanGuests';
 import sanStaff from './sanStaff';
 import sanPlaces from './sanPlaces';
@@ -133,6 +134,7 @@ export default {
   san1,
   sanSimple,
   sanFlow,
+  sanCare,
   sanGuests,
   sanStaff,
   sanPlaces,

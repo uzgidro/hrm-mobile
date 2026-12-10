@@ -10,11 +10,12 @@ import { Badge, Button, Card, EmptyState, PageHeader, ProgressBar, Screen, Segme
 import { useNurseNotified, useUpdateProcedure } from '../api/mutations';
 import { appointmentsQuery, proceduresQuery } from '../api/queries';
 import { DayBar, Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
+import { CarePathButton } from '../components/CarePathButton';
 import { ScheduleBoard, ScheduleProcedureSheet } from '../components/sections2/Schedule';
 import { useSanFeatures } from '../utils/features';
 import type { Appointment, Procedure } from '../types';
-import { apptTone, fmtDate, fmtDateTime, fmtTime, sanErrorMessage, todayIso } from '../utils/sanatorium';
-import { sortByTime } from '../utils/staffParity';
+import { apptTone, fmtDate, fmtDateTime, sanErrorMessage, todayIso } from '../utils/sanatorium';
+import { apptTime, sortVisits } from '../utils/apptWhen';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
 export default function NurseScreen() {
@@ -53,7 +54,7 @@ export default function NurseScreen() {
                 items.length === 0 ? (
                   <EmptyState title={t('sanatorium.noAppointments')} />
                 ) : (
-                  <View style={styles.stack}>{sortByTime(items).map((a) => <NurseAppt key={a.id} a={a} />)}</View>
+                  <View style={styles.stack}>{sortVisits(items).map((a) => <NurseAppt key={a.id} a={a} />)}</View>
                 )
               }
             </QueryBlock>
@@ -82,7 +83,7 @@ function NurseAppt({ a }: { a: Appointment }) {
   return (
     <Card testID={`nurse-appt-${a.id}`}>
       <View style={styles.head}>
-        <Text variant="heading" tone="brand">{fmtTime(a.scheduled_at)}</Text>
+        <Text variant="heading" tone="brand">{apptTime(a, t)}</Text>
         <Text
           variant="heading"
           style={styles.flex}
@@ -96,7 +97,10 @@ function NurseAppt({ a }: { a: Appointment }) {
       <Text variant="caption" tone="muted">
         {[a.specialty, a.doctor?.full_name, a.room_number ? `${t('sanatorium.room')} ${a.room_number}` : null].filter(Boolean).join(' · ')}
       </Text>
+      {!!a.referred_by && <Text variant="label" tone="brand" testID={`nurse-sender-${a.id}`}>{t('sanCare.desk.sentBy', { name: [a.referred_by.doctor, a.referred_by.specialty].filter(Boolean).join(' · ') })}</Text>}
+      {!!a.referral_note && <Text variant="body" tone="muted" testID={`nurse-note-${a.id}`}>{a.referral_note}</Text>}
       <PhoneLink phone={a.guest?.phone} />
+      <CarePathButton stayId={a.stay_id} testID={`nurse-care-${a.id}`} />
       <View style={styles.actions}>
         {done ? (
           <Badge label={`${t('sanatorium.notifiedAt')} ${fmtDateTime(a.nurse_notified_at)}`} tone="success" />

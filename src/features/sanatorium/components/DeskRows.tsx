@@ -1,0 +1,69 @@
+// Rows of the doctor's desk: a queued / timed visit, a done visit and an in-house guest who needs the first exam.
+// Every row has ONE primary button.
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Badge, Button, Card, Chip, Text } from '@/ui';
+import type { MyGuest } from '../simple/types';
+import type { Appointment } from '../types';
+import { apptTime, hasTime } from '../utils/apptWhen';
+import { roomLabel } from '../utils/sanatorium';
+import { PhoneLink } from './common';
+
+const allergy = (v?: string | null) => (v && v.trim() ? v.trim() : null);
+
+export function VisitRow({ appt, label, readOnly, busy, onOpen, onStart }: { appt: Appointment; label: string; readOnly?: boolean; busy?: boolean; onOpen: () => void; onStart: () => void }) {
+  const { t } = useTranslation();
+  const timed = hasTime(appt);
+  const sender = appt.referred_by ? [appt.referred_by.doctor, appt.referred_by.specialty].filter(Boolean).join(' · ') : '';
+  const al = allergy(appt.guest?.allergies);
+  return (
+    <Card testID={`appt-${appt.id}`}>
+      <View style={styles.row}>
+        {timed ? <Text variant="heading" tone="brand">{apptTime(appt, t)}</Text> : <Chip label={t('sanCare.queueShort')} selected testID={`appt-queue-${appt.id}`} />}
+        <View style={styles.flex}>
+          <Text variant="heading" numberOfLines={2} onPress={onOpen} testID={`appt-open-${appt.id}`}>{appt.guest?.full_name ?? `#${appt.guest_id}`}</Text>
+          <Text variant="caption" tone="muted">{[appt.specialty, appt.room_number ? `${t('sanatorium.room')} ${appt.room_number}` : null].filter(Boolean).join(' · ')}</Text>
+        </View>
+      </View>
+      {!!sender && <Text variant="label" tone="brand" testID={`appt-sender-${appt.id}`}>{t('sanCare.desk.sentBy', { name: sender })}</Text>}
+      {!!appt.referral_note && <Text variant="body" tone="muted" testID={`appt-note-${appt.id}`}>{appt.referral_note}</Text>}
+      {!!al && <Badge label={`${t('sanStaff.my.allergy')}: ${al}`} tone="danger" testID={`appt-allergy-${appt.id}`} />}
+      {appt.status === 'done' && (!!appt.diagnosis || !!appt.recommendation) && (
+        <View style={styles.findings} testID={`appt-findings-${appt.id}`}>
+          {!!appt.diagnosis && <Text variant="caption"><Text variant="label">{t('sanatorium.diagnosis')}: </Text>{appt.diagnosis}</Text>}
+          {!!appt.recommendation && <Text variant="caption"><Text variant="label">{t('sanatorium.recommendation')}: </Text>{appt.recommendation}</Text>}
+        </View>
+      )}
+      {!readOnly && <View style={styles.cta}><Button testID={`appt-start-${appt.id}`} label={label} size="lg" full loading={busy} onPress={onStart} /></View>}
+    </Card>
+  );
+}
+
+/** A guest of mine (first exam or just «my guest»): the one button starts the visit. */
+export function GuestRow({ g, first, readOnly, busy, onOpen, onStart }: { g: MyGuest; first: boolean; readOnly?: boolean; busy?: boolean; onOpen: () => void; onStart: () => void }) {
+  const { t } = useTranslation();
+  const al = allergy(g.guest.allergies);
+  const canStart = (g.can_start_exam ?? !g.has_exam) && !readOnly;
+  return (
+    <Card testID={`desk-guest-${g.stay_id}`}>
+      <View style={styles.row}>
+        {first && <Chip label={t('sanCare.desk.firstExam')} selected testID={`desk-first-${g.stay_id}`} />}
+        <View style={styles.flex}>
+          <Text variant="heading" numberOfLines={2} onPress={onOpen}>{g.guest.full_name}</Text>
+          <Text variant="caption" tone="muted">{g.room ? `${t('sanatorium.room')} ${roomLabel(g.room)}` : ''}</Text>
+        </View>
+      </View>
+      <PhoneLink phone={g.guest.phone} />
+      {!!al && <Badge label={`${t('sanStaff.my.allergy')}: ${al}`} tone="danger" />}
+      <View style={styles.cta}><Button testID={`desk-start-${g.stay_id}`} label={t(canStart ? 'sanCare.desk.start' : 'sanSimple.my.open')} size="lg" full loading={busy} onPress={canStart ? onStart : onOpen} /></View>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 4 },
+  findings: { gap: 2, marginTop: 4 },
+  cta: { marginTop: 8 },
+});

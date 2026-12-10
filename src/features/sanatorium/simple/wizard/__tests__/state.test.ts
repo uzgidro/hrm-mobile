@@ -195,3 +195,28 @@ describe('guests audit: document type, kind, decisions, organization suggestion'
     expect(stateFromPrefill({ ...p, organization_id: 5 }, T).organizationId).toBe('5');
   });
 });
+
+describe('doctor visit without a free time', () => {
+  const noSlots = () => opts({ doctors: [{ staff_id: 3, full_name: 'Dr', specialty_id: 1, next_slots: [] }], suggested_exam_at: null });
+  it('goes to the queue and is sent without `at`', () => {
+    const s = walkin();
+    const d = derive(s, noSlots(), 14);
+    expect(d.exams[s.members[0]!.key]).toBe('queue');
+    const b = buildBody(s, d, ctx);
+    expect(b.member_exams).toEqual([{ index: 0, doctor_staff_id: 3 }]);
+  });
+  it('a free time stays the default; the queue is only chosen on purpose', () => {
+    const s = walkin();
+    expect(derive(s, opts(), 14).exams[s.members[0]!.key]).toBe('2026-11-26T09:00:00');
+    const k = s.members[0]!.key;
+    const q: WizState = { ...s, examAt: { [k]: 'queue' } };
+    const b = buildBody(q, derive(q, opts(), 14), ctx);
+    expect(b.member_exams).toEqual([{ index: 0, doctor_staff_id: 3 }]);
+  });
+  it('the last person of a full list falls to the queue', () => {
+    const o = opts({ doctors: [{ staff_id: 3, full_name: 'Dr', specialty_id: 1, next_slots: ['2026-11-26T09:00:00'] }], suggested_exam_at: '2026-11-26T09:00:00' });
+    const s = walkin([newMember({ full_name: 'Aliyev Vali', birth_date: '1980-01-01' }), newMember({ full_name: 'Aliyeva Zarina', birth_date: '1985-01-01' })]);
+    const d = derive(s, o, 14);
+    expect(Object.values(d.exams)).toEqual(['2026-11-26T09:00:00', 'queue']);
+  });
+});

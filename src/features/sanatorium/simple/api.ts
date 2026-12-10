@@ -7,9 +7,9 @@ import { unwrapList } from '@/api/response';
 import {
   SANATORIUM_APPOINTMENTS, SANATORIUM_ARRIVALS, SANATORIUM_ARRIVAL_OPTIONS, SANATORIUM_DOCTOR_SLOTS, SANATORIUM_GUESTS, SANATORIUM_MY_GUESTS, SANATORIUM_QUOTE, SANATORIUM_SETUP_STATUS, SANATORIUM_STAY,
   SANATORIUM_STAYS, SANATORIUM_STAY_EARLY_PREVIEW, SANATORIUM_STAYS_GROUP_CHECK_IN, SANATORIUM_STAYS_GROUP_CHECK_OUT, SANATORIUM_STAY_EXTEND, SANATORIUM_STAY_MOVE,
-  SANATORIUM_STAY_NO_SHOW, SANATORIUM_STAY_PAYMENTS, SANATORIUM_STAY_ROUTE_SHEET, SANATORIUM_STAY_START_EXAM, SANATORIUM_TODAY,
+  SANATORIUM_STAY_NO_SHOW, SANATORIUM_STAY_PAYMENTS, SANATORIUM_STAY_CARE_PATH, SANATORIUM_STAY_ROUTE_SHEET, SANATORIUM_STAY_START_EXAM, SANATORIUM_TODAY,
 } from '@/api/urls';
-import type { Appointment, GuestLite, Stay, StayFull } from '../types';
+import type { Appointment, CarePath, GuestLite, Stay, StayFull } from '../types';
 import { sanKeys } from '../api/queries';
 import { checkIn, checkOut, updatePayment, updateStay } from '../api/mutations';
 import type { ChoiceBody } from '../utils/stayChoice';
@@ -107,6 +107,20 @@ export const groupStaysQuery = (groupKey: string | null | undefined, status: str
   queryOptions({ queryKey: [...sanKeys.all, 'group-stays', groupKey, status], queryFn: () => fetchGroupStays(groupKey!, status), enabled: enabled && !!groupKey, retry: false });
 export const routeSheetQuery = (stayId: number, enabled = true) =>
   queryOptions({ queryKey: simpleKeys.routeSheet(stayId), queryFn: () => fetchRouteSheet(stayId), enabled: enabled && stayId > 0, retry: false });
+export type CareResult = { state: 'ok'; path: CarePath } | { state: 'old' } | { state: 'denied' };
+/** The care path; a server without the endpoint -> `old`, a stay the user may not see -> `denied`. */
+export const fetchCarePath = async (stayId: number): Promise<CareResult> => {
+  try {
+    return { state: 'ok', path: (await apiClient.get<CarePath>(SANATORIUM_STAY_CARE_PATH(stayId))).data };
+  } catch (e) {
+    const status = (e as { response?: { status?: number } } | undefined)?.response?.status;
+    if (isMissingEndpoint(e)) return { state: 'old' };
+    if (status === 404 || status === 403) return { state: 'denied' };
+    throw e;
+  }
+};
+export const carePathQuery = (stayId: number, enabled = true) =>
+  queryOptions({ queryKey: [...sanKeys.all, 'care-path', stayId], queryFn: () => fetchCarePath(stayId), enabled: enabled && stayId > 0, retry: false, meta: { skipErrorToast: true } });
 export const stayAppointmentsQuery = (stayId: number, enabled = true) =>
   queryOptions({
     queryKey: [...sanKeys.all, 'stay-appointments', stayId],
