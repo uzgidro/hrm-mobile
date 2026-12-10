@@ -1,21 +1,15 @@
 // Doctor-desk building blocks (web DeskDialogs + SanDeskPage): finish sheet, a guest's medical history,
 // the resolved-guest card (scan / ID lookup) and the appointment card with its quick actions.
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
-import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, ErrorState, LoadingView, ProgressBar, Sheet, Text } from '@/ui';
-import { useFinishAppointment } from '../api/mutations';
 import { guestQuery } from '../api/queries';
 import type { Appointment, Procedure, QrResolveResult } from '../types';
-import { apptTone, fmtDate, fmtDateTime, fmtTime, procTone, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
-import { apptDateTime, apptTime } from '../utils/apptWhen';
-import { FINISH_MAX, finishBody, finishError } from '../utils/staffParity';
-import { ErrorLine } from './forms';
-import { useSingleFlight } from '../simple/useSingleFlight';
+import { apptDateTime } from '../utils/apptWhen';
+import { apptTone, fmtDate, procTone, stayTone, roomLabel } from '../utils/sanatorium';
 
 // ── History ──
 function ProcLine({ p }: { p: Procedure }) {

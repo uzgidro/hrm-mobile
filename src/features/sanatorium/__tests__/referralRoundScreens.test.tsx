@@ -194,7 +194,7 @@ describe('referral round screens', () => {
       setRoles(['doctor']);
       mock.onPost('sanatorium/appointments/5/referrals').reply(405, { detail: 'Method Not Allowed' });
       const onClose = jest.fn();
-      const { findByTestId, getByTestId } = await renderWithProviders(<ReferSheet appt={base} onClose={onClose} />);
+      const { findByTestId } = await renderWithProviders(<ReferSheet appt={base} onClose={onClose} />);
       await fireEvent.press(await findByTestId('refer-pick-d3'));
       await fireEvent.press(await findByTestId('refer-save'));
       expect(await findByTestId('refer-error')).toHaveTextContent(/Server hali yangilanmagan/);
@@ -204,7 +204,7 @@ describe('referral round screens', () => {
     it('server codes duplicate_referral / already_referred have words', async () => {
       setRoles(['doctor']);
       mock.onPost('sanatorium/appointments/5/referrals').reply(409, { detail: { code: 'already_referred' } });
-      const { findByTestId, getByTestId } = await renderWithProviders(<ReferSheet appt={base} onClose={jest.fn()} />);
+      const { findByTestId } = await renderWithProviders(<ReferSheet appt={base} onClose={jest.fn()} />);
       await fireEvent.press(await findByTestId('refer-pick-d3'));
       await fireEvent.press(await findByTestId('refer-save'));
       expect(await findByTestId('refer-error')).toHaveTextContent(/allaqachon/);
