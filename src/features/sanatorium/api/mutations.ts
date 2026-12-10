@@ -3,9 +3,12 @@
 // the mutation is `reset()` by the screen right after it has read the result.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
+import { isMissingEndpoint } from '../simple/utils';
+import { oldReferBody, planFallback, type ReferralOutcome } from '../utils/referrals';
 import type { ChoiceBody } from '../utils/stayChoice';
 import {
   SANATORIUM_APPOINTMENT,
+  SANATORIUM_APPOINTMENT_REFERRALS,
   SANATORIUM_APPOINTMENTS,
   SANATORIUM_APPOINTMENT_FINISH,
   SANATORIUM_FAMILIES,
@@ -45,7 +48,7 @@ import {
   SANATORIUM_STAY_EARLY_LEAVE,
 } from '@/api/urls';
 import { appendFile } from '@/api/formFile';
-import type { Credentials, GuestType, Meal, Procedure, QrResolveResult, RoomPhoto, Stay } from '../types';
+import type { Credentials, GuestType, Meal, Procedure, QrResolveResult, ReferralTarget, RoomPhoto, Stay } from '../types';
 import { sanKeys } from './queries';
 
 export type AcceptBody = {
@@ -105,6 +108,21 @@ export const finishAppointment = ({ id, ...body }: { id: number; complaint: stri
   apiClient.post(SANATORIUM_APPOINTMENT_FINISH(id), body).then((r) => r.data);
 export const referAppointment = ({ id, body }: { id: number; body: ReferBody }) =>
   apiClient.post(SANATORIUM_APPOINTMENT_REFER(id), body).then((r) => r.data);
+/**
+ * Several doctors at once (all or nothing on the server). An older server answers 404/405: then only the targets
+ * WITH a time go through the one-by-one /refer and the rest are reported as skipped.
+ */
+export async function referMany({ id, targets, referral_note }: { id: number; targets: ReferralTarget[]; referral_note?: string }): Promise<ReferralOutcome> {
+  try {
+    const r = await apiClient.post<unknown[]>(SANATORIUM_APPOINTMENT_REFERRALS(id), { targets, ...(referral_note ? { referral_note } : {}) });
+    return { sent: Array.isArray(r.data) ? r.data.length : targets.length, skipped: 0, oldServer: false };
+  } catch (e) {
+    if (!isMissingEndpoint(e)) throw e;
+    const { timed, queued } = planFallback(targets);
+    for (const x of timed) await apiClient.post(SANATORIUM_APPOINTMENT_REFER(id), oldReferBody(x, referral_note));
+    return { sent: timed.length, skipped: queued.length, oldServer: true };
+  }
+}
 export const markNurseNotified = (id: number) => apiClient.post(SANATORIUM_APPOINTMENT_NOTIFIED(id)).then((r) => r.data);
 export const createProcedure = (body: ProcedureBody) => apiClient.post<Procedure>(SANATORIUM_PROCEDURES, body).then((r) => r.data);
 export const updateProcedure = ({ id, body }: { id: number; body: Record<string, unknown> }) =>
@@ -183,6 +201,7 @@ export const useUndoStay = hook(undoStay);
 export const useEarlyLeave = hook(earlyLeave);
 export const useFinishAppointment = hook(finishAppointment);
 export const useReferAppointment = hook(referAppointment);
+export const useReferMany = hook(referMany);
 export const useNurseNotified = hook(markNurseNotified);
 export const useCreateProcedure = hook(createProcedure);
 export const useUpdateProcedure = hook(updateProcedure);
