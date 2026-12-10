@@ -6,6 +6,7 @@ import { DEFAULT_DOC_TYPE, DOC_TYPES, PHONE_RE, isDocumentValid, normalizeDocume
 import type { Resolution } from '../../utils/guestsAudit';
 import type { ArrivalBody, ArrivalMember, ArrivalOptions, OptionDoctor, Prefill } from '../types';
 import { newClientRef } from '../utils';
+import { QUEUE } from '../../utils/apptWhen';
 import { buildingName } from '../../utils/sanatorium';
 
 export type StepKey = 'who' | 'room' | 'doctor' | 'meals' | 'review';
@@ -318,6 +319,9 @@ export function derive(s: WizState, o: ArrivalOptions | undefined, limit: number
       if (free) {
         exams[m.key] = free;
         taken.add(free);
+      } else {
+        // No free time left in the offered list: the visit goes to the doctor's live queue.
+        exams[m.key] = QUEUE;
       }
     }
   }
@@ -368,7 +372,8 @@ export function buildBody(s: WizState, d: Derived, ctx: BodyCtx): ArrivalBody {
       ...extra,
     };
   });
-  const visits = d.doctor ? s.members.map((m, index) => ({ index, at: d.exams[m.key], doctor_staff_id: d.doctor!.staff_id })).filter((x) => !!x.at) : [];
+  // A queued visit carries no `at`: the server creates it without a time.
+  const visits = d.doctor ? s.members.map((m, index) => ({ index, at: d.exams[m.key], doctor_staff_id: d.doctor!.staff_id })).filter((x) => !!x.at).map(({ at, ...x }) => (at === QUEUE ? x : { ...x, at })) : [];
   const diet = { ...(ctx.diet ? { diet_id: n(d.dietId) } : {}), diet_note: str(s.dietNote) };
   const doctorId = d.doctor?.staff_id ?? null;
   const body: ArrivalBody = {

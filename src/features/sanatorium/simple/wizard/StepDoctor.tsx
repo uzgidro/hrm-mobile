@@ -6,6 +6,7 @@ import { Button, Text } from '@/ui';
 import { ChoiceField, SwitchRow } from '../../components/forms';
 import { ChoiceCard, MoreBlock, Note } from '../components/parts';
 import { SlotPicker } from '../components/SlotPicker';
+import { isQueue, QUEUE } from '../../utils/apptWhen';
 import type { ArrivalOptions } from '../types';
 import { plusDays, type Derived, type WizState } from './state';
 import type { StepSet } from './StepWho';
@@ -55,8 +56,8 @@ export function StepDoctor({ s, set, o, d }: { s: WizState; set: StepSet; o?: Ar
                 )}
                 {(many ? !!at : on) && (
                   <SlotPicker
-                    staffId={d.doctor!.staff_id} slots={d.doctor!.next_slots} value={at} min={s.start} max={plusDays(s.end, -1)} minutes={o?.exam_slot_min ?? 20} testID={`slots-${i}`}
-                    taken={Object.entries(d.exams).filter(([k]) => k !== m.key).map(([, v]) => v)} onChange={(v) => setExam(m.key, v)}
+                    staffId={d.doctor!.staff_id} slots={d.doctor!.next_slots} value={isQueue(at) ? '' : at} queue={isQueue(at)} onQueue={() => setExam(m.key, QUEUE)} min={s.start} max={plusDays(s.end, -1)} minutes={o?.exam_slot_min ?? 20} testID={`slots-${i}`}
+                    taken={Object.entries(d.exams).filter(([k, v]) => k !== m.key && !isQueue(v)).map(([, v]) => v)} onChange={(v) => setExam(m.key, v)}
                   />
                 )}
               </View>

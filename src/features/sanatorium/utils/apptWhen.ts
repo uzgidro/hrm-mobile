@@ -28,3 +28,7 @@ export function sortVisits<T extends Timed & { id: number }>(list: T[]): T[] {
     return dayjs(a.scheduled_at).valueOf() - dayjs(b.scheduled_at).valueOf() || a.id - b.id;
   });
 }
+
+/** Marker value of «Navbat bo'yicha» where a time string is expected (wizard draft, slot pickers). */
+export const QUEUE = 'queue';
+export const isQueue = (v?: string | null): boolean => v === QUEUE;

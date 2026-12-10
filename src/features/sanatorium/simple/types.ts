@@ -123,9 +123,9 @@ export type ArrivalBody = {
   contract_note?: string | null;
   doctor_staff_id?: number | null;
   nurse_staff_id?: number | null;
-  exam?: { specialty_id?: number; doctor_staff_id?: number; at: string; minutes?: number } | null;
+  exam?: { specialty_id?: number; doctor_staff_id?: number; at?: string; day?: string; minutes?: number } | null;
   /** One visit per person (index of the member). */
-  member_exams?: { index: number; at: string; doctor_staff_id: number; minutes?: number }[];
+  member_exams?: { index: number; at?: string; day?: string; doctor_staff_id: number; minutes?: number }[];
   diet?: { diet_id?: number | null; diet_note?: string | null } | null;
   allergies?: string | null;
   payment?: { amount: string; note?: string | null } | null;

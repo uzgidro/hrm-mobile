@@ -10,7 +10,8 @@ import { toast } from '@/lib/toast';
 import { Button, SelectField, Sheet } from '@/ui';
 import { useCreateAppointment } from '../api/mutations';
 import { specialtiesQuery, staffRoleQuery } from '../api/queries';
-import { fmtDate, fmtDateTime, sanErrorMessage, toLocalIso } from '../utils/sanatorium';
+import { fmtDate, fmtDateTime, sanErrorMessage, todayIso, toLocalIso } from '../utils/sanatorium';
+import { slotsQuery } from '../simple/api';
 import { SlotChips } from '../simple/components/SlotChips';
 import { ChoiceField, ErrorLine, opt } from './forms';
 
@@ -39,22 +40,28 @@ function AppointmentForm({ stayId, from, to, onClose }: { stayId: number; from?:
     return toLocalIso(start.hour(10).minute(0).second(0));
   });
   const [pickWhen, setPickWhen] = useState(false);
+  // null = not chosen: the queue is preselected only while the doctor has no free time on the day.
+  const [mode, setMode] = useState<'time' | 'queue' | null>(null);
   const [duration, setDuration] = useState('20');
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const dayIso = dayjs(when).format('YYYY-MM-DD');
+  const slots = useQuery(slotsQuery(doctorId ?? 0, dayIso, Number.parseInt(duration, 10) || 20, !!doctorId));
+  const noFree = !!doctorId && !slots.isPending && (slots.data ?? []).length === 0;
+  const queue = mode === 'queue' || (mode === null && noFree);
 
   const submit = async () => {
     const d = Number.parseInt(duration, 10);
     if (!specialtyId && !doctorId) return setError(t('sanatorium.errors.doctor_or_specialty_required'));
     if (!Number.isFinite(d) || d < 5 || d > 240) return setError(t('sanatorium.durationRange'));
-    const day = dayjs(when).format('YYYY-MM-DD');
-    if (from && to && (day < from || day > to)) return setError(t('sanFlow.appt.dayOutside', { from: fmtDate(from), to: fmtDate(to) }));
+    const day = dayIso;
+    if (!queue && from && to && (day < from || day > to)) return setError(t('sanFlow.appt.dayOutside', { from: fmtDate(from), to: fmtDate(to) }));
     try {
       await create.mutateAsync({
         stay_id: stayId,
         ...(specialtyId ? { specialty_id: specialtyId } : {}),
         ...(doctorId ? { doctor_staff_id: doctorId } : {}),
-        scheduled_at: when,
+        ...(queue ? (from && from > todayIso() ? { day: from } : {}) : { scheduled_at: when }),
         duration_min: d,
         ...(opt(note) ? { referral_note: opt(note) } : {}),
       });
@@ -84,13 +91,13 @@ function AppointmentForm({ stayId, from, to, onClose }: { stayId: number; from?:
         loading={doctors.isPending}
         testID="ac-doctor"
       />
-      <SelectField label={t('sanatorium.dateTime')} value={fmtDateTime(when)} icon="calendar" onPress={() => setPickWhen(true)} testID="ac-when" />
-      <SlotChips staffId={doctorId} day={dayjs(when).format('YYYY-MM-DD')} minutes={Number.parseInt(duration, 10) || 20} value={when} onPick={(iso) => setWhen(toLocalIso(iso))} />
+      <SelectField label={t('sanatorium.dateTime')} value={queue ? t('sanCare.queue') : fmtDateTime(when)} icon="calendar" onPress={() => setPickWhen(true)} testID="ac-when" />
+      <SlotChips staffId={doctorId} day={dayIso} minutes={Number.parseInt(duration, 10) || 20} value={when} queue={queue} onQueue={() => setMode('queue')} onPick={(iso) => { setMode('time'); setWhen(toLocalIso(iso)); }} />
       <FormInput label={t('sanatorium.duration')} value={duration} onChangeText={setDuration} keyboardType="number-pad" testID="ac-duration" />
       <FormInput label={t('sanatorium.referralNote')} value={note} onChangeText={setNote} multiline testID="ac-note" />
       <ErrorLine message={error} testID="ac-error" />
       <Button testID="ac-save" label={t('sanatorium.newAppointment')} full loading={create.isPending} onPress={() => void submit()} />
-      <DateTimePickerModal visible={pickWhen} value={when} title={t('sanatorium.dateTime')} onConfirm={(iso) => setWhen(toLocalIso(iso))} onClose={() => setPickWhen(false)} />
+      <DateTimePickerModal visible={pickWhen} value={when} title={t('sanatorium.dateTime')} onConfirm={(iso) => { setMode('time'); setWhen(toLocalIso(iso)); }} onClose={() => setPickWhen(false)} />
     </View>
   );
 }
