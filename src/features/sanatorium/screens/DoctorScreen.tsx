@@ -1,103 +1,128 @@
-// Doctor's desk: the day's appointments with quick actions (finish, refer, procedure, history),
-// scan a guest's QR or type the guest ID — the resolved guest opens as a card with profile / history.
+// Doctor's desk, one screen: a search / card scan line, a switch «Navbat | Ko'rilganlar | Mehmonlarim» and ONE
+// primary button per guest that opens the visit window. For a doctor with no other role it is the module's home.
 import React, { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
-import { Button, Card, EmptyState, PageHeader, Screen, Text } from '@/ui';
+import { toast } from '@/lib/toast';
+import { useAuthStore } from '@/store/authStore';
+import { Button, EmptyState, IconButton, PageHeader, Screen, SearchField, Segmented, Text } from '@/ui';
 import { appointmentsQuery } from '../api/queries';
 import { useResolveGuestQr } from '../api/mutations';
-import { DayBar, Denied, QueryBlock, useSanAccess } from '../components/common';
-import { DeskApptCard, FinishSheet, HistorySheet, ResolvedGuestSheet, type DeskAction } from '../components/DeskParts';
-import { ProcedureSheet } from '../components/ProcedureSheet';
-import { ReferSheet } from '../components/ReferSheet';
-import { MyGuestsLink } from '../simple/components/MyGuestsLink';
+import { DayBar, Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
+import { HistorySheet, ResolvedGuestSheet } from '../components/DeskParts';
+import { GuestRow, VisitRow } from '../components/DeskRows';
+import { myGuestsQuery, useStartExam } from '../simple/api';
+import { useSingleFlight } from '../simple/useSingleFlight';
+import type { MyGuest } from '../simple/types';
 import type { Appointment, QrResolveResult } from '../types';
+import { splitDesk } from '../utils/doctorDesk';
 import { sanErrorMessage, todayIso } from '../utils/sanatorium';
-import { sortByTime } from '../utils/staffParity';
+import { isExternalDoctorUser } from '../utils/staffParity';
 
-type Dlg = { kind: 'finish' | 'refer' | 'procedure'; appt: Appointment } | null;
+type Seg = 'queue' | 'seen' | 'mine';
 
 export default function DoctorScreen() {
   const { t } = useTranslation();
   const allowed = useSanAccess('doctor');
+  const user = useAuthStore((s) => s.user);
+  const readOnly = useSanReadOnly();
   const [day, setDay] = useState(todayIso());
-  const [code, setCode] = useState('');
+  const [seg, setSeg] = useState<Seg>('queue');
+  const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [dlg, setDlg] = useState<Dlg>(null);
   const [history, setHistory] = useState<{ id: number; name: string } | null>(null);
   const [resolved, setResolved] = useState<QrResolveResult | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const q = useQuery(appointmentsQuery(day, true, allowed));
+  const mineQ = useQuery(myGuestsQuery(allowed));
   const resolve = useResolveGuestQr();
+  const start = useStartExam();
+  const flight = useSingleFlight();
   if (!allowed) return <Denied />;
 
+  const today = day === todayIso();
+  const lists = splitDesk(q.data ?? [], mineQ.data, text, today);
+  const external = isExternalDoctorUser(user);
+
+  const openVisit = (a: Appointment) => router.push({ pathname: '/sanatorium-appointment', params: { id: String(a.id), guestId: String(a.guest_id) } });
+  const openGuest = (g: MyGuest) => router.push({ pathname: '/sanatorium-guest', params: { id: String(g.guest.id) } });
+  const begin = (g: MyGuest) =>
+    flight.run(async () => {
+      setBusy(`g${g.stay_id}`);
+      try {
+        const a = await start.mutateAsync(g.stay_id);
+        // `existing`: the visit that was already open is shown, not a new one.
+        if (a.existing) toast.info(t('sanStaff.my.existing'));
+        router.push({ pathname: '/sanatorium-appointment', params: { id: String(a.id), guestId: String(g.guest.id) } });
+      } catch (e) {
+        toast.error(sanErrorMessage(e, t('errors.generic')));
+      } finally {
+        setBusy(null);
+      }
+    });
   const find = async () => {
-    if (code.trim().length < 6) return setError(t('sanatorium.codeShort'));
     try {
-      const r = await resolve.mutateAsync(code);
-      setCode('');
+      const r = await resolve.mutateAsync(text);
+      setText('');
       setError(null);
       setResolved(r);
     } catch (e) {
       setError(sanErrorMessage(e, t('errors.generic')));
     }
   };
-  const act = (a: DeskAction, appt: Appointment) => {
-    if (a === 'history') setHistory({ id: appt.guest_id, name: appt.guest?.full_name ?? `#${appt.guest_id}` });
-    else setDlg({ kind: a, appt });
-  };
+  const codeLike = text.trim().length >= 6;
 
   return (
-    <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()} testID="sanatorium-doctor-screen">
-      <PageHeader title={t('sanatorium.nav.doctor')} />
+    <Screen refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); void mineQ.refetch(); }} testID="sanatorium-doctor-screen">
+      <PageHeader title={t('sanCare.desk.title')} right={external ? undefined : <IconButton icon="users" tone="soft" accessibilityLabel={t('sanCare.desk.guests')} onPress={() => router.push('/sanatorium-guests')} testID="doctor-guests-link" />} />
       <View style={styles.stack}>
-        {Platform.OS !== 'web' && (
-          <Button testID="doctor-scan" label={t('sanatorium.scanQr')} icon="camera" size="lg" full onPress={() => router.push('/sanatorium-scan')} />
-        )}
-        <Card title={t('sanatorium.findById')} icon="search" tint="drop">
-          <FormInput
-            testID="doctor-code"
-            label={t('sanatorium.guestId')}
-            value={code}
-            onChangeText={(v) => {
-              setCode(v);
-              setError(null);
+        <View style={styles.searchRow}>
+          <View style={styles.flex}>
+            <SearchField value={text} onChangeText={(v) => { setText(v); setError(null); }} placeholder={t('sanCare.desk.search')} testID="doctor-search" />
+          </View>
+          {Platform.OS !== 'web' && <IconButton icon="camera" tone="soft" accessibilityLabel={t('sanatorium.scanQr')} onPress={() => router.push('/sanatorium-scan')} testID="doctor-scan" />}
+        </View>
+        {codeLike && <Button testID="doctor-find" label={t('sanCare.desk.scanLine')} variant="soft" full loading={resolve.isPending} onPress={() => void find()} />}
+        {!!error && <Text variant="label" tone="danger" testID="doctor-code-error">{error}</Text>}
+        <Segmented
+          testID="desk-seg"
+          value={seg}
+          onChange={setSeg}
+          options={[
+            { value: 'queue', label: t('sanCare.desk.queue', { n: lists.queue.length + lists.first.length }) },
+            { value: 'seen', label: t('sanCare.desk.seen', { n: lists.seen.length }) },
+            { value: 'mine', label: t('sanCare.desk.mine', { n: lists.mine.length }) },
+          ]}
+        />
+        {seg !== 'mine' && <DayBar value={day} onChange={setDay} />}
+        {seg === 'mine' ? (
+          <QueryBlock query={mineQ}>
+            {() => (lists.mine.length === 0 ? <EmptyState title={t('sanCare.desk.emptyMine')} /> : <View style={styles.stack}>{lists.mine.map((g) => <GuestRow key={g.stay_id} g={g} first={false} readOnly={readOnly} busy={busy === `g${g.stay_id}`} onOpen={() => openGuest(g)} onStart={() => void begin(g)} />)}</View>)}
+          </QueryBlock>
+        ) : (
+          <QueryBlock query={q}>
+            {() => {
+              if (seg === 'seen') {
+                return lists.seen.length === 0 ? <EmptyState title={t('sanCare.desk.emptySeen')} /> : (
+                  <View style={styles.stack}>{lists.seen.map((a) => <VisitRow key={a.id} appt={a} label={t('sanCare.desk.openVisit')} onOpen={() => openVisit(a)} onStart={() => openVisit(a)} />)}</View>
+                );
+              }
+              return lists.queue.length + lists.first.length === 0 ? <EmptyState title={t('sanCare.desk.emptyQueue')} /> : (
+                <View style={styles.stack}>
+                  {lists.queue.map((a) => <VisitRow key={a.id} appt={a} label={t('sanCare.desk.start')} readOnly={readOnly} onOpen={() => openVisit(a)} onStart={() => openVisit(a)} />)}
+                  {lists.first.map((g) => <GuestRow key={`f${g.stay_id}`} g={g} first readOnly={readOnly} busy={busy === `g${g.stay_id}`} onOpen={() => openGuest(g)} onStart={() => void begin(g)} />)}
+                </View>
+              );
             }}
-            placeholder={t('sanatorium.guestIdHint')}
-          />
-          {!!error && <Text variant="label" tone="danger" testID="doctor-code-error">{error}</Text>}
-          <Button testID="doctor-find" label={t('sanatorium.find')} variant="soft" full loading={resolve.isPending} disabled={code.trim().length < 6} onPress={() => void find()} />
-        </Card>
-        <MyGuestsLink enabled />
-        <DayBar value={day} onChange={setDay} />
-        <QueryBlock query={q}>
-          {(items) =>
-            items.length === 0 ? (
-              <EmptyState title={t('sanatorium.noAppointments')} />
-            ) : (
-              <View style={styles.stack}>
-                {sortByTime(items).map((a) => (
-                  <DeskApptCard
-                    key={a.id}
-                    appt={a}
-                    onAction={act}
-                    onOpen={() => router.push({ pathname: '/sanatorium-appointment', params: { id: String(a.id), guestId: String(a.guest_id) } })}
-                  />
-                ))}
-              </View>
-            )
-          }
-        </QueryBlock>
+          </QueryBlock>
+        )}
       </View>
-      <FinishSheet appt={dlg?.kind === 'finish' ? dlg.appt : null} onClose={() => setDlg(null)} />
-      <ReferSheet appt={dlg?.kind === 'refer' ? dlg.appt : null} onClose={() => setDlg(null)} />
-      <ProcedureSheet appt={dlg?.kind === 'procedure' ? dlg.appt : null} onClose={() => setDlg(null)} />
       <HistorySheet guest={history} onClose={() => setHistory(null)} />
       <ResolvedGuestSheet result={resolved} onClose={() => setResolved(null)} onHistory={setHistory} />
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({ stack: { gap: 12 } });
+const styles = StyleSheet.create({ stack: { gap: 12 }, flex: { flex: 1 }, searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 } });

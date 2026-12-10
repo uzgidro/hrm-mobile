@@ -17,49 +17,6 @@ import { FINISH_MAX, finishBody, finishError } from '../utils/staffParity';
 import { ErrorLine } from './forms';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
-// ── Finish ──
-export function FinishSheet({ appt, onClose }: { appt: Appointment | null; onClose: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <Sheet visible={!!appt} onClose={onClose} title={t('sanatorium.finish')} scroll>
-      {appt && <FinishForm key={appt.id} appt={appt} onClose={onClose} />}
-    </Sheet>
-  );
-}
-
-function FinishForm({ appt, onClose }: { appt: Appointment; onClose: () => void }) {
-  const { t } = useTranslation();
-  const finish = useFinishAppointment();
-  const flight = useSingleFlight();
-  const [f, setF] = useState({ complaint: appt.complaint ?? '', diagnosis: appt.diagnosis ?? '', recommendation: appt.recommendation ?? '' });
-  const [error, setError] = useState<string | null>(null);
-  const bad = finishError(f);
-  const submit = async () => {
-    if (bad) return setError(t(bad === 'empty' ? 'sanStaff.desk.finishEmpty' : 'sanStaff.desk.tooLong', { max: FINISH_MAX }));
-    try {
-      await finish.mutateAsync({ id: appt.id, ...finishBody(f) });
-      toast.success(t('sanatorium.appointmentFinished'));
-      onClose();
-    } catch (e) {
-      setError(sanErrorMessage(e, t('errors.generic')));
-    }
-  };
-  const set = (k: keyof typeof f) => (v: string) => {
-    setF((p) => ({ ...p, [k]: v }));
-    setError(null);
-  };
-  return (
-    <View style={styles.body} testID="finish-sheet">
-      <Text variant="caption" tone="muted">{[appt.guest?.full_name, apptTime(appt, t)].filter(Boolean).join(' · ')}</Text>
-      <FormInput label={t('sanatorium.complaint')} value={f.complaint} onChangeText={set('complaint')} multiline maxLength={FINISH_MAX} testID="finish-complaint" />
-      <FormInput label={t('sanatorium.diagnosis')} value={f.diagnosis} onChangeText={set('diagnosis')} multiline maxLength={FINISH_MAX} testID="finish-diagnosis" />
-      <FormInput label={t('sanatorium.recommendation')} value={f.recommendation} onChangeText={set('recommendation')} multiline maxLength={FINISH_MAX} testID="finish-recommendation" />
-      <ErrorLine message={error} testID="finish-error" />
-      <Button testID="finish-save" label={t('sanatorium.finish')} full disabled={!!bad} loading={finish.isPending || flight.pending} onPress={() => void flight.run(submit)} />
-    </View>
-  );
-}
-
 // ── History ──
 function ProcLine({ p }: { p: Procedure }) {
   const { t } = useTranslation();
@@ -157,39 +114,6 @@ export function ResolvedGuestSheet({ result, onClose, onHistory }: { result: QrR
         </View>
       )}
     </Sheet>
-  );
-}
-
-// ── Appointment card with quick actions ──
-export type DeskAction = 'finish' | 'refer' | 'procedure' | 'history';
-
-export function DeskApptCard({ appt, onAction, onOpen }: { appt: Appointment; onAction: (a: DeskAction, appt: Appointment) => void; onOpen: () => void }) {
-  const { t } = useTranslation();
-  const sub = [appt.specialty, appt.room_number ? `${t('sanatorium.room')} ${appt.room_number}` : null, `${appt.duration_min} ${t('sanatorium.min')}`].filter(Boolean).join(' · ');
-  return (
-    <Card testID={`appt-${appt.id}`}>
-      <View style={styles.row}>
-        <Text variant="heading" tone="brand">{apptTime(appt, t)}</Text>
-        <View style={styles.flex}>
-          <Text variant="heading" numberOfLines={2} onPress={onOpen} testID={`appt-open-${appt.id}`}>{appt.guest?.full_name ?? `#${appt.guest_id}`}</Text>
-          <Text variant="caption" tone="muted">{sub}</Text>
-        </View>
-        <Badge label={t(`sanatorium.apptStatus.${appt.status}`)} tone={apptTone(appt.status)} />
-      </View>
-      {!!appt.referral_note && <Text variant="body" tone="muted" testID={`appt-note-${appt.id}`}>{appt.referral_note}</Text>}
-      {appt.status === 'done' && (!!appt.diagnosis || !!appt.recommendation) && (
-        <View style={styles.findings} testID={`appt-findings-${appt.id}`}>
-          {!!appt.diagnosis && <Text variant="caption"><Text variant="label">{t('sanatorium.diagnosis')}: </Text>{appt.diagnosis}</Text>}
-          {!!appt.recommendation && <Text variant="caption"><Text variant="label">{t('sanatorium.recommendation')}: </Text>{appt.recommendation}</Text>}
-        </View>
-      )}
-      <View style={styles.actions}>
-        {appt.status === 'scheduled' && <Button testID={`appt-finish-${appt.id}`} label={t('sanStaff.desk.finish')} icon="check" size="sm" onPress={() => onAction('finish', appt)} />}
-        <Button testID={`appt-refer-${appt.id}`} label={t('sanStaff.desk.refer')} variant="soft" size="sm" onPress={() => onAction('refer', appt)} />
-        <Button testID={`appt-proc-${appt.id}`} label={t('sanStaff.desk.procedure')} variant="soft" size="sm" onPress={() => onAction('procedure', appt)} />
-        <Button testID={`appt-history-${appt.id}`} label={t('sanStaff.desk.history')} variant="ghost" size="sm" onPress={() => onAction('history', appt)} />
-      </View>
-    </Card>
   );
 }
 

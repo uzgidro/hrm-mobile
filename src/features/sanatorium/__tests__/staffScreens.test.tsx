@@ -7,7 +7,6 @@ import i18n from '@/i18n';
 import { fireEvent, renderWithProviders, waitFor } from '@/test/renderWithProviders';
 import SetupScreen from '../simple/screens/SetupScreen';
 import OverviewScreen from '../screens/OverviewScreen';
-import DoctorScreen from '../screens/DoctorScreen';
 import KitchenScreen from '../screens/KitchenScreen';
 import MenuWeekScreen from '../screens/MenuWeekScreen';
 import { todayIso } from '../utils/sanatorium';
@@ -74,32 +73,6 @@ describe('sanatorium staff parity screens', () => {
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/sanatorium-guest', params: { id: '7' } });
     fireEvent.press(await findByTestId('tile-new_requests'));
     expect(mockPush).toHaveBeenLastCalledWith('/sanatorium-requests');
-  });
-
-  it('doctor desk: row shows duration + referral note, finish needs a field and sends nulls', async () => {
-    setRoles(['doctor']);
-    mock.onGet('sanatorium/appointments').reply(200, [
-      { id: 2, stay_id: 1, guest_id: 9, scheduled_at: '2026-11-25T11:00:00', duration_min: 30, status: 'scheduled', specialty: 'Terapevt', referral_note: 'Yo\'llanma izohi', guest: { id: 9, full_name: 'Karimova N' } },
-      { id: 1, stay_id: 1, guest_id: 8, scheduled_at: '2026-11-25T09:00:00', duration_min: 20, status: 'done', diagnosis: 'Gastrit', recommendation: 'Parhez', guest: { id: 8, full_name: 'Aliyev V' } },
-    ]);
-    mock.onPost('sanatorium/appointments/2/finish').reply(200, {});
-    const { findByTestId, getByTestId, queryByTestId } = await renderWithProviders(<DoctorScreen />);
-    expect(await findByTestId('appt-2')).toHaveTextContent(/30 daq/);
-    expect(getByTestId('appt-note-2')).toHaveTextContent("Yo'llanma izohi");
-    expect(getByTestId('appt-findings-1')).toHaveTextContent(/Gastrit/);
-    // A finished appointment has no «finish» button; the other quick actions stay.
-    expect(queryByTestId('appt-finish-1')).toBeNull();
-    expect(getByTestId('appt-history-1')).toBeTruthy();
-    expect(getByTestId('appt-refer-2')).toBeTruthy();
-    expect(getByTestId('appt-proc-2')).toBeTruthy();
-    fireEvent.press(getByTestId('appt-finish-2'));
-    const save = await findByTestId('finish-save');
-    fireEvent.press(save);
-    expect(mock.history.post).toHaveLength(0);
-    fireEvent.changeText(getByTestId('finish-diagnosis'), '  Gastrit  ');
-    fireEvent.press(await findByTestId('finish-save'));
-    await waitFor(() => expect(mock.history.post).toHaveLength(1));
-    expect(JSON.parse(mock.history.post[0]!.data)).toEqual({ complaint: null, diagnosis: 'Gastrit', recommendation: null });
   });
 
   it('kitchen: the registrar opens it; today tab has the eating counter, child badge, diet and allergies', async () => {
