@@ -413,7 +413,7 @@ export type ReferralTarget = {
   duration_min?: number;
 };
 export type CareSession = { starts_at: string; ends_at?: string | null; status?: string; room?: { name?: string | null; label?: string | null } | null };
-export type CareVisit = Appointment & { place?: string | null };
+export type CareVisit = Appointment & { place_uz?: string | null; place_ru?: string | null; place_en?: string | null; place?: string | null };
 export type CareProcedure = Procedure & { sessions?: CareSession[] };
 export type CareStep = {
   key: string;

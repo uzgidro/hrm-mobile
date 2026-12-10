@@ -15,6 +15,9 @@ import type { CarePath, CareProcedure, CareVisit } from '../types';
 import { apptDateTime } from '../utils/apptWhen';
 import { apptTone, fmtDate, procTone } from '../utils/sanatorium';
 
+/** Step sentences are written to the guest; staff need only the ones with facts. */
+const STAFF_STEPS = ['room', 'kitchen', 'departure'];
+
 export default function CarePathScreen() {
   const { t } = useTranslation();
   const allowed = useSanAccess('doctor', 'nurse', 'registrar');
@@ -33,7 +36,8 @@ export default function CarePathScreen() {
 }
 
 function VisitRow({ a }: { a: CareVisit }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const place = a[`place_${textLang(i18n.language)}`] || a.place;
   const from = a.referred_by ? [a.referred_by.doctor, a.referred_by.specialty].filter(Boolean).join(' · ') : '';
   const to = [a.doctor?.full_name, a.specialty].filter(Boolean).join(' · ');
   return (
@@ -44,7 +48,7 @@ function VisitRow({ a }: { a: CareVisit }) {
       </View>
       {!!from && <Text variant="body">{t('sanCare.care.from', { name: from })}</Text>}
       {!!to && <Text variant="body" weight="600">{from ? t('sanCare.care.to', { name: to }) : to}</Text>}
-      {!!a.place && <Text variant="caption" tone="muted">{t('sanCare.care.place', { place: a.place })}</Text>}
+      {!!place && <Text variant="caption" tone="muted">{t('sanCare.care.place', { place })}</Text>}
       {!!a.referral_note && <Text variant="caption" tone="muted">{t('sanCare.care.note', { text: a.referral_note })}</Text>}
       {!!a.diagnosis && <Text variant="caption">{a.diagnosis}</Text>}
     </View>
@@ -96,7 +100,7 @@ function Path({ p }: { p: CarePath }) {
           <SectionHeader title={t('sanCare.care.steps')} />
           <Card testID="care-steps">
             <RouteStepper steps={steps} />
-            {steps.filter((s) => stepText(s, lang)).map((s) => <Text key={s.key} variant="caption" tone="muted">{`${stepTitle(s, lang)}: ${stepText(s, lang)}`}</Text>)}
+            {steps.filter((s) => STAFF_STEPS.includes(s.key) && stepText(s, lang)).map((s) => <Text key={s.key} variant="caption" tone="muted">{`${stepTitle(s, lang)}: ${stepText(s, lang)}`}</Text>)}
           </Card>
         </>
       )}
