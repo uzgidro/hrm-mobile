@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/store/authStore';
-import { Button, EmptyState, IconButton, PageHeader, Screen, SearchField, Segmented, Text } from '@/ui';
+import { Button, Chip, EmptyState, IconButton, PageHeader, Screen, SearchField, Text } from '@/ui';
 import { appointmentsQuery } from '../api/queries';
 import { useResolveGuestQr } from '../api/mutations';
 import { DayBar, Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
@@ -86,16 +86,12 @@ export default function DoctorScreen() {
         </View>
         {codeLike && <Button testID="doctor-find" label={t('sanCare.desk.scanLine')} variant="soft" full loading={resolve.isPending} onPress={() => void find()} />}
         {!!error && <Text variant="label" tone="danger" testID="doctor-code-error">{error}</Text>}
-        <Segmented
-          testID="desk-seg"
-          value={seg}
-          onChange={setSeg}
-          options={[
-            { value: 'queue', label: t('sanCare.desk.queue', { n: lists.queue.length + lists.first.length }) },
-            { value: 'seen', label: t('sanCare.desk.seen', { n: lists.seen.length }) },
-            { value: 'mine', label: t('sanCare.desk.mine', { n: lists.mine.length }) },
-          ]}
-        />
+        {/* Wrapping chips instead of a scrolling switch: nothing is clipped at 320 px or with large text. */}
+        <View style={styles.seg} accessibilityRole="tablist" testID="desk-seg">
+          {([['queue', t('sanCare.desk.queue', { n: lists.queue.length + lists.first.length })], ['seen', t('sanCare.desk.seen', { n: lists.seen.length })], ['mine', t('sanCare.desk.mine', { n: lists.mine.length })]] as [Seg, string][]).map(([k, label]) => (
+            <Chip key={k} label={label} selected={seg === k} onPress={() => setSeg(k)} testID={`desk-seg-${k}`} />
+          ))}
+        </View>
         {seg !== 'mine' && <DayBar value={day} onChange={setDay} />}
         {seg === 'mine' ? (
           <QueryBlock query={mineQ}>
@@ -125,4 +121,4 @@ export default function DoctorScreen() {
   );
 }
 
-const styles = StyleSheet.create({ stack: { gap: 12 }, flex: { flex: 1 }, searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 } });
+const styles = StyleSheet.create({ seg: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, stack: { gap: 12 }, flex: { flex: 1 }, searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 } });
