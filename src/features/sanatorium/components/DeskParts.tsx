@@ -12,6 +12,7 @@ import { useFinishAppointment } from '../api/mutations';
 import { guestQuery } from '../api/queries';
 import type { Appointment, Procedure, QrResolveResult } from '../types';
 import { apptTone, fmtDate, fmtDateTime, fmtTime, procTone, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
+import { apptDateTime, apptTime } from '../utils/apptWhen';
 import { FINISH_MAX, finishBody, finishError } from '../utils/staffParity';
 import { ErrorLine } from './forms';
 import { useSingleFlight } from '../simple/useSingleFlight';
@@ -49,7 +50,7 @@ function FinishForm({ appt, onClose }: { appt: Appointment; onClose: () => void 
   };
   return (
     <View style={styles.body} testID="finish-sheet">
-      <Text variant="caption" tone="muted">{[appt.guest?.full_name, fmtTime(appt.scheduled_at)].filter(Boolean).join(' · ')}</Text>
+      <Text variant="caption" tone="muted">{[appt.guest?.full_name, apptTime(appt, t)].filter(Boolean).join(' · ')}</Text>
       <FormInput label={t('sanatorium.complaint')} value={f.complaint} onChangeText={set('complaint')} multiline maxLength={FINISH_MAX} testID="finish-complaint" />
       <FormInput label={t('sanatorium.diagnosis')} value={f.diagnosis} onChangeText={set('diagnosis')} multiline maxLength={FINISH_MAX} testID="finish-diagnosis" />
       <FormInput label={t('sanatorium.recommendation')} value={f.recommendation} onChangeText={set('recommendation')} multiline maxLength={FINISH_MAX} testID="finish-recommendation" />
@@ -87,7 +88,7 @@ export function MedicalHistory({ appointments, procedures }: { appointments: App
       {sorted.map((a) => (
         <Card key={a.id} testID={`hist-appt-${a.id}`}>
           <View style={styles.row}>
-            <Text variant="label" tone="brand" style={styles.flex}>{`${fmtDateTime(a.scheduled_at)}${a.specialty ? ` · ${a.specialty}` : ''}${a.doctor?.full_name ? ` · ${a.doctor.full_name}` : ''}`}</Text>
+            <Text variant="label" tone="brand" style={styles.flex}>{`${apptDateTime(a, t)}${a.specialty ? ` · ${a.specialty}` : ''}${a.doctor?.full_name ? ` · ${a.doctor.full_name}` : ''}`}</Text>
             <Badge label={t(`sanatorium.apptStatus.${a.status}`)} tone={apptTone(a.status)} />
           </View>
           {!!a.referral_note && <Text variant="body" tone="muted">{t('sanatorium.referralNote')}: {a.referral_note}</Text>}
@@ -168,7 +169,7 @@ export function DeskApptCard({ appt, onAction, onOpen }: { appt: Appointment; on
   return (
     <Card testID={`appt-${appt.id}`}>
       <View style={styles.row}>
-        <Text variant="heading" tone="brand">{fmtTime(appt.scheduled_at)}</Text>
+        <Text variant="heading" tone="brand">{apptTime(appt, t)}</Text>
         <View style={styles.flex}>
           <Text variant="heading" numberOfLines={2} onPress={onOpen} testID={`appt-open-${appt.id}`}>{appt.guest?.full_name ?? `#${appt.guest_id}`}</Text>
           <Text variant="caption" tone="muted">{sub}</Text>

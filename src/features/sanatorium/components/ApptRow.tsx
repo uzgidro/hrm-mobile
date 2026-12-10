@@ -3,7 +3,8 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge, ListRow, Text } from '@/ui';
 import type { Appointment } from '../types';
-import { apptTone, fmtTime } from '../utils/sanatorium';
+import { apptTone } from '../utils/sanatorium';
+import { apptTime } from '../utils/apptWhen';
 
 export function ApptRow({ appt, onPress }: { appt: Appointment; onPress?: () => void }) {
   const { t } = useTranslation();
@@ -15,7 +16,7 @@ export function ApptRow({ appt, onPress }: { appt: Appointment; onPress?: () => 
       subtitle={sub}
       left={
         <Text variant="heading" tone="brand">
-          {fmtTime(appt.scheduled_at)}
+          {apptTime(appt, t)}
         </Text>
       }
       right={<Badge label={t(`sanatorium.apptStatus.${appt.status}`)} tone={apptTone(appt.status)} />}

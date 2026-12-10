@@ -20,6 +20,7 @@ import { ReferSheet } from '../components/ReferSheet';
 import { HistorySheet } from '../components/DeskParts';
 import type { Appointment, GuestProfile } from '../types';
 import { apptTone, canSanWrite, fmtDateTime, hasSanRole, sanErrorMessage } from '../utils/sanatorium';
+import { apptDateTime } from '../utils/apptWhen';
 import { FINISH_MAX, finishBody, finishError } from '../utils/staffParity';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
@@ -103,7 +104,7 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
           </View>
           <Badge label={t(`sanatorium.apptStatus.${appt.status}`)} tone={apptTone(appt.status)} />
         </View>
-        <Text variant="body">{fmtDateTime(appt.scheduled_at)} · {appt.duration_min} {t('sanatorium.min')}</Text>
+        <Text variant="body">{apptDateTime(appt, t)} · {appt.duration_min} {t('sanatorium.min')}</Text>
         {!!appt.specialty && <Text variant="caption" tone="muted">{appt.specialty}</Text>}
         {!!appt.referral_note && <Text variant="body" tone="muted">{appt.referral_note}</Text>}
         {isNurse && !isDoctor && open && !appt.nurse_notified_at && (
@@ -156,7 +157,7 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
           <Card>
             {history.map((h) => (
               <View key={h.id} style={styles.hist}>
-                <Text variant="label" tone="brand">{fmtDateTime(h.scheduled_at)}{h.specialty ? ` · ${h.specialty}` : ''}</Text>
+                <Text variant="label" tone="brand">{apptDateTime(h, t)}{h.specialty ? ` · ${h.specialty}` : ''}</Text>
                 {!!h.complaint && <Text variant="body">{t('sanatorium.complaint')}: {h.complaint}</Text>}
                 {!!h.diagnosis && <Text variant="body">{t('sanatorium.diagnosis')}: {h.diagnosis}</Text>}
                 {!!h.recommendation && <Text variant="body" tone="muted">{t('sanatorium.recommendation')}: {h.recommendation}</Text>}

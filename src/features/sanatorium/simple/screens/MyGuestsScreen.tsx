@@ -10,7 +10,8 @@ import { useSingleFlight } from '../useSingleFlight';
 import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../../components/common';
 import { HistorySheet } from '../../components/DeskParts';
 import { useAuthStore } from '@/store/authStore';
-import { fmtDate, fmtDateTime, hasSanRole, sanErrorMessage, roomLabel } from '../../utils/sanatorium';
+import { fmtDate, hasSanRole, sanErrorMessage, roomLabel } from '../../utils/sanatorium';
+import { apptDateTime } from '../../utils/apptWhen';
 import { dietLabel } from '../../utils/staffParity';
 import { myGuestsQuery, useStartExam } from '../api';
 import type { MyGuest } from '../types';
@@ -65,7 +66,7 @@ function GuestCard({ g }: { g: MyGuest }) {
         {[g.room ? `${t('sanatorium.room')} ${roomLabel(g.room)}` : null, g.planned_to ? `${t('sanSimple.my.until')} ${fmtDate(g.planned_to)}` : null, dietLabel(g.diet, i18n.language) || null].filter(Boolean).join(' · ')}
       </Text>
       <View style={styles.chips}>
-        {g.next_appointment ? <Badge label={`${t('sanSimple.my.next')}: ${fmtDateTime(g.next_appointment.scheduled_at)}`} tone="info" /> : <Badge label={t('sanSimple.my.noAppt')} tone="neutral" />}
+        {g.next_appointment ? <Badge label={`${t('sanSimple.my.next')}: ${apptDateTime(g.next_appointment, t)}`} tone="info" /> : <Badge label={t('sanSimple.my.noAppt')} tone="neutral" />}
         {doctor && g.has_exam === false && <Badge label={t('sanSimple.my.noExam')} tone="warning" />}
         {!!g.guest.allergies && <Badge testID={`my-allergy-${g.stay_id}`} label={`${t('sanStaff.my.allergy')}: ${g.guest.allergies}`} tone="danger" />}
       </View>

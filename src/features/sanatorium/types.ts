@@ -99,6 +99,10 @@ export type Appointment = {
   specialty_kind: string | null;
   doctor: StaffLite | null;
   scheduled_at: string;
+  /** false = a live-queue visit: `scheduled_at` carries only the day. A missing field (old server) = true. */
+  has_time?: boolean;
+  /** Who sent the guest to this visit (null for a first visit). */
+  referred_by?: { appointment_id: number; doctor?: string | null; specialty?: string | null } | null;
   duration_min: number;
   status: ApptStatus;
   nurse_notified_at: string | null;
@@ -397,4 +401,41 @@ export type PublicRoom = {
   price_mode: PriceMode;
   description: string | null;
   photos: RoomPhoto[];
+};
+
+// ── Referral round 2026-12-10 ──
+/** One doctor / specialty of a multi-referral. No `scheduled_at` = the doctor's live queue on `day` (default today). */
+export type ReferralTarget = {
+  doctor_staff_id?: number;
+  specialty_id?: number;
+  scheduled_at?: string;
+  day?: string;
+  duration_min?: number;
+};
+export type CareSession = { starts_at: string; ends_at?: string | null; status?: string; room?: { name?: string | null; label?: string | null } | null };
+export type CareVisit = Appointment & { place?: string | null };
+export type CareProcedure = Procedure & { sessions?: CareSession[] };
+export type CareStep = {
+  key: string;
+  done: boolean;
+  title_uz?: string; title_ru?: string; title_en?: string; title?: string;
+  text_uz?: string; text_ru?: string; text_en?: string; text?: string;
+  place_uz?: string | null; place_ru?: string | null; place_en?: string | null; place?: string | null;
+  at?: string | null;
+  person?: string | null;
+};
+/** GET /sanatorium/stays/{id}/care-path. */
+export type CarePath = {
+  stay_id: number;
+  status: StayStatus;
+  guest: GuestLite | null;
+  room_number?: string | null;
+  planned_from: string;
+  planned_to: string;
+  doctor: StaffLite | null;
+  nurse: StaffLite | null;
+  appointments: CareVisit[];
+  procedures: CareProcedure[];
+  totals: { visits: number; visits_done: number; visits_open: number; procedures: number; procedures_done: number; sessions: number; sessions_done: number };
+  steps: CareStep[];
 };

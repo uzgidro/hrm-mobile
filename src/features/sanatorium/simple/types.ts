@@ -185,7 +185,7 @@ export type MyGuest = {
   planned_to?: string | null;
   guest_type?: string;
   diet?: { id: number | null; name: string | null; code?: string | null; name_uz?: string | null; name_ru?: string | null; name_en?: string | null; note?: string | null } | null;
-  next_appointment?: { id: number; scheduled_at: string } | null;
+  next_appointment?: { id: number; scheduled_at: string; has_time?: boolean } | null;
   has_exam?: boolean;
   can_start_exam?: boolean;
 };

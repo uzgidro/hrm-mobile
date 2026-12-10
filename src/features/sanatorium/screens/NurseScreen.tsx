@@ -13,8 +13,8 @@ import { DayBar, Denied, PhoneLink, QueryBlock, useSanAccess } from '../componen
 import { ScheduleBoard, ScheduleProcedureSheet } from '../components/sections2/Schedule';
 import { useSanFeatures } from '../utils/features';
 import type { Appointment, Procedure } from '../types';
-import { apptTone, fmtDate, fmtDateTime, fmtTime, sanErrorMessage, todayIso } from '../utils/sanatorium';
-import { sortByTime } from '../utils/staffParity';
+import { apptTone, fmtDate, fmtDateTime, sanErrorMessage, todayIso } from '../utils/sanatorium';
+import { apptTime, sortVisits } from '../utils/apptWhen';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
 export default function NurseScreen() {
@@ -53,7 +53,7 @@ export default function NurseScreen() {
                 items.length === 0 ? (
                   <EmptyState title={t('sanatorium.noAppointments')} />
                 ) : (
-                  <View style={styles.stack}>{sortByTime(items).map((a) => <NurseAppt key={a.id} a={a} />)}</View>
+                  <View style={styles.stack}>{sortVisits(items).map((a) => <NurseAppt key={a.id} a={a} />)}</View>
                 )
               }
             </QueryBlock>
@@ -82,7 +82,7 @@ function NurseAppt({ a }: { a: Appointment }) {
   return (
     <Card testID={`nurse-appt-${a.id}`}>
       <View style={styles.head}>
-        <Text variant="heading" tone="brand">{fmtTime(a.scheduled_at)}</Text>
+        <Text variant="heading" tone="brand">{apptTime(a, t)}</Text>
         <Text
           variant="heading"
           style={styles.flex}
