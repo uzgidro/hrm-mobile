@@ -233,6 +233,7 @@ function ThemedNavigation() {
                 <Stack.Screen name="sanatorium-scan" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="sanatorium-guest" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="sanatorium-appointment" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="sanatorium-care-path" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="sanatorium-nurse" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="sanatorium-kitchen" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="sanatorium-requests" options={{ animation: 'slide_from_right' }} />
