@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, Text } from '@/ui';
+import { CarePathButton } from '../../components/CarePathButton';
 import { EarlyLeaveSheet } from '../../components/EarlyLeaveSheet';
 import type { StayFull } from '../../types';
 import { fmtDate, fmtMoney, todayIso } from '../../utils/sanatorium';
@@ -67,6 +68,7 @@ export function StayNext({ stay, readOnly = false }: { stay: StayFull; readOnly?
       <Text variant="body" weight="600" testID="stay-next-text">{t(`sanFlow.next.${next.text}`, { date: fmtDate(next.date), sum: fmtMoney(next.sum ?? 0) })}</Text>
       {hasDebt(stay.debt) && <Badge label={t('sanFlow.queue.debt', { sum: fmtMoney(stay.debt) })} tone="danger" testID="stay-debt-badge" />}
       {!readOnly && !!next.action && <Button testID="stay-next-btn" label={label(next.action)} size="lg" full onPress={() => run(next.action!)} />}
+      <CarePathButton stayId={stay.id} full={false} size="sm" testID="stay-care-path" />
       {!readOnly && quick.length > 0 && (
         <View style={styles.actions} testID="short-actions">
           {quick.map((a) => <Button key={a} testID={`stay-${a}`} label={label(a)} variant="soft" size="sm" onPress={() => run(a)} />)}

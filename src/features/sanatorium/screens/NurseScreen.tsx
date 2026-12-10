@@ -10,6 +10,7 @@ import { Badge, Button, Card, EmptyState, PageHeader, ProgressBar, Screen, Segme
 import { useNurseNotified, useUpdateProcedure } from '../api/mutations';
 import { appointmentsQuery, proceduresQuery } from '../api/queries';
 import { DayBar, Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
+import { CarePathButton } from '../components/CarePathButton';
 import { ScheduleBoard, ScheduleProcedureSheet } from '../components/sections2/Schedule';
 import { useSanFeatures } from '../utils/features';
 import type { Appointment, Procedure } from '../types';
@@ -96,7 +97,10 @@ function NurseAppt({ a }: { a: Appointment }) {
       <Text variant="caption" tone="muted">
         {[a.specialty, a.doctor?.full_name, a.room_number ? `${t('sanatorium.room')} ${a.room_number}` : null].filter(Boolean).join(' · ')}
       </Text>
+      {!!a.referred_by && <Text variant="label" tone="brand" testID={`nurse-sender-${a.id}`}>{t('sanCare.desk.sentBy', { name: [a.referred_by.doctor, a.referred_by.specialty].filter(Boolean).join(' · ') })}</Text>}
+      {!!a.referral_note && <Text variant="body" tone="muted" testID={`nurse-note-${a.id}`}>{a.referral_note}</Text>}
       <PhoneLink phone={a.guest?.phone} />
+      <CarePathButton stayId={a.stay_id} testID={`nurse-care-${a.id}`} />
       <View style={styles.actions}>
         {done ? (
           <Badge label={`${t('sanatorium.notifiedAt')} ${fmtDateTime(a.nurse_notified_at)}`} tone="success" />

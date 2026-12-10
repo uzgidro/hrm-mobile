@@ -8,6 +8,7 @@ import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, PageHeader, Screen, Text } from '@/ui';
 import { useSingleFlight } from '../useSingleFlight';
 import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../../components/common';
+import { CarePathButton } from '../../components/CarePathButton';
 import { HistorySheet } from '../../components/DeskParts';
 import { useAuthStore } from '@/store/authStore';
 import { fmtDate, hasSanRole, sanErrorMessage, roomLabel } from '../../utils/sanatorium';
@@ -73,6 +74,7 @@ function GuestCard({ g }: { g: MyGuest }) {
       <View style={styles.actions}>
         {doctor && (g.can_start_exam ?? !g.has_exam) && <Button testID={`my-start-${g.stay_id}`} label={t('sanSimple.my.start')} full loading={start.isPending || flight.pending} onPress={() => void begin()} />}
         {doctor && <Button testID={`my-history-${g.stay_id}`} label={t('sanStaff.desk.history')} variant="ghost" full onPress={() => setHist(true)} />}
+        <CarePathButton stayId={g.stay_id} testID={`my-care-${g.stay_id}`} />
         <Button testID={`my-open-${g.stay_id}`} label={t('sanSimple.my.open')} variant="soft" full onPress={open} />
       </View>
       <HistorySheet guest={hist ? { id: g.guest.id, name: g.guest.full_name } : null} onClose={() => setHist(false)} />
