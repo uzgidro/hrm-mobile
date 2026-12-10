@@ -37,6 +37,9 @@ export default {
     open: "Ожидает",
   },
   refer: {
+    notFound: "Такой врач не найден",
+    doctors: "Врачи",
+    desks: "По специальности",
     title: "Выдать направление",
     searchDoctor: "Врач или специальность",
     picked: "Выбрано: {{n}}",
@@ -57,7 +60,7 @@ export default {
     title: "Весь путь",
     open: "Весь путь",
     steps: "Шаги",
-    referrals: "Направления",
+    referrals: "Врачи и направления",
     treatments: "Процедуры",
     visits: "Приёмы: {{done}} / {{total}}",
     sessionsTotal: "Сеансы процедур: {{done}} / {{total}}",

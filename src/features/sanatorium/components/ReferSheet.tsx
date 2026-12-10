@@ -1,7 +1,7 @@
 // Referral («yo'llanma») window: tick several doctors (or specialties), one shared note. Everybody goes to the
 // live queue by default; a doctor may get a chosen free time instead. A full day never blocks sending.
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -86,28 +86,38 @@ function ReferForm({ appt, onClose }: { appt: Appointment; onClose: () => void }
   return (
     <View style={styles.body} testID="refer-sheet">
       <SearchField value={search} onChangeText={setSearch} placeholder={t('sanCare.refer.searchDoctor')} testID="refer-search" />
-      <View style={styles.list} accessibilityRole="list">
-        {rows.slice(0, 40).map((r) => {
-          const on = isOn(r.key);
+      <ScrollView style={styles.pickList} nestedScrollEnabled testID="refer-list">
+        {(['doctor', 'specialty'] as const).map((kind) => {
+          const part = rows.filter((r) => (kind === 'doctor' ? !!r.doctorId : !r.doctorId)).slice(0, 40);
+          if (part.length === 0) return null;
           return (
-            <Pressable
-              key={r.key}
-              testID={`refer-pick-${r.key}`}
-              onPress={() => toggle(r)}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: on }}
-              accessibilityLabel={[r.title, r.sub].filter(Boolean).join(', ')}
-              style={[styles.row, { backgroundColor: on ? c.brandSoft : c.surface, borderColor: on ? c.brand : c.border }]}
-            >
-              <View style={styles.flex}>
-                <Text variant="body" weight="600">{r.title}</Text>
-                {!!r.sub && <Text variant="caption" tone="muted">{r.sub}</Text>}
-              </View>
-              {on && <Icon name="check" size={20} color={c.brandStrong} />}
-            </Pressable>
+            <View key={kind} style={styles.list} accessibilityRole="list">
+              <Text variant="caption" tone="muted" weight="700">{t(kind === 'doctor' ? 'sanCare.refer.doctors' : 'sanCare.refer.desks')}</Text>
+              {part.map((r) => {
+                const on = isOn(r.key);
+                return (
+                  <Pressable
+                    key={r.key}
+                    testID={`refer-pick-${r.key}`}
+                    onPress={() => toggle(r)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: on }}
+                    accessibilityLabel={[r.title, r.sub].filter(Boolean).join(', ')}
+                    style={[styles.row, { backgroundColor: on ? c.brandSoft : c.surface, borderColor: on ? c.brand : c.border }]}
+                  >
+                    <View style={styles.flex}>
+                      <Text variant="body" weight="600">{r.title}</Text>
+                      {!!r.sub && <Text variant="caption" tone="muted">{r.sub}</Text>}
+                    </View>
+                    {on && <Icon name="check" size={20} color={c.brandStrong} />}
+                  </Pressable>
+                );
+              })}
+            </View>
           );
         })}
-      </View>
+        {rows.length === 0 && <Text variant="caption" tone="muted">{t('sanCare.refer.notFound')}</Text>}
+      </ScrollView>
       {picked.length > 0 && (
         <View style={styles.list} testID="refer-picked">
           <Text variant="heading">{t('sanCare.refer.picked', { n: picked.length })}</Text>
@@ -154,6 +164,7 @@ function PickedRow({ x, name, onAt }: { x: PickedTarget; name: string; onAt: (at
 const styles = StyleSheet.create({
   body: { gap: 8, paddingBottom: 8 },
   list: { gap: 6 },
+  pickList: { maxHeight: 300 },
   flex: { flex: 1 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: radii.lg, borderWidth: 1.5, minHeight: 48 },

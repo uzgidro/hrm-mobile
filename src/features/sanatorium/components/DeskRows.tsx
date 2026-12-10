@@ -35,7 +35,7 @@ export function VisitRow({ appt, label, readOnly, busy, onOpen, onStart }: { app
           {!!appt.recommendation && <Text variant="caption"><Text variant="label">{t('sanatorium.recommendation')}: </Text>{appt.recommendation}</Text>}
         </View>
       )}
-      {!readOnly && <Button testID={`appt-start-${appt.id}`} label={label} size="lg" full loading={busy} onPress={onStart} />}
+      {!readOnly && <View style={styles.cta}><Button testID={`appt-start-${appt.id}`} label={label} size="lg" full loading={busy} onPress={onStart} /></View>}
     </Card>
   );
 }
@@ -56,7 +56,7 @@ export function GuestRow({ g, first, readOnly, busy, onOpen, onStart }: { g: MyG
       </View>
       <PhoneLink phone={g.guest.phone} />
       {!!al && <Badge label={`${t('sanStaff.my.allergy')}: ${al}`} tone="danger" />}
-      <Button testID={`desk-start-${g.stay_id}`} label={t(canStart ? 'sanCare.desk.start' : 'sanSimple.my.open')} size="lg" full loading={busy} onPress={canStart ? onStart : onOpen} />
+      <View style={styles.cta}><Button testID={`desk-start-${g.stay_id}`} label={t(canStart ? 'sanCare.desk.start' : 'sanSimple.my.open')} size="lg" full loading={busy} onPress={canStart ? onStart : onOpen} /></View>
     </Card>
   );
 }
@@ -65,4 +65,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 4 },
   findings: { gap: 2, marginTop: 4 },
+  cta: { marginTop: 8 },
 });

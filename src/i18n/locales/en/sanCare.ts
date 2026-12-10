@@ -37,6 +37,9 @@ export default {
     open: "Waiting",
   },
   refer: {
+    notFound: "No such doctor found",
+    doctors: "Doctors",
+    desks: "By specialty",
     title: "Referral",
     searchDoctor: "Doctor or specialty",
     picked: "Selected: {{n}}",
@@ -57,7 +60,7 @@ export default {
     title: "Full path",
     open: "Full path",
     steps: "Steps",
-    referrals: "Referrals",
+    referrals: "Doctors and referrals",
     treatments: "Treatments",
     visits: "Visits: {{done}}/{{total}}",
     sessionsTotal: "Sessions: {{done}}/{{total}}",

@@ -37,6 +37,9 @@ export default {
     open: "Кутилмоқда",
   },
   refer: {
+    notFound: "Бундай шифокор топилмади",
+    doctors: "Шифокорлар",
+    desks: "Мутахассислик бўйича",
     title: "Йўлланма бериш",
     searchDoctor: "Шифокор ёки мутахассислик",
     picked: "Танланди: {{n}}",
@@ -57,7 +60,7 @@ export default {
     title: "Тўлиқ йўли",
     open: "Тўлиқ йўли",
     steps: "Қадамлар",
-    referrals: "Йўлланмалар",
+    referrals: "Шифокорлар ва йўлланмалар",
     treatments: "Муолажалар",
     visits: "Қабуллар: {{done}} / {{total}}",
     sessionsTotal: "Муолажа сеанслари: {{done}} / {{total}}",

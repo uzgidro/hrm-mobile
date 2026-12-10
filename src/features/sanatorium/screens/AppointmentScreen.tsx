@@ -114,6 +114,8 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
       await finish.mutateAsync({ id: appt.id, ...finishBody({ complaint, diagnosis, recommendation }) });
       setError(null);
       toast.success(t('sanatorium.appointmentFinished'));
+      // Back to the desk: the visit moves to «Ko'rilganlar».
+      if (router.canGoBack()) router.back();
     } catch (e) {
       setError(sanErrorMessage(e, t('errors.generic')));
     }
