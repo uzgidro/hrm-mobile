@@ -83,6 +83,10 @@ export function sanErrorMessage(e: unknown, fallback?: string): string {
     const key1 = `san1.errors.${code}`;
     const text1 = i18n.t(key1, params as Record<string, string>);
     if (text1 && text1 !== key1) return text1;
+    // Referral round (queue, several doctors).
+    const key3 = `sanCare.errors.${code}`;
+    const text3 = i18n.t(key3, params as Record<string, string>);
+    if (text3 && text3 !== key3) return text3;
     // Simplification round (work queue, arrival wizard, short actions).
     const key2 = `sanSimple.errors.${code}`;
     const text2 = i18n.t(key2, params as Record<string, string>);
