@@ -25,8 +25,8 @@ describe('when of an appointment', () => {
   });
   it('a queued visit never prints its clock time', () => {
     const q = appt({ has_time: false, scheduled_at: '2026-12-10T00:00:07' });
-    expect(apptTime(q, t)).toBe("Navbat bo'yicha");
-    expect(apptDateTime(q, t)).toBe("10.12.2026, navbat bo'yicha");
+    expect(apptTime(q, t)).toBe("Navbat bo‘yicha");
+    expect(apptDateTime(q, t)).toBe("10.12.2026, navbat bo‘yicha");
     expect(apptDateTime(q, t)).not.toMatch(/\d\d:\d\d/);
     expect(apptDateTime(appt({}), t)).toBe('10.12.2026 10:30');
   });

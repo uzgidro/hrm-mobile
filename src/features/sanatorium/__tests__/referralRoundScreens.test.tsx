@@ -71,7 +71,7 @@ describe('referral round screens', () => {
       mock.onGet('sanatorium/my-guests').reply(200, []);
       const { findByTestId, getByTestId, getByText, queryByTestId } = await renderWithProviders(<DoctorScreen />);
       await findByTestId('appt-2');
-      await fireEvent.press(getByText(/Ko'rilganlar/));
+      await fireEvent.press(getByText(/Ko‘rilganlar/));
       expect(await findByTestId('appt-4')).toHaveTextContent(/Gastrit/);
       expect(queryByTestId('appt-2')).toBeNull();
       await fireEvent.press(getByTestId('appt-start-4'));
@@ -122,7 +122,7 @@ describe('referral round screens', () => {
       expect(await findByTestId('appt-sender')).toHaveTextContent(has('Dr Ali'));
       expect(await findByTestId('visit-ref-6')).toHaveTextContent(/Nevrolog/);
       expect(getByTestId('visit-ref-6')).not.toHaveTextContent(/\d\d:\d\d/);
-      expect(getByTestId('visit-ref-6')).toHaveTextContent(has("navbat bo'yicha"));
+      expect(getByTestId('visit-ref-6')).toHaveTextContent(has("navbat bo‘yicha"));
       expect(await findByTestId('visit-proc-40')).toHaveTextContent(has('Massaj'));
       expect(queryByTestId('visit-proc-41')).toBeNull();
       expect(getByTestId('appt-refer')).toBeTruthy();
@@ -153,7 +153,7 @@ describe('referral round screens', () => {
       await fireEvent.press(await findByTestId('refer-pick-d3'));
       await fireEvent.press(getByTestId('refer-pick-d4'));
       await flush();
-      expect(await findByTestId('refer-when-d3')).toHaveTextContent(has("Navbat bo'yicha"));
+      expect(await findByTestId('refer-when-d3')).toHaveTextContent(has("Navbat bo‘yicha"));
       await fireEvent.press(await findByTestId('refer-save'));
       await waitFor(() => expect(onClose).toHaveBeenCalled());
       expect(JSON.parse(mock.history.post[0]!.data)).toEqual({ targets: [{ doctor_staff_id: 3 }, { doctor_staff_id: 4 }], referral_note: 'Tekshiring' });
@@ -228,14 +228,14 @@ describe('referral round screens', () => {
       mockParams = { stayId: '3' };
       mock.onGet('sanatorium/stays/3/care-path').reply(200, path);
       const { findByTestId, getByTestId } = await renderWithProviders(<CarePathScreen />);
-      expect(await findByTestId('care-totals')).toHaveTextContent(has('Qabullar: 1/2'));
+      expect(await findByTestId('care-totals')).toHaveTextContent(has('Qabullar: 1 / 2'));
       const v = getByTestId('care-visit-6');
-      expect(v).toHaveTextContent(has('Kimdan: Dr A · Terapevt'));
-      expect(v).toHaveTextContent(has("navbat bo'yicha"));
+      expect(v).toHaveTextContent(has('Yubordi: Dr A · Terapevt'));
+      expect(v).toHaveTextContent(has("navbat bo‘yicha"));
       expect(v).not.toHaveTextContent(/\d\d:\d\d/);
       expect(v).toHaveTextContent(has("Bosh og'rig'i"));
       expect(v).toHaveTextContent(has('3-qavat'));
-      expect(getByTestId('care-proc-40')).toHaveTextContent(has('2/5 seans'));
+      expect(getByTestId('care-proc-40')).toHaveTextContent(has('2 / 5 seans'));
       expect(getByTestId('care-session-40-0')).toHaveTextContent(has('11.12 10:00'));
       expect(getByTestId('route-step-reception')).toBeTruthy();
     });
@@ -263,7 +263,7 @@ describe('referral round screens', () => {
       ]);
       const { findByTestId, getByTestId } = await renderWithProviders(<NurseScreen />);
       const row = await findByTestId('nurse-appt-6');
-      expect(row).toHaveTextContent(has("Navbat bo'yicha"));
+      expect(row).toHaveTextContent(has("Navbat bo‘yicha"));
       expect(row).not.toHaveTextContent(/\d\d:\d\d/);
       expect(getByTestId('nurse-sender-6')).toHaveTextContent(has('Dr A'));
       expect(getByTestId('nurse-note-6')).toHaveTextContent(has('Eslatma'));
@@ -286,7 +286,7 @@ describe('referral round screens', () => {
       await fireEvent.press(await findByTestId('ac-doctor'));
       await fireEvent.press(await findByText('Dr Sobir'));
       expect(await findByTestId('queue-hint')).toBeTruthy();
-      expect(getByTestId('ac-when')).toHaveTextContent(has("Navbat bo'yicha"));
+      expect(getByTestId('ac-when')).toHaveTextContent(has("Navbat bo‘yicha"));
       await fireEvent.press(getByTestId('ac-save'));
       await waitFor(() => expect(mock.history.post.some((r) => r.url === 'sanatorium/appointments')).toBe(true));
       const body = JSON.parse(mock.history.post.find((r) => r.url === 'sanatorium/appointments')!.data);
