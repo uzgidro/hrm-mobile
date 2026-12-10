@@ -135,6 +135,25 @@ describe('referral round screens', () => {
     });
   });
 
+  describe('visit window with the care path', () => {
+    it('takes referrals (with notes of other doctors) and treatments from the care path', async () => {
+      setRoles(['doctor']);
+      mockParams = { id: '5', guestId: '8' };
+      const a = appt({ id: 5, stay_id: 3 });
+      mock.onGet('sanatorium/guests/8').reply(200, { guest: { id: 8, full_name: 'Aliyev V' }, stays: [], appointments: [a], procedures: [] });
+      mock.onGet('sanatorium/stays/3/care-path').reply(200, {
+        stay_id: 3, status: 'checked_in', guest: null, planned_from: '2026-12-08', planned_to: '2026-12-18', doctor: null, nurse: null,
+        appointments: [a, appt({ id: 6, stay_id: 3, has_time: false, specialty: 'Nevrolog', referral_note: 'Maxfiy izoh', referred_by: { appointment_id: 5, doctor: 'Me', specialty: null } })],
+        procedures: [{ id: 40, stay_id: 3, guest_id: 8, appointment_id: 5, name: 'Massaj', sessions_total: 5, sessions_done: 1, status: 'active' }],
+        totals: { visits: 2, visits_done: 0, visits_open: 2, procedures: 1, procedures_done: 0, sessions: 5, sessions_done: 1 }, steps: [],
+      });
+      const { findByTestId } = await renderWithProviders(<AppointmentScreen />);
+      expect(await findByTestId('visit-ref-6')).toHaveTextContent(/Nevrolog/);
+      expect(await findByTestId('visit-proc-40')).toHaveTextContent('Massaj');
+      expect(mock.history.get.some((r) => r.url === 'sanatorium/appointments')).toBe(false);
+    });
+  });
+
   describe('referral window', () => {
     const base = appt({ id: 5, stay_id: 3 }) as unknown as Appointment;
     const docs = [{ id: 3, full_name: 'Dr Sobir', specialty: 'Nevrolog', specialty_id: 2, is_active: true }, { id: 4, full_name: 'Dr Anvar', specialty: 'Kardiolog', specialty_id: 3, is_active: true }];

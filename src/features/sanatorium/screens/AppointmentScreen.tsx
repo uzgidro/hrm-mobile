@@ -13,7 +13,7 @@ import { Badge, Button, Card, EmptyState, PageHeader, Screen, SectionHeader, Tex
 import { confirm } from '@/lib/confirm';
 import { useFinishAppointment, useNurseNotified, usePatchAppointment } from '../api/mutations';
 import { guestQuery } from '../api/queries';
-import { stayAppointmentsQuery } from '../simple/api';
+import { carePathQuery, stayAppointmentsQuery } from '../simple/api';
 import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
 import { ProcedureSheet } from '../components/ProcedureSheet';
 import { RescheduleSheet } from '../components/RescheduleSheet';
@@ -50,10 +50,15 @@ export default function AppointmentScreen() {
 /** Referrals given from this visit and treatments prescribed in it, each with its own button. */
 export function VisitBlocks({ appt, onRefer, onProcedure }: { appt: Appointment; onRefer: () => void; onProcedure: () => void }) {
   const { t } = useTranslation();
-  const stayAppts = useQuery(stayAppointmentsQuery(appt.stay_id));
-  const profile = useQuery(guestQuery(appt.guest_id));
-  const referrals = (stayAppts.data ?? []).filter((a) => a.referred_by?.appointment_id === appt.id);
-  const procs = (profile.data?.procedures ?? []).filter((p) => p.appointment_id === appt.id);
+  // The care path shows every visit with its note; the plain list hides the note of other doctors' visits, so it is only
+  // the fallback for a server without the route.
+  const care = useQuery(carePathQuery(appt.stay_id));
+  const path = care.data?.state === 'ok' ? care.data.path : null;
+  const fallback = care.isSuccess && !path;
+  const stayAppts = useQuery({ ...stayAppointmentsQuery(appt.stay_id), enabled: fallback });
+  const profile = useQuery({ ...guestQuery(appt.guest_id), enabled: fallback });
+  const referrals = (path ? path.appointments : stayAppts.data ?? []).filter((a) => a.referred_by?.appointment_id === appt.id);
+  const procs = (path ? path.procedures : profile.data?.procedures ?? []).filter((p) => p.appointment_id === appt.id);
   return (
     <>
       <SectionHeader title={t('sanCare.visit.referrals')} />
