@@ -149,7 +149,7 @@ describe('referral round screens', () => {
       });
       const { findByTestId } = await renderWithProviders(<AppointmentScreen />);
       expect(await findByTestId('visit-ref-6')).toHaveTextContent(/Nevrolog/);
-      expect(await findByTestId('visit-proc-40')).toHaveTextContent('Massaj');
+      expect(await findByTestId('visit-proc-40')).toHaveTextContent(/Massaj/);
       expect(mock.history.get.some((r) => r.url === 'sanatorium/appointments')).toBe(false);
     });
   });
