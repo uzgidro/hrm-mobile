@@ -103,6 +103,8 @@ export type Appointment = {
   has_time?: boolean;
   /** ISO time the doctor called the guest in; missing on an older server (= not shown). */
   called_at?: string | null;
+  /** false = the guest is not settled yet (no call); missing = an older server (callable). */
+  in_house?: boolean;
   /** Guests before this one in the live queue; null / missing = not in a line (or an older server). */
   queue_ahead?: number | null;
   /** Who sent the guest to this visit (null for a first visit). */

@@ -1,6 +1,6 @@
 import type { Appointment } from '../../types';
 import type { MyPhrase, MyProcedure } from '../../types2';
-import { aheadLine, calledTime, callToast, canPostpone, nextToCall } from '../queueCall';
+import { aheadLine, calledTime, canCallRow, callToast, canPostpone, nextToCall } from '../queueCall';
 import { appendPhrase, buildBulk, canSavePhrase, filterByText, phraseChips } from '../ownLists';
 import { fmtChange, fmtMoney, trendOf } from '../weekly';
 
@@ -18,6 +18,9 @@ describe('queue call helpers', () => {
     expect(nextToCall([later, calledQ, q3], now)?.id).toBe(3);
     expect(nextToCall([later, a(4)], now)).toBeNull();
     expect(nextToCall([a(6, { status: 'done', queue_ahead: 0 })], now)).toBeNull();
+    // a guest who is not settled is skipped and has no per-row call
+    expect(nextToCall([a(8, { queue_ahead: 0, in_house: false }), q3], now)?.id).toBe(3);
+    expect(canCallRow(a(8, { in_house: false }))).toBe(false);
   });
   it('postpone only for a called queued open visit', () => {
     expect(canPostpone(a(1, { called_at: '2026-12-11T10:42:00' }))).toBe(true);

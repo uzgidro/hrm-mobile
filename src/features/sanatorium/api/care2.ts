@@ -1,17 +1,18 @@
 // Network side of the 2026-12-11 round. Reads map «the route is not on this server» (404/405 without a business
 // code) to null, so the screens hide the new controls quietly instead of crashing or spinning. The scanned card
 // `code` lives only in the arguments of these calls: never stored, never logged.
-import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 import { unwrapList } from '@/api/response';
 import {
   SANATORIUM_APPOINTMENT_CALL, SANATORIUM_APPOINTMENT_POSTPONE, SANATORIUM_GUEST_LAST_STAY, SANATORIUM_MENU_COPY, SANATORIUM_MY_PHRASE, SANATORIUM_MY_PHRASES,
   SANATORIUM_MY_PHRASE_USE, SANATORIUM_MY_PROCEDURE, SANATORIUM_MY_PROCEDURES, SANATORIUM_PROCEDURES_BULK, SANATORIUM_PROCEDURES_SCAN, SANATORIUM_PROCEDURE_TICK,
-  SANATORIUM_WEEKLY_SUMMARY,
+  SANATORIUM_WEEKLY_SUMMARY, SANATORIUM_GUEST_MEDICAL_HISTORY, SANATORIUM_STAY_ANAMNESIS, SANATORIUM_STAY_CONCLUSION, SANATORIUM_CONCLUSIONS, SANATORIUM_PROCEDURE_NAMES,
+  SANATORIUM_PROCEDURE_SCHEDULE,
 } from '@/api/urls';
 import { isMissingEndpoint } from '../simple/utils';
 import type { MenuDay, Procedure } from '../types';
-import type { BulkItem, CallResult, CardScanResult, LastStayResult, MyPhrase, MyProcedure, MyProcedureBody, PhraseField, WeeklySummary } from '../types2';
+import type { ConclusionPage, ConclusionResult, MedicalHistory, ScheduleWish, BulkItem, CallResult, CardScanResult, LastStayResult, MyPhrase, MyProcedure, MyProcedureBody, PhraseField, WeeklySummary } from '../types2';
 import { createProcedure } from './mutations';
 import { sanKeys } from './queries';
 
@@ -21,6 +22,9 @@ export const round2Keys = {
   myPhrases: () => k2('my-phrases'),
   lastStay: (guestId: number) => k2('last-stay', guestId),
   weekly: (day: string) => k2('weekly', day),
+  history: (guestId: number) => k2('history', guestId),
+  names: () => k2('procedure-names'),
+  conclusions: (status: string, q: string) => k2('conclusions', status, q),
 };
 
 async function getOrNull<T>(url: string, params?: Record<string, unknown>): Promise<T | null> {
@@ -112,3 +116,70 @@ export function useScanCard() {
 export function useTickProcedure() {
   return useMutation({ meta, networkMode: 'always', mutationFn: tickProcedure });
 }
+
+// ── Part 2: history, conclusions, the reception's treatments ──
+/** The guest's whole history; a person who may not read it (404 / 403) or an older server gets null: nothing is drawn. */
+async function historyOrNull(guestId: number): Promise<MedicalHistory | null> {
+  try {
+    return (await apiClient.get<MedicalHistory>(SANATORIUM_GUEST_MEDICAL_HISTORY(guestId))).data ?? null;
+  } catch (e) {
+    const status = (e as { response?: { status?: number } } | undefined)?.response?.status;
+    if (status === 404 || status === 403 || status === 405) return null;
+    throw e;
+  }
+}
+export const medicalHistoryQuery = (guestId: number, enabled = true) =>
+  queryOptions({ queryKey: round2Keys.history(guestId), queryFn: () => historyOrNull(guestId), enabled: enabled && guestId > 0, retry: false, meta: quiet });
+export const saveAnamnesis = ({ stayId, body }: { stayId: number; body: { complaint?: string; conditions?: string } }) =>
+  apiClient.patch(SANATORIUM_STAY_ANAMNESIS(stayId), body).then((r) => r.data);
+export const saveConclusion = ({ stayId, result, text }: { stayId: number; result: ConclusionResult; text: string }) =>
+  apiClient.put(SANATORIUM_STAY_CONCLUSION(stayId), { result, text }).then((r) => r.data);
+/** The registrar's list of own-style treatments (same shape as the doctor's, without counters that matter). */
+export const procedureNamesQuery = (enabled = true) =>
+  queryOptions({
+    queryKey: round2Keys.names(),
+    queryFn: async () => {
+      const d = await getOrNull<unknown>(SANATORIUM_PROCEDURE_NAMES);
+      return d == null ? null : unwrapList<MyProcedure>(d);
+    },
+    enabled, retry: false, meta: quiet,
+  });
+export const conclusionsQuery = (status: 'waiting' | 'done', q: string, enabled = true) =>
+  infiniteQueryOptions({
+    queryKey: round2Keys.conclusions(status, q),
+    queryFn: async ({ pageParam }) => (await apiClient.get<ConclusionPage>(SANATORIUM_CONCLUSIONS, { params: { status, ...(q.trim() ? { q: q.trim() } : {}), page: pageParam, size: 20 } })).data,
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.page * last.size < last.total ? last.page + 1 : undefined),
+    enabled, retry: false, meta: quiet,
+  });
+
+export type ScheduleOutcome = { procedures: Procedure[]; unplaced: string[]; placed: number };
+/**
+ * The reception's treatments: the bulk call, then (only for rows with a cabinet) one schedule call each, in the order
+ * sent. A failed schedule call never loses the treatment: its name goes to `unplaced`.
+ */
+export async function prescribeAndSchedule(
+  body: { stay_id: number; items: BulkItem[] }, wishes: (ScheduleWish | null)[], start: string,
+): Promise<ScheduleOutcome> {
+  const procedures = await prescribeBulk(body);
+  const unplaced: string[] = [];
+  let placed = 0;
+  for (let i = 0; i < procedures.length; i += 1) {
+    const w = wishes[i];
+    const p = procedures[i];
+    if (!w || !p) continue;
+    try {
+      const r = await apiClient.post<{ scheduled?: unknown[]; unscheduled?: number }>(SANATORIUM_PROCEDURE_SCHEDULE(p.id), {
+        room_id: w.room_id, start_date: start, ...(w.preferred_time ? { preferred_time: w.preferred_time } : {}), sessions: null, per_day: w.per_day,
+      });
+      placed += r.data.scheduled?.length ?? 0;
+      if ((r.data.unscheduled ?? 0) > 0) unplaced.push(p.name);
+    } catch {
+      unplaced.push(p.name);
+    }
+  }
+  return { procedures, unplaced, placed };
+}
+export const useSaveAnamnesis = hook(saveAnamnesis);
+export const useSaveConclusion = hook(saveConclusion);
+export const usePrescribeAndSchedule = hook(({ body, wishes, start }: { body: { stay_id: number; items: BulkItem[] }; wishes: (ScheduleWish | null)[]; start: string }) => prescribeAndSchedule(body, wishes, start));

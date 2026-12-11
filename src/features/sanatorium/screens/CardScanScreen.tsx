@@ -5,22 +5,22 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { CodeScanner } from '@/components/CodeScanner';
-import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, PageHeader, ProgressBar, Screen, SearchField, Text } from '@/ui';
-import { useScanCard, useTickProcedure } from '../api/care2';
+import { useScanCard } from '../api/care2';
+import { useTickAsk } from '../components/useTickAsk';
 import { Denied, useSanAccess, useSanReadOnly } from '../components/common';
 import { isMissingEndpoint } from '../simple/utils';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import type { CardScanResult, ScanItem } from '../types2';
-import { fmtTime, sanErrorInfo, sanErrorMessage } from '../utils/sanatorium';
+import { fmtTime, sanErrorMessage } from '../utils/sanatorium';
 
 export default function CardScanScreen() {
   const { t } = useTranslation();
   const allowed = useSanAccess('nurse', 'doctor');
   const readOnly = useSanReadOnly();
   const scan = useScanCard();
-  const tick = useTickProcedure();
+  const ticker = useTickAsk();
   const flight = useSingleFlight();
   const [text, setText] = useState('');
   const [camera, setCamera] = useState(false);
@@ -62,26 +62,13 @@ export default function CardScanScreen() {
     toast.success(t('sanDay.card.marked'));
   };
   const attempt = async (item: ScanItem) => {
-    let again = false;
-    for (let n = 0; n < 2; n += 1) {
-      try {
-        apply(await tick.mutateAsync({ id: item.id, code: codeRef.current, ...(again ? { again: true } : {}) }));
-        return;
-      } catch (e) {
-        // Already ticked today: ask once, then resend with `again`.
-        const info = sanErrorInfo(e);
-        const at = typeof info.params.at === 'string' ? fmtTime(info.params.at) : null;
-        if (info.code === 'already_done_today' && !again && (await confirm({ title: at ? t('sanDay.card.againAt', { time: at }) : t('sanDay.card.againAsk'), message: item.name, confirmLabel: t('sanDay.card.againYes'), cancelLabel: t('common.cancel') }))) {
-          again = true;
-          continue;
-        }
-        if (isMissingEndpoint(e)) setOff(true);
-        else if (sanErrorInfo(e).code !== 'already_done_today') toast.error(sanErrorMessage(e, t('errors.generic')));
-        return;
-      }
+    const r = await ticker.run(item, codeRef.current);
+    if (r.state === 'ok') apply(r.item);
+    else if (r.state === 'error') {
+      if (isMissingEndpoint(r.error)) setOff(true);
+      else toast.error(sanErrorMessage(r.error, t('errors.generic')));
     }
   };
-
   const done = (item: ScanItem) =>
     flight.run(async () => {
       setBusyId(item.id);

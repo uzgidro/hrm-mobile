@@ -670,6 +670,11 @@ export const SANATORIUM_PROCEDURE_TICK = (id: number) => `sanatorium/procedures/
 export const SANATORIUM_MENU_COPY = 'sanatorium/menu/copy';
 export const SANATORIUM_GUEST_LAST_STAY = (id: number) => `sanatorium/guests/${id}/last-stay`;
 export const SANATORIUM_WEEKLY_SUMMARY = 'sanatorium/weekly-summary';
+export const SANATORIUM_GUEST_MEDICAL_HISTORY = (id: number) => `sanatorium/guests/${id}/medical-history`;
+export const SANATORIUM_STAY_ANAMNESIS = (id: number) => `sanatorium/stays/${id}/anamnesis`;
+export const SANATORIUM_STAY_CONCLUSION = (id: number) => `sanatorium/stays/${id}/conclusion`;
+export const SANATORIUM_CONCLUSIONS = 'sanatorium/conclusions';
+export const SANATORIUM_PROCEDURE_NAMES = 'sanatorium/procedure-names';
 export const SANATORIUM_STAY_CARE_PATH = (id: number) => `sanatorium/stays/${id}/care-path`;
 export const SANATORIUM_APPOINTMENT_REFER = (id: number) => `sanatorium/appointments/${id}/refer`;
 export const SANATORIUM_APPOINTMENT_NOTIFIED = (id: number) => `sanatorium/appointments/${id}/nurse-notified`;

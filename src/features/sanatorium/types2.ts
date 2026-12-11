@@ -57,3 +57,30 @@ export type WeeklySummary = {
   change: { occupancy_percent: number | null; rating: number | null; arrivals: number | null; departures: number | null; revenue: number | null };
   debt_now: string | number;
 };
+
+// ── Medical history, conclusions (2026-12-11, part 2) ──
+export type ConclusionResult = 'better' | 'same' | 'worse';
+export const CONCLUSION_RESULTS: ConclusionResult[] = ['better', 'same', 'worse'];
+export type Conclusion = { result: ConclusionResult; text: string; author?: string | null; at?: string | null };
+export type HistVisit = {
+  id: number; specialty: string | null; doctor: string | null; scheduled_at: string; has_time?: boolean; status: string;
+  complaint?: string | null; diagnosis?: string | null; recommendation?: string | null; referral_note?: string | null;
+};
+export type HistProcedure = Procedure & { prescribed_by?: string | null };
+export type HistStay = {
+  stay_id: number; from: string; to: string; status: string; guest_type: GuestType; complaint: string | null; doctor: string | null;
+  visits: HistVisit[]; procedures: HistProcedure[]; conclusion: Conclusion | null;
+};
+export type MedicalHistory = { guest_id: number; full_name: string; conditions: string | null; allergies: string | null; stays: HistStay[] };
+
+export type ConclusionRow = {
+  stay_id: number; guest_id: number; full_name: string; from: string; to: string; status: string; guest_type: GuestType; room_number: string | null;
+  doctor: string | null; complaint: string | null; conditions: string | null;
+  visits: { specialty: string | null; doctor: string | null; diagnosis: string | null; recommendation: string | null }[];
+  procedures: { name: string; sessions_done: number; sessions_total: number }[];
+  rating: number | null; early_leave_reason: string | null; conclusion: Conclusion | null;
+};
+export type ConclusionPage = { items: ConclusionRow[]; total: number; page: number; size: number };
+
+/** One treatment of the reception's window with the optional place in the schedule. */
+export type ScheduleWish = { room_id: number; preferred_time?: string; per_day: number };

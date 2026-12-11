@@ -38,7 +38,8 @@ export default function DoctorScreen() {
   const [history, setHistory] = useState<{ id: number; name: string } | null>(null);
   const [resolved, setResolved] = useState<QrResolveResult | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const q = useQuery(appointmentsQuery(day, true, allowed));
+  // Today's queue changes under the doctor's hands (guests arrive, others call): read again about every 20 s while on screen.
+  const q = useQuery({ ...appointmentsQuery(day, true, allowed), refetchInterval: day === todayIso() ? 20_000 : false });
   const mineQ = useQuery(myGuestsQuery(allowed));
   const resolve = useResolveGuestQr();
   const start = useStartExam();
@@ -76,7 +77,12 @@ export default function DoctorScreen() {
         await fn();
       } catch (e) {
         if (isMissingEndpoint(e)) setCallOff(true);
-        else toast.error(sanErrorMessage(e, t('errors.generic')));
+        else {
+          toast.error(sanErrorMessage(e, t('errors.generic')));
+          // A refused call / postpone means the screen is stale: read the day again at once.
+          const code = (e as { response?: { status?: number } } | undefined)?.response?.status;
+          if (code === 409 || code === 404) void q.refetch();
+        }
       } finally {
         setBusy(null);
       }

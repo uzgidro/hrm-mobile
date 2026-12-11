@@ -89,8 +89,9 @@ describe('weekly summary', () => {
 describe('wizard: same as last time', () => {
   const last = { from: '2026-05-12', to: '2026-05-22', nights: 10, guest_type: 'rest', doctor: { id: 3, full_name: 'Dr Ali' }, nurse: null, room: null, with_meals: true, diet: null, diet_note: null };
   const Host = ({ onSet }: { onSet: (p: Record<string, unknown>) => void }) => {
-    const s = { ...emptyState('2026-12-11'), members: [memberFromGuest({ id: 5, full_name: 'Karimova N' })] };
-    return <StepWho s={s} set={onSet} limit={14} percent={50} infant={3} showErrors={false} />;
+    const [s, setS] = React.useState({ ...emptyState('2026-12-11'), members: [memberFromGuest({ id: 5, full_name: 'Karimova N' })] });
+    const set = (p: Record<string, unknown>) => { onSet(p); setS((cur) => ({ ...cur, ...p })); };
+    return <StepWho s={s} set={set} limit={14} percent={50} infant={3} showErrors={false} />;
   };
   beforeEach(async () => { await i18n.changeLanguage('uz-Latn'); });
   afterEach(() => mock.reset());

@@ -3,12 +3,13 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, IconButton, PageHeader, ProgressBar, Screen, Segmented, Text } from '@/ui';
-import { useNurseNotified, useUpdateProcedure } from '../api/mutations';
-import { appointmentsQuery, proceduresQuery } from '../api/queries';
+import { useNurseNotified } from '../api/mutations';
+import { useTickAsk } from '../components/useTickAsk';
+import { appointmentsQuery, proceduresQuery, sanKeys } from '../api/queries';
 import { DayBar, Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
 import { CarePathButton } from '../components/CarePathButton';
 import { ScheduleBoard, ScheduleProcedureSheet } from '../components/sections2/Schedule';
@@ -132,17 +133,21 @@ function NurseAppt({ a }: { a: Appointment }) {
 
 function ProcCard({ p }: { p: Procedure }) {
   const { t } = useTranslation();
-  const update = useUpdateProcedure();
+  const ticker = useTickAsk();
+  const qc = useQueryClient();
+  const flight = useSingleFlight();
   const scheduleOn = useSanFeatures().on('procedure_schedule');
   const [scheduling, setScheduling] = useState(false);
   const left = p.sessions_total - p.sessions_done;
-  const tick = () => {
-    const next = p.sessions_done + 1;
-    update.mutate(
-      { id: p.id, body: { sessions_done: next, ...(next >= p.sessions_total ? { status: 'done' } : {}) } },
-      { onSuccess: () => toast.success(t('sanStaff.nurse.sessionDone')), onError: (e) => toast.error(sanErrorMessage(e, t('errors.generic'))) },
-    );
-  };
+  // «+1 seans» sends no counts: the server counts, closes the planned session and asks when today's is already done.
+  const tick = () =>
+    flight.run(async () => {
+      const r = await ticker.run(p);
+      if (r.state === 'ok') {
+        toast.success(t('sanStaff.nurse.sessionDone'));
+        void qc.invalidateQueries({ queryKey: sanKeys.all });
+      } else if (r.state === 'error') toast.error(sanErrorMessage(r.error, t('errors.generic')));
+    });
   return (
     <Card testID={`proc-${p.id}`}>
       <Text variant="heading">{p.name}</Text>
@@ -158,7 +163,7 @@ function ProcCard({ p }: { p: Procedure }) {
         <Text variant="caption" tone="muted">{p.sessions_done}/{p.sessions_total} {t('sanatorium.sessions')}</Text>
       </View>
       {scheduleOn && left > 0 && <Button testID="proc-schedule" label={t('sanatorium.s2.schedule')} icon="calendar" size="sm" variant="soft" onPress={() => setScheduling(true)} />}
-      {left > 0 && <Button testID="proc-tick" label={t('sanatorium.plusSession')} icon="plus" size="sm" loading={update.isPending} onPress={tick} />}
+      {left > 0 && <Button testID="proc-tick" label={t('sanatorium.plusSession')} icon="plus" size="sm" loading={flight.pending} onPress={() => void tick()} />}
       <ScheduleProcedureSheet procedure={scheduling ? p : null} onClose={() => setScheduling(false)} />
     </Card>
   );

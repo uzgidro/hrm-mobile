@@ -7,6 +7,8 @@ import { fmtTime } from './sanatorium';
 
 export const isCalled = (a: Pick<Appointment, 'called_at'>): boolean => !!a.called_at;
 const open = (a: Appointment) => a.status === 'scheduled';
+/** `in_house === false`: not settled yet, cannot be called. A missing field (older server) counts as in house. */
+export const inHouse = (a: Pick<Appointment, 'in_house'>): boolean => a.in_house !== false;
 
 /** Minutes before the booked time a timed visit counts as «its time has come». */
 export const CALL_LEAD_MIN = 5;
@@ -15,7 +17,7 @@ export const CALL_LEAD_MIN = 5;
  * first, then the first uncalled queued guest who has a place in line. Somebody booked for later is never picked.
  */
 export function nextToCall(list: Appointment[], now: Date = new Date()): Appointment | null {
-  const rest = list.filter((a) => open(a) && !isCalled(a));
+  const rest = list.filter((a) => open(a) && !isCalled(a) && inHouse(a));
   const limit = dayjs(now).add(CALL_LEAD_MIN, 'minute').format('YYYY-MM-DDTHH:mm:ss');
   return rest.find((a) => hasTime(a) && a.scheduled_at.slice(0, 19) <= limit) ?? rest.find((a) => !hasTime(a) && (a.queue_ahead ?? null) !== null) ?? null;
 }
@@ -27,7 +29,7 @@ export const callLabelKey = (a: Appointment): 'sanDay.call.again' | 'sanDay.call
 export const canPostpone = (a: Appointment): boolean => open(a) && !hasTime(a) && isCalled(a);
 
 /** Calling is offered on open visits: queued ones, and timed ones of today (the server allows both). */
-export const canCallRow = (a: Appointment, today: string = dayjs().format('YYYY-MM-DD')): boolean => open(a) && (!hasTime(a) || a.scheduled_at.slice(0, 10) === today);
+export const canCallRow = (a: Appointment, today: string = dayjs().format('YYYY-MM-DD')): boolean => open(a) && inHouse(a) && (!hasTime(a) || a.scheduled_at.slice(0, 10) === today);
 
 /** `HH:mm` of the call, null when the server did not send `called_at`. */
 export const calledTime = (a: Pick<Appointment, 'called_at'>): string | null => (a.called_at ? fmtTime(a.called_at) : null);

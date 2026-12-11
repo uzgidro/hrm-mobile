@@ -70,6 +70,11 @@ export interface WizState {
   dietNote: string;
   /** Member key → what the person cannot eat or take. */
   allergies: Record<string, string>;
+  /** Member key → what bothers the person now / earlier illnesses. */
+  complaint: Record<string, string>;
+  conditions: Record<string, string>;
+  /** «Shunday joylashtirish» was pressed for this guest; `before` holds the values it replaced. */
+  likeLast?: { guestId: number; before: Partial<WizState> };
   packageId: string;
   organizationId: string;
   note: string;
@@ -145,6 +150,8 @@ export const emptyState = (today: string): WizState => ({
   dietId: undefined,
   dietNote: '',
   allergies: {},
+  complaint: {},
+  conditions: {},
   packageId: '',
   organizationId: '',
   note: '',
@@ -181,8 +188,12 @@ export function stateFromPrefill(p: Prefill, today: string): WizState {
     }),
   );
   const allergies: Record<string, string> = {};
+  const complaint: Record<string, string> = {};
+  const conditions: Record<string, string> = {};
   p.members.forEach((m, i) => {
     if (m.allergies) allergies[members[i].key] = m.allergies;
+    if (m.complaint) complaint[members[i].key] = m.complaint;
+    if (m.conditions) conditions[members[i].key] = m.conditions;
   });
   const diet = p.members.find((m) => m.diet_id || m.diet_note);
   return {
@@ -202,6 +213,8 @@ export function stateFromPrefill(p: Prefill, today: string): WizState {
     dietId: diet?.diet_id ? String(diet.diet_id) : isStay && diet ? '' : undefined,
     dietNote: diet?.diet_note ?? '',
     allergies,
+    complaint,
+    conditions,
     packageId: p.package_id ? String(p.package_id) : '',
     // The server's guess at the free-text organization is preselected while nobody has chosen one (still editable).
     organizationId: p.organization_id ? String(p.organization_id) : p.organization_suggestion ? String(p.organization_suggestion.id) : '',
@@ -356,6 +369,8 @@ export function buildBody(s: WizState, d: Derived, ctx: BodyCtx): ArrivalBody {
     const extra: ArrivalMember = {
       ...(many && s.source !== 'stay' ? { relation: relationOf(m, i, s.members, s.start, ctx.childLimit) } : {}),
       ...(ctx.diet && s.allergies[m.key]?.trim() ? { allergies: s.allergies[m.key].trim() } : {}),
+      ...(s.complaint[m.key]?.trim() ? { complaint: s.complaint[m.key]!.trim() } : {}),
+      ...(s.conditions[m.key]?.trim() ? { conditions: s.conditions[m.key]!.trim() } : {}),
       ...(m.needsBed === undefined ? {} : { needs_bed: m.needsBed }),
     };
     if (m.guest_id && !(s.source === 'request' && i === 0)) return { guest_id: m.guest_id, ...extra };
@@ -414,7 +429,7 @@ export function buildBody(s: WizState, d: Derived, ctx: BodyCtx): ArrivalBody {
   if (s.source === 'stay') {
     body.stay_ids = s.members.map((m) => m.stay_id!).filter(Boolean);
     // Echo of the booked guests: only needed to carry a person's allergies.
-    if (members.some((m) => m.allergies)) body.members = members;
+    if (members.some((m) => m.allergies || m.complaint || m.conditions)) body.members = members;
   } else {
     if (s.source === 'request') body.request_id = s.requestId;
     body.members = members;
@@ -585,26 +600,40 @@ export const estimateBody = (s: WizState, d: Derived, limit: number) => ({
 });
 
 /**
- * «Shunday joylashtirish»: the returning guest's last stay fills the guest type, doctor, nurse, diet, meals and the
- * number of nights (counted from the chosen start). Anything the server left out (a doctor who left, no diet) stays
- * as the options suggest it; everything remains editable.
+ * What «Shunday joylashtirish» fills in. Every field is named, so nothing of an earlier press or of another guest is
+ * left behind. The room stays the wizard's own suggestion (the old one may be taken); the package is chosen again.
  */
-export function applyLastStay(s: WizState, last: LastStay): WizState {
-  const next: WizState = {
-    ...s,
-    guestType: last.guest_type ?? s.guestType,
-    ...(s.source === 'walkin' && last.guest_type !== s.guestType ? { packageId: '' } : {}),
-    end: last.nights >= 1 ? plusDays(s.start, last.nights) : s.end,
-    withMeals: last.with_meals,
-    mealsTouched: true,
-    // A different guest type has its own rule for the visit: the old choices of the doctor step are dropped.
+const likeLastTime = (l: LastStay, start: string) =>
+  ({
+    guestType: l.guest_type,
+    end: plusDays(start, Math.max(1, l.nights)),
     examAt: {},
-    wantDoctor: last.doctor ? true : undefined,
-    doctorId: last.doctor?.id ?? undefined,
-    nurseId: last.nurse ? String(last.nurse.id) : undefined,
-  };
-  if (last.diet) next.dietId = String(last.diet.id);
-  else next.dietId = undefined;
-  if (last.diet_note) next.dietNote = last.diet_note;
-  return next;
+    withMeals: l.with_meals,
+    mealsTouched: true,
+    dietId: l.diet ? String(l.diet.id) : undefined,
+    dietNote: l.diet_note ?? '',
+    doctorId: l.doctor?.id,
+    wantDoctor: l.doctor ? true : undefined,
+    nurseId: l.nurse ? String(l.nurse.id) : undefined,
+    packageId: '',
+  }) satisfies Partial<WizState>;
+
+/** Press of «Shunday joylashtirish»: the new values, and the old ones remembered for the case the guest is replaced. */
+export function applyLastStay(s: WizState, last: LastStay, guestId: number): WizState {
+  const next = likeLastTime(last, s.start);
+  const before = Object.fromEntries((Object.keys(next) as (keyof typeof next)[]).map((k) => [k, s[k]])) as Partial<WizState>;
+  // One person's diet must not go to the whole family.
+  const family = s.members.length > 1 ? { dietId: undefined, dietNote: '' } : {};
+  return { ...s, ...next, ...family, likeLast: { guestId, before } };
+}
+
+/** The same people as before keep the choices; another guest (or none) gets the old values back. */
+export function withMembers(s: WizState, members: WizMember[]): Partial<WizState> {
+  const l = s.likeLast;
+  if (!l) return { members };
+  if (!members.some((m) => m.guest_id === l.guestId)) {
+    const end = l.before.end && l.before.end > s.start ? l.before.end : plusDays(s.start, DEFAULT_NIGHTS);
+    return { members, ...l.before, end, likeLast: undefined };
+  }
+  return members.length > 1 && s.members.length === 1 ? { members, dietId: undefined, dietNote: '' } : { members };
 }
