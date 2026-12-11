@@ -20,9 +20,8 @@ import { FeatureOff } from '../components/sections1/shared';
 import { useSanFeatures } from '../utils/features';
 import { DietDishesEditor, useDietChoices } from '../components/DietDishesEditor';
 import type { MenuDay, MenuDietItem } from '../types';
-import { mealLabel } from '../utils/staffParity';
 import { addDays, fmtDate, sanErrorInfo, sanErrorMessage, todayIso } from '../utils/sanatorium';
-import { mondayOf, weekdayIndex } from '../utils/staffParity';
+import { mealLabel, mondayOf, weekdayIndex } from '../utils/staffParity';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
 const DAYS = 7;
