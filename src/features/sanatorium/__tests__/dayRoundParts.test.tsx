@@ -68,7 +68,7 @@ describe('weekly summary', () => {
     const { findByTestId } = await renderWithProviders(<WeekSummary />);
     expect(await findByTestId('week-arrivals')).toHaveTextContent(has('+20%'));
     expect(await findByTestId('week-occupancy')).toHaveTextContent(has('−1,6'));
-    expect(await findByTestId('week-revenue')).toHaveTextContent(has('solishtirish yo‘q'));
+    expect(await findByTestId('week-revenue')).toHaveTextContent(has('—'));
     expect(await findByTestId('week-revenue')).toHaveTextContent(has('12,3 mln'));
   });
   it('previous week asks the server for the day before', async () => {
