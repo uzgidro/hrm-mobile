@@ -111,10 +111,10 @@ describe('booking', () => {
     expect(buildBody(s, derive(s, opts(), 14), ctx)).toMatchObject({ start: T, end: '2026-11-28' });
     expect(startStep(s, opts({ rooms_assigned: true }))).toBe('room');
   });
-  it('a removed allergy or diet is cleared on the stay afterwards', () => {
+  it('a removed diet is cleared on the stay afterwards; allergies are left to the server', () => {
     const s0 = stateFromPrefill(stayPrefill(), T);
     const s: WizState = { ...s0, allergies: {}, mealsTouched: true, dietId: '' };
-    expect(clearedHealth(s, derive(s, opts({ default_diet_id: null }), 14), true)).toEqual([{ diet_id: null, allergies: null }, { diet_id: null }]);
+    expect(clearedHealth(s, derive(s, opts({ default_diet_id: null }), 14), true)).toEqual([{ diet_id: null }, { diet_id: null }]);
   });
   it('a lost room is said and replaced', () => {
     const s = stateFromPrefill(stayPrefill(), T);

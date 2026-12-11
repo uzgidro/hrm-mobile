@@ -103,7 +103,7 @@ export type ArrivalMember = {
   guest_id?: number; full_name?: string; birth_date?: string | null; phone?: string | null; passport?: string | null;
   gender?: string | null; organization_name?: string | null; relation?: string; child_discount?: boolean; needs_bed?: boolean; allergies?: string | null;
   /** What bothers the guest now / earlier illnesses (told at the reception, read by the doctors). */
-  complaint?: string; conditions?: string; conditions_seen?: string;
+  complaint?: string; conditions?: string; conditions_seen?: string; allergies_seen?: string;
   document_type?: string;
   /** Decision of the registrar after a 409 possible_duplicate / identity_mismatch. */
   force_new?: boolean; confirm_identity?: boolean;
