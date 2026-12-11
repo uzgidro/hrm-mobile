@@ -16,6 +16,7 @@ export function StayCard({
   onCheckOut,
   onEarlyLeave,
   onOpen,
+  onPrescribe,
 }: {
   stay: Stay;
   busy: boolean;
@@ -24,6 +25,8 @@ export function StayCard({
   onCheckOut: () => void;
   onEarlyLeave: () => void;
   onOpen?: () => void;
+  /** The reception only: prescribe treatments for this stay (booked or checked in). */
+  onPrescribe?: () => void;
 }) {
   const { t } = useTranslation();
   const room = stay.room ? roomLabel(stay.room) : t('sanatorium.noRoom');
@@ -59,6 +62,11 @@ export function StayCard({
               <Button testID="stay-early" label={t('sanatorium.earlyLeave')} variant="soft" size="sm" onPress={onEarlyLeave} />
             </>
           )}
+        </View>
+      )}
+      {!!onPrescribe && (stay.status === 'booked' || stay.status === 'checked_in') && (
+        <View style={styles.actions}>
+          <Button testID={`stay-prescribe-${stay.id}`} label={t('sanDay.rx.reception')} variant="soft" size="sm" icon="plus" onPress={onPrescribe} />
         </View>
       )}
       {canAct && stay.status === 'checked_in' && <Text variant="caption" tone="subtle" testID={`stay-early-info-${stay.id}`}>{t('sanatorium.earlyLeaveInfo')}</Text>}

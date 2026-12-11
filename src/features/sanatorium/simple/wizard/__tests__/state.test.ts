@@ -245,3 +245,23 @@ describe('same as last time', () => {
     expect(withMembers(s, [...s.members, newMember({ full_name: 'Y' })])).toMatchObject({ dietId: undefined, dietNote: '' });
   });
 });
+
+describe('complaint and earlier illnesses', () => {
+  it('are sent per person, trimmed, and only when typed', () => {
+    const m = newMember({ full_name: 'Aliyev Vali', birth_date: '1980-01-01', phone: '+998901234567' });
+    const s: WizState = { ...walkin([m]), complaint: { [m.key]: '  beli og‘riydi ' }, conditions: { [m.key]: 'gipertoniya' } };
+    const body = buildBody(s, derive(s, opts(), 14), ctx) as { members?: { complaint?: string; conditions?: string }[] };
+    expect(body.members?.[0]).toMatchObject({ complaint: 'beli og‘riydi', conditions: 'gipertoniya' });
+    const w = walkin();
+    const plain = buildBody(w, derive(w, opts(), 14), ctx) as { members?: Record<string, unknown>[] };
+    expect(plain.members?.[0]).not.toHaveProperty('complaint');
+    expect(plain.members?.[0]).not.toHaveProperty('conditions');
+  });
+  it('the prefill brings both back into the state', () => {
+    const p = stayPrefill({ members: [{ stay_id: 5, guest_id: 1, full_name: 'Aliyev Vali', complaint: 'bosh og‘rig‘i', conditions: 'diabet' }] });
+    const s = stateFromPrefill(p, T);
+    const key = s.members[0]!.key;
+    expect(s.complaint[key]).toBe('bosh og‘rig‘i');
+    expect(s.conditions[key]).toBe('diabet');
+  });
+});

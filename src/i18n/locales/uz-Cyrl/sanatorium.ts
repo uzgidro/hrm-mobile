@@ -474,6 +474,7 @@ export default {
     doctor: "Шифокор",
     nurse: "Ҳамшира",
     housekeeper: "Хона тозаловчи",
+    manager: "Раҳбарият",
   },
   kind: {
     doctor: "Шифокор",

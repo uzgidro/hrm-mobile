@@ -1,7 +1,7 @@
 import {
   byTime, dashboardTiles, dietLabel, doctorsOfSpecialty, endBeforeStart, externalMayOpen, filterByGuestName, filterStaff, finishBody, finishError,
   flagLocked, foodLine, isExternalDoctorUser, joinWindow, lockExternal, mealLabel, mealTimesBody, mondayOf, phoneIssue, phoneValue, referError, referSpecialties,
-  sortSetup, splitDepartures, splitWindow, staffBody, staffError, stepTime, weekdayIndex, windowValid, eventIcon,
+  sortSetup, splitDepartures, splitWindow, staffBody, staffError, stepTime, weekdayIndex, windowValid, eventIcon, toggleFlag, flagBlockedByManager, staffRoles,
 } from '../staffParity';
 import type { Appointment, StaffMember } from '../../types';
 
@@ -96,7 +96,7 @@ describe('staff', () => {
     expect(flagLocked(true, 'is_registrar')).toBe(true);
     expect(flagLocked(true, 'is_doctor')).toBe(false);
     expect(flagLocked(false, 'is_registrar')).toBe(false);
-    const f = { is_registrar: true, is_room_keeper: true, is_kitchen: true, is_doctor: true, is_nurse: false, is_housekeeper: true };
+    const f = { is_registrar: true, is_room_keeper: true, is_kitchen: true, is_doctor: true, is_nurse: false, is_housekeeper: true, is_manager: false };
     expect(lockExternal(f, true)).toEqual({ ...f, is_registrar: false, is_room_keeper: false, is_kitchen: false, is_housekeeper: false });
     expect(lockExternal(f, false)).toBe(f);
   });
@@ -109,7 +109,7 @@ describe('staff', () => {
     expect(phoneValue('90 123 45 67')).toBe('+998901234567');
     expect(phoneValue('')).toBeNull();
   });
-  const flags = { is_registrar: false, is_room_keeper: false, is_kitchen: false, is_doctor: false, is_nurse: false, is_housekeeper: false };
+  const flags = { is_registrar: false, is_room_keeper: false, is_kitchen: false, is_doctor: false, is_nurse: false, is_housekeeper: false, is_manager: false };
   it('needs a user, a role and a sane phone', () => {
     expect(staffError({ hasPicked: false, flags, phone: '' })).toBe('user');
     expect(staffError({ hasPicked: true, flags, phone: '' })).toBe('role');
@@ -185,5 +185,24 @@ describe('setup + dashboard', () => {
     expect(r.tomorrow).toHaveLength(1);
     expect(eventIcon('payment')).toBe('wallet');
     expect(eventIcon('something_new')).toBe('clock');
+  });
+});
+
+describe('management role flag', () => {
+  const none = { is_registrar: false, is_room_keeper: false, is_kitchen: false, is_doctor: false, is_nurse: false, is_housekeeper: false, is_manager: false };
+  it('switching management on drops the roles it excludes and keeps the registrar', () => {
+    const f = toggleFlag({ ...none, is_registrar: true, is_doctor: true, is_kitchen: true }, 'is_manager', true);
+    expect(f).toEqual({ ...none, is_registrar: true, is_manager: true });
+  });
+  it('an excluded role is blocked next to management; the registrar is not', () => {
+    const f = { ...none, is_manager: true };
+    expect(flagBlockedByManager(f, 'is_doctor')).toBe(true);
+    expect(flagBlockedByManager(f, 'is_registrar')).toBe(false);
+    expect(flagBlockedByManager(none, 'is_doctor')).toBe(false);
+  });
+  it('management alone is a valid role; an invited user cannot hold it', () => {
+    expect(staffError({ hasPicked: true, flags: { ...none, is_manager: true }, phone: '' })).toBeNull();
+    expect(lockExternal({ ...none, is_manager: true }, true).is_manager).toBe(false);
+    expect(staffRoles({ is_manager: true, is_registrar: true })).toEqual(['registrar', 'manager']);
   });
 });

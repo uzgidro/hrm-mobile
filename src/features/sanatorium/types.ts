@@ -1,7 +1,7 @@
 // Shapes of the sanatorium staff API (see backend `schemas/sanatorium.py`). Everything the
 // server may omit for a role (phone, passport, money, medical text) is optional.
 
-export type SanRole = 'registrar' | 'kitchen' | 'room_keeper' | 'doctor' | 'nurse' | 'housekeeper';
+export type SanRole = 'registrar' | 'kitchen' | 'room_keeper' | 'doctor' | 'nurse' | 'housekeeper' | 'manager';
 export type GuestType = 'hotel' | 'rest' | 'treatment' | 'contract';
 export type StayStatus = 'booked' | 'checked_in' | 'checked_out' | 'early_left' | 'cancelled';
 export type RequestStatus = 'new' | 'accepted' | 'rejected';
@@ -354,6 +354,7 @@ export type StaffMember = {
   is_doctor: boolean;
   is_nurse: boolean;
   is_housekeeper?: boolean;
+  is_manager?: boolean;
   poi_id?: number | null;
   is_external: boolean;
 };

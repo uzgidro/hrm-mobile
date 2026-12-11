@@ -18,7 +18,9 @@ import { RoomGallery, type GalleryState } from '../components/RoomGallery';
 import { EarlyLeaveSheet } from '../components/EarlyLeaveSheet';
 import { StayCard } from '../components/StayCard';
 import type { AvailabilityRoom, Stay } from '../types';
-import { fmtDate, sanErrorInfo, sanErrorMessage, todayIso, buildingName } from '../utils/sanatorium';
+import { ReceptionPrescribeSheet } from '../components/ProcedureSheet';
+import { useAuthStore } from '@/store/authStore';
+import { canSanWrite, fmtDate, sanErrorInfo, sanErrorMessage, todayIso, buildingName } from '../utils/sanatorium';
 
 type Seg = 'arrivals' | 'departures' | 'rooms';
 
@@ -28,6 +30,9 @@ export default function StaysScreen() {
   const readOnly = useSanReadOnly();
   const [seg, setSeg] = useState<Seg>('arrivals');
   const [early, setEarly] = useState<Stay | null>(null);
+  const [prescribe, setPrescribe] = useState<Stay | null>(null);
+  const user = useAuthStore((u) => u.user);
+  const canPrescribe = canSanWrite(user, 'registrar');
   const [gallery, setGallery] = useState<GalleryState>(null);
   const dash = useQuery(dashboardQuery(allowed));
   const rooms = useQuery(availabilityQuery(todayIso(), 1, allowed && seg === 'rooms'));
@@ -79,6 +84,7 @@ export default function StaysScreen() {
             onCheckOut={() => void run(s, 'out')}
             onEarlyLeave={() => setEarly(s)}
             onOpen={() => openGuest(s)}
+            onPrescribe={canPrescribe ? () => setPrescribe(s) : undefined}
           />
         ))}
       </View>
@@ -113,6 +119,7 @@ export default function StaysScreen() {
       </View>
       {choice.sheet}
       <EarlyLeaveSheet stay={early} onClose={() => setEarly(null)} />
+      <ReceptionPrescribeSheet stayId={prescribe?.id ?? null} guestName={prescribe?.guest?.full_name} visible={!!prescribe} onClose={() => setPrescribe(null)} />
       <RoomGallery state={gallery} onClose={() => setGallery(null)} />
     </Screen>
   );

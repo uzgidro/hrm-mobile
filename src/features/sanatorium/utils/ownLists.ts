@@ -29,7 +29,7 @@ export function canSavePhrase(text: string, all: MyPhrase[] | null | undefined, 
   return t.length >= 2 && t.length <= 500 && !(all ?? []).some((p) => p.field === field && p.text.trim() === t);
 }
 
-export type Wish = { room?: string | null; time?: string; perDay?: number };
+export type Wish = { room?: number | null; time?: string; perDay?: number };
 export type Ticked = { sessions: string } & Wish;
 export type TypedItem = { name: string; sessions: string; remember: boolean; time_text?: string; place?: string; notes?: string } & Wish;
 /** Sessions text -> 1..100 or null. */
@@ -45,7 +45,7 @@ export function timeOf(v: string | undefined): string | null {
   return h <= 23 && Number(m[2]) <= 59 ? `${String(h).padStart(2, '0')}:${m[2]}` : null;
 }
 const wishOf = (w: Wish): ScheduleWish | null =>
-  w.room ? { room_id: Number(w.room), per_day: w.perDay ?? 1, ...(timeOf(w.time) ? { preferred_time: timeOf(w.time)! } : {}) } : null;
+  w.room ? { room_id: w.room, per_day: w.perDay ?? 1, ...(timeOf(w.time) ? { preferred_time: timeOf(w.time)! } : {}) } : null;
 
 /**
  * Items of the bulk request: every ticked row (with its own session count) and the typed one. `wishes` is aligned with

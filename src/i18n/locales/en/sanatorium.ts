@@ -474,6 +474,7 @@ export default {
     doctor: "Doctor",
     nurse: "Nurse",
     housekeeper: "Housekeeper",
+    manager: "Management",
   },
   kind: {
     doctor: "Doctor",

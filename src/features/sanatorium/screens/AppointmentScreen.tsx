@@ -20,6 +20,7 @@ import { RescheduleSheet } from '../components/RescheduleSheet';
 import { ReferSheet } from '../components/ReferSheet';
 import { PhraseChips } from '../components/PhraseChips';
 import { HistorySheet } from '../components/DeskParts';
+import { GuestHistoryBlock } from '../components/HistoryParts';
 import type { Appointment, GuestProfile } from '../types';
 import { apptTone, canSanWrite, fmtDateTime, hasSanRole, sanErrorMessage } from '../utils/sanatorium';
 import { apptDateTime } from '../utils/apptWhen';
@@ -174,6 +175,7 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
       )}
       {isDoctor && open && (
         <>
+          <GuestHistoryBlock guestId={appt.guest_id} stayId={appt.stay_id} visitId={appt.id} canEdit onAll={() => setHist(true)} />
           <SectionHeader title={t('sanatorium.conclusion')} />
           <Card>
             <FormInput label={t('sanatorium.complaint')} value={complaint} onChangeText={setComplaint} multiline maxLength={FINISH_MAX} testID="appt-complaint" />

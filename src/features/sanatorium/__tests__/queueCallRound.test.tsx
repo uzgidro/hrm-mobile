@@ -152,14 +152,25 @@ describe('2026-12-11 round', () => {
       expect(body.items[0]).toMatchObject({ preset_id: 1, name: 'Massaj', sessions_total: 7, time_text: '09:00' });
       expect(body.items[1]).toMatchObject({ name: 'Ingalyatsiya', sessions_total: 5, remember: true });
     });
-    it('an older server (no own list): the old single form keeps working', async () => {
+    it('the own list fails: the typed form still prescribes (here through the old single route)', async () => {
       setRoles(['doctor']);
       mock.onGet('sanatorium/my-procedures').reply(404, { detail: 'Not Found' });
+      mock.onPost('sanatorium/procedures/bulk').reply(404, { detail: 'Not Found' });
       mock.onPost('sanatorium/procedures').reply(200, { id: 1 });
       const onClose = jest.fn();
       const { findByTestId } = await renderWithProviders(<ProcedureSheet appt={base} onClose={onClose} />);
-      await fireEvent.changeText(await findByTestId('proc-name'), 'Massaj');
-      await fireEvent.press(await findByTestId('proc-save'));
+      await fireEvent.changeText(await findByTestId('bulk-name'), 'Massaj');
+      await fireEvent.press(await findByTestId('bulk-save'));
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+    });
+    it('the own list fails with a server error: the typed form prescribes through the bulk route', async () => {
+      setRoles(['doctor']);
+      mock.onGet('sanatorium/my-procedures').reply(500, { detail: 'boom' });
+      mock.onPost('sanatorium/procedures/bulk').reply(200, [{ id: 9, name: 'Massaj' }]);
+      const onClose = jest.fn();
+      const { findByTestId } = await renderWithProviders(<ProcedureSheet appt={base} onClose={onClose} />);
+      await fireEvent.changeText(await findByTestId('bulk-name'), 'Massaj');
+      await fireEvent.press(await findByTestId('bulk-save'));
       await waitFor(() => expect(onClose).toHaveBeenCalled());
     });
     it('the bulk route missing on the server: items go one by one', async () => {
