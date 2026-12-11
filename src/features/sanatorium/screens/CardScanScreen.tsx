@@ -28,6 +28,7 @@ export default function CardScanScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [card, setCard] = useState<CardScanResult | null>(null);
   const [off, setOff] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
   // The scanned text of the shown card, kept for the ticks only (a ref: it never renders and never persists).
   const codeRef = useRef('');
 
@@ -60,28 +61,36 @@ export default function CardScanScreen() {
     setCard((c) => (c ? { ...c, items: c.items.map((x) => (x.id === r.id ? r : x)) } : c));
     toast.success(t('sanDay.card.marked'));
   };
+  const attempt = async (item: ScanItem) => {
+    let again = false;
+    for (let n = 0; n < 2; n += 1) {
+      try {
+        apply(await tick.mutateAsync({ id: item.id, code: codeRef.current, ...(again ? { again: true } : {}) }));
+        return;
+      } catch (e) {
+        // Already ticked today: ask once, then resend with `again`.
+        const info = sanErrorInfo(e);
+        const at = typeof info.params.at === 'string' ? fmtTime(info.params.at) : null;
+        if (info.code === 'already_done_today' && !again && (await confirm({ title: at ? t('sanDay.card.againAt', { time: at }) : t('sanDay.card.againAsk'), message: item.name, confirmLabel: t('sanDay.card.againYes'), cancelLabel: t('common.cancel') }))) {
+          again = true;
+          continue;
+        }
+        if (isMissingEndpoint(e)) setOff(true);
+        else if (sanErrorInfo(e).code !== 'already_done_today') toast.error(sanErrorMessage(e, t('errors.generic')));
+        return;
+      }
+    }
+  };
+
   const done = (item: ScanItem) =>
     flight.run(async () => {
-      let again = false;
-      for (let attempt = 0; attempt < 2; attempt += 1) {
-        try {
-          apply(await tick.mutateAsync({ id: item.id, code: codeRef.current, ...(again ? { again: true } : {}) }));
-          return;
-        } catch (e) {
-          // Already ticked today: ask once, then resend with `again`.
-          const info = sanErrorInfo(e);
-          const at = typeof info.params.at === 'string' ? fmtTime(info.params.at) : null;
-          if (info.code === 'already_done_today' && !again && (await confirm({ title: at ? t('sanDay.card.againAt', { time: at }) : t('sanDay.card.againAsk'), message: item.name, confirmLabel: t('sanDay.card.againYes'), cancelLabel: t('common.cancel') }))) {
-            again = true;
-            continue;
-          }
-          if (isMissingEndpoint(e)) setOff(true);
-          else if (sanErrorInfo(e).code !== 'already_done_today') toast.error(sanErrorMessage(e, t('errors.generic')));
-          return;
-        }
+      setBusyId(item.id);
+      try {
+        await attempt(item);
+      } finally {
+        setBusyId(null);
       }
     });
-
   if (!allowed) return <Denied />;
   return (
     <Screen testID="sanatorium-card-scan-screen">
@@ -104,14 +113,14 @@ export default function CardScanScreen() {
             </View>
           )}
           {!camera && !!message && <Text variant="label" tone="danger" testID="card-error">{message}</Text>}
-          {card && <CardView card={card} readOnly={readOnly} busy={flight.pending} onDone={(i) => void done(i)} onNext={next} />}
+          {card && <CardView card={card} readOnly={readOnly} busyId={busyId} anyBusy={flight.pending} onDone={(i) => void done(i)} onNext={next} />}
         </View>
       )}
     </Screen>
   );
 }
 
-function CardView({ card, readOnly, busy, onDone, onNext }: { card: CardScanResult; readOnly: boolean; busy: boolean; onDone: (i: ScanItem) => void; onNext: () => void }) {
+function CardView({ card, readOnly, busyId, anyBusy, onDone, onNext }: { card: CardScanResult; readOnly: boolean; busyId: number | null; anyBusy: boolean; onDone: (i: ScanItem) => void; onNext: () => void }) {
   const { t } = useTranslation();
   const al = card.guest.allergies?.trim();
   return (
@@ -134,7 +143,7 @@ function CardView({ card, readOnly, busy, onDone, onNext }: { card: CardScanResu
               <Text variant="caption" tone="muted">{`${p.sessions_done}/${p.sessions_total} ${t('sanatorium.sessions')}`}</Text>
             </View>
             {p.done_today && <Badge label={t('sanDay.card.doneToday')} tone="success" testID={`card-done-${p.id}`} />}
-            {!readOnly && !finished && <Button testID={`card-tick-${p.id}`} label={t('sanDay.card.done')} icon="check" size="lg" full loading={busy} onPress={() => onDone(p)} />}
+            {!readOnly && !finished && <Button testID={`card-tick-${p.id}`} label={t('sanDay.card.done')} icon="check" size="lg" full loading={busyId === p.id} disabled={anyBusy && busyId !== p.id} onPress={() => onDone(p)} />}
           </Card>
         );
       })}

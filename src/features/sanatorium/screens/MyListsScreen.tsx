@@ -66,15 +66,21 @@ function ProcedureList({ rows, total, onEdit }: { rows: MyProcedure[]; total: nu
   const { t } = useTranslation();
   const del = useDeleteMyProcedure();
   const flight = useSingleFlight();
-  const remove = (r: MyProcedure) =>
-    flight.run(async () => {
-      if (!(await confirm({ title: t('sanDay.my.deleteAsk'), message: r.name, confirmLabel: t('common.delete'), cancelLabel: t('common.cancel'), destructive: true }))) return;
+  const [gone, setGone] = useState<number | null>(null);
+  // Ask first (the buttons stay as they are), then delete under single-flight with a spinner on that row only.
+  const remove = async (r: MyProcedure) => {
+    if (!(await confirm({ title: t('sanDay.my.deleteAsk'), message: r.name, confirmLabel: t('common.delete'), cancelLabel: t('common.cancel'), destructive: true }))) return;
+    await flight.run(async () => {
+      setGone(r.id);
       try {
         await del.mutateAsync(r.id);
       } catch (e) {
         toast.error(sanErrorMessage(e, t('errors.generic')));
+      } finally {
+        setGone(null);
       }
     });
+  };
   return (
     <View style={styles.stack}>
       <Button testID="mylists-add-procedure" label={t('sanDay.my.addProcedure')} icon="plus" full onPress={() => onEdit('new')} />
@@ -87,7 +93,7 @@ function ProcedureList({ rows, total, onEdit }: { rows: MyProcedure[]; total: nu
           {!!r.notes && <Text variant="body" tone="muted">{r.notes}</Text>}
           <View style={styles.actions}>
             <Button testID={`my-proc-edit-${r.id}`} label={t('common.edit')} variant="soft" size="sm" onPress={() => onEdit(r)} />
-            <Button testID={`my-proc-del-${r.id}`} label={t('common.delete')} variant="dangerGhost" size="sm" loading={flight.pending} onPress={() => void remove(r)} />
+            <Button testID={`my-proc-del-${r.id}`} label={t('common.delete')} variant="dangerGhost" size="sm" loading={gone === r.id} onPress={() => void remove(r)} />
           </View>
         </Card>
       ))}
@@ -99,15 +105,21 @@ function PhraseList({ rows, total, onEdit }: { rows: MyPhrase[]; total: number; 
   const { t } = useTranslation();
   const del = useDeleteMyPhrase();
   const flight = useSingleFlight();
-  const remove = (r: MyPhrase) =>
-    flight.run(async () => {
-      if (!(await confirm({ title: t('sanDay.my.deleteAsk'), message: r.text, confirmLabel: t('common.delete'), cancelLabel: t('common.cancel'), destructive: true }))) return;
+  const [gone, setGone] = useState<number | null>(null);
+  // Ask first (the buttons stay as they are), then delete under single-flight with a spinner on that row only.
+  const remove = async (r: MyPhrase) => {
+    if (!(await confirm({ title: t('sanDay.my.deleteAsk'), message: r.text, confirmLabel: t('common.delete'), cancelLabel: t('common.cancel'), destructive: true }))) return;
+    await flight.run(async () => {
+      setGone(r.id);
       try {
         await del.mutateAsync(r.id);
       } catch (e) {
         toast.error(sanErrorMessage(e, t('errors.generic')));
+      } finally {
+        setGone(null);
       }
     });
+  };
   return (
     <View style={styles.stack}>
       <Button testID="mylists-add-phrase" label={t('sanDay.my.addPhrase')} icon="plus" full onPress={() => onEdit('new')} />
@@ -124,7 +136,7 @@ function PhraseList({ rows, total, onEdit }: { rows: MyPhrase[]; total: number; 
                 <Text variant="body">{r.text}</Text>
                 <View style={styles.actions}>
                   <Button testID={`my-phrase-edit-${r.id}`} label={t('common.edit')} variant="soft" size="sm" onPress={() => onEdit(r)} />
-                  <Button testID={`my-phrase-del-${r.id}`} label={t('common.delete')} variant="dangerGhost" size="sm" loading={flight.pending} onPress={() => void remove(r)} />
+                  <Button testID={`my-phrase-del-${r.id}`} label={t('common.delete')} variant="dangerGhost" size="sm" loading={gone === r.id} onPress={() => void remove(r)} />
                 </View>
               </Card>
             ))}

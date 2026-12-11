@@ -80,7 +80,11 @@ export default function MenuWeekScreen() {
         <Button label={t('sanatorium.thisWeek')} variant="ghost" size="sm" onPress={() => void goWeek(mondayOf(todayIso()))} testID="menu-this-week" />
         <IconButton icon="chevronRight" tone="soft" accessibilityLabel={t('sanatorium.nextWeek')} onPress={() => void goWeek(addDays(start, DAYS))} testID="menu-next" />
       </View>
-      {!readOnly && !copyOff && <Button testID="menu-copy-last" label={t('sanDay.menuCopy.button')} icon="refresh" variant="soft" full loading={copy.isPending || flight.pending} onPress={() => void copyLast()} />}
+      {!readOnly && !copyOff && (
+        <View style={styles.copy}>
+          <Button testID="menu-copy-last" label={t('sanDay.menuCopy.button')} icon="refresh" variant="soft" full loading={copy.isPending || flight.pending} onPress={() => void copyLast()} />
+        </View>
+      )}
       <QueryBlock query={q}>{(days) => <WeekForm key={start} start={start} days={days} dirty={dirty} onDirty={setDirty} />}</QueryBlock>
     </Screen>
   );
@@ -173,4 +177,5 @@ const styles = StyleSheet.create({
   stack: { gap: 10 },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   dayTitle: { marginBottom: 6 },
+  copy: { marginBottom: 10 },
 });
