@@ -61,11 +61,11 @@ export function HistorySheet({ guest, onClose }: { guest: { id: number; name: st
   const { t } = useTranslation();
   const full = useQuery({ ...medicalHistoryQuery(guest?.id ?? 0), enabled: !!guest });
   // A server without the whole-history route, or a person who may not read it: the guest card's plain list.
-  const fallback = !full.isPending && !full.data;
+  const fallback = !full.isPending && !full.isError && !full.data;
   const q = useQuery({ ...guestQuery(guest?.id ?? 0), enabled: !!guest && fallback });
   return (
     <Sheet visible={!!guest} onClose={onClose} title={guest ? `${t('sanStaff.desk.history')} · ${guest.name}` : undefined} scroll>
-      {full.isPending || (fallback && q.isPending) ? <LoadingView rows={3} /> : full.data ? <FullHistory h={full.data} /> : q.isError || !q.data ? <ErrorState onRetry={() => void q.refetch()} /> : (
+      {full.isPending || (fallback && q.isPending) ? <LoadingView rows={3} /> : full.isError ? <ErrorState onRetry={() => void full.refetch()} /> : full.data ? <FullHistory h={full.data} /> : q.isError || !q.data ? <ErrorState onRetry={() => void q.refetch()} /> : (
         <MedicalHistory appointments={q.data.appointments ?? []} procedures={q.data.procedures ?? []} />
       )}
     </Sheet>

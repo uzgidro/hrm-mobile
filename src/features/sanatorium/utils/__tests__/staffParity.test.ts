@@ -206,3 +206,8 @@ describe('management role flag', () => {
     expect(staffRoles({ is_manager: true, is_registrar: true })).toEqual(['registrar', 'manager']);
   });
 });
+
+it('the staff body always carries is_manager explicitly', () => {
+  const none = { is_registrar: true, is_room_keeper: false, is_kitchen: false, is_doctor: false, is_nurse: false, is_housekeeper: false, is_manager: false };
+  expect(staffBody({ flags: none, cabinet: '', phone: '', active: true, poiId: null, poiOn: false })).toHaveProperty('is_manager', false);
+});

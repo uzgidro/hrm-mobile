@@ -209,7 +209,7 @@ function Anamnesis({ m, i, s, set }: { m: WizMember; i: number; s: WizState; set
   const body = (
     <>
       <FormInput label={t('sanDay.hist.complaintNow')} value={s.complaint[m.key] ?? ''} onChangeText={(v) => set({ complaint: { ...s.complaint, [m.key]: v } })} placeholder={t('sanDay.hist.complaintPh')} multiline maxLength={2000} testID={`person-complaint-${i}`} />
-      <FormInput label={t('sanDay.hist.conditions')} value={conditions} onChangeText={(v) => set({ conditions: { ...s.conditions, [m.key]: v } })} placeholder={t('sanDay.hist.conditionsPh')} multiline maxLength={2000} testID={`person-conditions-${i}`} />
+      <FormInput label={t('sanDay.hist.conditions')} value={conditions} onChangeText={(v) => set({ conditions: { ...s.conditions, [m.key]: v }, ...(file.data && s.conditionsSeen[m.key] === undefined ? { conditionsSeen: { ...s.conditionsSeen, [m.key]: file.data.conditions ?? '' } } : {}) })} placeholder={t('sanDay.hist.conditionsPh')} multiline maxLength={2000} testID={`person-conditions-${i}`} />
     </>
   );
   return open ? <View style={styles.stack}>{body}</View> : <MoreBlock title={t('sanDay.hist.forDoctor')} testID={`person-health-${i}`}>{body}</MoreBlock>;

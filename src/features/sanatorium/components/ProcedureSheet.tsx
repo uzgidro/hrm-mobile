@@ -111,7 +111,7 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
   const [pickDate, setPickDate] = useState(false);
   const [more, setMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [unplaced, setUnplaced] = useState<string[] | null>(null);
+  const [unplaced, setUnplaced] = useState<{ names: string[]; placed: number } | null>(null);
   const rows = filterByText(presets, search, (p) => `${p.name} ${p.place ?? ''}`);
   const count = Object.keys(ticked).length + (typedOpen && typed.name.trim().length >= 2 ? 1 : 0);
 
@@ -135,7 +135,7 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
         if (r.unplaced.length > 0) {
           // The treatments exist; only their place in the schedule is missing. Keep the sheet open and say which.
           toast.success(t('sanDay.bulk.added', { count: built.items.length }));
-          setUnplaced(r.unplaced);
+          setUnplaced({ names: r.unplaced, placed: r.placed });
           return;
         }
         if (r.placed > 0) toast.success(t('sanDay.rx.planned', { n: r.placed }));
@@ -161,7 +161,8 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
   if (unplaced) {
     return (
       <View style={styles.body} testID="bulk-unplaced">
-        <Text variant="body" weight="600">{t('sanDay.rx.notPlanned', { names: unplaced.join(', ') })}</Text>
+        {unplaced.placed > 0 && <Text variant="body">{t('sanDay.rx.planned', { n: unplaced.placed })}</Text>}
+        <Text variant="body" weight="600">{t('sanDay.rx.notPlanned', { names: unplaced.names.join(', ') })}</Text>
         <Button testID="bulk-unplaced-ok" label={t('common.close')} full onPress={onClose} />
       </View>
     );

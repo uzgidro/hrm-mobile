@@ -132,8 +132,9 @@ export const medicalHistoryQuery = (guestId: number, enabled = true) =>
   queryOptions({ queryKey: round2Keys.history(guestId), queryFn: () => historyOrNull(guestId), enabled: enabled && guestId > 0, retry: false, meta: quiet });
 export const saveAnamnesis = ({ stayId, body }: { stayId: number; body: { complaint?: string; conditions?: string } }) =>
   apiClient.patch(SANATORIUM_STAY_ANAMNESIS(stayId), body).then((r) => r.data);
-export const saveConclusion = ({ stayId, result, text }: { stayId: number; result: ConclusionResult; text: string }) =>
-  apiClient.put(SANATORIUM_STAY_CONCLUSION(stayId), { result, text }).then((r) => r.data);
+/** `seenAt` = `conclusion.at` as read (null when there was none): another manager's meanwhile write answers 409 `conclusion_changed`. */
+export const saveConclusion = ({ stayId, result, text, seenAt }: { stayId: number; result: ConclusionResult; text: string; seenAt: string | null }) =>
+  apiClient.put(SANATORIUM_STAY_CONCLUSION(stayId), { result, text, seen_at: seenAt }).then((r) => r.data);
 /** The registrar's list of own-style treatments (same shape as the doctor's, without counters that matter). */
 export const procedureNamesQuery = (enabled = true) =>
   queryOptions({

@@ -2,7 +2,8 @@
 // role («Rahbariyat», view-only otherwise) gets the write button.
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { sanKeys } from '../api/queries';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
 import { toast } from '@/lib/toast';
@@ -12,7 +13,7 @@ import { Badge, Button, Card, Chip, EmptyState, PageHeader, Screen, SearchField,
 import { conclusionsQuery, useSaveConclusion } from '../api/care2';
 import { Denied, PagedBlock, useSanAccess } from '../components/common';
 import { CONCLUSION_RESULTS, type ConclusionResult, type ConclusionRow } from '../types2';
-import { fmtDate, isSanManager, sanErrorMessage } from '../utils/sanatorium';
+import { fmtDate, isSanManager, sanErrorInfo, sanErrorMessage } from '../utils/sanatorium';
 import { isMissingEndpoint } from '../simple/utils';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
@@ -97,6 +98,7 @@ function ConclusionCard({ r, canWrite, onWrite }: { r: ConclusionRow; canWrite: 
 function ConclusionForm({ row, onClose }: { row: ConclusionRow; onClose: () => void }) {
   const { t } = useTranslation();
   const save = useSaveConclusion();
+  const qc = useQueryClient();
   const flight = useSingleFlight();
   const [result, setResult] = useState<ConclusionResult | null>(row.conclusion?.result ?? null);
   const [text, setText] = useState(row.conclusion?.text ?? '');
@@ -105,11 +107,13 @@ function ConclusionForm({ row, onClose }: { row: ConclusionRow; onClose: () => v
     if (!result) return setError(t('sanDay.conc.pickResult'));
     if (text.trim().length < CONC_MIN) return setError(t('sanDay.conc.textShort'));
     try {
-      await save.mutateAsync({ stayId: row.stay_id, result, text: text.trim() });
+      await save.mutateAsync({ stayId: row.stay_id, result, text: text.trim(), seenAt: row.conclusion?.at ?? null });
       toast.success(t('sanDay.conc.saved'));
       onClose();
     } catch (e) {
       setError(sanErrorMessage(e, t('errors.generic')));
+      // Someone else wrote meanwhile: show the fresh text behind the window.
+      if (sanErrorInfo(e).code === 'conclusion_changed') void qc.invalidateQueries({ queryKey: sanKeys.all });
     }
   };
   return (

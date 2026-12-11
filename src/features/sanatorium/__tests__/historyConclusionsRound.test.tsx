@@ -57,6 +57,22 @@ describe('2026-12-11 part 2', () => {
       await waitFor(() => expect(onClose).toHaveBeenCalled());
       expect(mock.history.post.some((r) => /schedule$/.test(r.url ?? ''))).toBe(false);
     });
+    it('a cabinet chosen for a row leaves its time_text and place out of the bulk item', async () => {
+      setRoles(['registrar']);
+      mock.onGet('sanatorium/procedure-names').reply(200, [{ id: 1, name: 'Massaj', sessions_total: 5, time_text: '10:00', place: '3-kabinet', notes: null }]);
+      mock.onGet('sanatorium/procedure-rooms').reply(200, [{ id: 4, name: 'Massaj xonasi', label: '6-bino, Massaj' }]);
+      mock.onPost('sanatorium/procedures/bulk').reply(200, [{ id: 71, name: 'Massaj' }]);
+      mock.onPost('sanatorium/procedures/71/schedule').reply(200, { scheduled: [{}], unscheduled: 0 });
+      const { findByTestId, getByTestId, findByText } = await renderWithProviders(<ReceptionPrescribeSheet stayId={9} visible onClose={jest.fn()} />);
+      await fireEvent.press(await findByTestId('bulk-pick-1'));
+      await fireEvent.press(await findByTestId('bulk-wish-1-room'));
+      await fireEvent.press(await findByText('6-bino, Massaj'));
+      await fireEvent.press(getByTestId('bulk-save'));
+      await waitFor(() => expect(mock.history.post.some((r) => r.url === 'sanatorium/procedures/bulk')).toBe(true));
+      const item = JSON.parse(mock.history.post.find((r) => r.url === 'sanatorium/procedures/bulk')!.data).items[0];
+      expect(item).not.toHaveProperty('time_text');
+      expect(item).not.toHaveProperty('place');
+    });
     it('a failed schedule call keeps the treatment and says which one has no place', async () => {
       setRoles(['registrar']);
       mock.onGet('sanatorium/procedure-names').reply(200, names);
@@ -104,6 +120,13 @@ describe('2026-12-11 part 2', () => {
       await waitFor(() => expect(mock.history.patch).toHaveLength(1));
       expect(JSON.parse(mock.history.patch[0]!.data)).toEqual({ conditions: 'gipertoniya, diabet' });
     });
+    it('a failed load (500) is shown with a retry, not hidden', async () => {
+      setRoles(['doctor']);
+      mock.onGet('sanatorium/guests/8/medical-history').reply(500, { detail: 'boom' });
+      const { findByTestId, queryByTestId } = await renderWithProviders(<GuestHistoryBlock guestId={8} stayId={2} visitId={1} canEdit onAll={jest.fn()} />);
+      expect(await findByTestId('hist-block-error')).toBeTruthy();
+      expect(queryByTestId('hist-block')).toBeNull();
+    });
     it('a person who may not read the history (404) sees no block', async () => {
       setRoles(['doctor']);
       mock.onGet('sanatorium/guests/8/medical-history').reply(404, { detail: 'Not Found' });
@@ -129,7 +152,7 @@ describe('2026-12-11 part 2', () => {
       await fireEvent.changeText(getByTestId('conc-text'), 'Yaxshi natija');
       await fireEvent.press(getByTestId('conc-save'));
       await waitFor(() => expect(mock.history.put).toHaveLength(1));
-      expect(JSON.parse(mock.history.put[0]!.data)).toEqual({ result: 'better', text: 'Yaxshi natija' });
+      expect(JSON.parse(mock.history.put[0]!.data)).toEqual({ result: 'better', text: 'Yaxshi natija', seen_at: null });
       expect(mockToast.success).toHaveBeenCalled();
     });
     it('too short a text or no result: said in words, nothing sent', async () => {

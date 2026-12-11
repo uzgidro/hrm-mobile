@@ -137,7 +137,7 @@ export default {
     stay: "{{from}} — {{to}}",
     visits: "Visits",
     procedures: "Procedures",
-    by: "by {{name}}",
+    by: "Prescribed by {{name}}",
     sessions: "{{done}}/{{total}} sessions",
     noTime: "no time",
   },
@@ -199,6 +199,7 @@ export default {
     managerHint: "Sees everything, changes nothing, writes final conclusions",
   },
   errors: {
+    conclusion_changed: "Another manager wrote the conclusion meanwhile. Close the window and read their text.",
     manager_only_watches: "Management only watches. This role can be combined only with the registrar role.",
     not_in_house: "The guest is not in the sanatorium now",
     called_by_other: "Another doctor has already called the guest",

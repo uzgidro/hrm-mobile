@@ -24,7 +24,7 @@ import { useSingleFlight } from '../simple/useSingleFlight';
 
 type Seg = 'staff' | 'specialties' | 'texts' | 'sections' | 'visit';
 const SEGS: Seg[] = ['staff', 'specialties', 'texts', 'sections', 'visit'];
-const ROLES: SanRole[] = ['registrar', 'room_keeper', 'kitchen', 'doctor', 'nurse', 'housekeeper'];
+const ROLES: SanRole[] = ['registrar', 'room_keeper', 'kitchen', 'doctor', 'nurse', 'housekeeper', 'manager'];
 
 export default function SettingsScreen() {
   const { t } = useTranslation();

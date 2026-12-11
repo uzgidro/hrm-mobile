@@ -137,7 +137,7 @@ export default {
     stay: "{{from}} — {{to}}",
     visits: "Qabullar",
     procedures: "Muolajalar",
-    by: "belgilagan: {{name}}",
+    by: "Belgiladi: {{name}}",
     sessions: "{{done}}/{{total}} seans",
     noTime: "vaqtsiz",
   },
@@ -199,6 +199,7 @@ export default {
     managerHint: "Hammasini ko‘radi, hech narsani o‘zgartirmaydi, yakuniy xulosa yozadi",
   },
   errors: {
+    conclusion_changed: "Xulosani shu orada boshqa rahbar yozdi. Oynani yopib, uning matnini o‘qing.",
     manager_only_watches: "Rahbariyat faqat kuzatadi. Bu rolni faqat registrator bilan birga berish mumkin.",
     not_in_house: "Mehmon hozir sihatgohda emas",
     called_by_other: "Mehmonni boshqa shifokor chaqirgan",

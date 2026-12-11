@@ -6,10 +6,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
 import { toast } from '@/lib/toast';
-import { Badge, Button, Card, Sheet, Text } from '@/ui';
+import { Badge, Button, Card, ErrorState, Sheet, Text } from '@/ui';
 import { medicalHistoryQuery, useSaveAnamnesis } from '../api/care2';
 import type { HistStay, MedicalHistory } from '../types2';
-import { fmtDate, fmtDateTime, sanErrorMessage } from '../utils/sanatorium';
+import { fmtDate, fmtDateTime, procTone, sanErrorMessage } from '../utils/sanatorium';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
 const MAX = 2000;
@@ -36,7 +36,10 @@ export function HistoryStay({ s, skipVisit }: { s: HistStay; skipVisit?: number 
       ))}
       {s.procedures.map((p) => (
         <View key={p.id} style={styles.item} testID={`hist-proc-${p.id}`}>
-          <Text variant="label">{p.name}</Text>
+          <View style={styles.head}>
+            <Text variant="label" style={styles.flex}>{p.name}</Text>
+            {p.status !== 'active' && <Badge label={t(`sanatorium.procStatus.${p.status}`)} tone={procTone(p.status)} />}
+          </View>
           <Text variant="caption" tone="muted">
             {[t('sanDay.hist.sessions', { done: p.sessions_done, total: p.sessions_total }), p.prescribed_by ? t('sanDay.hist.by', { name: p.prescribed_by }) : null].filter(Boolean).join(' · ')}
           </Text>
@@ -70,10 +73,12 @@ export function GuestHistoryBlock({ guestId, stayId, visitId, canEdit, onAll }: 
   const q = useQuery(medicalHistoryQuery(guestId));
   const [editing, setEditing] = useState(false);
   const h = q.data;
+  // A refusal (404 / 403) draws nothing; any other failure is shown with a retry.
+  if (q.isError) return <Card testID="hist-block-error"><ErrorState onRetry={() => void q.refetch()} /></Card>;
   if (!h) return null;
   const cur = h.stays.find((s) => s.stay_id === stayId);
   const earlier = h.stays.filter((s) => s.stay_id !== stayId).length;
-  const others = cur ? { visits: cur.visits.filter((v) => v.id !== visitId), procedures: cur.procedures } : { visits: [], procedures: [] };
+  const others = { visits: cur ? cur.visits.filter((v) => v.id !== visitId) : [] };
   return (
     <Card testID="hist-block">
       <Text variant="heading">{t('sanDay.hist.title')}</Text>
@@ -81,14 +86,11 @@ export function GuestHistoryBlock({ guestId, stayId, visitId, canEdit, onAll }: 
       <Text variant="body" testID="hist-block-complaint">{cur?.complaint?.trim() || t('sanDay.hist.notTold')}</Text>
       <Text variant="caption" tone="muted">{t('sanDay.hist.conditions')}</Text>
       <Text variant="body" testID="hist-block-conditions">{h.conditions?.trim() || t('sanDay.hist.noConditions')}</Text>
-      {(others.visits.length > 0 || others.procedures.length > 0) && (
+      {others.visits.length > 0 && (
         <View style={styles.others} testID="hist-block-others">
           <Text variant="caption" tone="muted">{t('sanDay.hist.others')}</Text>
           {others.visits.map((v) => (
             <Text key={v.id} variant="body">{[v.specialty, v.doctor, v.diagnosis].filter(Boolean).join(' · ')}</Text>
-          ))}
-          {others.procedures.map((p) => (
-            <Text key={p.id} variant="body" tone="muted">{p.name} · {t('sanDay.hist.sessions', { done: p.sessions_done, total: p.sessions_total })}</Text>
           ))}
         </View>
       )}

@@ -73,8 +73,10 @@ export interface WizState {
   /** Member key → what bothers the person now / earlier illnesses. */
   complaint: Record<string, string>;
   conditions: Record<string, string>;
+  /** Member key -> the illnesses on file exactly as shown; without it the server adds the text instead of replacing. */
+  conditionsSeen: Record<string, string>;
   /** «Shunday joylashtirish» was pressed for this guest; `before` holds the values it replaced. */
-  likeLast?: { guestId: number; before: Partial<WizState> };
+  likeLast?: { guestId: number; before: Partial<WizState>; diet: { dietId: string | undefined; dietNote: string }; dietOff?: boolean };
   packageId: string;
   organizationId: string;
   note: string;
@@ -152,6 +154,7 @@ export const emptyState = (today: string): WizState => ({
   allergies: {},
   complaint: {},
   conditions: {},
+  conditionsSeen: {},
   packageId: '',
   organizationId: '',
   note: '',
@@ -215,6 +218,7 @@ export function stateFromPrefill(p: Prefill, today: string): WizState {
     allergies,
     complaint,
     conditions,
+    conditionsSeen: { ...conditions },
     packageId: p.package_id ? String(p.package_id) : '',
     // The server's guess at the free-text organization is preselected while nobody has chosen one (still editable).
     organizationId: p.organization_id ? String(p.organization_id) : p.organization_suggestion ? String(p.organization_suggestion.id) : '',
@@ -369,8 +373,11 @@ export function buildBody(s: WizState, d: Derived, ctx: BodyCtx): ArrivalBody {
     const extra: ArrivalMember = {
       ...(many && s.source !== 'stay' ? { relation: relationOf(m, i, s.members, s.start, ctx.childLimit) } : {}),
       ...(ctx.diet && s.allergies[m.key]?.trim() ? { allergies: s.allergies[m.key].trim() } : {}),
-      ...(s.complaint[m.key]?.trim() ? { complaint: s.complaint[m.key]!.trim() } : {}),
-      ...(s.conditions[m.key]?.trim() ? { conditions: s.conditions[m.key]!.trim() } : {}),
+      // A cleared text is sent as well: it was shown, so clearing it is a decision. An untouched field is not sent.
+      ...(s.complaint[m.key] !== undefined ? { complaint: s.complaint[m.key]!.trim() } : {}),
+      ...(s.conditions[m.key] !== undefined
+        ? { conditions: s.conditions[m.key]!.trim(), ...(s.conditionsSeen[m.key] !== undefined ? { conditions_seen: s.conditionsSeen[m.key] } : {}) }
+        : {}),
       ...(m.needsBed === undefined ? {} : { needs_bed: m.needsBed }),
     };
     if (m.guest_id && !(s.source === 'request' && i === 0)) return { guest_id: m.guest_id, ...extra };
@@ -429,7 +436,7 @@ export function buildBody(s: WizState, d: Derived, ctx: BodyCtx): ArrivalBody {
   if (s.source === 'stay') {
     body.stay_ids = s.members.map((m) => m.stay_id!).filter(Boolean);
     // Echo of the booked guests: only needed to carry a person's allergies.
-    if (members.some((m) => m.allergies || m.complaint || m.conditions)) body.members = members;
+    if (members.some((m) => m.allergies || m.complaint !== undefined || m.conditions !== undefined)) body.members = members;
   } else {
     if (s.source === 'request') body.request_id = s.requestId;
     body.members = members;
@@ -623,8 +630,9 @@ export function applyLastStay(s: WizState, last: LastStay, guestId: number): Wiz
   const next = likeLastTime(last, s.start);
   const before = Object.fromEntries((Object.keys(next) as (keyof typeof next)[]).map((k) => [k, s[k]])) as Partial<WizState>;
   // One person's diet must not go to the whole family.
-  const family = s.members.length > 1 ? { dietId: undefined, dietNote: '' } : {};
-  return { ...s, ...next, ...family, likeLast: { guestId, before } };
+  const many = s.members.length > 1;
+  const family = many ? { dietId: undefined, dietNote: '' } : {};
+  return { ...s, ...next, ...family, likeLast: { guestId, before, diet: { dietId: next.dietId, dietNote: next.dietNote }, dietOff: many } };
 }
 
 /** The same people as before keep the choices; another guest (or none) gets the old values back. */
@@ -635,5 +643,10 @@ export function withMembers(s: WizState, members: WizMember[]): Partial<WizState
     const end = l.before.end && l.before.end > s.start ? l.before.end : plusDays(s.start, DEFAULT_NIGHTS);
     return { members, ...l.before, end, likeLast: undefined };
   }
-  return members.length > 1 && s.members.length === 1 ? { members, dietId: undefined, dietNote: '' } : { members };
+  // Adding a second person clears the applied diet, but only while it is still the applied one.
+  const same = s.dietId === l.diet.dietId && s.dietNote === l.diet.dietNote;
+  if (members.length > 1 && s.members.length === 1 && same) return { members, dietId: undefined, dietNote: '', likeLast: { ...l, dietOff: true } };
+  // Alone again (the empty card was taken back) and nothing else chosen meanwhile: the diet returns.
+  if (members.length === 1 && l.dietOff) return { members, ...(s.dietId === undefined && !s.dietNote ? l.diet : {}), likeLast: { ...l, dietOff: false } };
+  return { members };
 }

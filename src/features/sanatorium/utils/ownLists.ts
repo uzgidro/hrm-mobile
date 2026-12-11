@@ -67,7 +67,8 @@ export function buildBulk(
     if (timeBad(t)) return bad('time');
     items.push({
       ...(reception ? {} : { preset_id: p.id }), name: p.name, sessions_total: n, start_date: start,
-      ...(p.time_text ? { time_text: p.time_text } : {}), ...(p.place ? { place: p.place } : {}), ...(p.notes ? { notes: p.notes } : {}),
+      // A chosen cabinet decides the place and the time: the guest must not be told two different ones.
+      ...(p.time_text && !t.room ? { time_text: p.time_text } : {}), ...(p.place && !t.room ? { place: p.place } : {}), ...(p.notes ? { notes: p.notes } : {}),
     });
     wishes.push(wishOf(t));
   }
@@ -78,7 +79,7 @@ export function buildBulk(
     if (timeBad(typed)) return bad('time');
     items.push({
       name: typed.name.trim(), sessions_total: n, start_date: start,
-      ...(typed.time_text?.trim() ? { time_text: typed.time_text.trim() } : {}), ...(typed.place?.trim() ? { place: typed.place.trim() } : {}), ...(typed.notes?.trim() ? { notes: typed.notes.trim() } : {}),
+      ...(typed.time_text?.trim() && !typed.room ? { time_text: typed.time_text.trim() } : {}), ...(typed.place?.trim() && !typed.room ? { place: typed.place.trim() } : {}), ...(typed.notes?.trim() ? { notes: typed.notes.trim() } : {}),
       ...(!reception && typed.remember ? { remember: true } : {}),
     });
     wishes.push(wishOf(typed));

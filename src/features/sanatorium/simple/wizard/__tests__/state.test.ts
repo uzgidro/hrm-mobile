@@ -265,3 +265,34 @@ describe('complaint and earlier illnesses', () => {
     expect(s.conditions[key]).toBe('diabet');
   });
 });
+
+describe('contract: conditions_seen, cleared fields, diet round trip', () => {
+  it('conditions go with conditions_seen only when the file was loaded; a cleared text is still sent', () => {
+    const m = newMember({ full_name: 'Aliyev Vali', birth_date: '1980-01-01', phone: '+998901234567' });
+    const s: WizState = { ...walkin([m]), conditions: { [m.key]: '' }, conditionsSeen: { [m.key]: 'gipertoniya' }, complaint: { [m.key]: '' } };
+    const b = buildBody(s, derive(s, opts(), 14), ctx) as { members?: Record<string, unknown>[] };
+    expect(b.members?.[0]).toMatchObject({ conditions: '', conditions_seen: 'gipertoniya', complaint: '' });
+    const s2: WizState = { ...walkin([m]), conditions: { [m.key]: 'diabet' } };
+    const b2 = buildBody(s2, derive(s2, opts(), 14), ctx) as { members?: Record<string, unknown>[] };
+    expect(b2.members?.[0]).toMatchObject({ conditions: 'diabet' });
+    expect(b2.members?.[0]).not.toHaveProperty('conditions_seen');
+    expect(b2.members?.[0]).not.toHaveProperty('complaint');
+  });
+  it('the applied diet is cleared by a second person only while still applied, and returns when that card goes', () => {
+    const last = { from: '2026-05-12', to: '2026-05-22', nights: 10, guest_type: 'rest', doctor: null, nurse: null, room: null, with_meals: true, diet: { id: 4, code: '5', name: 'Stol 5' }, diet_note: 'tuzsiz' } as never;
+    const a = memberFromGuest({ id: 5, full_name: 'A' } as never);
+    let s = applyLastStay({ ...emptyState(T), members: [a] }, last, 5);
+    expect(s.dietId).toBe('4');
+    const two = [a, newMember()];
+    s = { ...s, ...withMembers(s, two) } as WizState;
+    expect(s.dietId).toBeUndefined();
+    s = { ...s, ...withMembers(s, [a]) } as WizState;
+    expect(s.dietId).toBe('4');
+    expect(s.dietNote).toBe('tuzsiz');
+    // chosen meanwhile: kept, not overwritten
+    s = { ...s, ...withMembers(s, two) } as WizState;
+    s = { ...s, dietId: '9' } as WizState;
+    s = { ...s, ...withMembers(s, [a]) } as WizState;
+    expect(s.dietId).toBe('9');
+  });
+});
