@@ -56,6 +56,8 @@ import san1 from './san1';
 import sanSimple from './sanSimple';
 import sanFlow from './sanFlow';
 import sanCare from './sanCare';
+import sanDay from './sanDay';
+import sanGuide from './sanGuide';
 import sanGuests from './sanGuests';
 import sanStaff from './sanStaff';
 import sanPlaces from './sanPlaces';
@@ -135,6 +137,8 @@ export default {
   sanSimple,
   sanFlow,
   sanCare,
+  sanDay,
+  sanGuide,
   sanGuests,
   sanStaff,
   sanPlaces,

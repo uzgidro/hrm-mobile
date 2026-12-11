@@ -8,7 +8,8 @@ import { useSanFeatures } from '../../utils/features';
 import { pickLang } from '../../utils/sections1';
 import { ChoiceCard } from '../components/parts';
 import type { ArrivalOptions, OptionDiet } from '../types';
-import type { Derived, WizState } from './state';
+import { useAllergiesOnFile } from './useAllergiesOnFile';
+import type { Derived, WizMember, WizState } from './state';
 import type { StepSet } from './StepWho';
 
 export const dietLabel = (x: OptionDiet, lang: string) =>
@@ -41,10 +42,7 @@ export function StepMeals({ s, set, o, d }: { s: WizState; set: StepSet; o?: Arr
             <>
               <Text variant="heading">{t('sanFlow.meals.allergy')}</Text>
               {s.members.map((m, i) => (
-                <FormInput
-                  key={m.key} label={s.members.length > 1 ? m.full_name || t('sanFlow.who.guestN', { n: i + 1 }) : t('sanFlow.meals.allergyShort')} placeholder={t('sanFlow.meals.allergyNone')}
-                  value={s.allergies[m.key] ?? ''} maxLength={1000} onChangeText={(v) => set({ allergies: { ...s.allergies, [m.key]: v } })} testID={`wiz-allergies-${i}`}
-                />
+                <AllergyInput key={m.key} m={m} i={i} s={s} set={set} />
               ))}
               <Text variant="caption" tone="muted">{t('sanFlow.meals.allergyHint')}</Text>
             </>
@@ -52,6 +50,18 @@ export function StepMeals({ s, set, o, d }: { s: WizState; set: StepSet; o?: Arr
         </>
       )}
     </View>
+  );
+}
+
+/** What is on file stands in the field, so the receptionist adds to it or corrects it knowingly. */
+function AllergyInput({ m, i, s, set }: { m: WizMember; i: number; s: WizState; set: StepSet }) {
+  const { t } = useTranslation();
+  useAllergiesOnFile(m, s, set);
+  return (
+    <FormInput
+      label={s.members.length > 1 ? m.full_name || t('sanFlow.who.guestN', { n: i + 1 }) : t('sanFlow.meals.allergyShort')} placeholder={t('sanFlow.meals.allergyNone')}
+      value={s.allergies[m.key] ?? ''} maxLength={1000} onChangeText={(v) => set({ allergies: { ...s.allergies, [m.key]: v } })} testID={`wiz-allergies-${i}`}
+    />
   );
 }
 

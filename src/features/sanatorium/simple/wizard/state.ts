@@ -8,6 +8,7 @@ import type { ArrivalBody, ArrivalMember, ArrivalOptions, OptionDoctor, Prefill 
 import { newClientRef } from '../utils';
 import { QUEUE } from '../../utils/apptWhen';
 import { buildingName } from '../../utils/sanatorium';
+import type { LastStay } from '../../types2';
 
 export type StepKey = 'who' | 'room' | 'doctor' | 'meals' | 'review';
 
@@ -51,7 +52,7 @@ export interface WizState {
   /** A booking as it was opened: only what differs from it is sent, so a family keeps its own rooms and dates. */
   base?: { start: string; end: string; guestType: GuestType; roomId: number | null; packageId: string; organizationId: string; doctorId: number | null; nurseId: string };
   /** What members already had on file: cleared values are erased separately. */
-  had?: { diet: boolean; dietNote: boolean; allergies: string[] };
+  had?: { diet: boolean; dietNote: boolean; };
   start: string;
   end: string;
   /** undefined = take the suggestion, null = decide the room later. */
@@ -69,6 +70,15 @@ export interface WizState {
   dietNote: string;
   /** Member key → what the person cannot eat or take. */
   allergies: Record<string, string>;
+  /** Member key → the allergies on file as they were shown; without it the server only adds what is missing. */
+  allergiesSeen: Record<string, string>;
+  /** Member key → what bothers the person now / earlier illnesses. */
+  complaint: Record<string, string>;
+  conditions: Record<string, string>;
+  /** Member key -> the illnesses on file exactly as shown; without it the server adds the text instead of replacing. */
+  conditionsSeen: Record<string, string>;
+  /** «Shunday joylashtirish» was pressed for this guest; `before` holds the values it replaced. */
+  likeLast?: { guestId: number; before: Partial<WizState>; diet: { dietId: string | undefined; dietNote: string }; dietOff?: boolean };
   packageId: string;
   organizationId: string;
   note: string;
@@ -144,6 +154,10 @@ export const emptyState = (today: string): WizState => ({
   dietId: undefined,
   dietNote: '',
   allergies: {},
+  allergiesSeen: {},
+  complaint: {},
+  conditions: {},
+  conditionsSeen: {},
   packageId: '',
   organizationId: '',
   note: '',
@@ -180,8 +194,12 @@ export function stateFromPrefill(p: Prefill, today: string): WizState {
     }),
   );
   const allergies: Record<string, string> = {};
+  const complaint: Record<string, string> = {};
+  const conditions: Record<string, string> = {};
   p.members.forEach((m, i) => {
     if (m.allergies) allergies[members[i].key] = m.allergies;
+    if (m.complaint) complaint[members[i].key] = m.complaint;
+    if (m.conditions) conditions[members[i].key] = m.conditions;
   });
   const diet = p.members.find((m) => m.diet_id || m.diet_note);
   return {
@@ -201,6 +219,10 @@ export function stateFromPrefill(p: Prefill, today: string): WizState {
     dietId: diet?.diet_id ? String(diet.diet_id) : isStay && diet ? '' : undefined,
     dietNote: diet?.diet_note ?? '',
     allergies,
+    allergiesSeen: { ...allergies },
+    complaint,
+    conditions,
+    conditionsSeen: { ...conditions },
     packageId: p.package_id ? String(p.package_id) : '',
     // The server's guess at the free-text organization is preselected while nobody has chosen one (still editable).
     organizationId: p.organization_id ? String(p.organization_id) : p.organization_suggestion ? String(p.organization_suggestion.id) : '',
@@ -219,7 +241,7 @@ export function stateFromPrefill(p: Prefill, today: string): WizState {
             nurseId: p.nurse_staff_id ? String(p.nurse_staff_id) : '',
           }
         : undefined,
-    had: { diet: p.members.some((m) => m.diet_id), dietNote: p.members.some((m) => m.diet_note), allergies: Object.keys(allergies) },
+    had: { diet: p.members.some((m) => m.diet_id), dietNote: p.members.some((m) => m.diet_note) },
   };
 }
 
@@ -354,7 +376,15 @@ export function buildBody(s: WizState, d: Derived, ctx: BodyCtx): ArrivalBody {
   const members: ArrivalMember[] = s.members.map((m, i) => {
     const extra: ArrivalMember = {
       ...(many && s.source !== 'stay' ? { relation: relationOf(m, i, s.members, s.start, ctx.childLimit) } : {}),
-      ...(ctx.diet && s.allergies[m.key]?.trim() ? { allergies: s.allergies[m.key].trim() } : {}),
+      // A cleared text is sent as well: it was shown, so clearing it is a decision.
+      ...(ctx.diet && s.allergies[m.key] !== undefined
+        ? { allergies: s.allergies[m.key]!.trim(), ...(s.allergiesSeen[m.key] !== undefined ? { allergies_seen: s.allergiesSeen[m.key] } : {}) }
+        : {}),
+      // A cleared text is sent as well: it was shown, so clearing it is a decision. An untouched field is not sent.
+      ...(s.complaint[m.key] !== undefined ? { complaint: s.complaint[m.key]!.trim() } : {}),
+      ...(s.conditions[m.key] !== undefined
+        ? { conditions: s.conditions[m.key]!.trim(), ...(s.conditionsSeen[m.key] !== undefined ? { conditions_seen: s.conditionsSeen[m.key] } : {}) }
+        : {}),
       ...(m.needsBed === undefined ? {} : { needs_bed: m.needsBed }),
     };
     if (m.guest_id && !(s.source === 'request' && i === 0)) return { guest_id: m.guest_id, ...extra };
@@ -412,8 +442,8 @@ export function buildBody(s: WizState, d: Derived, ctx: BodyCtx): ArrivalBody {
   if (visits.length) body.member_exams = visits;
   if (s.source === 'stay') {
     body.stay_ids = s.members.map((m) => m.stay_id!).filter(Boolean);
-    // Echo of the booked guests: only needed to carry a person's allergies.
-    if (members.some((m) => m.allergies)) body.members = members;
+    // Echo of the booked guests: only needed to carry what a person told about their health.
+    if (members.some((m) => m.allergies !== undefined || m.complaint !== undefined || m.conditions !== undefined)) body.members = members;
   } else {
     if (s.source === 'request') body.request_id = s.requestId;
     body.members = members;
@@ -434,17 +464,17 @@ export function applyResolution(s: WizState, index: number, r: Resolution): WizS
 }
 
 /**
- * The arrival never erases what a person has on file, so a diet or an allergy the receptionist removed is cleared
- * on the stay afterwards. Index = member, null = nothing to clear.
+ * The arrival never erases the diet a person has, so a diet the receptionist removed is cleared on the stay afterwards.
+ * Allergies need no such step: the server clears them itself when the text on file was shown (`allergiesSeen`).
+ * Index = member, null = nothing to clear.
  */
 export function clearedHealth(s: WizState, d: Derived, dietOn: boolean): (Record<string, null> | null)[] {
-  return s.members.map((m) => {
+  return s.members.map(() => {
     const out: Record<string, null> = {};
     if (s.source === 'stay' && s.mealsTouched && s.withMeals) {
       if (dietOn && s.had?.diet && !d.dietId) out.diet_id = null;
       if (s.had?.dietNote && !s.dietNote.trim()) out.diet_note = null;
     }
-    if (dietOn && s.had?.allergies.includes(m.key) && !s.allergies[m.key]?.trim()) out.allergies = null;
     return Object.keys(out).length ? out : null;
   });
 }
@@ -582,3 +612,48 @@ export const estimateBody = (s: WizState, d: Derived, limit: number) => ({
   adults: s.members.filter((m) => !isChild(m, s.start, limit)).length,
   children: s.members.filter((m) => isChild(m, s.start, limit)).map((m) => ageOf(m, s.start) ?? 0),
 });
+
+/**
+ * What «Shunday joylashtirish» fills in. Every field is named, so nothing of an earlier press or of another guest is
+ * left behind. The room stays the wizard's own suggestion (the old one may be taken); the package is chosen again.
+ */
+const likeLastTime = (l: LastStay, start: string) =>
+  ({
+    guestType: l.guest_type,
+    end: plusDays(start, Math.max(1, l.nights)),
+    examAt: {},
+    withMeals: l.with_meals,
+    mealsTouched: true,
+    dietId: l.diet ? String(l.diet.id) : undefined,
+    dietNote: l.diet_note ?? '',
+    doctorId: l.doctor?.id,
+    wantDoctor: l.doctor ? true : undefined,
+    nurseId: l.nurse ? String(l.nurse.id) : undefined,
+    packageId: '',
+  }) satisfies Partial<WizState>;
+
+/** Press of «Shunday joylashtirish»: the new values, and the old ones remembered for the case the guest is replaced. */
+export function applyLastStay(s: WizState, last: LastStay, guestId: number): WizState {
+  const next = likeLastTime(last, s.start);
+  const before = Object.fromEntries((Object.keys(next) as (keyof typeof next)[]).map((k) => [k, s[k]])) as Partial<WizState>;
+  // One person's diet must not go to the whole family.
+  const many = s.members.length > 1;
+  const family = many ? { dietId: undefined, dietNote: '' } : {};
+  return { ...s, ...next, ...family, likeLast: { guestId, before, diet: { dietId: next.dietId, dietNote: next.dietNote }, dietOff: many } };
+}
+
+/** The same people as before keep the choices; another guest (or none) gets the old values back. */
+export function withMembers(s: WizState, members: WizMember[]): Partial<WizState> {
+  const l = s.likeLast;
+  if (!l) return { members };
+  if (!members.some((m) => m.guest_id === l.guestId)) {
+    const end = l.before.end && l.before.end > s.start ? l.before.end : plusDays(s.start, DEFAULT_NIGHTS);
+    return { members, ...l.before, end, likeLast: undefined };
+  }
+  // Adding a second person clears the applied diet, but only while it is still the applied one.
+  const same = s.dietId === l.diet.dietId && s.dietNote === l.diet.dietNote;
+  if (members.length > 1 && s.members.length === 1 && same) return { members, dietId: undefined, dietNote: '', likeLast: { ...l, dietOff: true } };
+  // Alone again (the empty card was taken back) and nothing else chosen meanwhile: the diet returns.
+  if (members.length === 1 && l.dietOff) return { members, ...(s.dietId === undefined && !s.dietNote ? l.diet : {}), likeLast: { ...l, dietOff: false } };
+  return { members };
+}

@@ -20,6 +20,9 @@ import { useTextSizeSync } from '../src/lib/textSizeSync';
 import { checkAppUpdateOnLaunch } from '../src/services/appUpdates';
 import { RootErrorBoundary } from '../src/components/RootErrorBoundary';
 import { ToastHost } from '../src/components/ToastHost';
+import { PageHeaderAccessory } from '../src/ui/PageHeader';
+import { SanGuideHost } from '../src/features/sanatorium/guide/SanGuideHost';
+import { SanPageHelpButton } from '../src/features/sanatorium/guide/PageHelp';
 import { ConfirmHost } from '../src/components/ConfirmHost';
 import UpdatingOverlay from '../src/components/UpdatingOverlay';
 import LockOverlay from '../src/features/security/components/LockOverlay';
@@ -121,6 +124,7 @@ function ThemedNavigation() {
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
+      <PageHeaderAccessory.Provider value={SanPageHelpButton}>
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.bg }}>
         {showRail && <NavRail />}
         <View style={{ flex: 1 }}>
@@ -231,6 +235,9 @@ function ThemedNavigation() {
                 <Stack.Screen name="sanatorium-stays" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="sanatorium-doctor" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="sanatorium-scan" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="sanatorium-card-scan" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="sanatorium-my-lists" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="sanatorium-conclusions" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="sanatorium-guest" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="sanatorium-appointment" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="sanatorium-care-path" options={{ animation: 'slide_from_right' }} />
@@ -294,6 +301,9 @@ function ThemedNavigation() {
           </AuthResolvedGate>
         </View>
       </View>
+      </PageHeaderAccessory.Provider>
+      {/* Sanatorium introduction: the offer and the walk (draws nothing for anyone without a sanatorium role). */}
+      {isAuthenticated && <SanGuideHost />}
       <ToastHost />
       {/* Global confirm dialogs (logout, delete, reject, update) rendered once
           here so imperative confirm() works from hooks and services too. */}

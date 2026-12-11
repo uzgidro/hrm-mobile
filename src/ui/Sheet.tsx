@@ -1,5 +1,5 @@
 // Sheet: telefonda pastki varaq, planshetda markazlangan modal (max 560).
-import React from 'react';
+import React, { useEffect } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import { Text } from './Text';
 import { IconButton } from './IconButton';
 import { ModalToasts } from '@/components/ToastHost';
 import { WEB_BREAK } from './webText';
+import { sheetClosed, sheetOpened } from './sheetStore';
 
 export function Sheet({
   visible,
@@ -34,6 +35,11 @@ export function Sheet({
   const { sizeClass } = useBreakpoint();
   const insets = useSafeAreaInsets();
   const centered = sizeClass !== 'compact';
+  useEffect(() => {
+    if (!visible) return undefined;
+    sheetOpened();
+    return sheetClosed;
+  }, [visible]);
   return (
     <Modal visible={visible} transparent animationType={centered ? 'fade' : 'slide'} onRequestClose={onClose}>
       <KeyboardAvoidingView

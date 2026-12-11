@@ -6,7 +6,7 @@ import type { User } from '@/types';
 import type { Tone } from '@/ui/Chip';
 import type { ApptStatus, ProcStatus, RequestStatus, SanRole, StayStatus } from '../types';
 
-const ALL_ROLES: SanRole[] = ['registrar', 'kitchen', 'room_keeper', 'doctor', 'nurse', 'housekeeper'];
+const ALL_ROLES: SanRole[] = ['registrar', 'kitchen', 'room_keeper', 'doctor', 'nurse', 'housekeeper', 'manager'];
 
 export function sanRoles(user: User | null | undefined): SanRole[] {
   return (user?.sanatorium_roles ?? []).filter((r): r is SanRole => (ALL_ROLES as string[]).includes(r));
@@ -20,6 +20,8 @@ export const isSanReadOnly = (user: User | null | undefined) => user?.sanatorium
 /** May CHANGE data as one of `roles` — hasSanRole() minus the view-only account. Use for every write control. */
 export const canSanWrite = (user: User | null | undefined, ...roles: SanRole[]) =>
   !isSanReadOnly(user) && hasSanRole(user, ...roles);
+/** Management («Rahbariyat»): watches everything and is the only one who writes final conclusions, even while read-only. */
+export const isSanManager = (user: User | null | undefined) => hasSanRole(user, 'manager');
 export const canSeeSanatorium = (user: User | null | undefined) => sanRoles(user).length > 0;
 
 export const todayIso = () => dayjs().format('YYYY-MM-DD');
@@ -87,6 +89,10 @@ export function sanErrorMessage(e: unknown, fallback?: string): string {
     const key3 = `sanCare.errors.${code}`;
     const text3 = i18n.t(key3, params as Record<string, string>);
     if (text3 && text3 !== key3) return text3;
+    // Queue call / own lists / card scan round (2026-12-11).
+    const key4 = `sanDay.errors.${code}`;
+    const text4 = i18n.t(key4, params as Record<string, string>);
+    if (text4 && text4 !== key4) return text4;
     // Simplification round (work queue, arrival wizard, short actions).
     const key2 = `sanSimple.errors.${code}`;
     const text2 = i18n.t(key2, params as Record<string, string>);

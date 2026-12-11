@@ -1,7 +1,7 @@
 // Shapes of the sanatorium staff API (see backend `schemas/sanatorium.py`). Everything the
 // server may omit for a role (phone, passport, money, medical text) is optional.
 
-export type SanRole = 'registrar' | 'kitchen' | 'room_keeper' | 'doctor' | 'nurse' | 'housekeeper';
+export type SanRole = 'registrar' | 'kitchen' | 'room_keeper' | 'doctor' | 'nurse' | 'housekeeper' | 'manager';
 export type GuestType = 'hotel' | 'rest' | 'treatment' | 'contract';
 export type StayStatus = 'booked' | 'checked_in' | 'checked_out' | 'early_left' | 'cancelled';
 export type RequestStatus = 'new' | 'accepted' | 'rejected';
@@ -101,6 +101,12 @@ export type Appointment = {
   scheduled_at: string;
   /** false = a live-queue visit: `scheduled_at` carries only the day. A missing field (old server) = true. */
   has_time?: boolean;
+  /** ISO time the doctor called the guest in; missing on an older server (= not shown). */
+  called_at?: string | null;
+  /** false = the guest is not settled yet (no call); missing = an older server (callable). */
+  in_house?: boolean;
+  /** Guests before this one in the live queue; null / missing = not in a line (or an older server). */
+  queue_ahead?: number | null;
   /** Who sent the guest to this visit (null for a first visit). */
   referred_by?: { appointment_id: number; doctor?: string | null; specialty?: string | null } | null;
   duration_min: number;
@@ -308,6 +314,8 @@ export type SanSettings = {
   meals?: MealDef[];
   checkin_time?: string;
   checkout_time?: string;
+  /** The Monday-morning weekly summary message; absent on an older server. */
+  weekly_digest?: boolean;
 };
 
 export type Room = {
@@ -346,6 +354,7 @@ export type StaffMember = {
   is_doctor: boolean;
   is_nurse: boolean;
   is_housekeeper?: boolean;
+  is_manager?: boolean;
   poi_id?: number | null;
   is_external: boolean;
 };

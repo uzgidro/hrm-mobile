@@ -8,15 +8,20 @@ import type { MyGuest } from '../simple/types';
 import type { Appointment } from '../types';
 import { apptTime, hasTime } from '../utils/apptWhen';
 import { roomLabel } from '../utils/sanatorium';
+import { calledTime, callLabelKey, canCallRow, canPostpone } from '../utils/queueCall';
 import { PhoneLink } from './common';
 
 const allergy = (v?: string | null) => (v && v.trim() ? v.trim() : null);
 
-export function VisitRow({ appt, label, readOnly, busy, onOpen, onStart }: { appt: Appointment; label: string; readOnly?: boolean; busy?: boolean; onOpen: () => void; onStart: () => void }) {
+/** The quiet call controls of a visit row; absent when the server has no call route (`call` undefined). */
+export type CallControls = { busy?: boolean; onCall: () => void; onPostpone: () => void };
+
+export function VisitRow({ appt, label, readOnly, busy, call, onOpen, onStart }: { appt: Appointment; label: string; readOnly?: boolean; busy?: boolean; call?: CallControls; onOpen: () => void; onStart: () => void }) {
   const { t } = useTranslation();
   const timed = hasTime(appt);
   const sender = appt.referred_by ? [appt.referred_by.doctor, appt.referred_by.specialty].filter(Boolean).join(' · ') : '';
   const al = allergy(appt.guest?.allergies);
+  const calledAt = calledTime(appt);
   return (
     <Card testID={`appt-${appt.id}`}>
       <View style={styles.row}>
@@ -29,6 +34,7 @@ export function VisitRow({ appt, label, readOnly, busy, onOpen, onStart }: { app
       {!!sender && <Text variant="label" tone="brand" testID={`appt-sender-${appt.id}`}>{t('sanCare.desk.sentBy', { name: sender })}</Text>}
       {!!appt.referral_note && <Text variant="body" tone="muted" testID={`appt-note-${appt.id}`}>{appt.referral_note}</Text>}
       {!!al && <Badge label={`${t('sanStaff.my.allergy')}: ${al}`} tone="danger" testID={`appt-allergy-${appt.id}`} />}
+      {!!calledAt && appt.status === 'scheduled' && <Badge label={t('sanDay.call.calledAt', { time: calledAt })} tone="warning" testID={`appt-called-${appt.id}`} />}
       {appt.status === 'done' && (!!appt.diagnosis || !!appt.recommendation) && (
         <View style={styles.findings} testID={`appt-findings-${appt.id}`}>
           {!!appt.diagnosis && <Text variant="caption"><Text variant="label">{t('sanatorium.diagnosis')}: </Text>{appt.diagnosis}</Text>}
@@ -36,6 +42,12 @@ export function VisitRow({ appt, label, readOnly, busy, onOpen, onStart }: { app
         </View>
       )}
       {!readOnly && <View style={styles.cta}><Button testID={`appt-start-${appt.id}`} label={label} size="lg" full loading={busy} onPress={onStart} /></View>}
+      {!readOnly && !!call && (canCallRow(appt) || canPostpone(appt)) && (
+        <View style={styles.quiet}>
+          {canCallRow(appt) && <Button testID={`appt-call-${appt.id}`} label={t(callLabelKey(appt))} variant="soft" size="sm" icon="phone" loading={call.busy} onPress={call.onCall} />}
+          {canPostpone(appt) && <Button testID={`appt-postpone-${appt.id}`} label={t('sanDay.call.postpone')} variant="ghost" size="sm" disabled={call.busy} onPress={call.onPostpone} />}
+        </View>
+      )}
     </Card>
   );
 }
@@ -66,4 +78,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 4 },
   findings: { gap: 2, marginTop: 4 },
   cta: { marginTop: 8 },
+  quiet: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
 });

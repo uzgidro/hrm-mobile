@@ -46,6 +46,7 @@ export const SECTION_GROUPS: SectionGroup[] = [
       { route: '/sanatorium-info', icon: 'news', labelKey: 'san1.nav.info', roles: R, feature: 'info_sections' },
       { route: '/sanatorium-broadcasts', icon: 'mail', labelKey: 'san1.nav.broadcasts', roles: R, feature: 'broadcasts' },
       { route: '/sanatorium-feedback', icon: 'news', labelKey: 'sanatorium.s2.feedback', roles: R, feature: 'feedback' },
+      { route: '/sanatorium-conclusions', icon: 'doc', labelKey: 'sanDay.conc.title', roles: ['registrar', 'manager'] },
       { route: '/sanatorium-overview', icon: 'chart', labelKey: 'sanStaff.nav.overview', roles: R },
       { route: '/sanatorium-analytics', icon: 'chart', labelKey: 'sanatorium.s2.analytics', roles: R, feature: 'analytics' },
       { route: '/sanatorium-settings', icon: 'settings', labelKey: 'sanatorium.nav.settings', roles: R },

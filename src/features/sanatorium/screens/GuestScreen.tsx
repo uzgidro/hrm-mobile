@@ -23,6 +23,7 @@ import { ApptNotes, EventLine, StayMoneyLine, TypeBadge } from '../components/Gu
 import { ProcedureEditSheet } from '../components/ProcedureEditSheet';
 import { sanMeQuery } from '../api/sections2';
 import { StayDietSheet, canEditStayDiet } from '../components/sections2/DietParts';
+import { ReceptionPrescribeSheet } from '../components/ProcedureSheet';
 import { ScheduleProcedureSheet } from '../components/sections2/Schedule';
 import { StayDocumentsCard } from '../components/sections2/StayDocuments';
 import { useSimpleAvailable } from '../simple/useSimpleAvailable';
@@ -67,6 +68,7 @@ function Profile({ p }: { p: GuestProfile }) {
   const cabinetOn = feat.on('guest_cabinet');
   const telegramOn = feat.on('telegram_bot');
   const [family, setFamily] = useState(false);
+  const [prescribing, setPrescribing] = useState(false);
   const [merging, setMerging] = useState(false);
   // The arrival wizard exists only on a server that has the simplified flow.
   const simple = useSimpleAvailable(registrar);
@@ -135,6 +137,7 @@ function Profile({ p }: { p: GuestProfile }) {
           {registrar && <Button testID="guest-card" label={t('sanatorium.idCard')} variant="soft" size="sm" icon="qr" onPress={() => setCard(true)} />}
           {registrar && <Button testID="guest-reset" label={t('sanatorium.resetLogin')} variant="dangerGhost" size="sm" loading={reset.isPending} onPress={() => void resetLogin()} />}
           {dietStay && <Button testID="guest-diet" label={t('sanatorium.s2.dietAndAllergies')} variant="soft" size="sm" onPress={() => setDietOpen(true)} />}
+          {registrar && liveStay && <Button testID="guest-prescribe" label={t('sanDay.rx.reception')} variant="soft" size="sm" icon="plus" onPress={() => setPrescribing(true)} />}
           {canBook && liveStay && <Button testID="guest-appt" label={t('sanatorium.newAppointment')} variant="soft" size="sm" onPress={() => setApptStay(liveStay.id)} />}
         </View>
       )}
@@ -232,6 +235,7 @@ function Profile({ p }: { p: GuestProfile }) {
       <AppointmentSheet stayId={apptStay} from={liveStay?.planned_from} to={liveStay?.planned_to} onClose={() => setApptStay(null)} />
       <StayDietSheet stay={dietOpen && dietStay ? dietStay : null} onClose={() => setDietOpen(false)} />
       <ProcedureEditSheet proc={proc} onClose={() => setProc(null)} />
+      <ReceptionPrescribeSheet stayId={liveStay?.id ?? null} guestName={g.full_name} visible={prescribing} onClose={() => setPrescribing(false)} />
       <ScheduleProcedureSheet procedure={schedProc} onClose={() => setSchedProc(null)} />
       <CredentialsSheet creds={creds} onClose={() => setCreds(null)} />
       <GuestCardSheet info={card ? { guestId: g.id, name: g.full_name, loginCode: g.login_code } : null} onClose={() => setCard(false)} />

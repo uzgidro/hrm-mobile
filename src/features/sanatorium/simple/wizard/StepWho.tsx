@@ -16,9 +16,10 @@ import { clip, docMaxLength, docPlaceholder, LIMITS, maskPassportInput } from '.
 import { DocTypeField } from '../../components/DocTypeField';
 import { BirthField } from '../../components/BirthField';
 import { fmtDate } from '../../utils/sanatorium';
+import { lastStayQuery, medicalHistoryQuery } from '../../api/care2';
 import { familyGuestsQuery, guestMatchesQuery } from '../api';
 import { ChoiceCard, MoreBlock, Note } from '../components/parts';
-import { ageOf, isChild, memberErrors, needsBed, memberFromGuest, newMember, relationOf, relationValue, type WizMember, type WizState } from './state';
+import { applyLastStay, withMembers, ageOf, isChild, memberErrors, needsBed, memberFromGuest, newMember, relationOf, relationValue, type WizMember, type WizState } from './state';
 
 const TYPE_ICON = { treatment: 'target', rest: 'sun', hotel: 'building', contract: 'doc' } as const;
 /** Most common first. */
@@ -31,7 +32,9 @@ export function StepWho({ s, set, limit, percent, infant, showErrors, party }: {
   const features = useSanFeatures();
   const orgs = useQuery(orgsQuery('', false, features.on('documents') && s.guestType === 'contract'));
   const patch = (key: string, p: Partial<WizMember>) => set({ members: s.members.map((m) => (m.key === key ? { ...m, ...p } : m)) });
-  const replace = (key: string, next: WizMember) => set({ members: s.members.map((m) => (m.key === key ? next : m)) });
+  // Replacing / removing / adding a person goes through `withMembers`: «Shunday joylashtirish» is undone when its guest leaves.
+  const setMembers = (members: WizMember[]) => set(withMembers(s, members));
+  const replace = (key: string, next: WizMember) => setMembers(s.members.map((m) => (m.key === key ? next : m)));
   const fixed = s.source === 'stay';
   const missing = s.source === 'request' && party ? party - s.members.length : 0;
   return (
@@ -41,13 +44,14 @@ export function StepWho({ s, set, limit, percent, infant, showErrors, party }: {
         <PersonCard
           key={m.key} m={m} i={i} s={s} limit={limit} percent={percent} infant={infant} showErrors={showErrors} fixed={fixed}
           canRemove={s.members.length > 1 && !(s.source === 'request' && i === 0)}
-          onPatch={(p) => patch(m.key, p)} onReplace={(next) => replace(m.key, next)} onRemove={() => set({ members: s.members.filter((x) => x.key !== m.key) })}
+          set={set} onPatch={(p) => patch(m.key, p)} onReplace={(next) => replace(m.key, next)} onRemove={() => setMembers(s.members.filter((x) => x.key !== m.key))}
         />
       ))}
+      {s.source === 'walkin' && <LastStayCard s={s} set={set} />}
       {!fixed && (
         <>
-          <FamilyChips s={s} onAdd={(m) => set({ members: [...s.members.filter((x) => x.locked || x.full_name.trim()), m] })} />
-          <Button testID="wiz-add-person" label={t('sanFlow.who.addPerson')} variant="soft" icon="plus" onPress={() => set({ members: [...s.members, newMember()] })} />
+          <FamilyChips s={s} onAdd={(m) => setMembers([...s.members.filter((x) => x.locked || x.full_name.trim()), m])} />
+          <Button testID="wiz-add-person" label={t('sanFlow.who.addPerson')} variant="soft" icon="plus" onPress={() => setMembers([...s.members, newMember()])} />
           <Text variant="caption" tone="muted">{t('sanFlow.who.addPersonHint')}</Text>
         </>
       )}
@@ -81,6 +85,37 @@ export function StepWho({ s, set, limit, percent, infant, showErrors, party }: {
   );
 }
 
+/** A known guest with an earlier stay: «the same as last time» in one press (everything stays editable). */
+function LastStayCard({ s, set }: { s: WizState; set: StepSet }) {
+  const { t, i18n } = useTranslation();
+  const guestId = s.members.find((m) => m.guest_id && m.locked)?.guest_id ?? 0;
+  const q = useQuery(lastStayQuery(guestId));
+  const last = q.data?.last;
+  if (!guestId || !last) return null;
+  // «Applied» comes from the wizard state: it follows the guest, not this card.
+  const done = s.likeLast?.guestId === guestId;
+  const ru = i18n.language === 'ru';
+  const diet = last.diet ? (ru ? last.diet.name_ru : last.diet.name_uz) : null;
+  const parts = [
+    `${fmtDate(last.from)} – ${fmtDate(last.to)}`,
+    t(`sanatorium.guestType.${last.guest_type}`),
+    last.doctor ? t('sanDay.last.doctor', { name: last.doctor.full_name }) : null,
+    last.nurse ? t('sanDay.last.nurse', { name: last.nurse.full_name }) : null,
+    last.with_meals ? (diet ? t('sanDay.last.diet', { name: diet }) : t('sanDay.last.meals')) : t('sanDay.last.noMeals'),
+  ].filter(Boolean);
+  return (
+    <Card testID="last-stay">
+      <Text variant="label" tone="muted">{t('sanDay.last.title', { count: q.data?.count ?? 1 })}</Text>
+      <Text variant="body" testID="last-stay-text">{parts.join(' · ')}</Text>
+      {done ? (
+        <Text variant="caption" tone="muted" testID="last-stay-applied">{t('sanDay.last.applied', { count: last.nights })}</Text>
+      ) : (
+        <Button testID="last-stay-apply" label={t('sanDay.last.apply')} variant="soft" icon="check" onPress={() => set(applyLastStay(s, last, guestId))} />
+      )}
+    </Card>
+  );
+}
+
 /** Relatives of an already picked guest: one press instead of typing them again. */
 function FamilyChips({ s, onAdd }: { s: WizState; onAdd: (m: WizMember) => void }) {
   const { t } = useTranslation();
@@ -100,8 +135,9 @@ function FamilyChips({ s, onAdd }: { s: WizState; onAdd: (m: WizMember) => void 
 }
 
 function PersonCard({
-  m, i, s, limit, percent, infant, showErrors, fixed, canRemove, onPatch, onReplace, onRemove,
+  m, i, s, limit, percent, infant, showErrors, fixed, canRemove, onPatch, onReplace, onRemove, set,
 }: {
+  set: StepSet;
   m: WizMember; i: number; s: WizState; limit: number; percent: number; infant: number; showErrors: boolean; fixed: boolean; canRemove: boolean;
   onPatch: (p: Partial<WizMember>) => void; onReplace: (m: WizMember) => void; onRemove: () => void;
 }) {
@@ -149,6 +185,7 @@ function PersonCard({
           </MoreBlock>
         </>
       )}
+      <Anamnesis m={m} i={i} s={s} set={set} />
       {s.members.length > 1 && !fixed && (
         <ChoiceField
           label={t('sanFlow.who.relation')} value={relationOf(m, i, s.members, s.start, limit)} testID={`person-relation-${i}`}
@@ -158,6 +195,24 @@ function PersonCard({
       {canRemove && !fixed && <Button label={t('sanFlow.who.remove')} variant="dangerGhost" size="sm" testID={`person-remove-${i}`} onPress={onRemove} />}
     </Card>
   );
+}
+
+/**
+ * «Nima bezovta qilyapti» and earlier illnesses, told once at the reception and read by every doctor. Open for a guest
+ * who comes for treatment, folded for the others; what is on file is shown so nobody overwrites it blindly.
+ */
+function Anamnesis({ m, i, s, set }: { m: WizMember; i: number; s: WizState; set: StepSet }) {
+  const { t } = useTranslation();
+  const file = useQuery(medicalHistoryQuery(m.guest_id ?? 0, !!m.guest_id && m.locked && s.source !== 'stay'));
+  const conditions = s.conditions[m.key] ?? file.data?.conditions ?? '';
+  const open = s.guestType === 'treatment' || !!s.complaint[m.key] || !!s.conditions[m.key];
+  const body = (
+    <>
+      <FormInput label={t('sanDay.hist.complaintNow')} value={s.complaint[m.key] ?? ''} onChangeText={(v) => set({ complaint: { ...s.complaint, [m.key]: v } })} placeholder={t('sanDay.hist.complaintPh')} multiline maxLength={2000} testID={`person-complaint-${i}`} />
+      <FormInput label={t('sanDay.hist.conditions')} value={conditions} onChangeText={(v) => set({ conditions: { ...s.conditions, [m.key]: v }, ...(file.data && s.conditionsSeen[m.key] === undefined ? { conditionsSeen: { ...s.conditionsSeen, [m.key]: file.data.conditions ?? '' } } : {}) })} placeholder={t('sanDay.hist.conditionsPh')} multiline maxLength={2000} testID={`person-conditions-${i}`} />
+    </>
+  );
+  return open ? <View style={styles.stack}>{body}</View> : <MoreBlock title={t('sanDay.hist.forDoctor')} testID={`person-health-${i}`}>{body}</MoreBlock>;
 }
 
 /** «Has this person stayed before?» — looked up while the name is typed, so nobody is registered twice. */

@@ -15,6 +15,7 @@ import { ScheduleBoard } from '../../components/sections2/Schedule';
 import { emptyProcRoomDraft, procRoomBody, toggleValue, weekdaysLabel, type ProcRoomDraft } from '../../utils/sections2';
 import { buildingName, hasSanRole, sanErrorMessage } from '../../utils/sanatorium';
 import { useAuthStore } from '@/store/authStore';
+import { GuestPrescribeButton } from '../../components/GuestPrescribe';
 import { useSingleFlight } from '../../simple/useSingleFlight';
 
 export default function ScheduleScreen() {
@@ -37,6 +38,7 @@ export default function ScheduleScreen() {
       addLabel={t('sanatorium.s2.addProcRoom')}
     >
       {registrar && <Segmented testID="schedule-seg" value={seg} onChange={setSeg} options={[{ value: 'board', label: t('sanatorium.s2.board') }, { value: 'rooms', label: t('sanatorium.s2.procRooms') }]} />}
+      {registrar && !readOnly && seg === 'board' && <GuestPrescribeButton />}
       {seg === 'board' ? <ScheduleBoard canAct={!readOnly} /> : <Rooms q={q} onEdit={setEdit} />}
       <Sheet visible={!!edit} onClose={() => setEdit(null)} title={edit === 'new' ? t('sanatorium.s2.addProcRoom') : t('sanatorium.s2.editProcRoom')} scroll>
         {edit && <RoomForm key={edit === 'new' ? 'new' : edit.id} room={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}

@@ -9,6 +9,7 @@ import type { IconName } from '@/components/Icon';
 import { useAuthStore } from '@/store/authStore';
 import { ListRow, LoadingView, PageHeader, Screen } from '@/ui';
 import { dashboardQuery } from '../api/queries';
+import { GuideEntry } from '../guide/GuideEntry';
 import { DashboardOverview } from '../components/DashboardOverview';
 import { isDoctorOnly } from '../utils/doctorDesk';
 import DoctorScreen from './DoctorScreen';
@@ -96,6 +97,7 @@ export default function SanatoriumHomeScreen() {
                     />
                   ))}
                 </View>
+                <GuideEntry />
                 <MyGuestsLink enabled={hasSanRole(user, 'doctor', 'nurse')} />
                 <Sections2Links />
                 {stripOn && <ArrivalsStrip enabled />}

@@ -24,7 +24,7 @@ import { useSingleFlight } from '../simple/useSingleFlight';
 
 type Seg = 'staff' | 'specialties' | 'texts' | 'sections' | 'visit';
 const SEGS: Seg[] = ['staff', 'specialties', 'texts', 'sections', 'visit'];
-const ROLES: SanRole[] = ['registrar', 'room_keeper', 'kitchen', 'doctor', 'nurse', 'housekeeper'];
+const ROLES: SanRole[] = ['registrar', 'room_keeper', 'kitchen', 'doctor', 'nurse', 'housekeeper', 'manager'];
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -201,6 +201,7 @@ function TextsForm({ s }: { s: SanSettings }) {
   const [age, setAge] = useState(String(s.child_age_limit ?? 0));
   const [infant, setInfant] = useState(String(s.infant_no_bed_age ?? 3));
   const [emp, setEmp] = useState(String(s.employee_discount_percent ?? 0));
+  const [digest, setDigest] = useState(s.weekly_digest ?? true);
   const [error, setError] = useState<string | null>(null);
   const submit = async () => {
     const p = Number.parseInt(percent, 10);
@@ -222,6 +223,8 @@ function TextsForm({ s }: { s: SanSettings }) {
         infant_no_bed_age: inf,
         // An older server does not know the field.
         ...(s.employee_discount_percent !== undefined || ep > 0 ? { employee_discount_percent: ep } : {}),
+        // The Monday message: only a server that knows the setting gets it.
+        ...(s.weekly_digest !== undefined ? { weekly_digest: digest } : {}),
       });
       setError(null);
       toast.success(t('sanatorium.saved'));
@@ -241,6 +244,12 @@ function TextsForm({ s }: { s: SanSettings }) {
       <Text variant="caption" tone="muted">{t('sanatorium.infantAgeHint')}</Text>
       <FormInput label={t('sanatorium.money.employeeDiscount')} value={emp} onChangeText={readOnly ? () => {} : setEmp} keyboardType="number-pad" testID="set-emp-percent" />
       <Text variant="caption" tone="muted">{t('sanatorium.money.employeeDiscountHint')}</Text>
+      {s.weekly_digest !== undefined && (
+        <>
+          <SwitchRow label={t('sanDay.week.digest')} value={digest} onChange={readOnly ? () => {} : setDigest} testID="set-weekly-digest" />
+          <Text variant="caption" tone="muted">{t('sanDay.week.digestHint')}</Text>
+        </>
+      )}
       <ErrorLine message={error} />
       {!readOnly && <Button testID="settings-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />}
       <Text variant="caption" tone="muted" style={styles.hint}>{t('sanatorium.textsHint')}</Text>

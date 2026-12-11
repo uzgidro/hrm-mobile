@@ -9,7 +9,7 @@ import { formatUzPhone } from '@/utils/phone';
 /** An invited («external») doctor: the server confines the account to the dashboard, desk and nurse screens. */
 export const isExternalDoctorUser = (user: User | null | undefined): boolean => !!user?.external_doctor;
 /** The only sanatorium routes an invited doctor may open (web EXTERNAL_TABS + «my guests», which lives on the desk). */
-export const EXTERNAL_ROUTES = ['/sanatorium', '/sanatorium-doctor', '/sanatorium-nurse', '/sanatorium-my-guests', '/sanatorium-appointment', '/sanatorium-care-path', '/sanatorium-scan', '/sanatorium-guest'];
+export const EXTERNAL_ROUTES = ['/sanatorium', '/sanatorium-doctor', '/sanatorium-nurse', '/sanatorium-my-guests', '/sanatorium-appointment', '/sanatorium-care-path', '/sanatorium-scan', '/sanatorium-guest', '/sanatorium-my-lists', '/sanatorium-card-scan'];
 export const externalMayOpen = (route: string): boolean => EXTERNAL_ROUTES.includes(route);
 
 // ── Dates ──
@@ -84,12 +84,20 @@ export function foodLine(s: { with_meals: boolean; diet_note?: string | null }, 
 }
 
 // ── Settings: staff ──
-export const STAFF_ROLE_FLAGS = ['is_registrar', 'is_room_keeper', 'is_kitchen', 'is_doctor', 'is_nurse', 'is_housekeeper'] as const;
+export const STAFF_ROLE_FLAGS = ['is_registrar', 'is_room_keeper', 'is_kitchen', 'is_doctor', 'is_nurse', 'is_housekeeper', 'is_manager'] as const;
 export type StaffFlag = (typeof STAFF_ROLE_FLAGS)[number];
 export const CLINICAL_FLAGS: StaffFlag[] = ['is_doctor', 'is_nurse'];
 const FLAG_ROLE: Record<StaffFlag, SanRole> = {
-  is_registrar: 'registrar', is_room_keeper: 'room_keeper', is_kitchen: 'kitchen', is_doctor: 'doctor', is_nurse: 'nurse', is_housekeeper: 'housekeeper',
+  is_registrar: 'registrar', is_room_keeper: 'room_keeper', is_kitchen: 'kitchen', is_doctor: 'doctor', is_nurse: 'nurse', is_housekeeper: 'housekeeper', is_manager: 'manager',
 };
+/** Management only watches (and may sit with the registrar): these roles cannot be held alongside it. */
+export const MANAGER_EXCLUDES: StaffFlag[] = ['is_kitchen', 'is_room_keeper', 'is_doctor', 'is_nurse', 'is_housekeeper'];
+export const flagBlockedByManager = (flags: Partial<Record<StaffFlag, boolean>>, flag: StaffFlag): boolean => !!flags.is_manager && MANAGER_EXCLUDES.includes(flag);
+/** Switching a role on: management drops the excluded roles, and an excluded role cannot be added next to management. */
+export function toggleFlag<T extends Record<StaffFlag, boolean>>(flags: T, flag: StaffFlag, on: boolean): T {
+  if (flag === 'is_manager' && on) return { ...flags, is_manager: true, ...Object.fromEntries(MANAGER_EXCLUDES.map((f) => [f, false])) };
+  return { ...flags, [flag]: on };
+}
 export const staffRoles = (m: Partial<Record<StaffFlag, boolean | undefined>>): SanRole[] => STAFF_ROLE_FLAGS.filter((f) => m[f]).map((f) => FLAG_ROLE[f]);
 export type StaffFilter = { q: string; role: SanRole | ''; active: '' | '1' | '0' };
 export function filterStaff(rows: StaffMember[], f: StaffFilter): StaffMember[] {
@@ -102,7 +110,7 @@ export function filterStaff(rows: StaffMember[], f: StaffFilter): StaffMember[] 
 /** An invited user holds clinical roles only: everything else is locked off. */
 export const flagLocked = (external: boolean, flag: StaffFlag): boolean => external && !CLINICAL_FLAGS.includes(flag);
 export const lockExternal = <T extends Record<StaffFlag, boolean>>(flags: T, external: boolean): T =>
-  external ? { ...flags, is_registrar: false, is_room_keeper: false, is_kitchen: false, is_housekeeper: false } : flags;
+  external ? { ...flags, is_registrar: false, is_room_keeper: false, is_kitchen: false, is_housekeeper: false, is_manager: false } : flags;
 /** Phone is optional; when typed it must hold a full Uzbek number (9 national digits). */
 export function phoneIssue(raw: string): boolean {
   const digits = raw.replace(/\D+/g, '');

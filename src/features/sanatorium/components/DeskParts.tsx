@@ -7,6 +7,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, EmptyState, ErrorState, LoadingView, ProgressBar, Sheet, Text } from '@/ui';
 import { guestQuery } from '../api/queries';
+import { medicalHistoryQuery } from '../api/care2';
+import { FullHistory } from './HistoryParts';
 import type { Appointment, Procedure, QrResolveResult } from '../types';
 import { apptDateTime } from '../utils/apptWhen';
 import { apptTone, fmtDate, procTone, stayTone, roomLabel } from '../utils/sanatorium';
@@ -57,10 +59,13 @@ export function MedicalHistory({ appointments, procedures }: { appointments: App
 
 export function HistorySheet({ guest, onClose }: { guest: { id: number; name: string } | null; onClose: () => void }) {
   const { t } = useTranslation();
-  const q = useQuery({ ...guestQuery(guest?.id ?? 0), enabled: !!guest });
+  const full = useQuery({ ...medicalHistoryQuery(guest?.id ?? 0), enabled: !!guest });
+  // A server without the whole-history route, or a person who may not read it: the guest card's plain list.
+  const fallback = !full.isPending && !full.isError && !full.data;
+  const q = useQuery({ ...guestQuery(guest?.id ?? 0), enabled: !!guest && fallback });
   return (
     <Sheet visible={!!guest} onClose={onClose} title={guest ? `${t('sanStaff.desk.history')} · ${guest.name}` : undefined} scroll>
-      {q.isPending ? <LoadingView rows={3} /> : q.isError || !q.data ? <ErrorState onRetry={() => void q.refetch()} /> : (
+      {full.isPending || (fallback && q.isPending) ? <LoadingView rows={3} /> : full.isError ? <ErrorState onRetry={() => void full.refetch()} /> : full.data ? <FullHistory h={full.data} /> : q.isError || !q.data ? <ErrorState onRetry={() => void q.refetch()} /> : (
         <MedicalHistory appointments={q.data.appointments ?? []} procedures={q.data.procedures ?? []} />
       )}
     </Sheet>

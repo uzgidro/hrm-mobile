@@ -11,7 +11,7 @@ import { useSaveStaff } from '../api/mutations';
 import { candidatesQuery, specialtiesQuery } from '../api/queries';
 import type { SanRole, StaffMember } from '../types';
 import { sanErrorMessage } from '../utils/sanatorium';
-import { flagLocked, lockExternal, staffBody, staffError, phoneIssue } from '../utils/staffParity';
+import { flagBlockedByManager, flagLocked, lockExternal, staffBody, staffError, phoneIssue, toggleFlag } from '../utils/staffParity';
 import { ErrorLine, SwitchRow } from './forms';
 import { PoiField, usePoiOn } from './sections1/PoiField';
 import { useSingleFlight } from '../simple/useSingleFlight';
@@ -23,6 +23,7 @@ const ROLE_FLAGS = [
   ['is_doctor', 'doctor'],
   ['is_nurse', 'nurse'],
   ['is_housekeeper', 'housekeeper'],
+  ['is_manager', 'manager'],
 ] as const satisfies readonly (readonly [string, SanRole])[];
 type Flags = Record<(typeof ROLE_FLAGS)[number][0], boolean>;
 
@@ -54,6 +55,7 @@ function StaffForm({ staff, onClose }: { staff: StaffMember | null; onClose: () 
     is_doctor: staff?.is_doctor ?? false,
     is_nurse: staff?.is_nurse ?? false,
     is_housekeeper: staff?.is_housekeeper ?? false,
+    is_manager: staff?.is_manager ?? false,
   });
   const poiOn = usePoiOn();
   const [poiId, setPoiId] = useState<number | null>(staff?.poi_id ?? null);
@@ -120,13 +122,14 @@ function StaffForm({ staff, onClose }: { staff: StaffMember | null; onClose: () 
               testID={`role-${role}`}
               label={t(`sanatorium.role.${role}`)}
               value={flags[flag]}
-              disabled={flagLocked(external, flag)}
+              disabled={flagLocked(external, flag) || flagBlockedByManager(flags, flag)}
               onChange={(v) => {
-                setFlags((f) => ({ ...f, [flag]: v }));
+                setFlags((f) => toggleFlag(f, flag, v));
                 setError(null);
               }}
             />
           ))}
+          {flags.is_manager && <Text variant="caption" tone="muted" testID="staff-manager-hint">{flags.is_registrar ? t('sanDay.conc.roleHintRegistrar') : t('sanDay.conc.roleHint')}</Text>}
           {external && <Text variant="caption" tone="muted" testID="staff-external-hint">{t('sanStaff.staff.externalHint')}</Text>}
           {flags.is_doctor && (
             <>

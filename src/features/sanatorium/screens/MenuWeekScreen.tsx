@@ -10,6 +10,8 @@ import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { Button, Card, IconButton, PageHeader, Screen, Text } from '@/ui';
 import { usePutMenu } from '../api/mutations';
+import { useCopyMenu } from '../api/care2';
+import { isMissingEndpoint } from '../simple/utils';
 import { menuQuery } from '../api/queries';
 import { ErrorLine } from '../components/forms';
 import { Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
@@ -18,9 +20,8 @@ import { FeatureOff } from '../components/sections1/shared';
 import { useSanFeatures } from '../utils/features';
 import { DietDishesEditor, useDietChoices } from '../components/DietDishesEditor';
 import type { MenuDay, MenuDietItem } from '../types';
-import { mealLabel } from '../utils/staffParity';
-import { addDays, fmtDate, sanErrorMessage, todayIso } from '../utils/sanatorium';
-import { mondayOf, weekdayIndex } from '../utils/staffParity';
+import { addDays, fmtDate, sanErrorInfo, sanErrorMessage, todayIso } from '../utils/sanatorium';
+import { mealLabel, mondayOf, weekdayIndex } from '../utils/staffParity';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
 const DAYS = 7;
@@ -38,6 +39,37 @@ export default function MenuWeekScreen() {
     setDirty(false);
     setStart(next);
   };
+  const readOnly = useSanReadOnly();
+  const copy = useCopyMenu();
+  const flight = useSingleFlight();
+  // An older server has no copy route: the button disappears after the first 404/405.
+  const [copyOff, setCopyOff] = useState(false);
+  // Last week's dishes into this week; a week that already has dishes is replaced only after the user agrees.
+  const copyLast = () =>
+    flight.run(async () => {
+      const body = { source: addDays(start, -DAYS), target: start, days: DAYS };
+      try {
+        await copy.mutateAsync(body);
+      } catch (e) {
+        const info = sanErrorInfo(e);
+        if (info.code !== 'menu_not_empty') {
+          if (isMissingEndpoint(e)) setCopyOff(true);
+          else toast.error(sanErrorMessage(e, t('errors.generic')));
+          return;
+        }
+        const days = Array.isArray(info.params.days) ? (info.params.days as string[]).map((d) => fmtDate(d)).join(', ') : '';
+        if (!(await confirm({ title: t('sanDay.menuCopy.askTitle'), message: t('sanDay.menuCopy.askText', { days }), confirmLabel: t('sanDay.menuCopy.replace'), cancelLabel: t('common.cancel'), destructive: true }))) return;
+        try {
+          await copy.mutateAsync({ ...body, overwrite: true });
+        } catch (e2) {
+          toast.error(sanErrorMessage(e2, t('errors.generic')));
+          return;
+        }
+      }
+      // The form shows the copied week (an untouched form follows fresh data).
+      setDirty(false);
+      toast.success(t('sanDay.menuCopy.done'));
+    });
   if (!allowed) return <Denied />;
   if (loaded && !on('kitchen_menu')) return <FeatureOff />;
   return (
@@ -48,6 +80,11 @@ export default function MenuWeekScreen() {
         <Button label={t('sanatorium.thisWeek')} variant="ghost" size="sm" onPress={() => void goWeek(mondayOf(todayIso()))} testID="menu-this-week" />
         <IconButton icon="chevronRight" tone="soft" accessibilityLabel={t('sanatorium.nextWeek')} onPress={() => void goWeek(addDays(start, DAYS))} testID="menu-next" />
       </View>
+      {!readOnly && !copyOff && (
+        <View style={styles.copy}>
+          <Button testID="menu-copy-last" label={t('sanDay.menuCopy.button')} icon="refresh" variant="soft" full loading={copy.isPending || flight.pending} onPress={() => void copyLast()} />
+        </View>
+      )}
       <QueryBlock query={q}>{(days) => <WeekForm key={start} start={start} days={days} dirty={dirty} onDirty={setDirty} />}</QueryBlock>
     </Screen>
   );
@@ -140,4 +177,5 @@ const styles = StyleSheet.create({
   stack: { gap: 10 },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
   dayTitle: { marginBottom: 6 },
+  copy: { marginBottom: 10 },
 });

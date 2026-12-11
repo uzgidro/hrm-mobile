@@ -21,6 +21,7 @@ import { sanErrorMessage, todayIso, toLocalIso } from '../utils/sanatorium';
 import { buildTargets, MAX_REFERRAL_TARGETS, outcomeKind, targetKey, type PickedTarget } from '../utils/referrals';
 import { REFER_NOTE_MAX, referSpecialties } from '../utils/staffParity';
 import { DateField, ErrorLine } from './forms';
+import { PhraseChips } from './PhraseChips';
 
 export function ReferSheet({ appt, onClose }: { appt: Appointment | null; onClose: () => void }) {
   const { t } = useTranslation();
@@ -125,6 +126,7 @@ function ReferForm({ appt, onClose }: { appt: Appointment; onClose: () => void }
         </View>
       )}
       <FormInput label={t('sanCare.refer.note')} value={note} onChangeText={setNote} multiline maxLength={REFER_NOTE_MAX} testID="refer-note" />
+      <PhraseChips field="referral_note" value={note} onChange={setNote} max={REFER_NOTE_MAX} testID="refer-note-phrases" />
       <ErrorLine message={error} testID="refer-error" />
       <Button testID="refer-save" label={t('sanCare.refer.send')} full disabled={picked.length === 0} loading={refer.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>

@@ -185,7 +185,7 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
       const dd = st === s ? d : derive(st, o, limit);
       const data = await create.mutateAsync(buildBody(st, dd, { checkIn, childLimit: limit, diet: features.on('diet'), documents: features.on('documents'), packages: features.on('packages') }));
       setResult({ data, checkedIn: checkIn });
-      // The arrival never erases a stored diet or allergy: what was cleared here is cleared on the stay.
+      // The arrival never erases a stored diet: what was cleared here is cleared on the stay.
       clearedHealth(st, dd, features.on('diet')).forEach((clear, i) => {
         const id = data.stays[i]?.id;
         if (clear && id) patchStay.mutate({ id, body: clear });

@@ -85,7 +85,7 @@ export type OptionsParams = { start?: string; end?: string; people?: number; gue
 export type PrefillMember = {
   stay_id: number | null; guest_id: number | null; full_name: string; birth_date?: string | null; phone?: string | null; passport?: string | null; document_type?: string | null;
   gender?: string | null; organization_name?: string | null; relation?: string | null; is_child?: boolean; child_discount?: boolean | null; needs_bed?: boolean;
-  diet_id?: number | null; diet_note?: string | null; allergies?: string | null; room_id?: number | null; room_number?: string | null;
+  diet_id?: number | null; diet_note?: string | null; allergies?: string | null; complaint?: string | null; conditions?: string | null; room_id?: number | null; room_number?: string | null;
 };
 /** What the server already knows about a request or a booked group (GET /arrivals/options `prefill`). */
 export type Prefill = {
@@ -102,6 +102,8 @@ export type Prefill = {
 export type ArrivalMember = {
   guest_id?: number; full_name?: string; birth_date?: string | null; phone?: string | null; passport?: string | null;
   gender?: string | null; organization_name?: string | null; relation?: string; child_discount?: boolean; needs_bed?: boolean; allergies?: string | null;
+  /** What bothers the guest now / earlier illnesses (told at the reception, read by the doctors). */
+  complaint?: string; conditions?: string; conditions_seen?: string; allergies_seen?: string;
   document_type?: string;
   /** Decision of the registrar after a 409 possible_duplicate / identity_mismatch. */
   force_new?: boolean; confirm_identity?: boolean;

@@ -1,6 +1,6 @@
 import type { ArrivalOptions, Prefill } from '../../types';
 import {
-  applyResolution, buildBody, clearedHealth, derive, emptyState, memberErrors, memberFromGuest, newMember, prefillFromRequest, prefillFromStays, relationOf, startStep, stateFromPrefill, stepForError,
+  applyLastStay, applyResolution, withMembers, buildBody, clearedHealth, derive, emptyState, memberErrors, memberFromGuest, newMember, prefillFromRequest, prefillFromStays, relationOf, startStep, stateFromPrefill, stepForError,
   stepWarnings, typedPerson, wizardSteps, type WizState,
 } from '../state';
 import { maskDmy } from '../../../components/BirthField';
@@ -111,10 +111,10 @@ describe('booking', () => {
     expect(buildBody(s, derive(s, opts(), 14), ctx)).toMatchObject({ start: T, end: '2026-11-28' });
     expect(startStep(s, opts({ rooms_assigned: true }))).toBe('room');
   });
-  it('a removed allergy or diet is cleared on the stay afterwards', () => {
+  it('a removed diet is cleared on the stay afterwards; allergies are left to the server', () => {
     const s0 = stateFromPrefill(stayPrefill(), T);
     const s: WizState = { ...s0, allergies: {}, mealsTouched: true, dietId: '' };
-    expect(clearedHealth(s, derive(s, opts({ default_diet_id: null }), 14), true)).toEqual([{ diet_id: null, allergies: null }, { diet_id: null }]);
+    expect(clearedHealth(s, derive(s, opts({ default_diet_id: null }), 14), true)).toEqual([{ diet_id: null }, { diet_id: null }]);
   });
   it('a lost room is said and replaced', () => {
     const s = stateFromPrefill(stayPrefill(), T);
@@ -218,5 +218,81 @@ describe('doctor visit without a free time', () => {
     const s = walkin([newMember({ full_name: 'Aliyev Vali', birth_date: '1980-01-01' }), newMember({ full_name: 'Aliyeva Zarina', birth_date: '1985-01-01' })]);
     const d = derive(s, o, 14);
     expect(Object.values(d.exams)).toEqual(['2026-11-26T09:00:00', 'queue']);
+  });
+});
+
+describe('same as last time', () => {
+  const last = { from: '2026-05-12', to: '2026-05-22', nights: 10, guest_type: 'rest' as const, doctor: { id: 3, full_name: 'Dr' }, nurse: { id: 5, full_name: 'N' }, room: null, with_meals: false, diet: { id: 4, code: '5', name_uz: 'a', name_ru: 'b' }, diet_note: 'tuzsiz' };
+  const base = (): WizState => ({ ...emptyState(T), members: [newMember({ guest_id: 9, full_name: 'X', locked: true })] });
+  it('fills type, doctor, nurse, diet, meals and the nights from the start, and remembers the old values', () => {
+    const s = applyLastStay({ ...base(), dietId: '9', dietNote: 'old', packageId: 'p1' }, { ...last, nights: 7 }, 9);
+    expect(s).toMatchObject({ guestType: 'rest', wantDoctor: true, doctorId: 3, nurseId: '5', dietId: '4', dietNote: 'tuzsiz', withMeals: false, mealsTouched: true, packageId: '', start: T, end: '2026-12-02' });
+    expect(s.likeLast).toMatchObject({ guestId: 9, before: { dietId: '9', dietNote: 'old', packageId: 'p1' } });
+  });
+  it('every field is set explicitly: what the last stay lacked is cleared, not left from an earlier press', () => {
+    const first = applyLastStay(base(), last, 9);
+    const second = applyLastStay({ ...first, likeLast: undefined }, { ...last, doctor: null, nurse: null, diet: null, diet_note: null }, 9);
+    expect(second).toMatchObject({ wantDoctor: undefined, doctorId: undefined, nurseId: undefined, dietId: undefined, dietNote: '' });
+  });
+  it('another guest in place of this one brings the old values back; the same guest keeps them', () => {
+    const s = applyLastStay({ ...base(), dietId: '9' }, last, 9);
+    expect(withMembers(s, [newMember({ guest_id: 9, locked: true })])).toEqual({ members: expect.any(Array) });
+    const back = withMembers(s, [newMember({ guest_id: 77, locked: true })]);
+    expect(back).toMatchObject({ dietId: '9', likeLast: undefined });
+  });
+  it('a second person clears the diet and its note', () => {
+    const s = applyLastStay(base(), last, 9);
+    expect(withMembers(s, [...s.members, newMember({ full_name: 'Y' })])).toMatchObject({ dietId: undefined, dietNote: '' });
+  });
+});
+
+describe('complaint and earlier illnesses', () => {
+  it('are sent per person, trimmed, and only when typed', () => {
+    const m = newMember({ full_name: 'Aliyev Vali', birth_date: '1980-01-01', phone: '+998901234567' });
+    const s: WizState = { ...walkin([m]), complaint: { [m.key]: '  beli og‘riydi ' }, conditions: { [m.key]: 'gipertoniya' } };
+    const body = buildBody(s, derive(s, opts(), 14), ctx) as { members?: { complaint?: string; conditions?: string }[] };
+    expect(body.members?.[0]).toMatchObject({ complaint: 'beli og‘riydi', conditions: 'gipertoniya' });
+    const w = walkin();
+    const plain = buildBody(w, derive(w, opts(), 14), ctx) as { members?: Record<string, unknown>[] };
+    expect(plain.members?.[0]).not.toHaveProperty('complaint');
+    expect(plain.members?.[0]).not.toHaveProperty('conditions');
+  });
+  it('the prefill brings both back into the state', () => {
+    const p = stayPrefill({ members: [{ stay_id: 5, guest_id: 1, full_name: 'Aliyev Vali', complaint: 'bosh og‘rig‘i', conditions: 'diabet' }] });
+    const s = stateFromPrefill(p, T);
+    const key = s.members[0]!.key;
+    expect(s.complaint[key]).toBe('bosh og‘rig‘i');
+    expect(s.conditions[key]).toBe('diabet');
+  });
+});
+
+describe('contract: conditions_seen, cleared fields, diet round trip', () => {
+  it('conditions go with conditions_seen only when the file was loaded; a cleared text is still sent', () => {
+    const m = newMember({ full_name: 'Aliyev Vali', birth_date: '1980-01-01', phone: '+998901234567' });
+    const s: WizState = { ...walkin([m]), conditions: { [m.key]: '' }, conditionsSeen: { [m.key]: 'gipertoniya' }, complaint: { [m.key]: '' } };
+    const b = buildBody(s, derive(s, opts(), 14), ctx) as { members?: Record<string, unknown>[] };
+    expect(b.members?.[0]).toMatchObject({ conditions: '', conditions_seen: 'gipertoniya', complaint: '' });
+    const s2: WizState = { ...walkin([m]), conditions: { [m.key]: 'diabet' } };
+    const b2 = buildBody(s2, derive(s2, opts(), 14), ctx) as { members?: Record<string, unknown>[] };
+    expect(b2.members?.[0]).toMatchObject({ conditions: 'diabet' });
+    expect(b2.members?.[0]).not.toHaveProperty('conditions_seen');
+    expect(b2.members?.[0]).not.toHaveProperty('complaint');
+  });
+  it('the applied diet is cleared by a second person only while still applied, and returns when that card goes', () => {
+    const last = { from: '2026-05-12', to: '2026-05-22', nights: 10, guest_type: 'rest', doctor: null, nurse: null, room: null, with_meals: true, diet: { id: 4, code: '5', name: 'Stol 5' }, diet_note: 'tuzsiz' } as never;
+    const a = memberFromGuest({ id: 5, full_name: 'A' } as never);
+    let s = applyLastStay({ ...emptyState(T), members: [a] }, last, 5);
+    expect(s.dietId).toBe('4');
+    const two = [a, newMember()];
+    s = { ...s, ...withMembers(s, two) } as WizState;
+    expect(s.dietId).toBeUndefined();
+    s = { ...s, ...withMembers(s, [a]) } as WizState;
+    expect(s.dietId).toBe('4');
+    expect(s.dietNote).toBe('tuzsiz');
+    // chosen meanwhile: kept, not overwritten
+    s = { ...s, ...withMembers(s, two) } as WizState;
+    s = { ...s, dietId: '9' } as WizState;
+    s = { ...s, ...withMembers(s, [a]) } as WizState;
+    expect(s.dietId).toBe('9');
   });
 });
