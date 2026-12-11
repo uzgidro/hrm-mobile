@@ -5,6 +5,8 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import dayjs from 'dayjs';
+import { useDictationEnabled } from '@/features/medicalExam/dictation/api';
 import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/store/authStore';
 import { Button, Chip, EmptyState, IconButton, PageHeader, Screen, SearchField, Text } from '@/ui';
@@ -20,6 +22,7 @@ import { useSingleFlight } from '../simple/useSingleFlight';
 import type { MyGuest } from '../simple/types';
 import type { Appointment, QrResolveResult } from '../types';
 import { splitDesk } from '../utils/doctorDesk';
+import { useDeskCache } from '../utils/useDeskCache';
 import { callToast, nextToCall } from '../utils/queueCall';
 import { isMissingEndpoint } from '../simple/utils';
 import { sanErrorMessage, todayIso } from '../utils/sanatorium';
@@ -40,7 +43,11 @@ export default function DoctorScreen() {
   const [resolved, setResolved] = useState<QrResolveResult | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   // Today's queue changes under the doctor's hands (guests arrive, others call): read again about every 20 s while on screen.
-  const q = useQuery({ ...appointmentsQuery(day, true, allowed), refetchInterval: day === todayIso() ? 20_000 : false });
+  // Without a connection the last list stays, with a line about it instead of a toast every 20 seconds.
+  const q = useQuery({ ...appointmentsQuery(day, true, allowed), refetchInterval: day === todayIso() ? 20_000 : false, meta: { skipErrorToast: true } });
+  useDeskCache(todayIso(), day === todayIso() ? q.data : undefined, q.dataUpdatedAt);
+  // Asked here, with the list: a visit opened after the connection is lost still has its microphones.
+  useDictationEnabled('sanatorium');
   const mineQ = useQuery(myGuestsQuery(allowed));
   const resolve = useResolveGuestQr();
   const start = useStartExam();
@@ -137,6 +144,7 @@ export default function DoctorScreen() {
           ))}
         </View>
         {seg !== 'mine' && <DayBar value={day} onChange={setDay} />}
+        {seg !== 'mine' && q.isError && !!q.data && <Text variant="label" tone="muted" testID="desk-offline">{t('sanDay.offline.list', { time: dayjs(q.dataUpdatedAt).format('HH:mm') })}</Text>}
         {seg === 'mine' ? (
           <QueryBlock query={mineQ}>
             {() => (lists.mine.length === 0 ? <EmptyState title={t('sanCare.desk.emptyMine')} /> : <View style={styles.stack}>{lists.mine.map((g) => <GuestRow key={g.stay_id} g={g} first={false} readOnly={readOnly} busy={busy === `g${g.stay_id}`} onOpen={() => openGuest(g)} onStart={() => void begin(g)} />)}</View>)}

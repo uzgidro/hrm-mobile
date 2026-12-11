@@ -6,6 +6,7 @@ import { MEDICAL_CHECKUPS, MEDICAL_DICTATION, MEDICAL_EMPLOYEE } from '@/api/url
 import { useAuthStore } from '@/store/authStore';
 import { act, fireEvent, renderWithProviders, screen, waitFor } from '@/test/renderWithProviders';
 import PatientCardScreen from '../../screens/PatientCardScreen';
+import { countUnsent, dropUnsent, forgetUnsent, listUnsent } from '@/lib/unsent';
 import { askMicPermission, canRecord, deleteRecording, startRecording } from '../recorder';
 
 jest.mock('expo-router', () => ({
@@ -47,7 +48,11 @@ beforeEach(() => {
     can_add_checkup: true,
   });
 });
-afterEach(() => {
+afterEach(async () => {
+  await dropUnsent('clip', '');
+  await dropUnsent('draft', '');
+  await dropUnsent('cache', '');
+  forgetUnsent();
   mock.restore();
   jest.restoreAllMocks();
 });
@@ -63,7 +68,7 @@ const hold = async (field: string, ms = 5000) => {
 const letGo = (field: string) => fireEvent(screen.getByTestId(`${field}-mic`), 'responderRelease');
 const value = (field: string) => screen.getByTestId(field).props.value as string;
 
-it('hold, speak, let go → the text is added, the numbers are listed and the recording is deleted', async () => {
+it('hold, speak, let go → the text is added, the numbers are listed and the recording is gone', async () => {
   mock.onPost(MEDICAL_DICTATION).reply(200, { text: 'Bosim 150/90. Kuniga 500 mg.' });
   await openForm();
   await fireEvent.changeText(await screen.findByTestId('record-conclusion'), 'Shikoyati bor.');
@@ -72,7 +77,7 @@ it('hold, speak, let go → the text is added, the numbers are listed and the re
   await waitFor(() => expect(value('record-conclusion')).toBe('Shikoyati bor. Bosim 150/90. Kuniga 500 mg.'));
   expect(screen.getByTestId('dictation-numbers')).toHaveTextContent(/150\/90 · 500/);
   expect(value('record-recommendation')).toBe('');
-  await waitFor(() => expect(deleteRecording).toHaveBeenCalledWith(FILE));
+  await waitFor(async () => expect(await listUnsent('clip', '')).toHaveLength(0));
 });
 
 it('puts the text at the cursor', async () => {
@@ -114,7 +119,7 @@ it('the record cannot be saved while a text is on its way', async () => {
   expect(JSON.parse(mock.history.post[1]!.data).conclusion).toBe('ok yaxshi');
 });
 
-it('opening another record drops the speech AND the draft of the one before', async () => {
+it('opening another record never shows the speech of the one before; it waits under its own record', async () => {
   let answer: (v: [number, unknown]) => void = () => undefined;
   mock.onPost(MEDICAL_DICTATION).reply(() => new Promise((r) => { answer = r; }));
   await renderWithProviders(<PatientCardScreen />);
@@ -125,7 +130,11 @@ it('opening another record drops the speech AND the draft of the one before', as
   await fireEvent.press(screen.getByTestId('checkup-3-edit'));
   await act(async () => answer([200, { text: 'boshqa bemorniki' }]));
   expect(value('record-conclusion')).toBe('Uchinchi');
-  expect(deleteRecording).toHaveBeenCalledWith(FILE);
+  expect(await listUnsent('clip', '')).toHaveLength(1);
+  mock.onPost(MEDICAL_DICTATION).reply(200, { text: 'shu bemorniki' });
+  await fireEvent.press(screen.getByTestId('checkup-2-edit'));
+  await waitFor(() => expect(value('record-conclusion')).toBe('Ikkinchi shu bemorniki'));
+  expect(await listUnsent('clip', '')).toHaveLength(0);
 });
 
 it('closing the form mid-recording lets go of the microphone and sends nothing', async () => {
@@ -162,9 +171,7 @@ it('a permission just given asks to hold again; a refused one points to the sett
 
 it.each([
   [200, { text: '' }, /Gap eshitilmadi/],
-  [503, {}, /hozir ishlamayapti/],
   [413, {}, /juda uzun/],
-  [429, {}, /Juda ko‘p urinish/],
   [400, {}, /o‘girib bo‘lmadi/],
 ])('answer %s %j is explained and the field stays as it was', async (status, body, text) => {
   mock.onPost(MEDICAL_DICTATION).reply(status, body);
@@ -189,4 +196,52 @@ it('an old build does not even ask the server', async () => {
   await screen.findByTestId('record-conclusion');
   expect(screen.queryByTestId('record-conclusion-mic')).toBeNull();
   expect(mock.history.get.filter((r) => r.url === MEDICAL_DICTATION)).toHaveLength(0);
+});
+
+describe('without a connection', () => {
+  const speak = async () => {
+    await hold('record-conclusion');
+    await letGo('record-conclusion');
+  };
+
+  it.each(['network', 503, 429] as const)('%s: the recording is kept, saving waits, the text comes when the server answers', async (how) => {
+    if (how === 'network') mock.onPost(MEDICAL_DICTATION).networkError();
+    else mock.onPost(MEDICAL_DICTATION).reply(how, {});
+    await openForm();
+    await fireEvent.changeText(await screen.findByTestId('record-conclusion'), 'bor');
+    await speak();
+    expect(await screen.findByTestId('dictation-waiting')).toHaveTextContent(/1 ta ovoz/);
+    expect(value('record-conclusion')).toBe('bor');
+    expect(screen.getByTestId('record-wait-speech')).toBeTruthy();
+    mock.onPost(MEDICAL_DICTATION).reply(200, { text: 'keldi' });
+    await fireEvent.press(screen.getByTestId('dictation-retry'));
+    await waitFor(() => expect(value('record-conclusion')).toBe('bor keldi'));
+    await waitFor(() => expect(screen.queryByTestId('dictation-waiting')).toBeNull());
+    expect(screen.queryByTestId('record-wait-speech')).toBeNull();
+  });
+
+  it('a recording that is not needed can be deleted, and the form can be saved again', async () => {
+    mock.onPost(MEDICAL_DICTATION).networkError();
+    await openForm();
+    await speak();
+    await fireEvent.press(await screen.findByTestId('dictation-drop'));
+    await waitFor(() => expect(screen.queryByTestId('record-wait-speech')).toBeNull());
+    expect(await listUnsent('clip', '')).toHaveLength(0);
+  });
+
+  it('the app was closed: typed text and speech are back in the same form', async () => {
+    mock.onPost(MEDICAL_DICTATION).networkError();
+    const first = await renderWithProviders(<PatientCardScreen />);
+    await fireEvent.press(await screen.findByTestId('checkup-2-edit'));
+    await fireEvent.changeText(await screen.findByTestId('record-conclusion'), 'yozilgan');
+    await speak();
+    await screen.findByTestId('dictation-waiting');
+    await first.unmount();
+    expect(await countUnsent()).toBe(2);
+    mock.onPost(MEDICAL_DICTATION).reply(200, { text: 'aytilgan' });
+    await renderWithProviders(<PatientCardScreen />);
+    await fireEvent.press(await screen.findByTestId('checkup-2-edit'));
+    await waitFor(() => expect(value('record-conclusion')).toBe('yozilgan aytilgan'));
+    expect(screen.getByTestId('record-restored')).toBeTruthy();
+  });
 });

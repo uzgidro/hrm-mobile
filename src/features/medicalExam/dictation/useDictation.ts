@@ -1,12 +1,26 @@
 // Press-and-hold recording → text (port of v2 useDictation).
 //
-// ⚠️ Closing the form DROPS a recording or an answer still on its way: one patient's words must never
-// land in another's form. The form is keyed by the record, so switching records is closing it.
+// The recording is stored on the device before it is sent and removed when its text has arrived.
+// Without a connection it waits there and becomes text as soon as the server answers — also after the
+// app was closed, when the same form is opened again.
+//
+// ⚠️ One patient's words must never land in another's form: the form is keyed by the record, so an
+// answer that arrives after it was closed is not shown anywhere. The recording waits under ITS record.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { isAxiosError } from 'axios';
-import { sendSpeech } from './api';
+import * as Crypto from 'expo-crypto';
+import { audioFile, isTemporary, keepAudio, listUnsent, putUnsent, removeUnsent, useRetry, useUnsent, type Unsent } from '@/lib/unsent';
+import { sendSpeech, type DictationSource } from './api';
 import { askMicPermission, deleteRecording, startRecording, type Recording } from './recorder';
+
+/** Where a field's recordings wait until they become text: `<module>|<record>|<field>`. */
+export type ClipKey = `${DictationSource}|${string}|${string}`;
+export const sourceOf = (key: ClipKey) => key.split('|')[0] as DictationSource;
+const clipsOf = async (key: string) => (await listUnsent('clip', key)).filter((c) => c.key === key);
+const toText = async (clip: Unsent, signal?: AbortSignal) => sendSpeech(sourceOf(clip.key as ClipKey), await audioFile(clip.audio!), signal);
+/** Speech cannot be repeated word for word, so any server failure is worth another try; a refusal is final. */
+const keepable = (e: unknown) => isTemporary(e) || (isAxiosError(e) && (e.response?.status ?? 0) >= 500);
 
 /** Longest single recording; the server's own limit is slightly above it. */
 export const MAX_MS = 120_000;
@@ -29,7 +43,8 @@ export function noteFor(err: unknown): DictationNote {
 /** The phone has one microphone: a second finger on another field's button must not start a second recording. */
 let micTaken = false;
 
-export function useDictation(onText: (text: string) => void) {
+/** `late` = it waited for the connection: the doctor may be typing elsewhere by now. */
+export function useDictation(key: ClipKey, onText: (text: string, late: boolean) => void) {
   const [state, setState] = useState<DictationState>('idle');
   const [note, setNote] = useState<DictationNote | null>(null);
   const [seconds, setSeconds] = useState(0);
@@ -42,6 +57,53 @@ export function useDictation(onText: (text: string) => void) {
   useEffect(() => {
     onTextRef.current = onText;
   });
+
+  /** The recording whose answer the button itself is waiting for. */
+  const [sending, setSending] = useState<string | null>(null);
+  const sendingRef = useRef<string | null>(null);
+  const waiting = useUnsent('clip', key).filter((x) => x.key === key && x.id !== sending).length;
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  const draining = useRef(false);
+  /** Waiting recordings → text, oldest first. */
+  const drain = useCallback(async () => {
+    if (draining.current) return;
+    draining.current = true;
+    try {
+      for (const clip of await clipsOf(key)) {
+        if (clip.id === sendingRef.current) continue;
+        let text = '';
+        let refused = false;
+        try {
+          text = await toText(clip);
+        } catch (e) {
+          if (keepable(e) || !alive.current) return;
+          refused = true;
+          setNote(noteFor(e));
+        }
+        // Thrown away by hand meanwhile, or the form is gone: then it keeps waiting there.
+        if (!alive.current || !(await clipsOf(key)).some((x) => x.id === clip.id)) return;
+        if (text) onTextRef.current(text, true);
+        else if (!refused) setNote('silent');
+        await removeUnsent(clip.id);
+      }
+    } finally {
+      draining.current = false;
+    }
+  }, [key]);
+  useRetry(waiting > 0, () => void drain());
+  // Left from before: the app was closed or the form was left.
+  useEffect(() => {
+    void drain();
+  }, [drain]);
+  const dropWaiting = useCallback(async () => {
+    for (const x of await clipsOf(key)) if (x.id !== sendingRef.current) await removeUnsent(x.id);
+  }, [key]);
 
   /** Forget everything in flight; nothing of it may reach the form any more. */
   const discard = useCallback(() => {
@@ -98,22 +160,41 @@ export function useDictation(onText: (text: string) => void) {
       const length = Date.now() - began;
       const file = await rec.stop();
       micTaken = false;
+      if (!mine() || !file || length < MIN_MS + TAIL_MS) {
+        void deleteRecording(file);
+        return finish('hold');
+      }
+      endRef.current = null;
+      held.current = false;
+      setState('working');
+      // Earlier speech goes first, so that the sentences keep their order.
+      const queued = (await clipsOf(key)).length > 0;
+      const clip = { id: Crypto.randomUUID(), kind: 'clip' as const, key, at: Date.now() };
+      const own = (v: string | null) => {
+        sendingRef.current = v;
+        setSending(v);
+      };
+      if (!queued) own(clip.id);
+      const stored: Unsent = { ...clip, audio: await keepAudio(clip.id, file) };
+      await putUnsent(stored);
+      if (queued) {
+        finish(null);
+        return void drain();
+      }
       try {
-        if (!mine()) return;
-        endRef.current = null;
-        held.current = false;
-        if (!file || length < MIN_MS + TAIL_MS) return finish('hold');
-        setState('working');
         const abort = new AbortController();
         abortRef.current = abort;
-        const text = await sendSpeech(file, abort.signal);
+        const text = await toText(stored, abort.signal);
         if (!mine()) return;
-        if (text) onTextRef.current(text);
+        if (text) onTextRef.current(text, false);
+        await removeUnsent(clip.id);
         finish(!text ? 'silent' : hitLimit ? 'limit' : null);
       } catch (e) {
-        finish(noteFor(e));
+        if (!mine()) return;
+        if (!keepable(e)) await removeUnsent(clip.id);
+        finish(keepable(e) ? null : noteFor(e));
       } finally {
-        void deleteRecording(file);
+        if (sendingRef.current === clip.id) own(null);
       }
     };
     const clock = setInterval(() => {
@@ -127,7 +208,7 @@ export function useDictation(onText: (text: string) => void) {
     if (!mine() || !held.current) return void end();
     endRef.current = () => void end();
     setState('recording');
-  }, []);
+  }, [key, drain]);
 
   const release = useCallback(() => {
     if (!held.current) return;
@@ -145,5 +226,5 @@ export function useDictation(onText: (text: string) => void) {
     return () => sub.remove();
   }, [state, release]);
 
-  return { state, note, seconds, press, release };
+  return { state, note, seconds, waiting, press, release, retry: drain, dropWaiting };
 }

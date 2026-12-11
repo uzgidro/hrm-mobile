@@ -4,21 +4,24 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { DictatedInput } from '@/features/medicalExam/dictation/DictatedInput';
 import { toast } from '@/lib/toast';
+import { dropUnsent, isTemporary } from '@/lib/unsent';
+import { useKeptDraft } from '@/lib/useKeptDraft';
 import { useAuthStore } from '@/store/authStore';
 import { Badge, Button, Card, EmptyState, PageHeader, Screen, SectionHeader, Text } from '@/ui';
 import { confirm } from '@/lib/confirm';
 import { useFinishAppointment, useNurseNotified, usePatchAppointment } from '../api/mutations';
-import { guestQuery } from '../api/queries';
+import { guestQuery, sanKeys } from '../api/queries';
 import { carePathQuery, stayAppointmentsQuery } from '../simple/api';
 import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
 import { ProcedureSheet } from '../components/ProcedureSheet';
 import { RescheduleSheet } from '../components/RescheduleSheet';
 import { ReferSheet } from '../components/ReferSheet';
 import { PhraseChips } from '../components/PhraseChips';
+import { VISIT_DRAFT, type VisitText } from '../components/VisitOutbox';
 import { HistorySheet } from '../components/DeskParts';
 import { GuestHistoryBlock } from '../components/HistoryParts';
 import type { Appointment, GuestProfile } from '../types';
@@ -34,17 +37,22 @@ export default function AppointmentScreen() {
   const id = Number(params.id ?? 0);
   const guestId = Number(params.guestId ?? 0);
   const q = useQuery({ ...guestQuery(guestId), enabled: allowed && guestId > 0 });
+  // The visit itself is in the desk's list, so it opens at once and without a connection; the guest's card only adds to it.
+  const qc = useQueryClient();
+  const [listed] = useState(() =>
+    qc.getQueriesData<Appointment[]>({ queryKey: [...sanKeys.all, 'appointments'] }).flatMap(([, rows]) => (Array.isArray(rows) ? rows : [])).find((a) => a.id === id));
   if (!allowed) return <Denied />;
+  const p: Pick<GuestProfile, 'appointments'> | null = q.data ?? (listed ? { appointments: [listed] } : null);
+  const appt = p?.appointments?.find((a) => a.id === id);
   return (
-    <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()} testID="sanatorium-appointment-screen">
+    <Screen persistTaps refreshing={q.isRefetching} onRefresh={() => void q.refetch()} testID="sanatorium-appointment-screen">
       <PageHeader title={t('sanatorium.appointment')} />
-      <QueryBlock query={q}>
-        {(p: GuestProfile) => {
-          const appt = p.appointments?.find((a) => a.id === id);
-          if (!appt) return <EmptyState title={t('sanatorium.notFound')} />;
-          return <Detail key={appt.id} appt={{ ...appt, guest: p.guest }} history={(p.appointments ?? []).filter((a) => a.id !== id && a.status === 'done')} />;
-        }}
-      </QueryBlock>
+      {/* One place in the tree for both sources: the form must survive the card arriving later. */}
+      {p && appt ? (
+        <Detail key={appt.id} appt={{ ...appt, guest: q.data?.guest ?? appt.guest }} history={(p.appointments ?? []).filter((a) => a.id !== id && a.status === 'done')} />
+      ) : (
+        <QueryBlock query={q}>{() => <EmptyState title={t('sanatorium.notFound')} />}</QueryBlock>
+      )}
     </Screen>
   );
 }
@@ -101,26 +109,41 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
   // Write only: the view-only chairman never reschedules / cancels.
   const registrar = canSanWrite(user, 'registrar');
   const [resched, setResched] = useState<Appointment | null>(null);
-  const [complaint, setComplaint] = useState(appt.complaint ?? '');
-  const [diagnosis, setDiagnosis] = useState(appt.diagnosis ?? '');
-  const [recommendation, setRecommendation] = useState(appt.recommendation ?? '');
+  const [first] = useState<VisitText>({ complaint: appt.complaint ?? '', diagnosis: appt.diagnosis ?? '', recommendation: appt.recommendation ?? '' });
+  const [form, setForm] = useState(first);
+  const set = (patch: Partial<VisitText>) => setForm((f) => ({ ...f, ...patch }));
+  const key = `sanatorium|visit:${appt.id}` as const;
+  // What is written stays on the device until the server has it, so leaving the screen loses nothing.
+  const kept = useKeptDraft({ key: `${VISIT_DRAFT}${appt.id}`, title: appt.guest?.full_name, value: form, initial: first, restore: setForm });
+  /** Recordings whose text has not arrived yet: finishing now would lose it. */
+  const [speaking, setSpeaking] = useState(0);
+  const onBusy = (delta: 1 | -1) => setSpeaking((n) => n + delta);
   const [error, setError] = useState<string | null>(null);
   const [refer, setRefer] = useState<Appointment | null>(null);
   const [proc, setProc] = useState<Appointment | null>(null);
   const [hist, setHist] = useState(false);
 
   const save = async () => {
-    const bad = finishError({ complaint, diagnosis, recommendation });
+    const bad = finishError(form);
     if (bad) return setError(t(bad === 'empty' ? 'sanStaff.desk.finishEmpty' : 'sanStaff.desk.tooLong', { max: FINISH_MAX }));
     try {
-      await finish.mutateAsync({ id: appt.id, ...finishBody({ complaint, diagnosis, recommendation }) });
+      await finish.mutateAsync({ id: appt.id, ...finishBody(form) });
+      await kept.drop();
       setError(null);
       toast.success(t('sanatorium.appointmentFinished'));
       // Back to the desk: the visit moves to «Ko'rilganlar».
       if (router.canGoBack()) router.back();
     } catch (e) {
-      setError(sanErrorMessage(e, t('errors.generic')));
+      if (!isTemporary(e)) return setError(sanErrorMessage(e, t('errors.generic')));
+      await kept.submit();
+      toast.info(t('sanDay.offline.kept'));
+      if (router.canGoBack()) router.back();
     }
+  };
+  const clear = async () => {
+    await kept.drop();
+    await dropUnsent('clip', `${key}|`);
+    setForm(first);
   };
   const open = appt.status !== 'cancelled';
   // Reschedule / cancel / missed are allowed only while the appointment is still scheduled.
@@ -178,17 +201,24 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
           <GuestHistoryBlock guestId={appt.guest_id} stayId={appt.stay_id} visitId={appt.id} canEdit onAll={() => setHist(true)} />
           <SectionHeader title={t('sanatorium.conclusion')} />
           <Card>
-            <FormInput label={t('sanatorium.complaint')} value={complaint} onChangeText={setComplaint} multiline maxLength={FINISH_MAX} testID="appt-complaint" />
-            <PhraseChips field="complaint" value={complaint} onChange={setComplaint} max={FINISH_MAX} testID="appt-complaint-phrases" />
-            <FormInput label={t('sanatorium.diagnosis')} value={diagnosis} onChangeText={setDiagnosis} multiline maxLength={FINISH_MAX} testID="appt-diagnosis" />
-            <PhraseChips field="diagnosis" value={diagnosis} onChange={setDiagnosis} max={FINISH_MAX} testID="appt-diagnosis-phrases" />
-            <FormInput label={t('sanatorium.recommendation')} value={recommendation} onChangeText={setRecommendation} multiline maxLength={FINISH_MAX} testID="appt-recommendation" />
-            <PhraseChips field="recommendation" value={recommendation} onChange={setRecommendation} max={FINISH_MAX} testID="appt-recommendation-phrases" />
+            {kept.restored && (
+              <View style={styles.restored} testID="appt-restored">
+                <Text variant="label" tone="muted">{t(kept.ready ? 'sanDay.offline.kept' : 'medicalExam.dictation.restored')}</Text>
+                {!kept.ready && <Button testID="appt-restored-clear" label={t('sanDay.offline.clear')} variant="link" size="sm" onPress={() => void clear()} />}
+              </View>
+            )}
+            <DictatedInput clip={`${key}|complaint`} limit={FINISH_MAX} onBusy={onBusy} label={t('sanatorium.complaint')} value={form.complaint} onChangeText={(v) => set({ complaint: v })} multiline maxLength={FINISH_MAX} testID="appt-complaint" />
+            <PhraseChips field="complaint" value={form.complaint} onChange={(v) => set({ complaint: v })} max={FINISH_MAX} testID="appt-complaint-phrases" />
+            <DictatedInput clip={`${key}|diagnosis`} limit={FINISH_MAX} onBusy={onBusy} label={t('sanatorium.diagnosis')} value={form.diagnosis} onChangeText={(v) => set({ diagnosis: v })} multiline maxLength={FINISH_MAX} testID="appt-diagnosis" />
+            <PhraseChips field="diagnosis" value={form.diagnosis} onChange={(v) => set({ diagnosis: v })} max={FINISH_MAX} testID="appt-diagnosis-phrases" />
+            <DictatedInput clip={`${key}|recommendation`} limit={FINISH_MAX} onBusy={onBusy} label={t('sanatorium.recommendation')} value={form.recommendation} onChangeText={(v) => set({ recommendation: v })} multiline maxLength={FINISH_MAX} testID="appt-recommendation" />
+            <PhraseChips field="recommendation" value={form.recommendation} onChange={(v) => set({ recommendation: v })} max={FINISH_MAX} testID="appt-recommendation-phrases" />
             {!!error && <Text variant="label" tone="danger" testID="appt-error">{error}</Text>}
           </Card>
+          {speaking > 0 && <Text variant="label" tone="muted" testID="appt-wait-speech">{t('medicalExam.dictation.waitText')}</Text>}
           <VisitBlocks appt={appt} onRefer={() => setRefer(appt)} onProcedure={() => setProc(appt)} />
           <Button testID="appt-history" label={t('sanCare.visit.history')} variant="ghost" onPress={() => setHist(true)} />
-          <Button testID="appt-finish" label={appt.status === 'done' ? t('sanCare.visit.saveFinished') : t('sanCare.visit.finish')} size="lg" full loading={finish.isPending || flight.pending} onPress={() => void flight.run(save)} />
+          <Button testID="appt-finish" label={appt.status === 'done' ? t('sanCare.visit.saveFinished') : t('sanCare.visit.finish')} size="lg" full disabled={speaking > 0} loading={finish.isPending || flight.pending} onPress={() => void flight.run(save)} />
         </>
       )}
       {!isDoctor && appt.status === 'done' && (
@@ -226,5 +256,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 6 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
+  restored: { gap: 4, marginBottom: 10, alignItems: 'flex-start' },
   hist: { paddingVertical: 8, gap: 2 },
 });

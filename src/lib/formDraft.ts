@@ -62,8 +62,10 @@ export function getDraftOwner(): string | null {
 
 const webKey = (o: string, key: string) => `draft:${o}:${key}`;
 
-async function ownerDir(o: string) {
-  const fs = await import('expo-file-system');
+export async function ownerDir(o: string) {
+  // `require`, not `import()`: jest cannot run the latter, and the failure would be swallowed silently.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const fs = require('expo-file-system') as typeof import('expo-file-system');
   const root = new fs.Directory(fs.Paths.document, DRAFT_DIR);
   if (!root.exists) root.create({ intermediates: true, idempotent: true });
   const dir = new fs.Directory(root, o);
@@ -125,8 +127,9 @@ async function purgeLegacyDrafts(o: string, adopt: string[]): Promise<void> {
  * Chiqishda: shu foydalanuvchining qoralamalarini o'chiradi. `keep` dagi
  * kalitlar (masalan, hali yuborilmagan «Keldim» navbati) qoladi — ular egasiga
  * bog'langan, shuning uchun faqat o'sha xodim qayta kirganda yuboriladi.
+ * `keepFiles`: files beside the drafts that stay as well (recordings, see `unsent`).
  */
-export async function clearOwnerDrafts(o: string | null, keep: string[] = []): Promise<void> {
+export async function clearOwnerDrafts(o: string | null, keep: string[] = [], keepFiles?: RegExp): Promise<void> {
   if (!o) return;
   try {
     if (Platform.OS === 'web') {
@@ -145,7 +148,7 @@ export async function clearOwnerDrafts(o: string | null, keep: string[] = []): P
     const { fs, dir } = await ownerDir(o);
     const keepNames = new Set(keep.map((k) => `${encodeURIComponent(k)}.json`));
     for (const entry of dir.list()) {
-      if (entry instanceof fs.File && !keepNames.has(entry.name)) entry.delete();
+      if (entry instanceof fs.File && !keepNames.has(entry.name) && !keepFiles?.test(entry.name)) entry.delete();
     }
   } catch {
     /* ignore */

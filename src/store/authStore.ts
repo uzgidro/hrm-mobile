@@ -6,6 +6,7 @@ import { teardownPushNotifications } from '../auth/push';
 import { revokeServerSession } from '../auth/session';
 import { User } from '../types';
 import { clearOwnerDrafts, getDraftOwner, setDraftOwner } from '../lib/formDraft';
+import { CLIP_FILES, INDEX as UNSENT_KEY, dropUnsent, forgetUnsent } from '../lib/unsent';
 import { QUEUE_KEY } from '../features/checkin/lib/queue';
 
 const USER_CACHE_KEY = 'cached_user';
@@ -16,7 +17,8 @@ interface AuthState {
   isLoading: boolean;
   setUser: (user: User) => void;
   login: (accessToken: string, refreshToken: string, user: User) => Promise<void>;
-  logout: () => Promise<void>;
+  /** `keepUnsent`: the session was refused, the person did not choose to leave — their unsent work waits for their next sign-in. */
+  logout: (opts?: { keepUnsent?: boolean }) => Promise<void>;
   setLoading: (v: boolean) => void;
 }
 
@@ -41,7 +43,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     set({ user, isAuthenticated: true, isLoading: false });
   },
 
-  logout: async () => {
+  logout: async (opts) => {
     // Unbind the push token FIRST — the DELETE call needs the bearer token that
     // clearTokens() is about to wipe. Without this the row stayed bound to the
     // employee who logged out, so the next notification for them woke up a
@@ -54,7 +56,13 @@ export const useAuthStore = create<AuthState>((set) => ({
     // Shu xodimning qoralamalari keyingi foydalanuvchiga qolmasin. Yuborilmagan
     // «Keldim» navbati esa saqlanadi — u egasiga bog'langan va faqat o'sha xodim
     // qayta kirganda yuboriladi.
-    await clearOwnerDrafts(getDraftOwner(), [QUEUE_KEY]);
+    if (opts?.keepUnsent) {
+      await dropUnsent('cache', '');
+      await clearOwnerDrafts(getDraftOwner(), [QUEUE_KEY, UNSENT_KEY], CLIP_FILES);
+    } else {
+      await clearOwnerDrafts(getDraftOwner(), [QUEUE_KEY]);
+    }
+    forgetUnsent();
     // Wipe the PIN/biometrics footprint so the next user can't inherit a lock.
     // lockStore never imports authStore, so this one-way dependency is cycle-free.
     await useLockStore.getState().reset();

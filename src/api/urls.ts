@@ -487,6 +487,7 @@ export const MEDICAL_EMPLOYEE = (id: number) => `medical/employees/${id}`;
 export const MEDICAL_SPECIALTIES = 'medical/specialties';
 export const MEDICAL_CHECKUPS = 'medical/checkups';
 export const MEDICAL_DICTATION = 'medical/dictation';
+export const SANATORIUM_DICTATION = 'sanatorium/dictation';
 export const MEDICAL_CHECKUP = (id: number) => `medical/checkups/${id}`;
 export const MEDICAL_CHECKUP_FILES = (id: number) => `medical/checkups/${id}/files`;
 export const MEDICAL_FILE = (id: number) => `medical/files/${id}`;

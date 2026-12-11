@@ -7,7 +7,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { AccessDenied } from '@/components/AccessDenied';
 import { getApiErrorMessage } from '@/api/errors';
+import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
+import { countUnsent } from '@/lib/unsent';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useAuthStore } from '@/store/authStore';
 import { Avatar, Badge, Button, Card, EmptyState, ErrorState, ListRow, LoadingView, PageHeader, Screen, SearchField, Text } from '@/ui';
@@ -27,6 +29,11 @@ export default function DoctorDeskScreen() {
   // An invited doctor has no tab bar: this is their home, so it carries the way out.
   const external = isExternalDoctor(user);
   const logout = useAuthStore((s) => s.logout);
+  const leave = async () => {
+    const n = await countUnsent();
+    if (n && !(await confirm({ title: t('medicalExam.desk.logout'), message: t('medicalExam.dictation.logoutLoses', { n }), confirmLabel: t('profile.logoutYes'), cancelLabel: t('common.cancel'), icon: 'logout', destructive: true }))) return;
+    await logout();
+  };
   const [term, setTerm] = useState('');
   const debounced = useDebouncedValue(term);
   const search = useQuery({ ...patientSearchQuery(debounced), enabled: allowed && debounced.trim().length >= PATIENT_SEARCH_MIN });
@@ -57,7 +64,7 @@ export default function DoctorDeskScreen() {
       <PageHeader
         title={t('medicalExam.desk.title')}
         subtitle={external ? user?.external_doctor?.workplace || t('medicalExam.desk.externalSubtitle') : t('medicalExam.desk.subtitle')}
-        right={external ? <Button testID="desk-logout" label={t('medicalExam.desk.logout')} variant="ghost" size="sm" icon="logout" onPress={() => void logout()} /> : undefined}
+        right={external ? <Button testID="desk-logout" label={t('medicalExam.desk.logout')} variant="ghost" size="sm" icon="logout" onPress={() => void leave()} /> : undefined}
       />
       <View style={styles.stack}>
         {isNative && (

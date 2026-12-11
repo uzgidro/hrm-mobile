@@ -2,7 +2,7 @@
   "expo": {
     "name": "HRM Uzgidro",
     "slug": "uzgidro-hrm",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "runtimeVersion": {
       "policy": "appVersion"
     },

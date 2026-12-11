@@ -10,7 +10,7 @@ import { radii } from '@/theme/tokens';
 import { Button, Text } from '@/ui';
 import { useDictationEnabled } from './api';
 import { asName, insertSpoken, spokenNumbers } from './insertText';
-import { useDictation } from './useDictation';
+import { sourceOf, useDictation, type ClipKey } from './useDictation';
 
 type FieldProps = React.ComponentProps<typeof FormInput>;
 type Props = FieldProps & {
@@ -18,12 +18,14 @@ type Props = FieldProps & {
   name?: boolean;
   /** Longest text dictation may leave in the field. */
   limit?: number;
+  /** Names the record and the field: a recording that waits for the connection returns to its own place. */
+  clip: ClipKey;
   /** +1 when a recording starts, -1 when its text has arrived (the form must not be saved in between). */
   onBusy: (delta: 1 | -1) => void;
 };
 
-export function DictatedInput({ name, limit, onBusy, ...field }: Props) {
-  const enabled = useDictationEnabled();
+export function DictatedInput({ name, limit, clip, onBusy, ...field }: Props) {
+  const enabled = useDictationEnabled(sourceOf(clip));
   const caretRef = useRef<{ start: number; end: number } | null>(null);
   // One tree for both cases: the answer comes while the doctor may already be typing, and a field that
   // is mounted anew would lose the keyboard.
@@ -38,7 +40,7 @@ export function DictatedInput({ name, limit, onBusy, ...field }: Props) {
           caretRef.current = null;
         }}
       />
-      {enabled && <Microphone field={field} name={name} limit={limit} onBusy={onBusy} caretRef={caretRef} />}
+      {enabled && <Microphone key={clip} clip={clip} field={field} name={name} limit={limit} onBusy={onBusy} caretRef={caretRef} />}
     </View>
   );
 }
@@ -47,11 +49,12 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 
 function Microphone({
   field,
+  clip,
   name,
   limit,
   onBusy,
   caretRef,
-}: Pick<Props, 'name' | 'limit' | 'onBusy'> & { field: FieldProps; caretRef: React.RefObject<{ start: number; end: number } | null> }) {
+}: Pick<Props, 'name' | 'limit' | 'clip' | 'onBusy'> & { field: FieldProps; caretRef: React.RefObject<{ start: number; end: number } | null> }) {
   const { t } = useTranslation();
   const { colors: c } = useTheme();
   const [numbers, setNumbers] = useState<string[]>([]);
@@ -61,26 +64,26 @@ function Microphone({
     latest.current = field;
   });
 
-  const { state, note, seconds, press, release } = useDictation((raw) => {
+  const { state, note, seconds, waiting, press, release, retry, dropWaiting } = useDictation(clip, (raw, late) => {
     const { value, onChangeText } = latest.current;
     const spoken = name ? asName(raw) : raw;
-    const at = caretRef.current ?? { start: value.length, end: value.length };
+    const at = (late ? null : caretRef.current) ?? { start: value.length, end: value.length };
     const next = insertSpoken(value, at.start, at.end, spoken, limit);
     onChangeText(next.value);
-    if (caretRef.current) caretRef.current = { start: next.caret, end: next.caret };
+    if (caretRef.current && !late) caretRef.current = { start: next.caret, end: next.caret };
     setNumbers(spokenNumbers(spoken));
   });
 
-  const active = state !== 'idle';
+  const busy = state !== 'idle' || waiting > 0;
   const onBusyRef = useRef(onBusy);
   useEffect(() => {
     onBusyRef.current = onBusy;
   });
   useEffect(() => {
-    if (!active) return;
+    if (!busy) return;
     onBusyRef.current(1);
     return () => onBusyRef.current(-1);
-  }, [active]);
+  }, [busy]);
 
   const start = () => {
     setNumbers([]);
@@ -117,6 +120,15 @@ function Microphone({
           {caption}
         </Text>
       </View>
+      {waiting > 0 && (
+        <View style={[styles.waits, { backgroundColor: c.warningSoft }]} testID="dictation-waiting" accessibilityLiveRegion="polite">
+          <Text variant="label">{t('medicalExam.dictation.waiting', { n: waiting })}</Text>
+          <View style={styles.waitsActions}>
+            <Button label={t('medicalExam.dictation.retry')} variant="link" size="sm" onPress={() => void retry()} testID="dictation-retry" />
+            <Button label={t('medicalExam.dictation.drop')} variant="dangerGhost" size="sm" onPress={() => void dropWaiting()} testID="dictation-drop" />
+          </View>
+        </View>
+      )}
       {!!note && (
         <Text variant="label" tone={quiet ? 'muted' : 'danger'} accessibilityLiveRegion="polite" testID="dictation-note">
           {t(`medicalExam.dictation.note_${note}`)}
@@ -145,5 +157,7 @@ const styles = StyleSheet.create({
     gap: 8,
     ...(Platform.OS === 'web' ? ({ userSelect: 'none', touchAction: 'none', cursor: 'pointer' } as object) : null),
   },
+  waits: { alignSelf: 'stretch', borderRadius: radii.md, padding: 12, gap: 4 },
+  waitsActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   caption: { fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
 });
