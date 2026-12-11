@@ -16,9 +16,10 @@ import { clip, docMaxLength, docPlaceholder, LIMITS, maskPassportInput } from '.
 import { DocTypeField } from '../../components/DocTypeField';
 import { BirthField } from '../../components/BirthField';
 import { fmtDate } from '../../utils/sanatorium';
+import { lastStayQuery } from '../../api/care2';
 import { familyGuestsQuery, guestMatchesQuery } from '../api';
 import { ChoiceCard, MoreBlock, Note } from '../components/parts';
-import { ageOf, isChild, memberErrors, needsBed, memberFromGuest, newMember, relationOf, relationValue, type WizMember, type WizState } from './state';
+import { applyLastStay, ageOf, isChild, memberErrors, needsBed, memberFromGuest, newMember, relationOf, relationValue, type WizMember, type WizState } from './state';
 
 const TYPE_ICON = { treatment: 'target', rest: 'sun', hotel: 'building', contract: 'doc' } as const;
 /** Most common first. */
@@ -44,6 +45,7 @@ export function StepWho({ s, set, limit, percent, infant, showErrors, party }: {
           onPatch={(p) => patch(m.key, p)} onReplace={(next) => replace(m.key, next)} onRemove={() => set({ members: s.members.filter((x) => x.key !== m.key) })}
         />
       ))}
+      {s.source === 'walkin' && <LastStayCard s={s} set={set} />}
       {!fixed && (
         <>
           <FamilyChips s={s} onAdd={(m) => set({ members: [...s.members.filter((x) => x.locked || x.full_name.trim()), m] })} />
@@ -78,6 +80,36 @@ export function StepWho({ s, set, limit, percent, infant, showErrors, party }: {
         </>
       )}
     </View>
+  );
+}
+
+/** A known guest with an earlier stay: «the same as last time» in one press (everything stays editable). */
+function LastStayCard({ s, set }: { s: WizState; set: StepSet }) {
+  const { t, i18n } = useTranslation();
+  const guestId = s.members.find((m) => m.guest_id && m.locked)?.guest_id ?? 0;
+  const q = useQuery(lastStayQuery(guestId));
+  const [done, setDone] = React.useState<number | null>(null);
+  const last = q.data?.last;
+  if (!guestId || !last) return null;
+  const ru = i18n.language === 'ru';
+  const diet = last.diet ? (ru ? last.diet.name_ru : last.diet.name_uz) : null;
+  const parts = [
+    `${fmtDate(last.from)} – ${fmtDate(last.to)}`,
+    t(`sanatorium.guestType.${last.guest_type}`),
+    last.doctor ? t('sanDay.last.doctor', { name: last.doctor.full_name }) : null,
+    last.nurse ? t('sanDay.last.nurse', { name: last.nurse.full_name }) : null,
+    last.with_meals ? (diet ? t('sanDay.last.diet', { name: diet }) : t('sanDay.last.meals')) : t('sanDay.last.noMeals'),
+  ].filter(Boolean);
+  return (
+    <Card testID="last-stay">
+      <Text variant="label" tone="muted">{t('sanDay.last.title', { count: q.data?.count ?? 1 })}</Text>
+      <Text variant="body" testID="last-stay-text">{parts.join(' · ')}</Text>
+      {done === guestId ? (
+        <Text variant="caption" tone="muted" testID="last-stay-applied">{t('sanDay.last.applied', { count: last.nights })}</Text>
+      ) : (
+        <Button testID="last-stay-apply" label={t('sanDay.last.apply')} variant="soft" icon="check" onPress={() => { set(applyLastStay(s, last)); setDone(guestId); }} />
+      )}
+    </Card>
   );
 }
 

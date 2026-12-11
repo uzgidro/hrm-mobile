@@ -9,7 +9,7 @@ import { formatUzPhone } from '@/utils/phone';
 /** An invited («external») doctor: the server confines the account to the dashboard, desk and nurse screens. */
 export const isExternalDoctorUser = (user: User | null | undefined): boolean => !!user?.external_doctor;
 /** The only sanatorium routes an invited doctor may open (web EXTERNAL_TABS + «my guests», which lives on the desk). */
-export const EXTERNAL_ROUTES = ['/sanatorium', '/sanatorium-doctor', '/sanatorium-nurse', '/sanatorium-my-guests', '/sanatorium-appointment', '/sanatorium-care-path', '/sanatorium-scan', '/sanatorium-guest'];
+export const EXTERNAL_ROUTES = ['/sanatorium', '/sanatorium-doctor', '/sanatorium-nurse', '/sanatorium-my-guests', '/sanatorium-appointment', '/sanatorium-care-path', '/sanatorium-scan', '/sanatorium-guest', '/sanatorium-my-lists', '/sanatorium-card-scan'];
 export const externalMayOpen = (route: string): boolean => EXTERNAL_ROUTES.includes(route);
 
 // ── Dates ──

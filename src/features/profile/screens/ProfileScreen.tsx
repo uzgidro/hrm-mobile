@@ -27,6 +27,7 @@ import { LANGUAGES, LANGUAGE_NATIVE_NAME, LANGUAGE_FLAG } from '@/i18n/locales';
 import { getRunningOtaInfo } from '@/services/otaUpdates';
 import { toast } from '@/lib/toast';
 import { getApiErrorMessage } from '@/api/errors';
+import { hasSanRole } from '@/features/sanatorium/utils/sanatorium';
 import { getMyFaceLogin, setMyFaceLogin, type MyFaceLogin } from '@/features/faceLogin/api';
 
 // `labelKey` is a profile.* catalog key; the label is resolved via t() at render
@@ -275,6 +276,25 @@ export default function ProfileScreen() {
               <View style={styles.menuItemLeft}>
                 <View style={styles.menuIcon}><Icon name="idcard" size={18} color={colors.textSecondary} /></View>
                 <Text style={styles.menuLabel}>{t('qrLogin.menu')}</Text>
+              </View>
+              <View style={styles.menuChevron}>
+                <Icon name="chevronRight" size={18} color={colors.textMuted} />
+              </View>
+            </TouchableOpacity>
+          )}
+
+          {/* The sanatorium doctor's own treatments and phrases. */}
+          {hasSanRole(user, 'doctor') && (
+            <TouchableOpacity
+              style={[styles.menuItem, styles.menuItemBorder]}
+              onPress={() => router.push('/sanatorium-my-lists')}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              testID="profile-my-lists"
+            >
+              <View style={styles.menuItemLeft}>
+                <View style={styles.menuIcon}><Icon name="checklist" size={18} color={colors.textSecondary} /></View>
+                <Text style={styles.menuLabel}>{t('sanDay.my.title')}</Text>
               </View>
               <View style={styles.menuChevron}>
                 <Icon name="chevronRight" size={18} color={colors.textMuted} />

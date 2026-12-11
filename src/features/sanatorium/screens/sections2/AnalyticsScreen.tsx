@@ -10,6 +10,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Card, ListRow, StatTile, Text } from '@/ui';
 import { analyticsQuery, type Analytics } from '../../api/sections2';
 import { QueryBlock } from '../../components/common';
+import { WeekSummary } from '../../components/WeekSummary';
 import { DateField, ErrorLine } from '../../components/forms';
 import { ColumnChart, GroupedColumns, OverlayRows, RatingDistribution, StackedRows } from '../../components/sections2/Charts';
 import { ChipWrap, DownloadButton, HBar, SectionScreen } from '../../components/sections2/kit';
@@ -32,6 +33,7 @@ export default function AnalyticsScreen() {
   };
   return (
     <SectionScreen title={t('sanatorium.s2.analytics')} feature="analytics" roles={['registrar']} testID="san-analytics-screen" refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
+      <WeekSummary />
       <ChipWrap
         testID="an-presets"
         options={[...ANALYTICS_PRESETS.map((n) => ({ value: n as Mode, label: t('sanatorium.s2.lastDays', { n }) })), { value: 'custom' as Mode, label: t('sanCatalog.an.custom') }]}

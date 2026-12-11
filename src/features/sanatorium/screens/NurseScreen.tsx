@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/lib/toast';
-import { Badge, Button, Card, EmptyState, PageHeader, ProgressBar, Screen, Segmented, Text } from '@/ui';
+import { Badge, Button, Card, EmptyState, IconButton, PageHeader, ProgressBar, Screen, Segmented, Text } from '@/ui';
 import { useNurseNotified, useUpdateProcedure } from '../api/mutations';
 import { appointmentsQuery, proceduresQuery } from '../api/queries';
 import { DayBar, Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
@@ -17,6 +17,7 @@ import type { Appointment, Procedure } from '../types';
 import { apptTone, fmtDate, fmtDateTime, sanErrorMessage, todayIso } from '../utils/sanatorium';
 import { apptTime, sortVisits } from '../utils/apptWhen';
 import { useSingleFlight } from '../simple/useSingleFlight';
+import { aheadLine } from '../utils/queueCall';
 
 export default function NurseScreen() {
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ export default function NurseScreen() {
   const cur = seg === 'procedures' ? procs : appts;
   return (
     <Screen refreshing={cur.isRefetching} onRefresh={() => void cur.refetch()} testID="sanatorium-nurse-screen">
-      <PageHeader title={t('sanatorium.nav.nurse')} />
+      <PageHeader title={t('sanatorium.nav.nurse')} right={<IconButton icon="qr" tone="soft" accessibilityLabel={t('sanDay.card.title')} onPress={() => router.push('/sanatorium-card-scan')} testID="nurse-card-scan-link" />} />
       <Segmented
         testID="nurse-seg"
         value={seg}
@@ -80,6 +81,7 @@ function NurseAppt({ a }: { a: Appointment }) {
   const notified = useNurseNotified();
   const flight = useSingleFlight();
   const done = !!a.nurse_notified_at;
+  const line = aheadLine(a);
   return (
     <Card testID={`nurse-appt-${a.id}`}>
       <View style={styles.head}>
@@ -97,6 +99,13 @@ function NurseAppt({ a }: { a: Appointment }) {
       <Text variant="caption" tone="muted">
         {[a.specialty, a.doctor?.full_name, a.room_number ? `${t('sanatorium.room')} ${a.room_number}` : null].filter(Boolean).join(' · ')}
       </Text>
+      {!!line && (
+        <Badge
+          testID={`nurse-ahead-${a.id}`}
+          tone={line.kind === 'called' ? 'warning' : 'info'}
+          label={line.kind === 'called' ? (line.time ? t('sanDay.call.calledAt', { time: line.time }) : t('sanDay.call.called')) : line.kind === 'first' ? t('sanDay.call.first') : t('sanDay.call.ahead', { count: line.n })}
+        />
+      )}
       {!!a.referred_by && <Text variant="label" tone="brand" testID={`nurse-sender-${a.id}`}>{t('sanCare.desk.sentBy', { name: [a.referred_by.doctor, a.referred_by.specialty].filter(Boolean).join(' · ') })}</Text>}
       {!!a.referral_note && <Text variant="body" tone="muted" testID={`nurse-note-${a.id}`}>{a.referral_note}</Text>}
       <PhoneLink phone={a.guest?.phone} />

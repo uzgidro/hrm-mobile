@@ -1,12 +1,20 @@
 // Prescribe a procedure (course of sessions) for the guest's stay.
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Icon } from '@/components/Icon';
+import { useTheme } from '@/theme/ThemeProvider';
+import { radii } from '@/theme/tokens';
 import { DatePickerModal } from '@/components/DatePicker';
 import { FormInput } from '@/components/FormInput';
 import { toast } from '@/lib/toast';
-import { Button, SelectField, Sheet, Text } from '@/ui';
+import { Button, SearchField, SelectField, Sheet, Text } from '@/ui';
 import { useCreateProcedure } from '../api/mutations';
+import { myProceduresQuery, usePrescribeBulk } from '../api/care2';
+import { SwitchRow } from './forms';
+import type { MyProcedure } from '../types2';
+import { buildBulk, filterByText, MAX_BULK, type Ticked, type TypedItem } from '../utils/ownLists';
 import type { Appointment } from '../types';
 import { fmtDate, sanErrorMessage, todayIso } from '../utils/sanatorium';
 import { endBeforeStart } from '../utils/staffParity';
@@ -16,12 +24,120 @@ export function ProcedureSheet({ appt, onClose }: { appt: Appointment | null; on
   const { t } = useTranslation();
   return (
     <Sheet visible={!!appt} onClose={onClose} title={t('sanatorium.addProcedure')} scroll>
-      {appt && <ProcedureForm key={appt.id} appt={appt} onClose={onClose} />}
+      {appt && <ProcedureChooser key={appt.id} appt={appt} onClose={onClose} />}
     </Sheet>
   );
 }
 
-// Mounted per opening, so every field starts fresh.
+/**
+ * Own list first: tick the doctor's saved treatments (sessions editable per row), «Boshqa muolaja» for a typed one,
+ * one button prescribes all. A server without the own list (or while it cannot be read) gets the old single form.
+ */
+function ProcedureChooser({ appt, onClose }: { appt: Appointment; onClose: () => void }) {
+  const q = useQuery(myProceduresQuery());
+  if (q.isPending) return <ActivityIndicator testID="proc-loading" />;
+  if (q.isError || q.data == null) return <ProcedureForm appt={appt} onClose={onClose} />;
+  return <BulkForm appt={appt} presets={q.data} onClose={onClose} />;
+}
+
+function BulkForm({ appt, presets, onClose }: { appt: Appointment; presets: MyProcedure[]; onClose: () => void }) {
+  const { t } = useTranslation();
+  const { colors: c } = useTheme();
+  const bulk = usePrescribeBulk();
+  const flight = useSingleFlight();
+  const [search, setSearch] = useState('');
+  const [ticked, setTicked] = useState<Record<number, Ticked>>({});
+  const [typedOpen, setTypedOpen] = useState(presets.length === 0);
+  const [typed, setTyped] = useState<TypedItem>({ name: '', sessions: '5', remember: true });
+  const [start, setStart] = useState(todayIso());
+  const [pickDate, setPickDate] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const rows = filterByText(presets, search, (p) => `${p.name} ${p.place ?? ''}`);
+  const count = Object.keys(ticked).length + (typedOpen && typed.name.trim().length >= 2 ? 1 : 0);
+
+  const toggle = (p: MyProcedure) => {
+    setError(null);
+    setTicked((m) => {
+      if (m[p.id]) {
+        const { [p.id]: _gone, ...rest } = m;
+        return rest;
+      }
+      return { ...m, [p.id]: { sessions: String(p.sessions_total) } };
+    });
+  };
+  const submit = async () => {
+    const built = buildBulk(presets, ticked, typedOpen ? typed : null, start);
+    if (built.error) return setError(t(`sanDay.bulk.err.${built.error}`, { max: MAX_BULK }));
+    try {
+      await bulk.mutateAsync({ stay_id: appt.stay_id, appointment_id: appt.id, items: built.items });
+      toast.success(t('sanDay.bulk.added', { count: built.items.length }));
+      onClose();
+    } catch (e) {
+      setError(sanErrorMessage(e, t('errors.generic')));
+    }
+  };
+
+  return (
+    <>
+      <View style={styles.body} testID="procedure-sheet">
+        {presets.length > 0 && (
+          <>
+            <Text variant="label" tone="muted">{t('sanDay.bulk.fromList')}</Text>
+            <SearchField value={search} onChangeText={setSearch} placeholder={t('sanDay.my.search')} testID="bulk-search" />
+            {rows.length === 0 && <Text variant="caption" tone="muted">{t('sanDay.my.nothingFound')}</Text>}
+            {rows.map((p) => {
+              const on = !!ticked[p.id];
+              return (
+                <View key={p.id} style={[styles.pick, { backgroundColor: on ? c.brandSoft : c.surface, borderColor: on ? c.brand : c.border }]}>
+                  <Pressable
+                    testID={`bulk-pick-${p.id}`}
+                    onPress={() => toggle(p)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: on }}
+                    accessibilityLabel={`${p.name}, ${p.sessions_total} ${t('sanatorium.sessions')}`}
+                    style={styles.pickMain}
+                  >
+                    <View style={styles.flex}>
+                      <Text variant="body" weight="600">{p.name}</Text>
+                      <Text variant="caption" tone="muted">{[`${p.sessions_total} ${t('sanatorium.sessions')}`, p.time_text, p.place].filter(Boolean).join(' · ')}</Text>
+                    </View>
+                    {on && <Icon name="check" size={20} color={c.brandStrong} />}
+                  </Pressable>
+                  {on && (
+                    <FormInput
+                      label={t('sanatorium.sessionsTotal')}
+                      value={ticked[p.id]!.sessions}
+                      onChangeText={(v) => setTicked((m) => ({ ...m, [p.id]: { sessions: v.replace(/\D/g, '') } }))}
+                      keyboardType="number-pad"
+                      testID={`bulk-sessions-${p.id}`}
+                    />
+                  )}
+                </View>
+              );
+            })}
+          </>
+        )}
+        {presets.length === 0 && <Text variant="caption" tone="muted" testID="bulk-empty">{t('sanDay.bulk.emptyHint')}</Text>}
+        {!typedOpen ? (
+          <Button testID="bulk-other" label={t('sanDay.bulk.other')} variant="soft" icon="plus" onPress={() => setTypedOpen(true)} />
+        ) : (
+          <View style={styles.typed} testID="bulk-typed">
+            <Text variant="label" tone="muted">{t('sanDay.bulk.other')}</Text>
+            <FormInput label={t('sanatorium.procedureName')} value={typed.name} onChangeText={(v) => setTyped((x) => ({ ...x, name: v }))} maxLength={255} testID="bulk-name" />
+            <FormInput label={t('sanatorium.sessionsTotal')} value={typed.sessions} onChangeText={(v) => setTyped((x) => ({ ...x, sessions: v.replace(/\D/g, '') }))} keyboardType="number-pad" testID="bulk-typed-sessions" />
+            <SwitchRow label={t('sanDay.bulk.remember')} value={typed.remember} onChange={(v) => setTyped((x) => ({ ...x, remember: v }))} testID="bulk-remember" />
+          </View>
+        )}
+        <SelectField label={t('sanatorium.startDate')} value={fmtDate(start)} icon="calendar" onPress={() => setPickDate(true)} testID="bulk-start" />
+        {!!error && <Text variant="label" tone="danger" testID="bulk-error">{error}</Text>}
+        <Button testID="bulk-save" label={t('sanDay.bulk.save', { count })} full disabled={count === 0} loading={bulk.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+      </View>
+      {pickDate && <DatePickerModal visible value={start} title={t('sanatorium.startDate')} onConfirm={setStart} onClose={() => setPickDate(false)} />}
+    </>
+  );
+}
+
+// The old single form (a server without the own list). Mounted per opening, so every field starts fresh.
 function ProcedureForm({ appt, onClose }: { appt: Appointment; onClose: () => void }) {
   const { t } = useTranslation();
   const create = useCreateProcedure();
@@ -80,4 +196,10 @@ function ProcedureForm({ appt, onClose }: { appt: Appointment; onClose: () => vo
   );
 }
 
-const styles = StyleSheet.create({ body: { gap: 4, paddingBottom: 8 } });
+const styles = StyleSheet.create({
+  body: { gap: 8, paddingBottom: 8 },
+  flex: { flex: 1 },
+  pick: { borderRadius: radii.lg, borderWidth: 1.5, paddingHorizontal: 12, paddingBottom: 4 },
+  pickMain: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingVertical: 8 },
+  typed: { gap: 4 },
+});

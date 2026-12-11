@@ -18,6 +18,7 @@ import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/commo
 import { ProcedureSheet } from '../components/ProcedureSheet';
 import { RescheduleSheet } from '../components/RescheduleSheet';
 import { ReferSheet } from '../components/ReferSheet';
+import { PhraseChips } from '../components/PhraseChips';
 import { HistorySheet } from '../components/DeskParts';
 import type { Appointment, GuestProfile } from '../types';
 import { apptTone, canSanWrite, fmtDateTime, hasSanRole, sanErrorMessage } from '../utils/sanatorium';
@@ -176,8 +177,11 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
           <SectionHeader title={t('sanatorium.conclusion')} />
           <Card>
             <FormInput label={t('sanatorium.complaint')} value={complaint} onChangeText={setComplaint} multiline maxLength={FINISH_MAX} testID="appt-complaint" />
+            <PhraseChips field="complaint" value={complaint} onChange={setComplaint} max={FINISH_MAX} testID="appt-complaint-phrases" />
             <FormInput label={t('sanatorium.diagnosis')} value={diagnosis} onChangeText={setDiagnosis} multiline maxLength={FINISH_MAX} testID="appt-diagnosis" />
+            <PhraseChips field="diagnosis" value={diagnosis} onChange={setDiagnosis} max={FINISH_MAX} testID="appt-diagnosis-phrases" />
             <FormInput label={t('sanatorium.recommendation')} value={recommendation} onChangeText={setRecommendation} multiline maxLength={FINISH_MAX} testID="appt-recommendation" />
+            <PhraseChips field="recommendation" value={recommendation} onChange={setRecommendation} max={FINISH_MAX} testID="appt-recommendation-phrases" />
             {!!error && <Text variant="label" tone="danger" testID="appt-error">{error}</Text>}
           </Card>
           <VisitBlocks appt={appt} onRefer={() => setRefer(appt)} onProcedure={() => setProc(appt)} />

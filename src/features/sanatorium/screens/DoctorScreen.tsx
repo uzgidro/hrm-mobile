@@ -10,14 +10,17 @@ import { useAuthStore } from '@/store/authStore';
 import { Button, Chip, EmptyState, IconButton, PageHeader, Screen, SearchField, Text } from '@/ui';
 import { appointmentsQuery } from '../api/queries';
 import { useResolveGuestQr } from '../api/mutations';
+import { useCallGuest, usePostponeGuest } from '../api/care2';
 import { DayBar, Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
 import { HistorySheet, ResolvedGuestSheet } from '../components/DeskParts';
-import { GuestRow, VisitRow } from '../components/DeskRows';
+import { GuestRow, VisitRow, type CallControls } from '../components/DeskRows';
 import { myGuestsQuery, useStartExam } from '../simple/api';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import type { MyGuest } from '../simple/types';
 import type { Appointment, QrResolveResult } from '../types';
 import { splitDesk } from '../utils/doctorDesk';
+import { callToast, nextToCall } from '../utils/queueCall';
+import { isMissingEndpoint } from '../simple/utils';
 import { sanErrorMessage, todayIso } from '../utils/sanatorium';
 import { isExternalDoctorUser } from '../utils/staffParity';
 
@@ -40,6 +43,10 @@ export default function DoctorScreen() {
   const resolve = useResolveGuestQr();
   const start = useStartExam();
   const flight = useSingleFlight();
+  const ringer = useCallGuest();
+  const postponer = usePostponeGuest();
+  // An older server has no call routes: the controls disappear after the first 404/405 (quietly, no error).
+  const [callOff, setCallOff] = useState(false);
   if (!allowed) return <Denied />;
 
   const today = day === todayIso();
@@ -62,6 +69,31 @@ export default function DoctorScreen() {
         setBusy(null);
       }
     });
+  const guarded = (id: number, fn: () => Promise<void>) =>
+    flight.run(async () => {
+      setBusy(`c${id}`);
+      try {
+        await fn();
+      } catch (e) {
+        if (isMissingEndpoint(e)) setCallOff(true);
+        else toast.error(sanErrorMessage(e, t('errors.generic')));
+      } finally {
+        setBusy(null);
+      }
+    });
+  const ring = (a: Appointment) =>
+    guarded(a.id, async () => {
+      const r = await ringer.mutateAsync(a.id);
+      toast.info(t(`sanDay.call.toast.${callToast(r)}`));
+    });
+  const sendBack = (a: Appointment) =>
+    guarded(a.id, async () => {
+      await postponer.mutateAsync(a.id);
+      toast.info(t('sanDay.call.postponed'));
+    });
+  const callControls = (a: Appointment): CallControls | undefined =>
+    callOff || readOnly ? undefined : { busy: busy === `c${a.id}`, onCall: () => void ring(a), onPostpone: () => void sendBack(a) };
+  const next = today && !callOff && !readOnly ? nextToCall(lists.queue) : null;
   const find = async () => {
     try {
       const r = await resolve.mutateAsync(text);
@@ -76,7 +108,12 @@ export default function DoctorScreen() {
 
   return (
     <Screen refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); void mineQ.refetch(); }} testID="sanatorium-doctor-screen">
-      <PageHeader title={t('sanCare.desk.title')} right={external ? undefined : <IconButton icon="users" tone="soft" accessibilityLabel={t('sanCare.desk.guests')} onPress={() => router.push('/sanatorium-guests')} testID="doctor-guests-link" />} />
+      <PageHeader title={t('sanCare.desk.title')} right={(
+        <View style={styles.bar}>
+          <IconButton icon="checklist" tone="soft" accessibilityLabel={t('sanDay.my.title')} onPress={() => router.push('/sanatorium-my-lists')} testID="doctor-my-lists-link" />
+          {!external && <IconButton icon="users" tone="soft" accessibilityLabel={t('sanCare.desk.guests')} onPress={() => router.push('/sanatorium-guests')} testID="doctor-guests-link" />}
+        </View>
+      )} />
       <View style={styles.stack}>
         <View style={styles.searchRow}>
           <View style={styles.flex}>
@@ -107,7 +144,8 @@ export default function DoctorScreen() {
               }
               return lists.queue.length + lists.first.length === 0 ? <EmptyState title={t('sanCare.desk.emptyQueue')} /> : (
                 <View style={styles.stack}>
-                  {lists.queue.map((a) => <VisitRow key={a.id} appt={a} label={t('sanCare.desk.start')} readOnly={readOnly} onOpen={() => openVisit(a)} onStart={() => openVisit(a)} />)}
+                  {!!next && <Button testID="doctor-call-next" label={t('sanDay.call.next')} icon="phone" size="lg" full loading={busy === `c${next.id}`} onPress={() => void ring(next)} />}
+                  {lists.queue.map((a) => <VisitRow key={a.id} appt={a} label={t('sanCare.desk.start')} readOnly={readOnly} call={callControls(a)} onOpen={() => openVisit(a)} onStart={() => openVisit(a)} />)}
                   {lists.first.map((g) => <GuestRow key={`f${g.stay_id}`} g={g} first readOnly={readOnly} busy={busy === `g${g.stay_id}`} onOpen={() => openGuest(g)} onStart={() => void begin(g)} />)}
                 </View>
               );
@@ -121,4 +159,4 @@ export default function DoctorScreen() {
   );
 }
 
-const styles = StyleSheet.create({ seg: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, stack: { gap: 12 }, flex: { flex: 1 }, searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 } });
+const styles = StyleSheet.create({ bar: { flexDirection: 'row', gap: 8 }, seg: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, stack: { gap: 12 }, flex: { flex: 1 }, searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 } });

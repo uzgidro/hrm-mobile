@@ -8,6 +8,7 @@ import type { ArrivalBody, ArrivalMember, ArrivalOptions, OptionDoctor, Prefill 
 import { newClientRef } from '../utils';
 import { QUEUE } from '../../utils/apptWhen';
 import { buildingName } from '../../utils/sanatorium';
+import type { LastStay } from '../../types2';
 
 export type StepKey = 'who' | 'room' | 'doctor' | 'meals' | 'review';
 
@@ -582,3 +583,28 @@ export const estimateBody = (s: WizState, d: Derived, limit: number) => ({
   adults: s.members.filter((m) => !isChild(m, s.start, limit)).length,
   children: s.members.filter((m) => isChild(m, s.start, limit)).map((m) => ageOf(m, s.start) ?? 0),
 });
+
+/**
+ * «Shunday joylashtirish»: the returning guest's last stay fills the guest type, doctor, nurse, diet, meals and the
+ * number of nights (counted from the chosen start). Anything the server left out (a doctor who left, no diet) stays
+ * as the options suggest it; everything remains editable.
+ */
+export function applyLastStay(s: WizState, last: LastStay): WizState {
+  const next: WizState = {
+    ...s,
+    guestType: last.guest_type ?? s.guestType,
+    ...(s.source === 'walkin' && last.guest_type !== s.guestType ? { packageId: '' } : {}),
+    end: last.nights >= 1 ? plusDays(s.start, last.nights) : s.end,
+    withMeals: last.with_meals,
+    mealsTouched: true,
+    // A different guest type has its own rule for the visit: the old choices of the doctor step are dropped.
+    examAt: {},
+    wantDoctor: last.doctor ? true : undefined,
+    doctorId: last.doctor?.id ?? undefined,
+    nurseId: last.nurse ? String(last.nurse.id) : undefined,
+  };
+  if (last.diet) next.dietId = String(last.diet.id);
+  else next.dietId = undefined;
+  if (last.diet_note) next.dietNote = last.diet_note;
+  return next;
+}

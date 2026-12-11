@@ -101,6 +101,10 @@ export type Appointment = {
   scheduled_at: string;
   /** false = a live-queue visit: `scheduled_at` carries only the day. A missing field (old server) = true. */
   has_time?: boolean;
+  /** ISO time the doctor called the guest in; missing on an older server (= not shown). */
+  called_at?: string | null;
+  /** Guests before this one in the live queue; null / missing = not in a line (or an older server). */
+  queue_ahead?: number | null;
   /** Who sent the guest to this visit (null for a first visit). */
   referred_by?: { appointment_id: number; doctor?: string | null; specialty?: string | null } | null;
   duration_min: number;
@@ -308,6 +312,8 @@ export type SanSettings = {
   meals?: MealDef[];
   checkin_time?: string;
   checkout_time?: string;
+  /** The Monday-morning weekly summary message; absent on an older server. */
+  weekly_digest?: boolean;
 };
 
 export type Room = {

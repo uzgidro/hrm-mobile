@@ -1,6 +1,6 @@
 import type { ArrivalOptions, Prefill } from '../../types';
 import {
-  applyResolution, buildBody, clearedHealth, derive, emptyState, memberErrors, memberFromGuest, newMember, prefillFromRequest, prefillFromStays, relationOf, startStep, stateFromPrefill, stepForError,
+  applyLastStay, applyResolution, buildBody, clearedHealth, derive, emptyState, memberErrors, memberFromGuest, newMember, prefillFromRequest, prefillFromStays, relationOf, startStep, stateFromPrefill, stepForError,
   stepWarnings, typedPerson, wizardSteps, type WizState,
 } from '../state';
 import { maskDmy } from '../../../components/BirthField';
@@ -218,5 +218,18 @@ describe('doctor visit without a free time', () => {
     const s = walkin([newMember({ full_name: 'Aliyev Vali', birth_date: '1980-01-01' }), newMember({ full_name: 'Aliyeva Zarina', birth_date: '1985-01-01' })]);
     const d = derive(s, o, 14);
     expect(Object.values(d.exams)).toEqual(['2026-11-26T09:00:00', 'queue']);
+  });
+});
+
+describe('same as last time', () => {
+  const last = { from: '2026-05-12', to: '2026-05-22', nights: 10, guest_type: 'rest' as const, doctor: { id: 3, full_name: 'Dr' }, nurse: { id: 5, full_name: 'N' }, room: null, with_meals: false, diet: { id: 4, code: '5', name_uz: 'a', name_ru: 'b' }, diet_note: 'tuzsiz' };
+  it('fills type, doctor, nurse, diet, meals and the nights from today', () => {
+    const s = applyLastStay({ ...emptyState(T), end: '2026-12-31' }, { ...last, nights: 7 });
+    expect(s).toMatchObject({ guestType: 'rest', wantDoctor: true, doctorId: 3, nurseId: '5', dietId: '4', dietNote: 'tuzsiz', withMeals: false, mealsTouched: true, start: T, end: '2026-12-02' });
+  });
+  it('what the server left out stays as the options suggest', () => {
+    const base = { ...emptyState(T), dietId: '9', dietNote: 'x' };
+    const s = applyLastStay(base, { ...last, doctor: null, nurse: null, diet: null, diet_note: null });
+    expect(s).toMatchObject({ wantDoctor: undefined, doctorId: undefined, nurseId: undefined, dietId: undefined, dietNote: 'x' });
   });
 });

@@ -14,12 +14,15 @@ export function SearchField({
   onChangeText,
   placeholder,
   autoFocus,
+  onSubmit,
   testID,
 }: {
   value: string;
   onChangeText: (v: string) => void;
   placeholder: string;
   autoFocus?: boolean;
+  /** Enter / «search» key (a hardware scanner types the code and presses Enter). */
+  onSubmit?: () => void;
   testID?: string;
 }) {
   const { colors: c } = useTheme();
@@ -38,6 +41,7 @@ export function SearchField({
         autoFocus={autoFocus}
         autoCorrect={false}
         returnKeyType="search"
+        onSubmitEditing={onSubmit}
         maxFontSizeMultiplier={1.3}
         testID={testID}
         onFocus={() => setFocused(true)}
