@@ -12,6 +12,7 @@ import { appointmentsQuery } from '../api/queries';
 import { useResolveGuestQr } from '../api/mutations';
 import { useCallGuest, usePostponeGuest } from '../api/care2';
 import { DayBar, Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
+import { GuideEntry } from '../guide/GuideEntry';
 import { HistorySheet, ResolvedGuestSheet } from '../components/DeskParts';
 import { GuestRow, VisitRow, type CallControls } from '../components/DeskRows';
 import { myGuestsQuery, useStartExam } from '../simple/api';
@@ -159,6 +160,7 @@ export default function DoctorScreen() {
           </QueryBlock>
         )}
       </View>
+      <GuideEntry />
       <HistorySheet guest={history} onClose={() => setHistory(null)} />
       <ResolvedGuestSheet result={resolved} onClose={() => setResolved(null)} onHistory={setHistory} />
     </Screen>

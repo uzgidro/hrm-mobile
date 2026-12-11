@@ -9,17 +9,17 @@ import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Badge, Button, Card, EmptyState, IconButton, ListRow, PageHeader, ProgressBar, Screen, SearchField, SectionHeader, StatTile, Text } from '@/ui';
+import { Badge, Button, Card, EmptyState, ListRow, PageHeader, ProgressBar, Screen, SearchField, SectionHeader, StatTile, Text } from '@/ui';
 import { guestsQuery } from '../../api/queries';
 import { useConfirmTransfer } from '../../api/sections1';
 import { useConfirmOrder } from '../../api/sections2';
 import { useSanReadOnly } from '../../components/common';
 import { ConvertByIdSheet } from '../../components/sections1/ConvertSheet';
 import type { GuestActiveStay } from '../../types';
+import { GuideEntry } from '../../guide/GuideEntry';
 import { useAuthStore } from '@/store/authStore';
 import { fmtDate, fmtMoney, hasSanRole, sanErrorMessage, stayTone } from '../../utils/sanatorium';
 import { setupStatusQuery } from '../api';
-import { HelpSheet } from '../components/HelpSheet';
 import { useRoomText, useWhen } from '../components/parts';
 import { QueueCard } from '../components/QueueCard';
 import { StayActionSheet, type StayAction } from '../components/StayActions';
@@ -33,7 +33,6 @@ export function TodayHome({ data, refreshing, onRefresh }: { data: TodayData; re
   const roomText = useRoomText();
   const [search, setSearch] = useState('');
   const text = useDebouncedValue(search, 300);
-  const [help, setHelp] = useState(false);
   const [action, setAction] = useState<StayAction | null>(null);
   const [convert, setConvert] = useState<number | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -119,7 +118,7 @@ export function TodayHome({ data, refreshing, onRefresh }: { data: TodayData; re
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh} testID="sanatorium-screen">
-      <PageHeader title={t('sanSimple.today.title')} subtitle={fmtDate(data.date)} right={<IconButton icon="help" tone="soft" accessibilityLabel={t('sanSimple.help.title')} onPress={() => setHelp(true)} testID="today-help" />} />
+      <PageHeader title={t('sanSimple.today.title')} subtitle={fmtDate(data.date)} />
       <View style={styles.stack}>
         {!readOnly && (
           <>
@@ -174,9 +173,9 @@ export function TodayHome({ data, refreshing, onRefresh }: { data: TodayData; re
         )}
         {data.total !== undefined && data.total > all.length && <Text variant="caption" tone="muted" testID="today-more">{t('sanFlow.today.more', { n: data.total - all.length })}</Text>}
         {hasSanRole(user, 'registrar', 'manager') && <Button testID="today-conclusions" label={t('sanDay.conc.title')} variant="soft" icon="doc" full onPress={() => router.push('/sanatorium-conclusions')} />}
+        <GuideEntry />
         <Button testID="today-all" label={t('sanSimple.today.allSections')} variant="soft" full onPress={() => router.push('/sanatorium-all')} />
       </View>
-      <HelpSheet open={help} onClose={() => setHelp(false)} />
       <StayActionSheet action={action} onClose={() => setAction(null)} />
       <ConvertByIdSheet waitlistId={convert} onClose={() => setConvert(null)} onConverted={(id) => { setConvert(null); router.push({ pathname: '/sanatorium-arrive', params: { request: String(id) } }); }} />
     </Screen>
