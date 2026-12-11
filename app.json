@@ -2,7 +2,7 @@
   "expo": {
     "name": "HRM Uzgidro",
     "slug": "uzgidro-hrm",
-    "version": "2.0.3",
+    "version": "2.1.0",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -25,7 +25,6 @@
       "predictiveBackGestureEnabled": false,
       "allowBackup": false,
       "blockedPermissions": [
-        "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.READ_MEDIA_IMAGES"
@@ -89,7 +88,15 @@
         }
       ],
       "./plugins/withNetworkSecurity",
-      "./plugins/withLegacyStoragePermission"
+      "./plugins/withLegacyStoragePermission",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Shifokor xulosani ovoz bilan aytib yozdirishi uchun mikrofon kerak.",
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -64,6 +64,7 @@ export type IconName =
   | 'backspace'
   | 'mapPin'
   | 'camera'
+  | 'mic'
   | 'filter'
   | 'refresh'
   | 'grip';
@@ -295,6 +296,14 @@ function render(name: IconName, p: any) {
         <>
           <Path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z" {...p} />
           <Circle cx="12" cy="13" r="3.6" {...p} />
+        </>
+      );
+    case 'mic':
+      return (
+        <>
+          <Rect x="9" y="3" width="6" height="11" rx="3" {...p} />
+          <Path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" {...p} />
+          <Line x1="12" y1="18" x2="12" y2="21" {...p} />
         </>
       );
     case 'mapPin':

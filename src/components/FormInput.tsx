@@ -1,6 +1,6 @@
 // Themed labeled text input used by the create/edit forms.
 import type React from 'react';
-import { View, StyleSheet, type KeyboardTypeOptions } from 'react-native';
+import { View, StyleSheet, type KeyboardTypeOptions, type TextInputProps } from 'react-native';
 import { Text, TextInput } from '@/ui/scaled';
 import { useTheme, useThemedStyles } from '../theme/ThemeProvider';
 import type { ThemeColors } from '../theme/palettes';
@@ -8,7 +8,7 @@ import { ff } from '../theme/typography';
 import { NO_WEB_OUTLINE } from '../theme/web';
 
 export function FormInput({
-  label, value, onChangeText, placeholder, required, multiline, keyboardType, error, testID, secureTextEntry, inputRef, maxLength,
+  label, value, onChangeText, placeholder, required, multiline, keyboardType, error, testID, secureTextEntry, inputRef, maxLength, onSelectionChange, onBlur,
 }: {
   label: string;
   value: string;
@@ -25,6 +25,8 @@ export function FormInput({
   inputRef?: React.Ref<TextInput>;
   /** Hard character limit of the field. */
   maxLength?: number;
+  onSelectionChange?: TextInputProps['onSelectionChange'];
+  onBlur?: TextInputProps['onBlur'];
 }) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -43,6 +45,8 @@ export function FormInput({
         multiline={multiline}
         keyboardType={keyboardType}
         maxLength={maxLength}
+        onSelectionChange={onSelectionChange}
+        onBlur={onBlur}
         autoCapitalize="none"
         secureTextEntry={secureTextEntry}
         autoComplete={secureTextEntry ? 'off' : undefined}

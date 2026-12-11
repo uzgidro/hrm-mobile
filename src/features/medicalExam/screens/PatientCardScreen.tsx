@@ -86,7 +86,7 @@ export default function PatientCardScreen() {
     ) : null;
 
   return (
-    <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()} testID="patient-card-screen">
+    <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()} persistTaps testID="patient-card-screen">
       {header}
       <View style={styles.stack}>
         <Card testID="patient-header">
@@ -141,6 +141,8 @@ export default function PatientCardScreen() {
         {editing ? (
           <Card>
             <RecordForm
+              // Another record is another form: the old draft (and speech on its way) must not be saved into it.
+              key={editing === 'new' ? 'new' : editing.id}
               employeeId={p.id}
               checkup={editing === 'new' ? null : editing}
               onDone={(didSave) => {

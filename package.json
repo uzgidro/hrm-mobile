@@ -1,6 +1,6 @@
 {
   "name": "hrm-mobile",
-  "version": "2.0.3",
+  "version": "2.1.0",
   "main": "index.ts",
   "dependencies": {
     "decode-uri-component": "file:vendor/decode-uri-component",
@@ -10,6 +10,7 @@
     "axios": "^1.20.0",
     "dayjs": "^1.11.21",
     "expo": "^57.0.8",
+    "expo-audio": "~57.0.5",
     "expo-build-properties": "~57.0.13",
     "expo-camera": "~57.0.5",
     "expo-constants": "~57.0.7",

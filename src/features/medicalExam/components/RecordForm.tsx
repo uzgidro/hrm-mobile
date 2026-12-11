@@ -12,6 +12,7 @@ import { DatePickerModal } from '@/components/DatePicker';
 import { FormInput } from '@/components/FormInput';
 import { Button, Chip, SelectField, Text } from '@/ui';
 import { useCreateCheckup, useUpdateCheckup } from '../api/mutations';
+import { DictatedInput } from '../dictation/DictatedInput';
 import {
   buildCreateBody,
   buildUpdateBody,
@@ -20,7 +21,7 @@ import {
   type CheckupDraft,
   type CheckupError,
 } from '../utils/checkupForm';
-import { MAX_DIAGNOSES, MAX_DIAGNOSIS_CODE } from '../utils/icd';
+import { MAX_DIAGNOSES, MAX_DIAGNOSIS_CODE, MAX_DIAGNOSIS_NAME } from '../utils/icd';
 import { FITNESS_VALUES, fitnessTone, fmtDate, type ExamCheckup } from '../utils/medicalExam';
 
 export function RecordForm({
@@ -50,6 +51,9 @@ export function RecordForm({
   };
   const setDiagnosis = (i: number, p: Partial<CheckupDraft['diagnoses'][number]>) =>
     set({ diagnoses: draft.diagnoses.map((d, k) => (k === i ? { ...d, ...p } : d)) });
+  /** Recordings whose text has not arrived yet: saving now would lose it. */
+  const [speaking, setSpeaking] = useState(0);
+  const onBusy = (delta: 1 | -1) => setSpeaking((n) => n + delta);
 
   const save = async () => {
     const err = validateDraft(draft, needsSpecialty);
@@ -94,18 +98,20 @@ export function RecordForm({
           </View>
         </View>
       )}
-      <FormInput
+      <DictatedInput
         testID="record-conclusion"
         label={t('medicalExam.record.conclusion')}
         value={draft.conclusion}
         onChangeText={(v) => set({ conclusion: v })}
+        onBusy={onBusy}
         multiline
       />
-      <FormInput
+      <DictatedInput
         testID="record-recommendation"
         label={t('medicalExam.record.recommendation')}
         value={draft.recommendation}
         onChangeText={(v) => set({ recommendation: v })}
+        onBusy={onBusy}
         multiline
       />
 
@@ -122,7 +128,10 @@ export function RecordForm({
               onChangeText={(v) => setDiagnosis(i, { code: v.slice(0, MAX_DIAGNOSIS_CODE) })}
               placeholder="K29.7"
             />
-            <FormInput
+            <DictatedInput
+              name
+              limit={MAX_DIAGNOSIS_NAME}
+              onBusy={onBusy}
               testID={`diagnosis-${i}-name`}
               label={`${t('medicalExam.record.diagnosisName')} *`}
               value={d.name}
@@ -137,6 +146,8 @@ export function RecordForm({
               label={t('medicalExam.record.removeDiagnosis')}
               variant="dangerGhost"
               size="sm"
+              // Rows are numbered: removing one would send speech on its way into its neighbour.
+              disabled={speaking > 0}
               onPress={() => set({ diagnoses: draft.diagnoses.filter((_, k) => k !== i) })}
               testID={`diagnosis-${i}-remove`}
             />
@@ -178,10 +189,16 @@ export function RecordForm({
           {errorText}
         </Text>
       )}
+      {speaking > 0 && (
+        <Text variant="label" tone="muted" testID="record-wait-speech">
+          {t('medicalExam.dictation.waitText')}
+        </Text>
+      )}
       <Button
         testID="record-save"
         label={t('common.save')}
         onPress={save}
+        disabled={speaking > 0}
         loading={create.isPending || update.isPending}
         full
       />

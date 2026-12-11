@@ -18,6 +18,7 @@ export function Screen({
   edges = ['top'],
   maxWidth = SCREEN_MAX_WIDTH,
   groundTop,
+  persistTaps = false,
   testID,
 }: {
   children: React.ReactNode;
@@ -29,6 +30,8 @@ export function Screen({
   maxWidth?: number;
   /** The canvas fades from this colour to its own. */
   groundTop?: string | null;
+  /** Buttons work at the first touch while the keyboard is open (a form with a hold-to-talk button needs it). */
+  persistTaps?: boolean;
   testID?: string;
 }) {
   const { colors: c } = useTheme();
@@ -48,6 +51,7 @@ export function Screen({
       {scroll ? (
         <ScrollView
           contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps={persistTaps ? 'handled' : 'never'}
           refreshControl={
             onRefresh ? (
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.brand} colors={[c.brand]} />
