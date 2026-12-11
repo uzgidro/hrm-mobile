@@ -30,7 +30,7 @@ export function canSavePhrase(text: string, all: MyPhrase[] | null | undefined, 
 }
 
 export type Ticked = { sessions: string };
-export type TypedItem = { name: string; sessions: string; remember: boolean };
+export type TypedItem = { name: string; sessions: string; remember: boolean; time_text?: string; place?: string; notes?: string };
 /** Sessions text -> 1..100 or null. */
 export function sessionsOf(v: string): number | null {
   const n = Number.parseInt(v, 10);
@@ -59,7 +59,11 @@ export function buildBulk(
     if (typed.name.trim().length >= 2) {
       const n = sessionsOf(typed.sessions);
       if (n === null) return { items: [], error: 'sessions' };
-      items.push({ name: typed.name.trim(), sessions_total: n, start_date: start, ...(typed.remember ? { remember: true } : {}) });
+      items.push({
+        name: typed.name.trim(), sessions_total: n, start_date: start,
+        ...(typed.time_text?.trim() ? { time_text: typed.time_text.trim() } : {}), ...(typed.place?.trim() ? { place: typed.place.trim() } : {}), ...(typed.notes?.trim() ? { notes: typed.notes.trim() } : {}),
+        ...(typed.remember ? { remember: true } : {}),
+      });
     } else if (typed.name.trim()) {
       return { items: [], error: 'name' };
     }

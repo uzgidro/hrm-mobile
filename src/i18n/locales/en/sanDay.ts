@@ -56,6 +56,7 @@ export default {
     save_other: "Prescribe ({{count}})",
     added_one: "{{count}} treatment prescribed",
     added_other: "{{count}} treatments prescribed",
+    details: "Time, place, dates",
     err: {
       none: "Pick at least one treatment",
       sessions: "Sessions must be from 1 to 100",
@@ -71,6 +72,7 @@ export default {
     camera: "Scan with the camera",
     marked: "Marked",
     againAsk: "Already done today. Mark one more session?",
+    againAt: "Already marked today at {{time}}. Mark one more session?",
     againYes: "Yes, one more",
     unavailable: "This server cannot scan cards yet",
     nothing: "No treatments for this guest today",

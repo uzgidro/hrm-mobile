@@ -49,8 +49,8 @@ describe('2026-12-11 round', () => {
 
   describe('doctor desk: calling', () => {
     const rows = [
-      appt({ id: 3, has_time: false, scheduled_at: `${today}T00:00:01`, guest_id: 10, guest: { id: 10, full_name: 'Queue Q' } }),
-      appt({ id: 4, has_time: false, scheduled_at: `${today}T00:00:02`, guest_id: 11, guest: { id: 11, full_name: 'Second S' }, called_at: `${today}T10:42:00` }),
+      appt({ id: 3, has_time: false, scheduled_at: `${today}T00:00:01`, guest_id: 10, guest: { id: 10, full_name: 'Queue Q' }, queue_ahead: 0 }),
+      appt({ id: 4, has_time: false, scheduled_at: `${today}T00:00:02`, guest_id: 11, guest: { id: 11, full_name: 'Second S' }, called_at: `${today}T10:42:00`, queue_ahead: 1 }),
       appt({ id: 5, has_time: false, scheduled_at: `${today}T00:00:03`, guest_id: 12, guest: { id: 12, full_name: 'Third T' } }),
     ];
     it('«Keyingisini chaqirish» rings the first one that was not called, once per press, and says who was told', async () => {

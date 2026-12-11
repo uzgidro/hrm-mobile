@@ -48,9 +48,10 @@ function BulkForm({ appt, presets, onClose }: { appt: Appointment; presets: MyPr
   const [search, setSearch] = useState('');
   const [ticked, setTicked] = useState<Record<number, Ticked>>({});
   const [typedOpen, setTypedOpen] = useState(presets.length === 0);
-  const [typed, setTyped] = useState<TypedItem>({ name: '', sessions: '5', remember: true });
+  const [typed, setTyped] = useState<TypedItem>({ name: '', sessions: '5', remember: true, time_text: '', place: '', notes: '' });
   const [start, setStart] = useState(todayIso());
   const [pickDate, setPickDate] = useState(false);
+  const [more, setMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const rows = filterByText(presets, search, (p) => `${p.name} ${p.place ?? ''}`);
   const count = Object.keys(ticked).length + (typedOpen && typed.name.trim().length >= 2 ? 1 : 0);
@@ -125,6 +126,14 @@ function BulkForm({ appt, presets, onClose }: { appt: Appointment; presets: MyPr
             <Text variant="label" tone="muted">{t('sanDay.bulk.other')}</Text>
             <FormInput label={t('sanatorium.procedureName')} value={typed.name} onChangeText={(v) => setTyped((x) => ({ ...x, name: v }))} maxLength={255} testID="bulk-name" />
             <FormInput label={t('sanatorium.sessionsTotal')} value={typed.sessions} onChangeText={(v) => setTyped((x) => ({ ...x, sessions: v.replace(/\D/g, '') }))} keyboardType="number-pad" testID="bulk-typed-sessions" />
+            <Button testID="bulk-more" label={t('sanDay.bulk.details')} variant="link" size="sm" onPress={() => setMore((v) => !v)} />
+            {more && (
+              <>
+                <FormInput label={t('sanatorium.timeText')} value={typed.time_text ?? ""} onChangeText={(v) => setTyped((x) => ({ ...x, time_text: v }))} placeholder="09:00" maxLength={50} testID="bulk-time" />
+                <FormInput label={t('sanatorium.place')} value={typed.place ?? ""} onChangeText={(v) => setTyped((x) => ({ ...x, place: v }))} maxLength={100} testID="bulk-place" />
+                <FormInput label={t('sanatorium.notes')} value={typed.notes ?? ""} onChangeText={(v) => setTyped((x) => ({ ...x, notes: v }))} multiline maxLength={2000} testID="bulk-notes" />
+              </>
+            )}
             <SwitchRow label={t('sanDay.bulk.remember')} value={typed.remember} onChange={(v) => setTyped((x) => ({ ...x, remember: v }))} testID="bulk-remember" />
           </View>
         )}

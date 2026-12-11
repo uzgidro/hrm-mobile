@@ -69,7 +69,9 @@ export default function CardScanScreen() {
           return;
         } catch (e) {
           // Already ticked today: ask once, then resend with `again`.
-          if (sanErrorInfo(e).code === 'already_done_today' && !again && (await confirm({ title: t('sanDay.card.againAsk'), message: item.name, confirmLabel: t('sanDay.card.againYes'), cancelLabel: t('common.cancel') }))) {
+          const info = sanErrorInfo(e);
+          const at = typeof info.params.at === 'string' ? fmtTime(info.params.at) : null;
+          if (info.code === 'already_done_today' && !again && (await confirm({ title: at ? t('sanDay.card.againAt', { time: at }) : t('sanDay.card.againAsk'), message: item.name, confirmLabel: t('sanDay.card.againYes'), cancelLabel: t('common.cancel') }))) {
             again = true;
             continue;
           }

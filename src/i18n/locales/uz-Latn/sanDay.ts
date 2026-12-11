@@ -56,6 +56,7 @@ export default {
     save_other: "Muolaja belgilash ({{count}})",
     added_one: "{{count}} muolaja belgilandi",
     added_other: "{{count}} muolaja belgilandi",
+    details: "Vaqti, joyi, sanalari",
     err: {
       none: "Kamida bitta muolajani belgilang",
       sessions: "Seanslar soni 1 dan 100 gacha bo‘lsin",
@@ -71,6 +72,7 @@ export default {
     camera: "Kamera bilan skanerlash",
     marked: "Belgilandi",
     againAsk: "Bugun bajarilgan. Yana bitta seans belgilansinmi?",
+    againAt: "Bugun soat {{time}} da belgilangan. Yana bitta seans belgilansinmi?",
     againYes: "Ha, yana bitta",
     unavailable: "Bu server kartani skanerlashni hali bilmaydi",
     nothing: "Bugun bu mehmon uchun muolaja yo‘q",

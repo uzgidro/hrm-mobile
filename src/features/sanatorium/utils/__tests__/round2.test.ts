@@ -8,12 +8,16 @@ const a = (id: number, over: Partial<Appointment> = {}): Appointment =>
   ({ id, stay_id: id, guest_id: id, specialty: null, specialty_kind: null, doctor: null, scheduled_at: '2026-12-11T00:00:00', has_time: false, duration_min: 20, status: 'scheduled', nurse_notified_at: null, finished_at: null, ...over }) as Appointment;
 
 describe('queue call helpers', () => {
-  it('next = the first queued visit that was not called; a timed one only when no queued is left', () => {
-    const list = [a(1, { has_time: true, scheduled_at: '2026-12-11T09:00:00' }), a(2, { called_at: '2026-12-11T10:42:00' }), a(3), a(4)];
-    expect(nextToCall(list)?.id).toBe(3);
-    expect(nextToCall([list[0]!, list[1]!])?.id).toBe(1);
-    expect(nextToCall([a(5, { called_at: '2026-12-11T10:42:00' })])).toBeNull();
-    expect(nextToCall([a(6, { status: 'done' })])).toBeNull();
+  it('next = a timed visit whose time has come, then the first queued guest in line; later bookings are never picked', () => {
+    const now = new Date('2026-12-11T09:00:00');
+    const timed = a(1, { has_time: true, scheduled_at: '2026-12-11T09:04:00' });
+    const later = a(7, { has_time: true, scheduled_at: '2026-12-11T09:30:00' });
+    const calledQ = a(2, { queue_ahead: 0, called_at: '2026-12-11T10:42:00' });
+    const q3 = a(3, { queue_ahead: 1 });
+    expect(nextToCall([later, calledQ, q3, timed], now)?.id).toBe(1);
+    expect(nextToCall([later, calledQ, q3], now)?.id).toBe(3);
+    expect(nextToCall([later, a(4)], now)).toBeNull();
+    expect(nextToCall([a(6, { status: 'done', queue_ahead: 0 })], now)).toBeNull();
   });
   it('postpone only for a called queued open visit', () => {
     expect(canPostpone(a(1, { called_at: '2026-12-11T10:42:00' }))).toBe(true);

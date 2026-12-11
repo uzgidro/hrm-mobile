@@ -1,4 +1,5 @@
 // Pure helpers of the live-queue call: who is next, the «called» chip, the nurse's «ahead» line, the toast after a call.
+import dayjs from 'dayjs';
 import type { Appointment } from '../types';
 import type { CallResult } from '../types2';
 import { hasTime } from './apptWhen';
@@ -7,13 +8,16 @@ import { fmtTime } from './sanatorium';
 export const isCalled = (a: Pick<Appointment, 'called_at'>): boolean => !!a.called_at;
 const open = (a: Appointment) => a.status === 'scheduled';
 
+/** Minutes before the booked time a timed visit counts as «its time has come». */
+export const CALL_LEAD_MIN = 5;
 /**
- * The visit «Keyingisini chaqirish» rings: the first open one in the list that was not called yet. Queued visits
- * come first (a timed visit may not have arrived); only when none is left the first timed one is offered.
+ * The visit «Keyingisini chaqirish» rings (same rule as the web): a timed visit whose time has come (<= now + 5 min)
+ * first, then the first uncalled queued guest who has a place in line. Somebody booked for later is never picked.
  */
-export function nextToCall(list: Appointment[]): Appointment | null {
+export function nextToCall(list: Appointment[], now: Date = new Date()): Appointment | null {
   const rest = list.filter((a) => open(a) && !isCalled(a));
-  return rest.find((a) => !hasTime(a)) ?? rest[0] ?? null;
+  const limit = dayjs(now).add(CALL_LEAD_MIN, 'minute').format('YYYY-MM-DDTHH:mm:ss');
+  return rest.find((a) => hasTime(a) && a.scheduled_at.slice(0, 19) <= limit) ?? rest.find((a) => !hasTime(a) && (a.queue_ahead ?? null) !== null) ?? null;
 }
 
 /** «Qayta chaqirish» once the guest was called, «Chaqirish» before. */
@@ -22,8 +26,8 @@ export const callLabelKey = (a: Appointment): 'sanDay.call.again' | 'sanDay.call
 /** A queued, called, still open visit may be sent to the end of the line. */
 export const canPostpone = (a: Appointment): boolean => open(a) && !hasTime(a) && isCalled(a);
 
-/** Calling is offered on open visits only; the per-row control is for queued visits (the top button also takes a timed one). */
-export const canCallRow = (a: Appointment): boolean => open(a) && !hasTime(a);
+/** Calling is offered on open visits: queued ones, and timed ones of today (the server allows both). */
+export const canCallRow = (a: Appointment, today: string = dayjs().format('YYYY-MM-DD')): boolean => open(a) && (!hasTime(a) || a.scheduled_at.slice(0, 10) === today);
 
 /** `HH:mm` of the call, null when the server did not send `called_at`. */
 export const calledTime = (a: Pick<Appointment, 'called_at'>): string | null => (a.called_at ? fmtTime(a.called_at) : null);
