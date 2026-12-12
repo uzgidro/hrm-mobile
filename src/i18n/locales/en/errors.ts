@@ -45,6 +45,9 @@ export default {
   zoom_recurrence_needs_time: 'A recurring meeting needs a start date and time',
   // Tibbiy ko'rik (web v2 errors.medical_not_enabled) — router darvozasi.
   medical_not_enabled: 'The medical checkup module is not enabled',
+  medical_request_exists: 'A request from this branch was already sent — wait for its answer',
+  medical_request_no_people: 'The branch has no active staff',
+  medical_request_answered: 'The request has already been answered',
   // Hisobotlar (server reports/* kodlari; v2 errors.report_not_found + server jumlalari).
   report_not_found: 'Not found',
   report_forbidden: 'You have no access to this report',

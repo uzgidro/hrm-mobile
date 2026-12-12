@@ -490,6 +490,10 @@ export const MEDICAL_CHECKUP = (id: number) => `medical/checkups/${id}`;
 export const MEDICAL_CHECKUP_FILES = (id: number) => `medical/checkups/${id}/files`;
 export const MEDICAL_FILE = (id: number) => `medical/files/${id}`;
 export const MEDICAL_ANNUAL_INDEX = 'medical/annual-index';
+// Branch requests for a medical exam (HR sends, the clinic desk answers) + the campaigns the desk may pick.
+export const MEDICAL_REQUESTS = 'medical/requests';
+export const MEDICAL_REQUEST_ACTION = (id: number, action: 'accept' | 'reject' | 'cancel') => `medical/requests/${id}/${action}`;
+export const MEDICAL_CAMPAIGNS = 'medical/campaigns';
 // Hisobotlar — web v2 hisobot dvigateli (katalog serverda rol bo'yicha hal qilinadi; `run`
 // JSON jadval qaytaradi, drill ham shu yo'l bilan) va ReportsPage'ning tayyor statistikasi.
 export const REPORTS_CATALOG = 'reports/catalog';

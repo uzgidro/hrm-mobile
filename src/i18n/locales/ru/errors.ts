@@ -45,6 +45,9 @@ export default {
   zoom_recurrence_needs_time: 'Для повторяющейся встречи нужны дата и время начала',
   // Tibbiy ko'rik (web v2 errors.medical_not_enabled) — router darvozasi.
   medical_not_enabled: 'Модуль медосмотра не включён',
+  medical_request_exists: 'Заявка от этого филиала уже отправлена — дождитесь ответа',
+  medical_request_no_people: 'В филиале нет активных сотрудников',
+  medical_request_answered: 'На заявку уже дан ответ',
   // Hisobotlar (server reports/* kodlari; v2 errors.report_not_found + server jumlalari).
   report_not_found: 'Не найдено',
   report_forbidden: 'Нет доступа к этому отчёту',

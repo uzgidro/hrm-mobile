@@ -19,6 +19,8 @@ export interface MenuBadges {
   leaves?: number;
   /** O'qilmagan bildirishnomalar soni — server COUNT(*). Eski API'da yo'q. */
   unread_notifications?: number;
+  /** New branch exam requests waiting for the clinic desk. Absent on an older server. */
+  medical_requests?: number;
 }
 
 // Under the `['notifications']` prefix on purpose: the push service and the

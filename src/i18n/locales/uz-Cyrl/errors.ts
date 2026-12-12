@@ -45,6 +45,9 @@ export default {
   zoom_recurrence_needs_time: 'Такрорий йиғилиш учун бошланиш санаси ва вақти керак',
   // Tibbiy ko'rik (web v2 errors.medical_not_enabled) — router darvozasi.
   medical_not_enabled: 'Тиббий кўрик модули ёқилмаган',
+  medical_request_exists: 'Бу филиалдан сўров юборилган — аввал жавобини кутинг',
+  medical_request_no_people: 'Филиалда фаол ходим йўқ',
+  medical_request_answered: 'Сўровга аллақачон жавоб берилган',
   // Hisobotlar (server reports/* kodlari; v2 errors.report_not_found + server jumlalari).
   report_not_found: 'Топилмади',
   report_forbidden: 'Бу ҳисоботга рухсат йўқ',

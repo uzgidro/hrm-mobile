@@ -78,6 +78,10 @@ export interface User {
   is_ijro_manager?: boolean;
   /** Filialda tibbiy ko'rik moduli yoqilgan (auth/me) — v2 needsMedical. */
   medical_enabled?: boolean;
+  /** Branch HR may ask the clinic to examine its branches (auth/me). Absent on an older server. */
+  medical_can_request?: boolean;
+  /** The clinic desk / sanatorium registrar answers branch requests (auth/me). Absent on an older server. */
+  medical_can_answer?: boolean;
   /** May write medical records (auth/me): true for staff doctors AND invited (`external-doctor`) ones. */
   is_doctor?: boolean;
   /** Works the clinic's check-in and queue screens. Its mere PRESENCE (true or false) also tells

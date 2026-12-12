@@ -52,6 +52,7 @@ export default {
     medical: 'Тиббий кўрик',
     health: 'Соғлиқ кўриги',
     medicalExam: "Тиббий кўрик (менинг куним)",
+    medicalRequests: 'Кўрик сўровлари',
     doctorDesk: "Шифокор қабули",
     sanatorium: "Сиҳатгоҳ",
     registrationStatus: 'Аризам ҳолати',
