@@ -42,6 +42,8 @@ function badgeFor(page: string, b: MenuBadges | undefined): number | undefined {
       return b.fleet;
     case 'requests':
       return b.leaves;
+    case 'medicalRequests':
+      return b.medical_requests;
     case 'notifications':
       return b.unread_notifications;
     default:

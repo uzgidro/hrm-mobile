@@ -1,9 +1,19 @@
 // Write side of the medical exam day. Bodies are STRICT on the server (an undeclared key → 422).
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
-import { MEDICAL_CHECKUP, MEDICAL_CHECKUPS, MEDICAL_ME_QUEUE_JOIN, MEDICAL_QR_RESOLVE, MEDICAL_STATION_STATUS } from '@/api/urls';
+import {
+  MEDICAL_CHECKUP,
+  MEDICAL_CHECKUPS,
+  MEDICAL_ME_QUEUE_JOIN,
+  MEDICAL_QR_RESOLVE,
+  MEDICAL_REQUESTS,
+  MEDICAL_REQUEST_ACTION,
+  MEDICAL_STATION_STATUS,
+} from '@/api/urls';
+import { MENU_BADGES_KEY } from '@/lib/menuBadges';
 import type { CreateCheckupBody, UpdateCheckupBody } from '../utils/checkupForm';
 import type { ExamCheckup, ManualStationStatus, PatientCard, Visit } from '../utils/medicalExam';
+import type { AcceptRequestBody, CreateRequestBody, ExamRequest } from '../utils/requests';
 import { examKeys } from './queries';
 
 /** The employee scanned a cabinet-door code → the updated visit. */
@@ -58,4 +68,45 @@ export function useCreateCheckup() {
 export function useUpdateCheckup() {
   const onSuccess = useInvalidateAll();
   return useMutation({ meta, mutationFn: updateCheckup, onSuccess });
+}
+
+// ───────────────────────── Branch exam requests ───────────────────────────
+
+export const createRequest = (body: CreateRequestBody) => apiClient.post<ExamRequest>(MEDICAL_REQUESTS, body).then((r) => r.data);
+
+export const acceptRequest = ({ id, body }: { id: number; body: AcceptRequestBody }) =>
+  apiClient.post<ExamRequest>(MEDICAL_REQUEST_ACTION(id, 'accept'), body).then((r) => r.data);
+
+export const rejectRequest = ({ id, reason }: { id: number; reason: string }) =>
+  apiClient.post<ExamRequest>(MEDICAL_REQUEST_ACTION(id, 'reject'), { reason }).then((r) => r.data);
+
+export const cancelRequest = (id: number) => apiClient.post<ExamRequest>(MEDICAL_REQUEST_ACTION(id, 'cancel')).then((r) => r.data);
+
+/** After any answer the list, the desk's menu badge and the doctors' queue are stale. */
+function useInvalidateRequests() {
+  const qc = useQueryClient();
+  return () => {
+    void qc.invalidateQueries({ queryKey: examKeys.all });
+    void qc.invalidateQueries({ queryKey: MENU_BADGES_KEY });
+  };
+}
+
+export function useCreateRequest() {
+  const onSuccess = useInvalidateRequests();
+  return useMutation({ meta, mutationFn: createRequest, onSuccess });
+}
+
+export function useAcceptRequest() {
+  const onSuccess = useInvalidateRequests();
+  return useMutation({ meta, mutationFn: acceptRequest, onSuccess });
+}
+
+export function useRejectRequest() {
+  const onSuccess = useInvalidateRequests();
+  return useMutation({ meta, mutationFn: rejectRequest, onSuccess });
+}
+
+export function useCancelRequest() {
+  const onSuccess = useInvalidateRequests();
+  return useMutation({ meta, mutationFn: cancelRequest, onSuccess });
 }

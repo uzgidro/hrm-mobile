@@ -51,6 +51,9 @@ export default {
   zoom_recurrence_needs_time: "Takroriy yig'ilish uchun boshlanish sanasi va vaqti kerak",
   // Tibbiy ko'rik (web v2 errors.medical_not_enabled) — router darvozasi.
   medical_not_enabled: "Tibbiy ko'rik moduli yoqilmagan",
+  medical_request_exists: "Bu filialdan so'rov yuborilgan — avval javobini kuting",
+  medical_request_no_people: "Filialda faol xodim yo'q",
+  medical_request_answered: "So'rovga allaqachon javob berilgan",
   // Hisobotlar (server reports/* kodlari; v2 errors.report_not_found + server jumlalari).
   report_not_found: 'Topilmadi',
   report_forbidden: "Bu hisobotga ruxsat yo'q",

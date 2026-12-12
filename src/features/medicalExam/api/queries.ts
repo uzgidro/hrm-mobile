@@ -4,6 +4,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 import { unwrapList } from '@/api/response';
 import {
+  MEDICAL_CAMPAIGNS,
   MEDICAL_EMPLOYEE,
   MEDICAL_EMPLOYEES,
   MEDICAL_ME_CHECKUPS,
@@ -11,7 +12,9 @@ import {
   MEDICAL_ME_VISIT,
   MEDICAL_MY_PATIENTS,
   MEDICAL_QUEUE,
+  MEDICAL_REQUESTS,
 } from '@/api/urls';
+import type { ExamCampaign, RequestFilter, RequestList } from '../utils/requests';
 import type { MyCheckups, MedicalQr, MyPatients, PatientCard, PatientRow, QueueResponse, Visit } from '../utils/medicalExam';
 
 export const PATIENT_SEARCH_SIZE = 20;
@@ -25,6 +28,8 @@ export const examKeys = {
   card: (id: number) => [...examKeys.all, 'card', id] as const,
   queue: () => [...examKeys.all, 'queue'] as const,
   search: (term: string) => [...examKeys.all, 'search', term] as const,
+  requests: (status: RequestFilter) => [...examKeys.all, 'requests', status || 'all'] as const,
+  requestCampaigns: () => [...examKeys.all, 'request-campaigns'] as const,
   myPatients: (day: string | null) => [...examKeys.all, 'my-patients', day ?? 'all'] as const,
 };
 
@@ -75,3 +80,18 @@ export const patientSearchQuery = (term: string) =>
     queryFn: () => searchPatients(term),
     enabled: term.trim().length >= PATIENT_SEARCH_MIN,
   });
+
+// ───────────────────────── Branch exam requests ───────────────────────────
+
+/** `status` empty = every status. The list is org-wide for the desk, so no branch header narrows it. */
+export const fetchRequests = (status: RequestFilter) =>
+  apiClient
+    .get<Partial<RequestList>>(MEDICAL_REQUESTS, { params: status ? { status } : undefined })
+    .then((r): RequestList => ({ items: r.data?.items ?? [], can_answer: r.data?.can_answer ?? false, branches: r.data?.branches ?? [] }));
+
+export const fetchCampaigns = () => apiClient.get(MEDICAL_CAMPAIGNS).then((r) => unwrapList<ExamCampaign>(r.data));
+
+export const requestsQuery = (status: RequestFilter) => queryOptions({ queryKey: examKeys.requests(status), queryFn: () => fetchRequests(status) });
+
+export const requestCampaignsQuery = (enabled = true) =>
+  queryOptions({ queryKey: examKeys.requestCampaigns(), queryFn: fetchCampaigns, enabled });

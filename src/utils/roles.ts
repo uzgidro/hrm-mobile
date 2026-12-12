@@ -439,7 +439,7 @@ export type PageKey =
   | 'notifications' | 'profile' | 'support' | 'chairman' | 'directory' | 'terminals'
   | 'duty' | 'holidays'
   // v3: web v2 katalogining qolgan modullari (ekranlari to'lqinlarda — `ready`).
-  | 'services' | 'zoom' | 'vehicles' | 'ijro' | 'chrono' | 'workPlan' | 'medical' | 'health' | 'medicalExam' | 'doctorDesk' | 'sanatorium' | 'weekendTabel'
+  | 'services' | 'zoom' | 'vehicles' | 'ijro' | 'chrono' | 'workPlan' | 'medical' | 'health' | 'medicalExam' | 'medicalRequests' | 'doctorDesk' | 'sanatorium' | 'weekendTabel'
   | 'registrationStatus' | 'orderTypes' | 'tempOrders' | 'staffPositions' | 'structure'
   | 'responsibles' | 'hrQuality' | 'trainings' | 'learning' | 'inspections' | 'reports'
   | 'dictionaries' | 'tabelSettings' | 'monitoring' | 'kpp' | 'videoGuide' | 'users'
@@ -547,6 +547,10 @@ const needsMedical: ModuleGate = (u) => u?.medical_enabled === true;
 // the server is there.
 const serverHasExam = (u: Parameters<ModuleGate>[0]) => typeof u?.medical_reception === 'boolean';
 const needsOwnExam: ModuleGate = (u) => serverHasExam(u) && !!u?.employee?.id && u?.type !== 'external-doctor';
+// Branch exam requests: both flags arrive with the feature; an older server sends neither, and then
+// there is nothing to talk to — the screen stays out of the menu.
+const needsMedicalRequests: ModuleGate = (u) =>
+  u?.medical_enabled === true && (u?.medical_can_request === true || u?.medical_can_answer === true);
 const needsStaffDoctor: ModuleGate = (u) => serverHasExam(u) && u?.is_doctor === true && u?.type !== 'external-doctor';
 const needsSanatorium: ModuleGate = (u) => (u?.sanatorium_roles?.length ?? 0) > 0;
 // Rest-day tabel: the server may not have `/weekend-tabel` yet (OTA ships before the backend) —
@@ -616,6 +620,7 @@ const MODULE_FOR_PAGE: Partial<Record<PageKey, ModuleDef>> = {
   medical: { key: 'medical', defaultRoles: ALL, gates: [needsMedical] },
   health: { key: 'health', defaultRoles: ALL, gates: [needsHealth] },
   medicalExam: { key: 'medicalExam', defaultRoles: ALL, gates: [needsOwnExam] },
+  medicalRequests: { key: 'medicalRequests', defaultRoles: ALL, gates: [needsMedicalRequests] },
   doctorDesk: { key: 'doctorDesk', defaultRoles: ALL, gates: [needsStaffDoctor] },
   sanatorium: { key: 'sanatorium', defaultRoles: ALL, gates: [needsSanatorium] },
   registrationStatus: { key: 'registrationStatus', defaultRoles: ['guest'] },
