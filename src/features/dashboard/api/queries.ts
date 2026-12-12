@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { queryOptions, useQuery, type QueryClient } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions, useQuery, type QueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 import { unwrapList } from '@/api/response';
 import {
@@ -400,21 +400,35 @@ export interface QuizTop {
   date?: string | null;
   participants?: number;
   avg_percent?: number | null;
+  /** Everyone who took the day's quiz; `items` is the page from `offset`. */
+  total?: number;
+  offset?: number;
   items: QuizTopRow[];
 }
 
+/** Rows per page of the quiz list (web v2 `QUIZ_PAGE_SIZE`). */
+export const QUIZ_PAGE_SIZE = 20;
+
 /**
- * The daily quiz's top ten of its latest day (web v2 `features/monitoring/quizTop`).
- * `branchId` — the leader board's chosen branch; omitted, the server goes by the
- * person's own branch. The quiz runs in Gidro and BFD only (`QUIZ_BRANCH_IDS`).
+ * Everyone who took the daily quiz on its latest day, a page of `QUIZ_PAGE_SIZE` at a
+ * time (web v2 `useQuizTopPages`). `branchId` — the leader board's chosen branch;
+ * omitted, the server goes by the person's own branch. The quiz runs in Gidro and BFD
+ * only (`QUIZ_BRANCH_IDS`): elsewhere the first page answers enabled=false.
  */
 export function homeQuizTopQuery(branchId: number | undefined, enabled = true) {
-  return queryOptions({
-    queryKey: ['quiz-top', branchId ?? 'mine'] as const,
-    queryFn: () =>
+  return infiniteQueryOptions({
+    queryKey: ['quiz-top-pages', branchId ?? 'mine'] as const,
+    queryFn: ({ pageParam }) =>
       apiClient
-        .get<QuizTop>(DASHBOARD_QUIZ_TOP, { params: { limit: 10, ...(branchId ? { organization_branch_id: branchId } : {}) } })
+        .get<QuizTop>(DASHBOARD_QUIZ_TOP, {
+          params: { limit: QUIZ_PAGE_SIZE, offset: pageParam, ...(branchId ? { organization_branch_id: branchId } : {}) },
+        })
         .then((r) => r.data),
+    initialPageParam: 0,
+    getNextPageParam: (last) => {
+      const next = (last.offset ?? 0) + last.items.length;
+      return last.enabled && last.items.length > 0 && next < (last.total ?? 0) ? next : undefined;
+    },
     enabled,
     staleTime: 2 * 60 * 1000,
     refetchInterval: 3 * 60 * 1000,

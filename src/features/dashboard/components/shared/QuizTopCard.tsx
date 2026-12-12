@@ -1,8 +1,9 @@
-// «Eng zukko xodimlar» — the daily quiz (quiz.uge.uz) top ten of its latest day: today
-// once results come in, else the last day that had any. Web v2 counterpart: QuizFace.
+// «Eng zukko xodimlar» — everyone who took the daily quiz (quiz.uge.uz) on its latest day:
+// today once results come in, else the last day that had any. Web v2 counterpart: QuizFace.
+// The rows scroll inside the card and the next page loads near their end, as on the web.
 // Rows carry the linked HR card's name, photo and position when the server matched one.
 import React from 'react';
-import { View } from 'react-native';
+import { ActivityIndicator, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { Avatar, Badge, Card, ListRow, Skeleton, Text } from '@/ui';
@@ -15,8 +16,20 @@ export function mmss(sec: number | null | undefined): string | null {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-export function QuizTopCard({ data, loading }: { data: QuizTop | undefined; loading: boolean }) {
+/** The next page of the list: whether there is one, whether it is loading, and how to ask for it. */
+export type QuizMore = { has: boolean; loading: boolean; next: () => void };
+
+/** The list's own height: about eight rows, then it scrolls inside the card. */
+const LIST_MAX_HEIGHT = 440;
+/** Ask for the next page this close to the list's end. */
+const LOAD_AHEAD = 160;
+
+export function QuizTopCard({ data, loading, more }: { data: QuizTop | undefined; loading: boolean; more?: QuizMore }) {
   const { t } = useTranslation();
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+    if (more?.has && !more.loading && contentOffset.y + layoutMeasurement.height >= contentSize.height - LOAD_AHEAD) more.next();
+  };
   const day = data?.date ? dayjs(data.date) : null;
   const items = data?.items ?? [];
 
@@ -38,7 +51,8 @@ export function QuizTopCard({ data, loading }: { data: QuizTop | undefined; load
             .filter(Boolean)
             .join(' · ')}
         </Text>
-        {items.map((r) => {
+        <ScrollView style={{ maxHeight: LIST_MAX_HEIGHT }} nestedScrollEnabled onScroll={onScroll} scrollEventThrottle={100} testID="quiz-list">
+          {items.map((r) => {
           const name = r.legal_name || r.full_name;
           const sub = r.job_position_name || r.hr_department || r.department || undefined;
           const time = mmss(r.duration_s);
@@ -56,7 +70,9 @@ export function QuizTopCard({ data, loading }: { data: QuizTop | undefined; load
               }
             />
           );
-        })}
+          })}
+          {more?.loading ? <ActivityIndicator style={{ paddingVertical: 8 }} testID="quiz-more-loading" /> : null}
+        </ScrollView>
       </>
     );
 

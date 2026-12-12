@@ -3,7 +3,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
 import { resolveEmployeeBranchId } from '@/utils/branch';
@@ -82,7 +82,10 @@ export function HomeBlocks({
   // The quiz runs in two branches (Gidro, BFD): elsewhere the server answers enabled=false
   // and the block is not laid out at all, so it leaves no hole in a bento row.
   const quizBranch = board === 'employee' ? undefined : activeBranchId;
-  const quiz = useQuery(homeQuizTopQuery(quizBranch, blocks.includes('quiz')));
+  const quizQ = useInfiniteQuery(homeQuizTopQuery(quizBranch, blocks.includes('quiz')));
+  const quizPages = quizQ.data?.pages;
+  const quiz = { data: quizPages?.length ? { ...quizPages[0], items: quizPages.flatMap((p) => p.items) } : undefined };
+  const quizMore = { has: !!quizQ.hasNextPage, loading: quizQ.isFetchingNextPage, next: () => void quizQ.fetchNextPage() };
   const keys = blocks.filter((k) => (k !== 'trip' || tripShown) && (k !== 'quiz' || quiz.data?.enabled === true));
 
   const day = useBoardDay(activeBranchId, keys.some((k) => DAY_BLOCKS.includes(k)));
@@ -131,7 +134,7 @@ export function HomeBlocks({
       case 'status':
         return <TodayStatusCard counts={day.counts} />;
       case 'quiz':
-        return <QuizTopCard data={quiz.data} loading={quiz.isPending} />;
+        return <QuizTopCard data={quiz.data} loading={quizQ.isPending} more={quizMore} />;
       case 'birthdays':
         return <BirthdaysCard branchId={birthdaysBranch} />;
       case 'composition':

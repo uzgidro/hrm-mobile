@@ -2,7 +2,7 @@ import React from 'react';
 import dayjs from 'dayjs';
 import MockAdapter from 'axios-mock-adapter';
 import { apiClient } from '@/api/client';
-import { renderWithProviders, screen, waitFor } from '@/test/renderWithProviders';
+import { fireEvent, renderWithProviders, screen, waitFor } from '@/test/renderWithProviders';
 import { useAuthStore } from '@/store/authStore';
 import i18n from '@/i18n';
 import {
@@ -106,7 +106,31 @@ describe('EmployeeBoard', () => {
     expect(screen.getByTestId('quiz-summary').props.children).toContain('137');
   });
 
-  it('«Eng zukko xodimlar»: outside the quiz branches — no card at all', async () => {
+  it('«Eng zukko xodimlar»: everyone, the next twenty loading near the end of the list', async () => {
+    mock.onGet(EMPLOYEES_BIRTHDAYS).reply(200, []);
+    const total = 45;
+    mock.onGet(DASHBOARD_QUIZ_TOP).reply((cfg) => {
+      const offset = Number(cfg.params?.offset ?? 0);
+      const limit = Number(cfg.params?.limit ?? 10);
+      const items = Array.from({ length: Math.max(0, Math.min(limit, total - offset)) }, (_, i) => quizRow(offset + i + 1));
+      return [200, { enabled: true, configured: true, available: true, date: today, participants: total, total, offset, items }];
+    });
+    await renderWithProviders(<EmployeeBoard />);
+    expect(await screen.findByText('20. AD Name 20')).toBeTruthy();
+    expect(screen.queryByText('21. AD Name 21')).toBeNull();
+    const nearEnd = { nativeEvent: { contentOffset: { y: 1000 }, contentSize: { height: 1200 }, layoutMeasurement: { height: 440 } } };
+    fireEvent.scroll(screen.getByTestId('quiz-list'), nearEnd);
+    expect(await screen.findByText('40. AD Name 40')).toBeTruthy();
+    fireEvent.scroll(screen.getByTestId('quiz-list'), nearEnd);
+    expect(await screen.findByText('45. AD Name 45')).toBeTruthy();
+    const asked = mock.history.get.filter((g) => g.url === DASHBOARD_QUIZ_TOP).map((g) => `${g.params.offset}/${g.params.limit}`);
+    expect(asked).toEqual(['0/20', '20/20', '40/20']);
+    // The last page is in: scrolling further asks for nothing more.
+    fireEvent.scroll(screen.getByTestId('quiz-list'), nearEnd);
+    expect(mock.history.get.filter((g) => g.url === DASHBOARD_QUIZ_TOP)).toHaveLength(3);
+  });
+
+    it('«Eng zukko xodimlar»: outside the quiz branches — no card at all', async () => {
     mock.onGet(EMPLOYEES_BIRTHDAYS).reply(200, [{ id: 3, legal_name: 'Urunov Jasur', days_left: 4 }]);
     mock.onGet(DASHBOARD_QUIZ_TOP).reply(200, { enabled: false, items: [] });
     await renderWithProviders(<EmployeeBoard />);
