@@ -84,7 +84,7 @@ export function HomeBlocks({
   const quizBranch = board === 'employee' ? undefined : activeBranchId;
   const quizQ = useInfiniteQuery(homeQuizTopQuery(quizBranch, blocks.includes('quiz')));
   const quizPages = quizQ.data?.pages;
-  const quiz = { data: quizPages?.length ? { ...quizPages[0], items: quizPages.flatMap((p) => p.items) } : undefined };
+  const quiz = { data: quizPages?.length ? { ...quizPages[0], items: quizPages.flatMap((p) => p?.items ?? []) } : undefined };
   const quizMore = { has: !!quizQ.hasNextPage, loading: quizQ.isFetchingNextPage, next: () => void quizQ.fetchNextPage() };
   const keys = blocks.filter((k) => (k !== 'trip' || tripShown) && (k !== 'quiz' || quiz.data?.enabled === true));
 

@@ -130,6 +130,23 @@ describe('EmployeeBoard', () => {
     expect(mock.history.get.filter((g) => g.url === DASHBOARD_QUIZ_TOP)).toHaveLength(3);
   });
 
+    it('«Eng zukko xodimlar»: an empty answer (no items) draws no card and breaks nothing', async () => {
+    mock.onGet(EMPLOYEES_BIRTHDAYS).reply(200, [{ id: 3, legal_name: 'Urunov Jasur', days_left: 4 }]);
+    // The smoke run answers every GET with [] — a page with no fields at all.
+    mock.onGet(DASHBOARD_QUIZ_TOP).reply(200, []);
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await renderWithProviders(<EmployeeBoard />);
+      expect(await screen.findByText('Urunov Jasur')).toBeTruthy();
+      await waitFor(() => expect(mock.history.get.some((r) => r.url === DASHBOARD_QUIZ_TOP)).toBe(true));
+      await waitFor(() => expect(screen.getByText('Urunov Jasur')).toBeTruthy());
+      expect(screen.queryByTestId('card-quiz-top')).toBeNull();
+      expect(errorSpy.mock.calls.filter((c) => /reading 'length'/.test(String(c[0]) + String(c[1])))).toHaveLength(0);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
     it('«Eng zukko xodimlar»: outside the quiz branches — no card at all', async () => {
     mock.onGet(EMPLOYEES_BIRTHDAYS).reply(200, [{ id: 3, legal_name: 'Urunov Jasur', days_left: 4 }]);
     mock.onGet(DASHBOARD_QUIZ_TOP).reply(200, { enabled: false, items: [] });

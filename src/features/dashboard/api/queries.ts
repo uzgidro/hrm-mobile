@@ -426,8 +426,10 @@ export function homeQuizTopQuery(branchId: number | undefined, enabled = true) {
         .then((r) => r.data),
     initialPageParam: 0,
     getNextPageParam: (last) => {
-      const next = (last.offset ?? 0) + last.items.length;
-      return last.enabled && last.items.length > 0 && next < (last.total ?? 0) ? next : undefined;
+      // An empty or odd answer (no items) means no further page, never a crash.
+      const got = last?.items?.length ?? 0;
+      const next = (last?.offset ?? 0) + got;
+      return last?.enabled && got > 0 && next < (last?.total ?? 0) ? next : undefined;
     },
     enabled,
     staleTime: 2 * 60 * 1000,
