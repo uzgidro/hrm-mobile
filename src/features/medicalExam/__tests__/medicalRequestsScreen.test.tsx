@@ -20,8 +20,8 @@ const request = (over: Record<string, unknown> = {}) => ({
   branch: { id: 2, name: 'Chorvoq GES' },
   requested_by: 'Aliyev A.',
   employee_count: 40,
-  preferred_from: '2099-01-10',
-  preferred_to: '2099-01-12',
+  preferred_from: '2099-01-12', // Monday–Wednesday: three working days
+  preferred_to: '2099-01-14',
   note: 'Smenali ishlaymiz',
   status: 'new',
   campaign: null,

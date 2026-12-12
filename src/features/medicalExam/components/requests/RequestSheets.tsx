@@ -19,6 +19,7 @@ import {
   MAX_REASON,
   MIN_REASON,
   dayCount,
+  workDayCount,
   defaultAcceptDays,
   freeBranches,
   isValidHour,
@@ -153,6 +154,7 @@ function AcceptForm({ request, onClose }: { request: ExamRequest; onClose: () =>
   const [error, setError] = useState<string | null>(null);
   const { colors: c } = useTheme();
   const days = dayCount(from, to);
+  const workDays = workDayCount(from, to);
   const tooLong = days > MAX_DAYS;
   const hourOk = isValidHour(hour);
   const today = dayjs().format(ISO);
@@ -203,7 +205,7 @@ function AcceptForm({ request, onClose }: { request: ExamRequest; onClose: () =>
       {days > 0 && !tooLong && (
         <View style={[styles.split, { backgroundColor: c.brandSoft }]}>
           <Text variant="label" style={{ color: c.brandStrong }} testID="medreq-split">
-            {t('medicalRequest.split', { people: request.employee_count, days, perDay: perDay(request.employee_count, days) })}
+            {t('medicalRequest.split', { people: request.employee_count, days: workDays, perDay: perDay(request.employee_count, workDays) })}
           </Text>
         </View>
       )}

@@ -4,7 +4,7 @@ import { apiClient } from '@/api/client';
 import { MEDICAL_CAMPAIGNS, MEDICAL_REQUESTS, MEDICAL_REQUEST_ACTION } from '@/api/urls';
 import { acceptRequest, cancelRequest, createRequest, rejectRequest } from '../mutations';
 import { fetchCampaigns, fetchRequests } from '../queries';
-import { dayCount, defaultAcceptDays, freeBranches, isValidHour, perDay, pickableCampaigns, spanText } from '../../utils/requests';
+import { dayCount, workDayCount, defaultAcceptDays, freeBranches, isValidHour, perDay, pickableCampaigns, spanText } from '../../utils/requests';
 import dayjs from 'dayjs';
 
 let mock: MockAdapter;
@@ -72,6 +72,9 @@ describe('request helpers', () => {
     expect(dayCount('2026-12-14', '2026-12-16')).toBe(3);
     expect(dayCount('2026-12-16', '2026-12-14')).toBe(0);
     expect(perDay(10, 3)).toBe(4);
+    // Fri 2026-12-18 .. Mon 2026-12-21: the weekend is skipped; a weekend-only range stays.
+    expect(workDayCount('2026-12-18', '2026-12-21')).toBe(2);
+    expect(workDayCount('2026-12-19', '2026-12-20')).toBe(2);
     expect(perDay(10, 0)).toBe(0);
   });
 
