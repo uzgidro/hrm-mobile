@@ -35,7 +35,7 @@ export default {
   reject: 'Reject',
   cancel: 'Cancel request',
   acceptTitle: 'Accept request — {{branch}}',
-  acceptHint: 'Set the day(s) and the arrival hour. Staff are spread evenly over the days by department and each gets a notification.',
+  acceptHint: 'Set the day(s) and the arrival hour. Staff are spread evenly over the working days (no weekends or holidays) by department and each gets a notification.',
   fieldFrom: 'First day',
   fieldTo: 'Last day',
   tooLong: 'No more than 31 days',

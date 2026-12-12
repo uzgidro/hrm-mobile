@@ -79,6 +79,22 @@ export function dayCount(from: string | null, to: string | null): number {
   return dayjs(to).diff(dayjs(from), 'day') + 1;
 }
 
+/**
+ * The days the people are spread over: Monday–Friday of the range, as the
+ * server does (it also drops the work calendar's holidays). A range of only
+ * weekend days is taken as it is — the desk chose it on purpose.
+ */
+export function workDayCount(from: string | null, to: string | null): number {
+  const all = dayCount(from, to);
+  if (!all || !from) return 0;
+  let work = 0;
+  for (let i = 0; i < all; i++) {
+    const w = dayjs(from).add(i, 'day').day();
+    if (w !== 0 && w !== 6) work++;
+  }
+  return work || all;
+}
+
 /** At most `ceil(people / days)` people a day. */
 export const perDay = (people: number, days: number): number => (days > 0 ? Math.ceil(people / days) : 0);
 

@@ -36,7 +36,7 @@ export default {
   reject: 'Rad etish',
   cancel: 'Bekor qilish',
   acceptTitle: "So'rovni qabul qilish — {{branch}}",
-  acceptHint: "Kun(lar) va kelish soatini belgilang. Xodimlar bo'lim bo'yicha kunlarga teng taqsimlanadi, har biriga xabar boradi.",
+  acceptHint: "Kun(lar) va kelish soatini belgilang. Xodimlar bo'lim bo'yicha ish kunlariga (shanba, yakshanba va bayramlarsiz) teng taqsimlanadi, har biriga xabar boradi.",
   fieldFrom: 'Birinchi kun',
   fieldTo: 'Oxirgi kun',
   tooLong: "31 kundan oshmasin",
