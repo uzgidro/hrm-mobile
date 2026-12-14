@@ -16,6 +16,7 @@ import { procRoomsQuery, type ProcRoom } from '../api/sections2';
 import { useSanFeatures } from '../utils/features';
 import { isMissingEndpoint } from '../simple/utils';
 import { ChoiceField, SwitchRow } from './forms';
+import { useSanWrite } from './common';
 import type { MyProcedure } from '../types2';
 import { buildBulk, filterByText, MAX_BULK, type Ticked, type TypedItem, type Wish } from '../utils/ownLists';
 import type { Appointment } from '../types';
@@ -104,6 +105,8 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
   const both = usePrescribeAndSchedule();
   const create = useCreateProcedure();
   const flight = useSingleFlight();
+  // «Mutaxassisga yozish» is the registrar's (the server refuses anybody else).
+  const canAssign = useSanWrite('registrar') && reception;
   const [search, setSearch] = useState('');
   const [ticked, setTicked] = useState<Record<number, Ticked>>({});
   const [typedOpen, setTypedOpen] = useState(presets.length === 0);
@@ -172,7 +175,7 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
   return (
     <>
       <View style={styles.body} testID="procedure-sheet">
-        {reception && <Button testID="bulk-assign" label={t('sanatorium.assign.title')} variant="soft" icon="plus" full onPress={() => setAssignOpen(true)} />}
+        {canAssign && <Button testID="bulk-assign" label={t('sanatorium.assign.title')} variant="soft" icon="plus" full onPress={() => setAssignOpen(true)} />}
         {reception && rooms && <Text variant="caption" tone="muted">{t('sanDay.rx.hintReception')}</Text>}
         {listFailed && <Text variant="caption" tone="muted" testID="bulk-list-failed">{t('sanDay.rx.listFailed')}</Text>}
         {presets.length > 0 && (
@@ -239,7 +242,7 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
         {!!error && <Text variant="label" tone="danger" testID="bulk-error">{error}</Text>}
         <Button testID="bulk-save" label={t('sanDay.bulk.save', { count })} full disabled={count === 0} loading={bulk.isPending || both.isPending || create.isPending || flight.pending} onPress={() => void flight.run(submit)} />
       </View>
-      {reception && <AssignSpecialistSheet stayId={target.stayId} visible={assignOpen} onClose={() => setAssignOpen(false)} onDone={onClose} />}
+      {canAssign && <AssignSpecialistSheet stayId={target.stayId} visible={assignOpen} onClose={() => setAssignOpen(false)} onDone={onClose} />}
       {pickDate && <DatePickerModal visible value={start} title={t('sanatorium.startDate')} onConfirm={setStart} onClose={() => setPickDate(false)} />}
     </>
   );
