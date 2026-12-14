@@ -29,6 +29,7 @@ import { StaySheets, type StaySheetKind } from '../components/StaySheets';
 import { StayUndoCard } from '../components/StayUndo';
 import type { StayFull } from '../types';
 import { fmtDate, fmtDateTime, fmtMoney, hasSanRole, isSanReadOnly, sanErrorInfo, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
+import { stayPriceKind } from '../utils/treatmentPrice';
 
 export default function StayScreen() {
   const { t } = useTranslation();
@@ -128,7 +129,7 @@ function Detail({ stay }: { stay: StayFull }) {
 
       {registrar && stay.total_amount != null && (
         <Card title={t('sanatorium.payment')} icon="wallet" tint="green" testID="stay-money">
-          <Row label={t('sanatorium.pricePerDay')} value={`${fmtMoney(stay.price_per_day)}${stay.child_discount ? ` · -${stay.discount_percent ?? 0}%` : ''}`} />
+          <Row label={t('sanatorium.pricePerDay')} value={`${fmtMoney(stay.price_per_day)}${stay.child_discount ? ` · -${stay.discount_percent ?? 0}%` : ''}${stayPriceKind(t, stay) ? ` · ${stayPriceKind(t, stay)}` : ''}`} />
           {discountLines(stay.price_lines, (k, o) => t(k, o)).map((l) => <Row key={l.key} label={l.label} value={fmtMoney(l.amount)} />)}
           <Row label={t('sanatorium.total')} value={fmtMoney(stay.total_amount)} />
           <Row label={t('sanatorium.paidAmount')} value={fmtMoney(stay.paid_amount)} />

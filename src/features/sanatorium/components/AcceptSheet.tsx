@@ -18,6 +18,7 @@ import { useSanFeatures } from '../utils/features';
 import { DuplicateSheet, confirmIdentity } from './GuestResolve';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import { BookingFields, newBookingDraft, type BookingDraft } from './BookingFields';
+import { treatmentOf } from '../utils/treatmentPrice';
 import { ChoiceField, ErrorLine, opt, SwitchRow } from './forms';
 
 export type Accepted = {
@@ -73,6 +74,7 @@ function AcceptForm({ request, onAccepted }: { request: SanRequest; onAccepted: 
     if (!dayjs(draft.to).isAfter(dayjs(draft.from))) return setError(t('sanatorium.errors.invalid_period'));
     await send({
       guest_type: draft.type,
+      with_treatment: treatmentOf(draft.treatment, draft.type),
       room_id: draft.roomId,
       planned_from: draft.from,
       planned_to: draft.to,

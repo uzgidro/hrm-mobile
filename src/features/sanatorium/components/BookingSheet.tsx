@@ -16,6 +16,7 @@ import { isChildMember } from '../utils/guests';
 import { sanErrorMessage } from '../utils/sanatorium';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import { BookingFields, newBookingDraft, type BookingDraft } from './BookingFields';
+import { treatmentOf } from '../utils/treatmentPrice';
 import { ChoiceField, ErrorLine, opt, SwitchRow } from './forms';
 
 /** `child` null = decided by age (or the relation) against the settings limit; true / false = the registrar's choice. */
@@ -73,6 +74,7 @@ function BookingForm({ initial, onClose, onDone }: { initial: GuestLite[]; onClo
       const res = await create.mutateAsync({
         members: members.map((m) => ({ guest_id: m.id, child_discount: isChild(m), needs_bed: !noBedOf(m) })),
         guest_type: draft.type,
+        with_treatment: treatmentOf(draft.treatment, draft.type),
         planned_from: draft.from,
         planned_to: draft.to,
         with_meals: draft.meals,

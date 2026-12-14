@@ -9,7 +9,8 @@ import { DateField } from '../../components/forms';
 import { RoomCover } from '../../components/RoomCover';
 import { RoomGallery, type GalleryState } from '../../components/RoomGallery';
 import { useSanFeatures } from '../../utils/features';
-import { fmtMoney, todayIso } from '../../utils/sanatorium';
+import { todayIso } from '../../utils/sanatorium';
+import { roomPrices } from '../../utils/treatmentPrice';
 import { ChoiceCard, Note, useRoomText, type ChoiceBadge } from '../components/parts';
 import type { ArrivalOptions, OptionRoom } from '../types';
 import { nightsOf, plusDays, type Derived, type WizState } from './state';
@@ -65,7 +66,7 @@ export function StepRoom({
         left={photos.length > 0 ? <RoomCover photos={photos} size={64} onOpen={() => setGallery({ title: roomText(r), photos, index: 0 })} testID={`room-cover-${r.id}`} /> : undefined}
         hint={[
           r.room_type, t(usable ? 'sanFlow.room.freeBeds' : 'sanFlow.room.full', { free: r.free_beds, cap: r.capacity }),
-          r.price_per_day ? `${fmtMoney(r.price_per_day)} ${t(r.price_mode === 'per_room' ? 'sanFlow.room.perRoom' : 'sanFlow.room.perBed')}` : null,
+          r.price_per_day ? `${roomPrices(t, r)} ${t(r.price_mode === 'per_room' ? 'sanFlow.room.perRoom' : 'sanFlow.room.perBed')}` : null,
         ].filter(Boolean).join(' · ')}
         extra={placeOnly(r)}
       />

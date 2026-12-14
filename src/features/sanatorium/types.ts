@@ -331,7 +331,10 @@ export type Room = {
   out_of_service_note: string | null;
   is_active: boolean;
   poi_id?: number | null;
+  /** Without treatment. */
   price_per_day?: string;
+  /** With treatment; null = the same as price_per_day. */
+  price_per_day_treatment?: string | null;
   price_mode?: PriceMode;
 };
 
@@ -394,7 +397,12 @@ export type StayMoney = {
   services_total?: string;
   grand_total?: string;
   diet_id?: number | null;
+  /** Billed by the price with treatment; the contract price used, if any (newer server). */
+  with_treatment?: boolean;
+  contract_price?: ContractPrice | null;
 };
+/** The organization whose contract price a stay pays instead of the room price. */
+export type ContractPrice = { organization_id: number; organization_name: string | null; price_per_day: string };
 export type StayFull = Stay & StayMoney & { diet_note: string | null };
 
 /** A free room offered to a guest / walk-in (`GET /sanatorium/public/rooms`). */
@@ -407,6 +415,7 @@ export type PublicRoom = {
   capacity: number;
   free_beds: number;
   price_per_day: string;
+  price_per_day_treatment?: string | null;
   price_mode: PriceMode;
   description: string | null;
   photos: RoomPhoto[];

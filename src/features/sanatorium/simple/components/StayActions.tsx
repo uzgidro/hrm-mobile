@@ -18,6 +18,7 @@ import { EarlyLeaveForm } from '../../components/EarlyLeaveSheet';
 import { DateField, ErrorLine, SwitchRow } from '../../components/forms';
 import type { StayFull } from '../../types';
 import { fmtDate, fmtMoney, minFreeBeds, sanErrorInfo, todayIso } from '../../utils/sanatorium';
+import { roomPrices } from '../../utils/treatmentPrice';
 import { debtFromWarnings, optionsQuery, useAddPayment, useCheckOutStays, useExtendStay, useMoveStay, useNoShow, type ShortResult } from '../api';
 import { flowErrorText } from '../errors';
 import type { OptionRoom } from '../types';
@@ -163,7 +164,7 @@ function RoomSheet({ party, onClose }: { party: Party; onClose: () => void }) {
             return (
               <ChoiceCard
                 key={r.id} on={value === r.id} icon="building" title={roomText(r)} badges={badges} testID={`room-${r.number}`} onPress={() => { setPicked(r.id); setError(null); }}
-                hint={[r.room_type, t('sanFlow.room.freeBeds', { free: r.free_beds, cap: r.capacity }), r.price_per_day ? `${fmtMoney(r.price_per_day)} ${t(r.price_mode === 'per_room' ? 'sanFlow.room.perRoom' : 'sanFlow.room.perBed')}` : null].filter(Boolean).join(' · ')}
+                hint={[r.room_type, t('sanFlow.room.freeBeds', { free: r.free_beds, cap: r.capacity }), r.price_per_day ? `${roomPrices(t, r)} ${t(r.price_mode === 'per_room' ? 'sanFlow.room.perRoom' : 'sanFlow.room.perBed')}` : null].filter(Boolean).join(' · ')}
               />
             );
           })}

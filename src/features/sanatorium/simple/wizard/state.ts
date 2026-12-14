@@ -9,6 +9,7 @@ import { newClientRef } from '../utils';
 import { QUEUE } from '../../utils/apptWhen';
 import { buildingName } from '../../utils/sanatorium';
 import type { LastStay } from '../../types2';
+import { defaultWithTreatment } from '../../utils/treatmentPrice';
 
 export type StepKey = 'who' | 'room' | 'doctor' | 'meals' | 'review';
 
@@ -46,11 +47,13 @@ export interface WizState {
   requestId?: number;
   members: WizMember[];
   guestType: GuestType;
+  /** Billed by the price with treatment; undefined = the guest type decides (see `wizTreatment`). */
+  withTreatment?: boolean;
   contractNote: string;
   /** `family` links the party into one family, `group` does not (asked when 2+ people). */
   kind: 'family' | 'group';
   /** A booking as it was opened: only what differs from it is sent, so a family keeps its own rooms and dates. */
-  base?: { start: string; end: string; guestType: GuestType; roomId: number | null; packageId: string; organizationId: string; doctorId: number | null; nurseId: string };
+  base?: { start: string; end: string; guestType: GuestType; roomId: number | null; packageId: string; organizationId: string; doctorId: number | null; nurseId: string; withTreatment?: boolean };
   /** What members already had on file: cleared values are erased separately. */
   had?: { diet: boolean; dietNote: boolean; };
   start: string;
@@ -239,10 +242,21 @@ export function stateFromPrefill(p: Prefill, today: string): WizState {
             organizationId: p.organization_id ? String(p.organization_id) : '',
             doctorId: p.doctor_staff_id,
             nurseId: p.nurse_staff_id ? String(p.nurse_staff_id) : '',
+            withTreatment: p.with_treatment,
           }
         : undefined,
     had: { diet: p.members.some((m) => m.diet_id), dietNote: p.members.some((m) => m.diet_note) },
   };
+}
+
+/**
+ * «Muolaja bilan» as the wizard shows it: the receptionist's choice; else a booking keeps its own while its type is kept;
+ * else the default of the guest type.
+ */
+export function wizTreatment(s: WizState): boolean {
+  if (s.withTreatment !== undefined) return s.withTreatment;
+  if (s.base && s.base.withTreatment !== undefined && s.guestType === s.base.guestType) return s.base.withTreatment;
+  return defaultWithTreatment(s.guestType);
 }
 
 export function ageOf(m: WizMember, on: string): number | null {
@@ -417,6 +431,8 @@ export function buildBody(s: WizState, d: Derived, ctx: BodyCtx): ArrivalBody {
     // A booking keeps everything that is not sent.
     if (s.renewed || s.start !== b.start || s.end !== b.end) Object.assign(body, { start: s.start, end: s.end });
     if (s.guestType !== b.guestType) body.guest_type = s.guestType;
+    // With a new type the server takes that type's default unless the flag is sent: send it whenever it may differ.
+    if (s.guestType !== b.guestType || (b.withTreatment !== undefined && wizTreatment(s) !== b.withTreatment)) body.with_treatment = wizTreatment(s);
     if (d.roomId && d.roomId !== b.roomId) body.room_id = d.roomId;
     if (doctorId !== b.doctorId) body.doctor_staff_id = doctorId;
     if (d.nurseId !== b.nurseId) body.nurse_staff_id = n(d.nurseId);
@@ -429,6 +445,7 @@ export function buildBody(s: WizState, d: Derived, ctx: BodyCtx): ArrivalBody {
       start: s.start,
       end: s.end,
       guest_type: s.guestType,
+      with_treatment: wizTreatment(s),
       room_id: d.roomId,
       doctor_staff_id: doctorId,
       nurse_staff_id: n(d.nurseId),
@@ -608,6 +625,8 @@ export const estimateBody = (s: WizState, d: Derived, limit: number) => ({
   room_id: d.roomId,
   package_id: s.packageId ? Number(s.packageId) : null,
   guest_type: s.guestType,
+  with_treatment: wizTreatment(s),
+  organization_id: s.organizationId ? Number(s.organizationId) : null,
   services: [],
   adults: s.members.filter((m) => !isChild(m, s.start, limit)).length,
   children: s.members.filter((m) => isChild(m, s.start, limit)).map((m) => ageOf(m, s.start) ?? 0),
@@ -620,6 +639,7 @@ export const estimateBody = (s: WizState, d: Derived, limit: number) => ({
 const likeLastTime = (l: LastStay, start: string) =>
   ({
     guestType: l.guest_type,
+    withTreatment: l.with_treatment === undefined || l.with_treatment === defaultWithTreatment(l.guest_type) ? undefined : l.with_treatment,
     end: plusDays(start, Math.max(1, l.nights)),
     examAt: {},
     withMeals: l.with_meals,

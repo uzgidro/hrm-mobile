@@ -97,6 +97,8 @@ export type Organization = {
   id: number; name: string; tin: string | null; address: string | null; bank_name: string | null; bank_account: string | null;
   bank_mfo: string | null; contact_person: string | null; contact_phone: string | null; contract_no: string | null;
   contract_date: string | null; note: string | null; is_active: boolean;
+  /** Contract price per person and night, without / with treatment; null = the room price. */
+  price_per_day?: string | null; price_per_day_treatment?: string | null;
 };
 export type OrgInvoice = {
   organization: Organization; period_from: string; period_to: string;
@@ -118,7 +120,10 @@ export type DocTemplate = {
 
 export type QuoteResult = {
   start: string; end: string; nights: number; adults: number; children: number; children_discounted: number;
-  room: { id: number; number: string; building?: string | null; price_per_day: string; price_mode: string } | null;
+  room: { id: number; number: string; building?: string | null; price_per_day: string; price_per_day_treatment?: string; price_mode: string } | null;
+  /** The price used (newer server): with or without treatment, contract price of an organization. */
+  with_treatment?: boolean;
+  price?: { unit_price: string; contract: boolean; per_person: boolean; organization_id: number | null; organization_name: string | null } | null;
   package: { id: number; name_uz: string; name_ru?: string | null; name_en?: string | null; nights: number; price_mode: string; amount: string } | null;
   night_lines: { date: string; unit_price: string; persons_charged: number; amount: string; season: string | { name: string } | null }[];
   child_discount: { percent: number; amount: string };

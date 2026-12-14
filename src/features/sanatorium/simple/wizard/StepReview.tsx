@@ -14,7 +14,7 @@ import { fmtDate, fmtMoney } from '../../utils/sanatorium';
 import { estimateQuery } from '../api';
 import { MoneyInput, MoreBlock, Note, useRoomText, useWhen } from '../components/parts';
 import type { ArrivalOptions, OptionPackage } from '../types';
-import { estimateBody, nightsOf, plusDays, type Derived, type StepKey, type WizState } from './state';
+import { estimateBody, nightsOf, plusDays, wizTreatment, type Derived, type StepKey, type WizState } from './state';
 import { dietLabel } from './StepMeals';
 import { isQueue } from '../../utils/apptWhen';
 import type { StepSet } from './StepWho';
@@ -38,7 +38,8 @@ function useBookedDebt(s: WizState, d: Derived): { owed: string | null; changed:
   const stays = useQueries({ queries: ids.map((id) => stayQuery(id, s.source === 'stay')) });
   const b = s.base;
   if (!b) return { owed: null, changed: false };
-  const changed = s.start !== b.start || s.end !== b.end || s.guestType !== b.guestType || s.packageId !== b.packageId || (d.roomId !== b.roomId && !d.keepsRooms);
+  const changed = s.start !== b.start || s.end !== b.end || s.guestType !== b.guestType || s.packageId !== b.packageId || (d.roomId !== b.roomId && !d.keepsRooms)
+    || (b.withTreatment !== undefined && wizTreatment(s) !== b.withTreatment) || s.organizationId !== b.organizationId;
   if (changed || !stays.length || stays.some((q) => !q.data)) return { owed: null, changed };
   return { changed, owed: String(stays.reduce((sum, q) => sum + Math.max(0, Number(q.data!.debt ?? 0)), 0)) };
 }
@@ -66,7 +67,7 @@ export function StepReview({ s, set, o, d, limit, go, mealsStep }: { s: WizState
   return (
     <View style={styles.stack}>
       <Card testID="wiz-review">
-        <Row testID="rev-who" title={t('sanFlow.steps.who')} lines={[s.members.map((m) => m.full_name).join(', '), t(`sanatorium.guestType.${s.guestType}`)]} onEdit={() => go('who')} />
+        <Row testID="rev-who" title={t('sanFlow.steps.who')} lines={[s.members.map((m) => m.full_name).join(', '), `${t(`sanatorium.guestType.${s.guestType}`)} · ${t(wizTreatment(s) ? 'sanatorium.price.withTreatment' : 'sanatorium.price.withoutTreatment')}`]} onEdit={() => go('who')} />
         <Row
           testID="rev-room" title={t('sanFlow.steps.room')} onEdit={() => go('room')}
           lines={[

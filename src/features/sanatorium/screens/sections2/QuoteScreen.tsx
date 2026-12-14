@@ -7,12 +7,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
 import { Badge, Button, Card, ListRow, Text } from '@/ui';
-import { packagesQuery, servicesQuery, useQuote, type QuoteResult } from '../../api/sections2';
+import { orgsQuery, packagesQuery, servicesQuery, useQuote, type QuoteResult } from '../../api/sections2';
 import { roomsQuery } from '../../api/queries';
-import { ChoiceField, DateField, ErrorLine } from '../../components/forms';
+import { ChoiceField, DateField, ErrorLine, SwitchRow } from '../../components/forms';
 import { ChipWrap, FieldLabel, SectionScreen, useContentLang } from '../../components/sections2/kit';
 import { useSanReadOnly } from '../../components/common';
-import { GUEST_TYPES } from '../../types';
+import { GUEST_TYPES, type GuestType } from '../../types';
+import { treatmentOf } from '../../utils/treatmentPrice';
 import { parseAges, pickText, quoteBody, type QuoteDraft } from '../../utils/sections2';
 import { useSanFeatures } from '../../utils/features';
 import { fmtDate, fmtMoney, sanErrorMessage, todayIso, roomLabel } from '../../utils/sanatorium';
@@ -25,6 +26,7 @@ export default function QuoteScreen() {
   const rooms = useQuery(roomsQuery());
   const packages = useQuery(packagesQuery(false, f.on('packages')));
   const services = useQuery(servicesQuery(false, f.on('paid_services')));
+  const orgs = useQuery(orgsQuery('', false, f.on('documents')));
   const quote = useQuote();
   // The calculator is a POST: the server refuses it for the view-only chairman.
   const readOnly = useSanReadOnly();
@@ -66,7 +68,14 @@ export default function QuoteScreen() {
         {f.on('packages') && (
           <ChoiceField label={t('sanatorium.s2.package')} value={d.packageId} noneLabel={t('sanatorium.none')} options={(packages.data ?? []).map((p) => ({ value: p.id, label: pickText(p as never, 'name', lang), sub: `${p.nights} ${t('sanatorium.s2.nightsShort')}` }))} onChange={(v) => set({ packageId: v })} loading={packages.isPending} testID="qt-package" />
         )}
-        <ChoiceField label={t('sanatorium.guestTypeLabel')} value={d.guestType} noneLabel={t('sanatorium.none')} options={GUEST_TYPES.map((g) => ({ value: g as string, label: t(`sanatorium.guestType.${g}`) }))} onChange={(v) => set({ guestType: v })} testID="qt-type" />
+        <ChoiceField label={t('sanatorium.guestTypeLabel')} value={d.guestType} noneLabel={t('sanatorium.none')} options={GUEST_TYPES.map((g) => ({ value: g as string, label: t(`sanatorium.guestType.${g}`) }))} onChange={(v) => set({ guestType: v, treatment: undefined })} testID="qt-type" />
+        <SwitchRow label={t('sanatorium.price.withTreatment')} value={treatmentOf(d.treatment, d.guestType as GuestType | null)} onChange={(v) => set({ treatment: v })} testID="qt-treatment" />
+        {f.on('documents') && (
+          <>
+            <ChoiceField label={t('sanFlow.review.organization')} value={d.organizationId ?? null} noneLabel={t('sanFlow.review.noOrganization')} options={(orgs.data ?? []).map((o) => ({ value: o.id, label: o.name }))} onChange={(v) => set({ organizationId: v })} loading={orgs.isPending} testID="qt-organization" />
+            <Text variant="caption" tone="muted">{t('sanatorium.price.orgHint')}</Text>
+          </>
+        )}
         {f.on('paid_services') && (services.data ?? []).length > 0 && (
           <>
             <FieldLabel>{t('sanatorium.s2.services')}</FieldLabel>
@@ -95,7 +104,13 @@ function QuoteResultView({ r }: { r: QuoteResult }) {
   return (
     <Card title={t('sanatorium.s2.quoteResult')} icon="wallet" tint="green" testID="quote-result">
       <Text variant="caption" tone="muted">{fmtDate(r.start)} → {fmtDate(r.end)} · {r.nights} {t('sanatorium.s2.nightsShort')} · {r.adults} + {r.children}</Text>
-      {r.room && <View style={styles.badges}><Badge label={`${t('sanatorium.room')} ${roomLabel(r.room)}`} tone="info" testID="quote-room" /></View>}
+      {(r.room || r.with_treatment !== undefined || r.price?.contract) && (
+        <View style={styles.badges}>
+          {r.room && <Badge label={`${t('sanatorium.room')} ${roomLabel(r.room)}`} tone="info" testID="quote-room" />}
+          {r.with_treatment !== undefined && <Badge label={t(r.with_treatment ? 'sanatorium.price.withTreatment' : 'sanatorium.price.withoutTreatment')} testID="quote-treatment" />}
+          {r.price?.contract && <Badge label={t('sanatorium.price.contractPrice', { org: r.price.organization_name ?? '—' })} tone="success" testID="quote-contract" />}
+        </View>
+      )}
       {r.package && <ListRow testID="quote-package" title={`${t('sanatorium.s2.package')}: ${pickText(r.package as never, 'name', lang)}`} subtitle={`${r.package.nights} ${t('sanatorium.s2.nightsShort')}`} right={<Text variant="heading">{fmtMoney(r.package.amount)}</Text>} />}
       {r.night_lines.map((l) => (
         <ListRow testID={`quote-night-${l.date}`} key={l.date} title={fmtDate(l.date)} subtitle={`${fmtMoney(l.unit_price)} × ${l.persons_charged}${l.season ? ` · ${typeof l.season === 'string' ? l.season : l.season.name}` : ''}`} right={<Text variant="body">{fmtMoney(l.amount)}</Text>} />

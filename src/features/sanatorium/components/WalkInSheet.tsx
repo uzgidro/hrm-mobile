@@ -10,11 +10,12 @@ import { useCreateWalkIn } from '../api/mutations';
 import { publicRoomsQuery } from '../api/queries';
 import { DEFAULT_DOC_TYPE, LIMITS, clip, docPlaceholder, maskPassportInput, normalizeDocument, normalizePhoneInput, validateGuestFields, type DocType, type GuestFormErrors } from '../utils/guests';
 import { DocTypeField } from './DocTypeField';
-import { fmtMoney, parseDmy, sanErrorInfo, sanErrorMessage, todayIso, roomLabel } from '../utils/sanatorium';
+import { parseDmy, sanErrorInfo, sanErrorMessage, todayIso, roomLabel } from '../utils/sanatorium';
 import { RoomPickerField } from './RoomPickerField';
 import { ChoiceField, DateField, ErrorLine } from './forms';
 import dayjs from 'dayjs';
 import { useSingleFlight } from '../simple/useSingleFlight';
+import { roomPrices } from '../utils/treatmentPrice';
 
 export function WalkInSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
@@ -102,7 +103,7 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
         options={(rooms.data ?? []).map((r) => ({
           id: r.id,
           title: roomLabel(r),
-          sub: `${t('sanatorium.freeBeds')}: ${r.free_beds}/${r.capacity} · ${fmtMoney(r.price_per_day)} / ${t(r.price_mode === 'per_room' ? 'sanatorium.perRoom' : 'sanatorium.perBed')}`,
+          sub: `${t('sanatorium.freeBeds')}: ${r.free_beds}/${r.capacity} · ${roomPrices(t, r)} / ${t(r.price_mode === 'per_room' ? 'sanatorium.perRoom' : 'sanatorium.perBed')}`,
           photos: r.photos,
         }))}
         onChange={setRoomId}

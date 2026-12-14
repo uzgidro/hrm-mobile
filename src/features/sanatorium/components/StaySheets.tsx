@@ -16,6 +16,7 @@ import { toastWarnings } from '../simple/warnings';
 import { fmtMoney, sanErrorMessage, roomLabel } from '../utils/sanatorium';
 import { parseDiscountInput, pctText, startMoveRange } from '../utils/stayDiscount';
 import { BookingFields, newBookingDraft, type BookingDraft } from './BookingFields';
+import { chosenTreatment, treatmentOf } from '../utils/treatmentPrice';
 import { ChoiceField, ErrorLine, optNull, SwitchRow } from './forms';
 
 export type StaySheetKind = 'edit' | 'payment' | 'cancel';
@@ -50,6 +51,8 @@ function EditForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
       packageId: stay.package_id ?? null,
       organizationId: stay.organization_id ?? null,
       dietId: stay.diet_id ?? null,
+      // The type's own default follows a type change; a registrar's earlier choice stays.
+      treatment: chosenTreatment(stay.with_treatment, stay.guest_type),
     }),
   );
   const [child, setChild] = useState(!!stay.child_discount);
@@ -76,6 +79,9 @@ function EditForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
         if (now !== was) body[key] = now;
       };
       put('guest_type', draft.type, stay.guest_type);
+      // With a new type the server takes that type's default unless the flag is sent: send it whenever it may differ.
+      const treatment = treatmentOf(draft.treatment, draft.type);
+      if (stay.with_treatment !== undefined && (treatment !== stay.with_treatment || draft.type !== stay.guest_type)) body.with_treatment = treatment;
       put('room_id', draft.roomId, stay.room?.id ?? null);
       put('planned_from', draft.from, stay.planned_from);
       put('planned_to', draft.to, stay.planned_to);

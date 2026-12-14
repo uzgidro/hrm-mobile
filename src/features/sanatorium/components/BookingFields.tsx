@@ -15,6 +15,7 @@ import { minFreeBeds, todayIso, roomLabel } from '../utils/sanatorium';
 import { ChoiceField, DateField, SwitchRow } from './forms';
 import { RoomPickerField, type RoomOption } from './RoomPickerField';
 import { BookingSectionFields } from './sections2/BookingSectionFields';
+import { treatmentOf } from '../utils/treatmentPrice';
 
 export type BookingDraft = {
   type: GuestType;
@@ -31,6 +32,8 @@ export type BookingDraft = {
   packageId: number | null;
   organizationId: number | null;
   dietId: number | null;
+  /** Billed by the price with treatment; undefined = follow the guest type (the registrar has not touched it). */
+  treatment?: boolean;
 };
 
 export const newBookingDraft = (over: Partial<BookingDraft> = {}): BookingDraft => ({
@@ -111,6 +114,8 @@ export function BookingFields({
         testID="bk-room"
       />
       <SwitchRow label={t('sanatorium.withMeals')} value={draft.meals} onChange={(v) => onChange({ meals: v })} testID="bk-meals" />
+      <SwitchRow label={t('sanatorium.price.withTreatment')} value={treatmentOf(draft.treatment, draft.type)} onChange={(v) => onChange({ treatment: v })} testID="bk-treatment" />
+      <Text variant="caption" tone="muted">{t('sanatorium.price.withTreatmentHint')}</Text>
       {showDiet && draft.meals && <FormInput label={t('sanatorium.dietNote')} value={draft.diet} onChangeText={(v) => onChange({ diet: v.slice(0, 300) })} testID="bk-diet" />}
       <ChoiceField
         label={t('sanatorium.doctor')}

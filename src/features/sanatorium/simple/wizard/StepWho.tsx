@@ -19,7 +19,7 @@ import { fmtDate } from '../../utils/sanatorium';
 import { lastStayQuery, medicalHistoryQuery } from '../../api/care2';
 import { familyGuestsQuery, guestMatchesQuery } from '../api';
 import { ChoiceCard, MoreBlock, Note } from '../components/parts';
-import { applyLastStay, withMembers, ageOf, isChild, memberErrors, needsBed, memberFromGuest, newMember, relationOf, relationValue, type WizMember, type WizState } from './state';
+import { applyLastStay, withMembers, ageOf, isChild, memberErrors, needsBed, memberFromGuest, newMember, relationOf, relationValue, wizTreatment, type WizMember, type WizState } from './state';
 
 const TYPE_ICON = { treatment: 'target', rest: 'sun', hotel: 'building', contract: 'doc' } as const;
 /** Most common first. */
@@ -70,6 +70,8 @@ export function StepWho({ s, set, limit, percent, infant, showErrors, party }: {
           />
         ))}
       </View>
+      <SwitchRow label={t('sanatorium.price.withTreatment')} value={wizTreatment(s)} onChange={(v) => set({ withTreatment: v })} testID="wiz-treatment" />
+      <Text variant="caption" tone="muted">{t('sanatorium.price.withTreatmentHint')}</Text>
       {s.guestType === 'contract' && (
         <>
           <FormInput label={t('sanFlow.review.contractNote')} value={s.contractNote} maxLength={255} onChangeText={(v) => set({ contractNote: v })} testID="wiz-contract" />

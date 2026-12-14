@@ -44,6 +44,7 @@ export type LastStay = {
   with_meals: boolean;
   diet: { id: number; code: string; name_uz: string; name_ru: string } | null;
   diet_note: string | null;
+  with_treatment?: boolean;
 };
 export type LastStayResult = { count: number; last: LastStay | null };
 

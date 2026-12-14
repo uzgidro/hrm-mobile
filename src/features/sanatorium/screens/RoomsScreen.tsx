@@ -21,6 +21,7 @@ import { RoomGallery, type GalleryState } from '../components/RoomGallery';
 import { RoomPhotoManager } from '../components/RoomPhotoManager';
 import type { AvailabilityRoom, PriceMode, Room } from '../types';
 import { addDays, sanErrorMessage, todayIso, roomLabel, buildingName } from '../utils/sanatorium';
+import { roomPrices } from '../utils/treatmentPrice';
 
 const DAYS = 14;
 
@@ -93,7 +94,7 @@ function RoomsList() {
 function RoomCard({ room, occ, start, onEdit, onGallery }: { room: Room; occ?: AvailabilityRoom; start: string; onEdit?: () => void; onGallery: () => void }) {
   const { t } = useTranslation();
   const { colors: c } = useTheme();
-  const price = room.price_per_day ? `${Number(room.price_per_day).toLocaleString('ru-RU')} / ${t(room.price_mode === 'per_room' ? 'sanatorium.perRoom' : 'sanatorium.perBed')}` : null;
+  const price = room.price_per_day ? `${roomPrices(t, room)} / ${t(room.price_mode === 'per_room' ? 'sanatorium.perRoom' : 'sanatorium.perBed')}` : null;
   return (
     <Card testID={`room-${room.id}`}>
       <View style={styles.head}>
@@ -155,6 +156,8 @@ function RoomForm({ room, onClose, onCreated }: { room: Room | null; onClose: ()
   const [type, setType] = useState(room?.room_type ?? '');
   const [capacity, setCapacity] = useState(String(room?.capacity ?? 2));
   const [price, setPrice] = useState(room?.price_per_day ? String(Number(room.price_per_day)) : '0');
+  // Empty = the same as the price without treatment.
+  const [priceTreatment, setPriceTreatment] = useState(room?.price_per_day_treatment ? String(Number(room.price_per_day_treatment)) : '');
   const [mode, setMode] = useState<PriceMode>(room?.price_mode ?? 'per_bed');
   const [desc, setDesc] = useState(room?.description ?? '');
   const [oos, setOos] = useState(room?.out_of_service ?? false);
@@ -168,9 +171,11 @@ function RoomForm({ room, onClose, onCreated }: { room: Room | null; onClose: ()
     const cap = Number.parseInt(capacity, 10);
     const fl = floor.trim() ? Number.parseInt(floor, 10) : null;
     const pr = Number(price.replace(',', '.'));
+    const prT = priceTreatment.trim() ? Number(priceTreatment.replace(',', '.')) : null;
     if (!number.trim()) return setError(t('sanatorium.numberRequired'));
     if (!Number.isFinite(cap) || cap < 1 || cap > 50) return setError(t('sanatorium.capacityRange'));
     if (!Number.isFinite(pr) || pr < 0) return setError(t('sanatorium.priceInvalid'));
+    if (prT !== null && (!Number.isFinite(prT) || prT < 0)) return setError(t('sanatorium.priceInvalid'));
     try {
       const saved = (await save.mutateAsync({
         id: room?.id,
@@ -181,6 +186,7 @@ function RoomForm({ room, onClose, onCreated }: { room: Room | null; onClose: ()
           room_type: optNull(type),
           capacity: cap,
           price_per_day: pr.toFixed(2),
+          price_per_day_treatment: prT === null ? null : prT.toFixed(2),
           price_mode: mode,
           description: optNull(desc),
           out_of_service: oos,
@@ -219,7 +225,9 @@ function RoomForm({ room, onClose, onCreated }: { room: Room | null; onClose: ()
         </View>
       )}
       <FormInput label={t('sanatorium.capacity')} value={capacity} onChangeText={setCapacity} keyboardType="number-pad" required testID="room-capacity" />
-      <FormInput label={t('sanatorium.pricePerDay')} value={price} onChangeText={setPrice} keyboardType="decimal-pad" testID="room-price" />
+      <FormInput label={t('sanatorium.price.room')} value={price} onChangeText={setPrice} keyboardType="decimal-pad" testID="room-price" />
+      <FormInput label={t('sanatorium.price.roomTreatment')} value={priceTreatment} onChangeText={setPriceTreatment} placeholder={price} keyboardType="decimal-pad" testID="room-price-treatment" />
+      <Text variant="caption" tone="muted">{t('sanatorium.price.roomTreatmentHint')}</Text>
       <ChoiceField
         label={t('sanatorium.priceMode')}
         value={mode}
