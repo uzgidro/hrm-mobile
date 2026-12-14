@@ -9,6 +9,7 @@ import { fireEvent, renderWithProviders, waitFor } from '@/test/renderWithProvid
 import { AssignSpecialistSheet } from '../components/AssignSpecialistSheet';
 import { DoctorDayBlock } from '../components/DoctorDayBlock';
 import { ScheduleBoard } from '../components/sections2/Schedule';
+import { ReceptionPrescribeSheet } from '../components/ProcedureSheet';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) }, useLocalSearchParams: () => ({}) }));
 const mockToast = { success: jest.fn(), error: jest.fn(), info: jest.fn() };
@@ -162,5 +163,24 @@ describe('feature off, board, reschedule', () => {
     expect(a.room_id).toBeUndefined();
     expect(a.allow_busy).toBeUndefined();
     expect(b.allow_busy).toBe(true);
+  });
+});
+
+describe('who sees «Mutaxassisga yozish»', () => {
+  afterEach(() => mock.reset());
+  const render = async (roles: string[], extra: Record<string, unknown> = {}) => {
+    await i18n.changeLanguage('uz-Latn');
+    useAuthStore.setState({ user: { type: 'employee', sanatorium_roles: roles, ...extra } as never, isAuthenticated: true } as never);
+    mock.onGet('sanatorium/procedure-names').reply(200, [{ id: 1, name: 'Massaj', sessions_total: 5, time_text: null, place: null, notes: null }]);
+    return renderWithProviders(<ReceptionPrescribeSheet stayId={9} visible onClose={jest.fn()} />);
+  };
+  it('the registrar sees the button', async () => {
+    const r = await render(['registrar']);
+    expect(await r.findByTestId('bulk-assign')).toBeTruthy();
+  });
+  it('a nurse does not (the server refuses anybody but the registrar)', async () => {
+    const r = await render(['nurse']);
+    await r.findByTestId('bulk-pick-1');
+    expect(r.queryByTestId('bulk-assign')).toBeNull();
   });
 });
