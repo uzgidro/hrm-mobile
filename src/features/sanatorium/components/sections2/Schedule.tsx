@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
+import { confirm } from '@/lib/confirm';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
 import { DateTimePickerModal } from '@/components/DateTimePicker';
@@ -17,7 +18,7 @@ import {
 } from '../../api/sections2';
 import { DayBar, QueryBlock } from '../common';
 import { ChoiceField, DateField, ErrorLine } from '../forms';
-import { fmtDateTime, fmtTime, sanErrorMessage, toLocalIso, todayIso } from '../../utils/sanatorium';
+import { fmtDateTime, fmtTime, sanErrorInfo, sanErrorMessage, toLocalIso, todayIso } from '../../utils/sanatorium';
 import { sessionPlace } from '../../utils/assign';
 import { moveBody, remainingSessions, scheduleBody, scheduleStart, slotUsage } from '../../utils/sections2';
 import { useSingleFlight } from '../../simple/useSingleFlight';
@@ -39,7 +40,7 @@ export function ScheduleBoard({ canAct = true }: { canAct?: boolean }) {
       <QueryBlock query={q}>
         {(b) => (
           <View style={styles.stack}>
-            {b.rooms.length === 0 && b.unassigned.length === 0 && <EmptyState title={t('sanatorium.s2.noSessions')} />}
+            {b.rooms.length === 0 && b.unassigned.length === 0 && (b.at_doctors ?? []).length === 0 && <EmptyState title={t('sanatorium.s2.noSessions')} />}
             {b.rooms.map((r) => (
               <Card key={r.room.id} title={r.room.label ?? r.room.name} icon="board" tint="violet" testID={`board-room-${r.room.id}`}>
                 <View style={styles.counts}>
@@ -58,6 +59,11 @@ export function ScheduleBoard({ canAct = true }: { canAct?: boolean }) {
             {b.unassigned.length > 0 && (
               <Card title={t('sanatorium.s2.unassigned')} icon="clock" tint="amber">
                 {b.unassigned.map((s) => <SessionRow key={s.id} s={s} canAct={canAct} onMove={() => setMoving(s)} />)}
+              </Card>
+            )}
+            {(b.at_doctors ?? []).length > 0 && (
+              <Card title={t('sanatorium.assign.atDoctors')} icon="users" tint="violet" testID="board-at-doctors">
+                {(b.at_doctors ?? []).map((s) => <SessionRow key={s.id} s={s} canAct={canAct} onMove={() => setMoving(s)} />)}
               </Card>
             )}
           </View>
@@ -147,9 +153,19 @@ function MoveForm({ s, onClose }: { s: ProcSession; onClose: () => void }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const flight = useSingleFlight();
+  // A session at a specialist has no cabinet: no cabinet is shown or sent, a busy doctor is asked about once.
+  const atDoctor = !s.room && !!s.staff_id;
   const submit = () => flight.run(async () => {
+    const body = moveBody(toLocalIso(at), atDoctor ? null : roomId);
     try {
-      await move.mutateAsync({ id: s.id, body: moveBody(toLocalIso(at), roomId) });
+      try {
+        await move.mutateAsync({ id: s.id, body });
+      } catch (e) {
+        if (!atDoctor || sanErrorInfo(e).code !== 'doctor_busy') throw e;
+        const ok = await confirm({ title: t('sanatorium.assign.confirmTitle'), confirmLabel: t('sanatorium.assign.confirmYes'), cancelLabel: t('sanatorium.assign.confirmBack') });
+        if (!ok) return;
+        await move.mutateAsync({ id: s.id, body: { ...body, allow_busy: true } });
+      }
       toast.success(t('sanatorium.saved'));
       onClose();
     } catch (e) {
@@ -161,7 +177,7 @@ function MoveForm({ s, onClose }: { s: ProcSession; onClose: () => void }) {
       <Text variant="body" weight="600">{s.guest?.full_name} · {s.procedure_name}</Text>
       <SelectField label={t('sanatorium.s2.newTime')} value={fmtDateTime(at)} icon="clock" onPress={() => setOpen(true)} testID="move-at" />
       <DateTimePickerModal visible={open} value={at} title={t('sanatorium.s2.newTime')} onConfirm={(iso) => setAt(toLocalIso(dayjs(iso)))} onClose={() => setOpen(false)} />
-      <ChoiceField label={t('sanatorium.s2.procRoom')} value={roomId} noneLabel={`${t('sanCatalog.sched.noChange')}${s.room ? ` (${s.room.label ?? s.room.name})` : ''}`} options={(rooms.data ?? []).filter((r) => r.id !== s.room?.id).map((r) => ({ value: r.id, label: r.label ?? r.name }))} onChange={setRoomId} loading={rooms.isPending} testID="move-room" />
+      {!atDoctor && <ChoiceField label={t('sanatorium.s2.procRoom')} value={roomId} noneLabel={`${t('sanCatalog.sched.noChange')}${s.room ? ` (${s.room.label ?? s.room.name})` : ''}`} options={(rooms.data ?? []).filter((r) => r.id !== s.room?.id).map((r) => ({ value: r.id, label: r.label ?? r.name }))} onChange={setRoomId} loading={rooms.isPending} testID="move-room" />}
       <ErrorLine message={error} testID="move-error" />
       <Button testID="move-save" label={t('common.save')} full loading={move.isPending} onPress={() => void submit()} />
     </View>

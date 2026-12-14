@@ -15,6 +15,7 @@ import { Badge, Button, Sheet, Text } from '@/ui';
 import { assignCheckQuery, assignKeys, useAssignSpecialist } from '../api/assign';
 import { specialtiesQuery, stayQuery, staffRoleQuery } from '../api/queries';
 import { useSingleFlight } from '../simple/useSingleFlight';
+import { useSanFeatures } from '../utils/features';
 import type { AssignBody, AssignConflict, AssignDay } from '../types2';
 import { clampDuration, dayMonth, defaultRange } from '../utils/assign';
 import { sanErrorInfo, sanErrorMessage, todayIso } from '../utils/sanatorium';
@@ -40,6 +41,8 @@ function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayI
   const specialties = useQuery(specialtiesQuery());
   const doctors = useQuery(staffRoleQuery('doctor'));
   const assign = useAssignSpecialist();
+  // A time (and per-day times) exists only with the cabinet schedule section; the server refuses it otherwise.
+  const timeOn = useSanFeatures().on('procedure_schedule');
   const flight = useSingleFlight();
   const [specialtyId, setSpecialtyId] = useState<number | null>(null);
   const [doctorId, setDoctorId] = useState<number | null>(null);
@@ -75,10 +78,10 @@ function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayI
         doctor_staff_id: doctorId,
         start_date: from,
         end_date: to,
-        time: HM.test(time) ? time : null,
+        time: timeOn && HM.test(time) ? time : null,
         duration_min: clampDuration(duration),
         notes: note.trim() ? note.trim() : null,
-        day_times: Object.fromEntries(Object.entries(dayTimes).filter(([d]) => d >= from && d <= to)),
+        day_times: timeOn ? Object.fromEntries(Object.entries(dayTimes).filter(([d]) => d >= from && d <= to)) : {},
         skip_days: skip.filter((d) => d >= from && d <= to),
         allow_busy: false,
       }
@@ -156,8 +159,8 @@ function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayI
         <View style={styles.flex}><DateField label={t('sanatorium.assign.from')} value={from} min={todayIso()} onChange={(v) => { setFrom(v); if (to < v) setTo(v); }} testID="assign-from" /></View>
         <View style={styles.flex}><DateField label={t('sanatorium.assign.to')} value={to} min={from} onChange={setTo} testID="assign-to" /></View>
       </View>
-      <TimeField label={t('sanatorium.assign.time')} value={time} onChange={setTime} optional testID="assign-time" />
-      {!time && <Text variant="caption" tone="muted">{t('sanatorium.assign.timeHint')}</Text>}
+      {timeOn && <TimeField label={t('sanatorium.assign.time')} value={time} onChange={setTime} optional testID="assign-time" />}
+      {timeOn && !time && <Text variant="caption" tone="muted">{t('sanatorium.assign.timeHint')}</Text>}
       <FormInput label={t('sanatorium.assign.duration')} value={duration} onChangeText={(v) => setDuration(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={3} testID="assign-duration" />
       <FormInput label={t('sanatorium.assign.note')} value={note} onChangeText={setNote} multiline maxLength={2000} testID="assign-note" />
 
@@ -176,6 +179,7 @@ function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayI
               ownTime={dayTimes[date] ?? ''}
               fallbackTime={day?.time ?? time}
               text={(c) => (day ? conflictText(day, c) : '')}
+              timeOn={timeOn}
               onTime={(v) => setDayTime(date, v)}
               onSkip={() => toggleSkip(date)}
             />
@@ -189,7 +193,7 @@ function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayI
             <View key={d.date} style={styles.dayRow} testID={`assign-day-${d.date}`}>
               <Text variant="body" weight="600" style={styles.flex}>{dayName(d.date)}</Text>
               {d.time == null && !dayTimes[d.date] ? <Text variant="caption" tone="muted">{t('sanatorium.assign.noTime')}</Text> : null}
-              <View style={styles.dayTime}><TimeField label={t('sanatorium.assign.otherTime')} value={dayTimes[d.date] ?? d.time ?? ''} onChange={(v) => setDayTime(d.date, v)} optional testID={`assign-day-time-${d.date}`} /></View>
+              {timeOn && <View style={styles.dayTime}><TimeField label={t('sanatorium.assign.otherTime')} value={dayTimes[d.date] ?? d.time ?? ''} onChange={(v) => setDayTime(d.date, v)} optional testID={`assign-day-time-${d.date}`} /></View>}
             </View>
           ))}
         </>
@@ -207,8 +211,8 @@ function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayI
   );
 }
 
-function BusyRow({ date, day, skipped, ownTime, fallbackTime, text, onTime, onSkip }: {
-  date: string; day: AssignDay | null; skipped: boolean; ownTime: string; fallbackTime: string; text: (c: AssignConflict) => string; onTime: (v: string) => void; onSkip: () => void;
+function BusyRow({ date, day, skipped, ownTime, fallbackTime, text, timeOn, onTime, onSkip }: {
+  timeOn: boolean; date: string; day: AssignDay | null; skipped: boolean; ownTime: string; fallbackTime: string; text: (c: AssignConflict) => string; onTime: (v: string) => void; onSkip: () => void;
 }) {
   const { t } = useTranslation();
   const { colors: c } = useTheme();
@@ -224,7 +228,7 @@ function BusyRow({ date, day, skipped, ownTime, fallbackTime, text, onTime, onSk
       ) : (
         conflicts.map((cf, i) => <Text key={i} variant="body" testID={`assign-conflict-${date}-${i}`}>{text(cf)}</Text>)
       )}
-      {!skipped && <TimeField label={t('sanatorium.assign.otherTime')} value={ownTime || fallbackTime} onChange={onTime} optional testID={`assign-busy-time-${date}`} />}
+      {timeOn && !skipped && <TimeField label={t('sanatorium.assign.otherTime')} value={ownTime || fallbackTime} onChange={onTime} optional testID={`assign-busy-time-${date}`} />}
       <Button testID={`assign-skip-${date}`} label={skipped ? t('sanatorium.assign.unskip') : t('sanatorium.assign.skipDay')} variant="soft" size="sm" onPress={onSkip} />
     </View>
   );

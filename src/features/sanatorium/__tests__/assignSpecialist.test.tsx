@@ -8,6 +8,7 @@ import i18n from '@/i18n';
 import { fireEvent, renderWithProviders, waitFor } from '@/test/renderWithProviders';
 import { AssignSpecialistSheet } from '../components/AssignSpecialistSheet';
 import { DoctorDayBlock } from '../components/DoctorDayBlock';
+import { ScheduleBoard } from '../components/sections2/Schedule';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) }, useLocalSearchParams: () => ({}) }));
 const mockToast = { success: jest.fn(), error: jest.fn(), info: jest.fn() };
@@ -20,6 +21,7 @@ const today = dayjs().format('YYYY-MM-DD');
 const d1 = dayjs().add(1, 'day').format('YYYY-MM-DD');
 const stay = { id: 5, planned_from: today, planned_to: dayjs().add(3, 'day').format('YYYY-MM-DD'), status: 'checked_in', guest: { id: 9, full_name: 'Guest G' } };
 const seed = () => {
+  mock.onGet('sanatorium/me').reply(200, { features: {} });
   mock.onGet('sanatorium/stays/5').reply(200, stay);
   mock.onGet('sanatorium/specialties').reply(200, [{ id: 2, name: 'Nevrolog', kind: 'doctor', is_active: true }, { id: 3, name: 'Bo‘sh', kind: 'doctor', is_active: true }]);
   mock.onGet('sanatorium/staff').reply(200, [{ id: 7, full_name: 'Dr Sobir', specialty_id: 2, specialty_ids: [2], is_active: true }]);
@@ -122,5 +124,43 @@ describe('doctor day block', () => {
     const { queryByTestId } = await renderWithProviders(<DoctorDayBlock day={today} />);
     await waitFor(() => expect(mock.history.get.length).toBe(1));
     expect(queryByTestId('doctor-day-block')).toBeNull();
+  });
+});
+
+describe('feature off, board, reschedule', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('uz-Latn');
+    useAuthStore.setState({ user: { type: 'employee', sanatorium_roles: ['registrar'] } as never, isAuthenticated: true } as never);
+    mockConfirm.mockClear();
+  });
+  afterEach(() => mock.reset());
+  it('hides the time fields and sends no time when procedure_schedule is off', async () => {
+    seed();
+    mock.onGet('sanatorium/me').reply(200, { features: { procedure_schedule: false } });
+    mock.onPost('sanatorium/procedures/assign/check').reply(200, { ...busyCheck, busy: 0, days: busyCheck.days.map((d) => ({ ...d, conflicts: [] })) });
+    const r = await renderWithProviders(<AssignSpecialistSheet stayId={5} visible onClose={jest.fn()} />);
+    await fireEvent.press(await r.findByTestId('assign-specialty'));
+    await fireEvent.press(await r.findByText('Nevrolog'));
+    await waitFor(() => expect(mock.history.post.some((x) => x.url === 'sanatorium/procedures/assign/check')).toBe(true));
+    expect(r.queryByTestId('assign-time')).toBeNull();
+    expect(JSON.parse(mock.history.post[0]!.data)).toMatchObject({ time: null, day_times: {} });
+  });
+  const docSess = { id: 31, procedure_id: 3, procedure_name: 'Nevrolog', sessions_total: 3, sessions_done: 0, stay_id: 5, guest_id: 9, room: null, staff_id: 7, starts_at: `${today}T10:00:00`, ends_at: `${today}T10:20:00`, duration_min: 20, status: 'planned', note: null, done_at: null, guest: { id: 9, full_name: 'Guest G' }, doctor: { id: 7, full_name: 'Dr Sobir', specialty: 'Nevrolog' } };
+  it('the board lists sessions at specialists; moving one asks once on doctor_busy and resends allow_busy', async () => {
+    mock.onGet('sanatorium/procedure-sessions/board').reply(200, { date: today, rooms: [], unassigned: [], at_doctors: [docSess] });
+    mock.onGet('sanatorium/procedure-rooms').reply(200, []);
+    let n = 0;
+    mock.onPatch('sanatorium/procedure-sessions/31').reply(() => (++n === 1 ? [409, { detail: { code: 'doctor_busy', params: { days: [] } } }] : [200, docSess]));
+    const r = await renderWithProviders(<ScheduleBoard />);
+    expect(await r.findByTestId('board-at-doctors')).toBeTruthy();
+    await fireEvent.press(await r.findByTestId('session-31-move'));
+    expect(r.queryByTestId('move-room')).toBeNull();
+    await fireEvent.press(await r.findByTestId('move-save'));
+    await waitFor(() => expect(mock.history.patch.length).toBe(2));
+    expect(mockConfirm).toHaveBeenCalledTimes(1);
+    const [a, b] = mock.history.patch.map((x) => JSON.parse(x.data));
+    expect(a.room_id).toBeUndefined();
+    expect(a.allow_busy).toBeUndefined();
+    expect(b.allow_busy).toBe(true);
   });
 });

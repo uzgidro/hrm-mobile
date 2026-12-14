@@ -529,6 +529,7 @@ export default {
     outside: "These days are outside the stay or already past: {{days}}",
     noTime: "Time not agreed",
     done: "{{name}}: booked for {{n}} days",
+    atDoctors: "With specialists",
     wd: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
     err: { doctor_not_in_specialty: "This doctor does not work in the chosen specialty.", no_days: "No days left to book. Check the period." },
     day: { title: "Booked for procedures", done: "Done", missed: "Did not come", undo: "Restore", empty: "Nobody is booked for procedures on this day" },

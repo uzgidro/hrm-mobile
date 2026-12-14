@@ -142,6 +142,8 @@ export type SessionBoard = {
   date: string;
   rooms: { room: ProcRoom; sessions: ProcSession[]; counts: { planned: number; done: number; missed: number }; capacity_slots: number; free_slots: number }[];
   unassigned: ProcSession[];
+  /** Sessions written to a specialist (no cabinet). */
+  at_doctors?: ProcSession[];
 };
 export type ScheduleResult = { scheduled: ProcSession[]; unscheduled: number };
 

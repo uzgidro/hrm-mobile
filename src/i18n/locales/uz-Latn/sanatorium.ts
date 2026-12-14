@@ -529,6 +529,7 @@ export default {
     outside: "Bu kunlar mehmon muddatiga kirmaydi yoki o‘tib ketgan: {{days}}",
     noTime: "Vaqti kelishilmagan",
     done: "{{name}}: {{n}} kunga yozildi",
+    atDoctors: "Mutaxassislarda",
     wd: ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"],
     err: { doctor_not_in_specialty: "Bu shifokor tanlangan mutaxassislikda ishlamaydi.", no_days: "Yoziladigan kun qolmadi. Muddatni tekshiring." },
     day: { title: "Muolajaga yozilganlar", done: "Bajarildi", missed: "Kelmadi", undo: "Qaytarish", empty: "Bu kunga muolajaga yozilgan bemor yo‘q" },
