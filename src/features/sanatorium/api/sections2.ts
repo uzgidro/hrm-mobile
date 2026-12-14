@@ -120,7 +120,7 @@ export type DocTemplate = {
 
 export type QuoteResult = {
   start: string; end: string; nights: number; adults: number; children: number; children_discounted: number;
-  room: { id: number; number: string; building?: string | null; price_per_day: string; price_per_day_treatment?: string; price_mode: string } | null;
+  room: { id: number; number: string; building?: string | null; price_per_day: string; price_per_day_treatment?: string | null; price_mode: string } | null;
   /** The price used (newer server): with or without treatment, contract price of an organization. */
   with_treatment?: boolean;
   price?: { unit_price: string; contract: boolean; per_person: boolean; organization_id: number | null; organization_name: string | null } | null;
