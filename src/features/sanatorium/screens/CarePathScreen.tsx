@@ -13,6 +13,7 @@ import { RouteStepper } from '../simple/components/RouteSheetView';
 import { stepText, stepTitle, textLang } from '../simple/utils';
 import type { CarePath, CareProcedure, CareVisit } from '../types';
 import { apptDateTime } from '../utils/apptWhen';
+import { sessionPlace } from '../utils/assign';
 import { apptTone, fmtDate, procTone } from '../utils/sanatorium';
 
 /** Step sentences are written to the guest; staff need only the ones with facts. */
@@ -68,7 +69,7 @@ function ProcRow({ p }: { p: CareProcedure }) {
       {!!p.notes && <Text variant="caption" tone="muted">{t('sanCare.care.note', { text: p.notes })}</Text>}
       {(p.sessions ?? []).map((s, i) => (
         <Text key={`${s.starts_at}-${i}`} variant="caption" testID={`care-session-${p.id}-${i}`}>
-          {[dayjs(s.starts_at).format('DD.MM HH:mm'), s.room?.label ?? s.room?.name, s.status].filter(Boolean).join(' · ')}
+          {[dayjs(s.starts_at).format('DD.MM HH:mm'), sessionPlace(s), s.status].filter(Boolean).join(' · ')}
         </Text>
       ))}
     </View>

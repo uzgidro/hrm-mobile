@@ -14,6 +14,7 @@ import { useCallGuest, usePostponeGuest } from '../api/care2';
 import { DayBar, Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
 import { GuideEntry } from '../guide/GuideEntry';
 import { HistorySheet, ResolvedGuestSheet } from '../components/DeskParts';
+import { DoctorDayBlock } from '../components/DoctorDayBlock';
 import { GuestRow, VisitRow, type CallControls } from '../components/DeskRows';
 import { myGuestsQuery, useStartExam } from '../simple/api';
 import { useSingleFlight } from '../simple/useSingleFlight';
@@ -159,6 +160,7 @@ export default function DoctorScreen() {
             }}
           </QueryBlock>
         )}
+        {seg !== 'mine' && <DoctorDayBlock day={day} enabled={allowed} readOnly={readOnly} />}
       </View>
       <GuideEntry />
       <HistorySheet guest={history} onClose={() => setHistory(null)} />

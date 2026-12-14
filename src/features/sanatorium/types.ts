@@ -52,6 +52,9 @@ export type GuestActiveStay = {
   room?: { id: number; number: string; building?: string | null } | null;
 };
 
+/** The doctor of a session written to a specialist (such a session has no cabinet). */
+export type SessionDoctor = { id: number; full_name: string | null; specialty: string | null };
+
 export type StaffLite = { id: number; full_name?: string | null; specialty?: string | null };
 
 export type Stay = {
@@ -139,6 +142,11 @@ export type Procedure = {
   status: ProcStatus;
   prescribed_by?: string | null;
   guest?: GuestLite | null;
+  /** Set when the course was written to a specialist (not to a cabinet). */
+  specialty_id?: number | null;
+  doctor_staff_id?: number | null;
+  doctor?: { id: number; full_name: string | null } | null;
+  specialty?: string | null;
 };
 
 export type GuestEvent = {
@@ -421,7 +429,7 @@ export type ReferralTarget = {
   day?: string;
   duration_min?: number;
 };
-export type CareSession = { starts_at: string; ends_at?: string | null; status?: string; room?: { name?: string | null; label?: string | null } | null };
+export type CareSession = { starts_at: string; ends_at?: string | null; status?: string; room?: { name?: string | null; label?: string | null } | null; doctor?: SessionDoctor | null };
 export type CareVisit = Appointment & { place_uz?: string | null; place_ru?: string | null; place_en?: string | null; place?: string | null };
 export type CareProcedure = Procedure & { sessions?: CareSession[] };
 export type CareStep = {

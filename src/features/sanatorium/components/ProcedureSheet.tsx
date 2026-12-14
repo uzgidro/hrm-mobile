@@ -21,6 +21,7 @@ import { buildBulk, filterByText, MAX_BULK, type Ticked, type TypedItem, type Wi
 import type { Appointment } from '../types';
 import { fmtDate, sanErrorMessage, todayIso } from '../utils/sanatorium';
 import { useSingleFlight } from '../simple/useSingleFlight';
+import { AssignSpecialistSheet } from './AssignSpecialistSheet';
 
 export function ProcedureSheet({ appt, onClose }: { appt: Appointment | null; onClose: () => void }) {
   const { t } = useTranslation();
@@ -110,6 +111,7 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
   const [start, setStart] = useState(todayIso());
   const [pickDate, setPickDate] = useState(false);
   const [more, setMore] = useState(false);
+  const [assignOpen, setAssignOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [unplaced, setUnplaced] = useState<{ names: string[]; placed: number } | null>(null);
   const rows = filterByText(presets, search, (p) => `${p.name} ${p.place ?? ''}`);
@@ -170,6 +172,7 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
   return (
     <>
       <View style={styles.body} testID="procedure-sheet">
+        {reception && <Button testID="bulk-assign" label={t('sanatorium.assign.title')} variant="soft" icon="plus" full onPress={() => setAssignOpen(true)} />}
         {reception && rooms && <Text variant="caption" tone="muted">{t('sanDay.rx.hintReception')}</Text>}
         {listFailed && <Text variant="caption" tone="muted" testID="bulk-list-failed">{t('sanDay.rx.listFailed')}</Text>}
         {presets.length > 0 && (
@@ -236,6 +239,7 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
         {!!error && <Text variant="label" tone="danger" testID="bulk-error">{error}</Text>}
         <Button testID="bulk-save" label={t('sanDay.bulk.save', { count })} full disabled={count === 0} loading={bulk.isPending || both.isPending || create.isPending || flight.pending} onPress={() => void flight.run(submit)} />
       </View>
+      {reception && <AssignSpecialistSheet stayId={target.stayId} visible={assignOpen} onClose={() => setAssignOpen(false)} onDone={onClose} />}
       {pickDate && <DatePickerModal visible value={start} title={t('sanatorium.startDate')} onConfirm={setStart} onClose={() => setPickDate(false)} />}
     </>
   );

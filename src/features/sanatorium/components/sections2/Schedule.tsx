@@ -18,6 +18,7 @@ import {
 import { DayBar, QueryBlock } from '../common';
 import { ChoiceField, DateField, ErrorLine } from '../forms';
 import { fmtDateTime, fmtTime, sanErrorMessage, toLocalIso, todayIso } from '../../utils/sanatorium';
+import { sessionPlace } from '../../utils/assign';
 import { moveBody, remainingSessions, scheduleBody, scheduleStart, slotUsage } from '../../utils/sections2';
 import { useSingleFlight } from '../../simple/useSingleFlight';
 
@@ -102,6 +103,7 @@ function SessionRow({ s, canAct, onMove }: { s: ProcSession; canAct: boolean; on
         <View style={styles.flex}>
           <Text variant="body" weight="600" numberOfLines={2}>{s.guest?.full_name ?? `#${s.guest_id}`}</Text>
           <Text variant="caption" tone="muted">{s.procedure_name} · {s.sessions_done}/{s.sessions_total}</Text>
+          {!s.room && !!s.doctor && <Text variant="caption" tone="muted" testID={`session-${s.id}-doctor`}>{sessionPlace(s)}</Text>}
         </View>
         <Badge label={t(`sanatorium.s2.sessionStatus.${s.status}`)} tone={TONE[s.status]} />
       </View>

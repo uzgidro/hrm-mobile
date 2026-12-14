@@ -136,6 +136,7 @@ export type ProcSession = {
   id: number; procedure_id: number; procedure_name: string; sessions_total: number; sessions_done: number; stay_id: number; guest_id: number;
   room: { id: number; name: string; building?: string | null; label?: string } | null; starts_at: string; ends_at: string; duration_min: number; status: SessionStatus;
   note: string | null; done_at: string | null; guest?: { id: number; full_name: string; phone?: string | null } | null;
+  staff_id?: number | null; doctor?: { id: number; full_name: string | null; specialty: string | null } | null;
 };
 export type SessionBoard = {
   date: string;

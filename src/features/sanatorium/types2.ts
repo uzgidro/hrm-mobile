@@ -84,3 +84,36 @@ export type ConclusionPage = { items: ConclusionRow[]; total: number; page: numb
 
 /** One treatment of the reception's window with the optional place in the schedule. */
 export type ScheduleWish = { room_id: number; preferred_time?: string; per_day: number };
+
+// ── Assign a guest to a specialist (2026-12-14) ──
+export type AssignBody = {
+  stay_id: number;
+  specialty_id: number;
+  doctor_staff_id: number;
+  start_date: string;
+  end_date: string;
+  time: string | null;
+  duration_min: number;
+  notes: string | null;
+  day_times: Record<string, string>;
+  skip_days: string[];
+  allow_busy: boolean;
+};
+export type AssignConflict = { kind: 'appointment' | 'session' | 'guest'; guest_name: string | null; starts_at: string; ends_at: string; what: string | null };
+export type AssignDay = { date: string; time: string | null; own_time: boolean; conflicts: AssignConflict[] };
+export type AssignCheck = {
+  count: number;
+  busy: number;
+  first_day: string;
+  last_day: string;
+  days: AssignDay[];
+  outside: { date: string; reason: 'outside_stay' | 'in_the_past' }[];
+};
+export type AssignResult = { procedure: import('./types').Procedure; sessions: import('./api/sections2').ProcSession[] };
+/** One row of the doctor's day: a timed session of a guest written to this doctor. */
+export type DoctorDaySession = import('./api/sections2').ProcSession & { guest: { id: number; full_name: string; phone?: string | null }; procedure_notes: string | null };
+export type DoctorDay = {
+  date: string;
+  sessions: DoctorDaySession[];
+  courses: (import('./types').Procedure & { guest: import('./types').GuestLite })[];
+};
