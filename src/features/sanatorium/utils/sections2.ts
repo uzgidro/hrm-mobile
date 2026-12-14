@@ -187,18 +187,29 @@ export const draftFromService = (s: {
 export type OrgDraft = {
   name: string; tin: string; address: string; bankName: string; bankAccount: string; bankMfo: string;
   contactPerson: string; contactPhone: string; contractNo: string; contractDate: string | null; note: string; active: boolean;
+  /** Contract price per person and night, without / with treatment; empty = the room price. */
+  price?: string; priceTreatment?: string;
 };
 export const emptyOrgDraft = (): OrgDraft => ({
   name: '', tin: '', address: '', bankName: '', bankAccount: '', bankMfo: '', contactPerson: '', contactPhone: '',
-  contractNo: '', contractDate: null, note: '', active: true,
+  contractNo: '', contractDate: null, note: '', active: true, price: '', priceTreatment: '',
 });
+/** '' = none (null), otherwise a non-negative amount with two decimals; undefined = not a valid amount. */
+function moneyOrNull(v?: string): string | null | undefined {
+  if (!v || !v.trim()) return null;
+  const n = Number(v.replace(/\s/g, '').replace(',', '.'));
+  return Number.isFinite(n) && n >= 0 && n <= 1e9 ? n.toFixed(2) : undefined;
+}
 export function orgBody(d: OrgDraft): Built<Record<string, unknown>> {
   if (d.name.trim().length < 2) return fail('sanatorium.nameShort');
   if (d.contactPhone.trim() && !PHONE_RE.test(normalizePhoneInput(d.contactPhone))) return fail('sanFlow.who.phoneBad');
   if (d.tin.trim() && !/^(\d{9}|\d{14})$/.test(d.tin.trim())) return fail('sanatorium.s2.tinInvalid');
+  const price = moneyOrNull(d.price), priceTreatment = moneyOrNull(d.priceTreatment);
+  if (price === undefined || priceTreatment === undefined) return fail('sanatorium.priceInvalid');
   return {
     ok: true,
     body: {
+      price_per_day: price, price_per_day_treatment: priceTreatment,
       name: d.name.trim(), tin: trimOrNull(d.tin), address: trimOrNull(d.address), bank_name: trimOrNull(d.bankName),
       bank_account: trimOrNull(d.bankAccount), bank_mfo: trimOrNull(d.bankMfo), contact_person: trimOrNull(d.contactPerson),
       contact_phone: d.contactPhone.trim() ? normalizePhoneInput(d.contactPhone) : null, contract_no: trimOrNull(d.contractNo), contract_date: d.contractDate,
@@ -253,6 +264,8 @@ export function dietBody(d: DietDraft): Built<Record<string, unknown>> {
 export type QuoteDraft = {
   start: string; end: string; adults: string; children: number[]; roomId: number | null; packageId: number | null;
   guestType: string | null; services: { serviceId: number; quantity: number }[];
+  /** Price with treatment; undefined = the guest type decides. Organization: its contract price, if set. */
+  treatment?: boolean; organizationId?: number | null;
 };
 export function quoteBody(d: QuoteDraft): Built<Record<string, unknown>> {
   if (!(d.end > d.start)) return fail('sanatorium.errors.invalid_period');
@@ -265,6 +278,8 @@ export function quoteBody(d: QuoteDraft): Built<Record<string, unknown>> {
       start: d.start, end: d.end, adults, children: d.children,
       ...(d.roomId ? { room_id: d.roomId } : {}), ...(d.packageId ? { package_id: d.packageId } : {}),
       ...(d.guestType ? { guest_type: d.guestType } : {}),
+      ...(d.treatment !== undefined ? { with_treatment: d.treatment } : {}),
+      ...(d.organizationId ? { organization_id: d.organizationId } : {}),
       services: d.services.map((s) => ({ service_id: s.serviceId, quantity: s.quantity })),
     },
   };

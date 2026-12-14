@@ -34,6 +34,7 @@ import { ApptRow } from '../components/ApptRow';
 import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
 import type { GuestProfile, Procedure } from '../types';
 import { fmtDate, canSanWrite, fmtDateTime, hasSanRole, maskPassport, procTone, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
+import { stayPriceKind } from '../utils/treatmentPrice';
 
 export default function GuestScreen() {
   const { t } = useTranslation();
@@ -151,7 +152,7 @@ function Profile({ p }: { p: GuestProfile }) {
             title={`${fmtDate(s.planned_from)} → ${fmtDate(s.planned_to)}`}
             subtitle={s.room ? `${t('sanatorium.room')} ${roomLabel(s.room)}` : t('sanatorium.noRoom')}
             testID={`guest-stay-${s.id}`}
-            below={<StayMoneyLine id={s.id} total={s.total_amount} debt={s.debt} status={s.payment_status} />}
+            below={<StayMoneyLine id={s.id} total={s.total_amount} debt={s.debt} status={s.payment_status} kind={stayPriceKind(t, s)} />}
             titleAddon={<TypeBadge type={s.guest_type} />}
             right={<Badge label={t(`sanatorium.stayStatus.${s.status}`)} tone={stayTone(s.status)} />}
             chevron={hasSanRole(user, 'registrar', 'room_keeper')}

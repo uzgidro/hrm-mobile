@@ -58,6 +58,8 @@ export type AcceptBody = {
   planned_to: string;
   with_meals: boolean;
   child_discount: boolean;
+  /** Billed by the price with treatment (absent = by the guest type). */
+  with_treatment?: boolean;
   /** Registrar's decision after a 409 possible_duplicate / identity_mismatch of the requester. */
   guest_id?: number;
   force_new?: boolean;

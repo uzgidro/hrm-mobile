@@ -53,6 +53,7 @@ export default function OrganizationsScreen() {
                     {!o.is_active && <Badge label={t('sanatorium.s2.inactive')} tone="warning" />}
                   </View>
                   <Text variant="caption" tone="muted">{[o.tin ? `${t('sanatorium.s2.tin')}: ${o.tin}` : null, o.contract_no ? `${t('sanatorium.s2.contractNo')}: ${o.contract_no}${o.contract_date ? ` · ${fmtDate(o.contract_date)}` : ''}` : null].filter(Boolean).join(' · ')}</Text>
+                  {!!(o.price_per_day || o.price_per_day_treatment) && <Text variant="caption" tone="muted" testID={`org-price-${o.id}`}>{t('sanatorium.price.orgList', { without: fmtMoney(o.price_per_day), with: fmtMoney(o.price_per_day_treatment) })}</Text>}
                   {!!(o.contact_person || o.contact_phone) && <Text variant="caption" tone="muted" testID={`org-contact-${o.id}`}>{[o.contact_person, o.contact_phone].filter(Boolean).join(' · ')}</Text>}
                   <View style={styles.actions}>
                     <Button testID={`org-invoice-${o.id}`} label={t('sanatorium.s2.invoice')} size="sm" variant="soft" icon="doc" onPress={() => setInvoice(o)} />
@@ -79,7 +80,8 @@ function OrgForm({ org, onClose }: { org: Organization | null; onClose: () => vo
   const save = useSaveOrganization();
   const [d, setD] = useState<OrgDraft>(() =>
     org
-      ? { name: org.name, tin: org.tin ?? '', address: org.address ?? '', bankName: org.bank_name ?? '', bankAccount: org.bank_account ?? '', bankMfo: org.bank_mfo ?? '', contactPerson: org.contact_person ?? '', contactPhone: org.contact_phone ?? '', contractNo: org.contract_no ?? '', contractDate: org.contract_date, note: org.note ?? '', active: org.is_active }
+      ? { name: org.name, tin: org.tin ?? '', address: org.address ?? '', bankName: org.bank_name ?? '', bankAccount: org.bank_account ?? '', bankMfo: org.bank_mfo ?? '', contactPerson: org.contact_person ?? '', contactPhone: org.contact_phone ?? '', contractNo: org.contract_no ?? '', contractDate: org.contract_date, note: org.note ?? '', active: org.is_active,
+          price: org.price_per_day ? String(Number(org.price_per_day)) : '', priceTreatment: org.price_per_day_treatment ? String(Number(org.price_per_day_treatment)) : '' }
       : emptyOrgDraft(),
   );
   const [error, setError] = useState<string | null>(null);
@@ -114,6 +116,10 @@ function OrgForm({ org, onClose }: { org: Organization | null; onClose: () => vo
       <PhoneField label={t('sanatorium.s2.contactPhone')} value={d.contactPhone} onChange={(v) => set({ contactPhone: v })} testID="og-phone" />
       <FormInput label={t('sanatorium.s2.contractNo')} value={d.contractNo} onChangeText={(v) => set({ contractNo: v })} testID="og-contract" />
       <DateField label={t('sanatorium.s2.contractDate')} value={d.contractDate} onChange={(v) => set({ contractDate: v })} testID="og-contract-date" />
+      <Text variant="label">{t('sanatorium.price.orgTitle')}</Text>
+      <Text variant="caption" tone="muted">{t('sanatorium.price.orgHint')}</Text>
+      <FormInput label={t('sanatorium.price.orgPrice')} value={d.price ?? ''} onChangeText={(v) => set({ price: v })} keyboardType="decimal-pad" testID="og-price" />
+      <FormInput label={t('sanatorium.price.orgPriceTreatment')} value={d.priceTreatment ?? ''} onChangeText={(v) => set({ priceTreatment: v })} keyboardType="decimal-pad" testID="og-price-treatment" />
       <FormInput label={t('sanatorium.notes')} value={d.note} onChangeText={(v) => set({ note: v })} multiline />
       <SwitchRow label={t('sanatorium.s2.active')} value={d.active} onChange={(v) => set({ active: v })} testID="og-active" />
       <ErrorLine message={error} testID="og-error" />

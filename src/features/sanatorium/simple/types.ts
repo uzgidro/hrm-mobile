@@ -48,7 +48,7 @@ export type OptionRoom = {
   /** How many of the party already have this room. */
   own?: number;
   id: number; number: string; building?: string | null; floor?: number | null; room_type?: string | null;
-  capacity: number; free_beds: number; price_per_day?: string; price_mode?: 'per_bed' | 'per_room';
+  capacity: number; free_beds: number; price_per_day?: string; price_per_day_treatment?: string | null; price_mode?: 'per_bed' | 'per_room';
   hk_status?: string | null; ready?: boolean; fits?: boolean; photo_thumb?: string | null; place?: string | null;
 };
 export type OptionDoctor = {
@@ -92,6 +92,8 @@ export type Prefill = {
   source: 'request' | 'stay'; request_id: number | null; stay_ids: number[]; group_key: string | null;
   start: string | null; end: string | null; guest_type: GuestType | null; party_size?: number | null;
   room_id: number | null; package_id: number | null; organization_id: number | null; with_meals: boolean;
+  /** The booking's own flag (source `stay`; absent on older servers). */
+  with_treatment?: boolean;
   doctor_staff_id: number | null; nurse_staff_id: number | null; note: string | null;
   existing_guest_id?: number | null; existing_guest_matches?: boolean | null; members: PrefillMember[];
   /** Best existing organization for the request's free-text name; preselected while none is chosen. */
@@ -115,6 +117,8 @@ export type ArrivalBody = {
   start?: string;
   end?: string;
   guest_type?: GuestType;
+  /** Billed by the price with treatment; absent = by the guest type. */
+  with_treatment?: boolean;
   room_id?: number | null;
   with_meals?: boolean;
   package_id?: number | null;

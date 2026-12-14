@@ -27,13 +27,13 @@ export function PayBadge({ status, testID }: { status?: PaymentStatus | null; te
 }
 
 /** «Total 1 200 000 · Debt 300 000 [Partial]» for the registrar. */
-export function StayMoneyLine({ total, debt, status, id }: { total?: string; debt?: string; status?: PaymentStatus; id: number }) {
+export function StayMoneyLine({ total, debt, status, id, kind }: { total?: string; debt?: string; status?: PaymentStatus; id: number; kind?: string | null }) {
   const { t } = useTranslation();
   if (total == null && status == null) return null;
   const owes = Number(debt) > 0;
   return (
     <View style={styles.money} testID={`stay-money-${id}`}>
-      <Text variant="caption" tone="muted">{t('sanatorium.total')}: {fmtMoney(total)}</Text>
+      <Text variant="caption" tone="muted">{t('sanatorium.total')}: {fmtMoney(total)}{kind ? ` · ${kind}` : ''}</Text>
       <Text variant="caption" tone={owes ? 'danger' : 'muted'} testID={`stay-debt-${id}`}>{t('sanatorium.debt')}: {fmtMoney(debt)}</Text>
       <PayBadge status={status} testID={`stay-pay-${id}`} />
     </View>
