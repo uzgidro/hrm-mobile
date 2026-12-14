@@ -115,6 +115,12 @@ export interface User {
    * `scoping.is_executive_hr`); bo'lmasa v2 kabi filiallar ro'yxatidan hisoblanadi.
    */
   is_executive_hr?: boolean;
+  /**
+   * Branch setting «hamkasb rasmlari» (`/me`, 2026-12-12): null = any person
+   * opens; a list = only these (self + direct reports) open a profile or
+   * calendar, everyone else stays a plain row. Server keeps the same rule.
+   */
+  colleague_detail_ids?: number[] | null;
 }
 
 export interface Employee {

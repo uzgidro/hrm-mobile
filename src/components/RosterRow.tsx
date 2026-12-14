@@ -13,6 +13,7 @@ import type { RosterRow as RosterRowData } from '@/utils/attendanceRoster';
 import { Icon } from '@/components/Icon';
 import { EmployeeAvatar } from '@/components/EmployeeAvatar';
 import { sectionColor } from '@/components/AttendanceDonut';
+import { useCanOpenPerson } from '@/store/authStore';
 
 interface RosterRowProps {
   row: RosterRowData;
@@ -21,10 +22,13 @@ interface RosterRowProps {
 }
 
 export const RosterRow = React.memo(function RosterRow({ row, colors: c, showBorder }: RosterRowProps) {
+  // A colleague's row stays a row when the branch hides colleagues (v2 parity).
+  const openable = useCanOpenPerson()(row.employee.id);
   return (
     <TouchableOpacity
       style={[styles.empRow, showBorder && { borderBottomWidth: 1, borderBottomColor: c.cardBorder }]}
       onPress={() => router.push({ pathname: '/profile-detail', params: { id: row.employee.id } })}
+      disabled={!openable}
       activeOpacity={0.7}
     >
       <View style={[styles.statusStripe, { backgroundColor: sectionColor(row.status, c) }]} />

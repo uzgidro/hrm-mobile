@@ -18,7 +18,7 @@ import dayjs from 'dayjs';
 import { apiClient } from '@/api/client';
 import { unwrapList } from '@/api/response';
 import { EMPLOYEES_BIRTHDAYS } from '@/api/urls';
-import { useAuthStore } from '@/store/authStore';
+import { useAuthStore, useCanOpenPerson } from '@/store/authStore';
 import { usePrefsStore } from '@/store/prefsStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
@@ -61,6 +61,7 @@ const ROW_TONE: Record<RosterRow['status'], Tone> = {
 export default function TeamScreen() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
+  const canOpen = useCanOpenPerson();
   const activeBranchId = useActiveBranchId();
   const onlySubordinates = usePrefsStore((s) => s.onlySubordinates);
   const { colors } = useTheme();
@@ -258,7 +259,7 @@ export default function TeamScreen() {
               />
             }
             right={<Badge label={rowStatusLabel(r)} tone={r.code === 'day_off' ? 'neutral' : ROW_TONE[r.status]} />}
-            onPress={() => router.push({ pathname: '/profile-detail', params: { id: r.employee.id } })}
+            onPress={canOpen(r.employee.id) ? () => router.push({ pathname: '/profile-detail', params: { id: r.employee.id } }) : undefined}
           />
         ))
       )}

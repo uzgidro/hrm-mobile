@@ -70,3 +70,13 @@ export { USER_CACHE_KEY };
 // bootstrap (keshdagi foydalanuvchi) — hammasi shu store orqali o'tadi.
 setDraftOwner(useAuthStore.getState().user?.id);
 useAuthStore.subscribe((s) => setDraftOwner(s.user?.id));
+
+/** See `User.colleague_detail_ids`: whether a person's row may open anything. */
+export function canOpenPerson(ids: number[] | null | undefined, id: number | null | undefined): boolean {
+  return !ids || (id != null && ids.includes(id));
+}
+
+export function useCanOpenPerson(): (id: number | null | undefined) => boolean {
+  const ids = useAuthStore((s) => s.user?.colleague_detail_ids);
+  return (id) => canOpenPerson(ids, id);
+}

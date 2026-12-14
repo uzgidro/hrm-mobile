@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import dayjs from 'dayjs';
-import { useAuthStore } from '@/store/authStore';
+import { useAuthStore, useCanOpenPerson } from '@/store/authStore';
 import { usePrefsStore } from '@/store/prefsStore';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
@@ -26,6 +26,7 @@ import { useActiveBranchId } from '@/lib/useActiveBranch';
 export default function BirthdaysScreen() {
   const { t } = useTranslation();
   const { user } = useAuthStore();
+  const canOpen = useCanOpenPerson();
   const activeBranchId = useActiveBranchId();
   const { onlySubordinates } = usePrefsStore();
   const { colors } = useTheme();
@@ -77,7 +78,7 @@ export default function BirthdaysScreen() {
             const isSoon = emp.days_left !== undefined && emp.days_left > 0 && emp.days_left <= 7;
             const birthDay = emp.birth_date ? dayjs(emp.birth_date) : null;
             return (
-              <TouchableOpacity style={[styles.empRow, cols > 1 && styles.empRowGrid]} onPress={() => router.push({ pathname: '/profile-detail', params: { id: emp.id } })} activeOpacity={0.7}>
+              <TouchableOpacity style={[styles.empRow, cols > 1 && styles.empRowGrid]} onPress={() => router.push({ pathname: '/profile-detail', params: { id: emp.id } })} disabled={!canOpen(emp.id)} activeOpacity={0.7}>
                 <EmployeeAvatar emp={emp} size={48} />
                 <View style={styles.empInfo}>
                   <View style={styles.nameRow}>
