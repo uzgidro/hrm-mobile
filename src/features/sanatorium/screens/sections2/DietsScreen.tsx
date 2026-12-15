@@ -8,6 +8,7 @@ import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, SearchField, Sheet, Text } from '@/ui';
 import { dietsQuery, useDeleteDiet, useSaveDiet, type Diet } from '../../api/sections2';
+import { BulkToolbar, RowBox, useSelection } from '../../bulk';
 import { QueryBlock, useSanAccess } from '../../components/common';
 import { ErrorLine, SwitchRow } from '../../components/forms';
 import { RowTools, SectionScreen, TextTrio, useConfirmDelete, useContentLang } from '../../components/sections2/kit';
@@ -38,9 +39,11 @@ function DietCatalog() {
   const confirmDelete = useConfirmDelete();
   const [edit, setEdit] = useState<Diet | 'new' | null>(null);
   const [term, setTerm] = useState('');
+  const sel = useSelection();
   return (
     <SectionScreen title={t('sanatorium.s2.diets')} feature="diet" roles={['registrar']} testID="san-diets-screen" refreshing={q.isRefetching} onRefresh={() => void q.refetch()} onAdd={() => setEdit('new')} addLabel={t('sanatorium.s2.addDiet')}>
       <SearchField testID="diet-catalog-search" value={term} onChangeText={setTerm} placeholder={t('sanCatalog.diet.search')} />
+      <BulkToolbar entity="diets" sel={sel} allIds={(q.data ?? []).map((d) => d.id)} />
       <QueryBlock query={q}>
         {(all) => {
           const needle = term.trim().toLowerCase();
@@ -52,6 +55,7 @@ function DietCatalog() {
               {list.map((x) => (
                 <Card key={x.id} testID={`diet-${x.id}`}>
                   <View style={styles.head}>
+                    <RowBox sel={sel} id={x.id} testID={`diet-check-${x.id}`} />
                     <Badge label={x.code} tone="brand" />
                     <Text variant="heading" style={styles.flex}>{pickText(x as never, 'name', lang)}</Text>
                     {!x.is_active && <Badge label={t('sanatorium.s2.inactive')} tone="warning" />}

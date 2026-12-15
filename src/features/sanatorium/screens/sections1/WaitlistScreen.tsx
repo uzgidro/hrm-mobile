@@ -17,6 +17,7 @@ import { ConvertSheet, useAfterConvert } from '../../components/sections1/Conver
 import { MultiRow } from '../../components/sections1/MultiRow';
 import { PhoneField, SectionGate } from '../../components/sections1/shared';
 import { WAITLIST_STATUSES, type WaitlistItem, type WaitlistStatus } from '../../types1';
+import { BulkToolbar } from '../../bulk';
 import type { GuestType } from '../../types';
 import { normalizeUzPhone } from '../../utils/sections1';
 import { addDays, fmtDate, maskPassport, parseDmy, sanErrorMessage } from '../../utils/sanatorium';
@@ -61,6 +62,7 @@ export default function WaitlistScreen() {
           </View>
           {(from || to) && <Button label={t('san1.waitlist.clearDates')} variant="link" size="sm" onPress={() => { setFrom(null); setTo(null); }} />}
         </View>
+        <BulkToolbar entity="waitlist" filter={{ ...(tab !== 'all' ? { status: tab } : {}), ...(q.trim() ? { q: q.trim() } : {}), ...(from ? { date_from: from } : {}), ...(to ? { date_to: to } : {}) }} />
         <PagedBlock query={query}>
           {(items) =>
             items.length === 0 ? (

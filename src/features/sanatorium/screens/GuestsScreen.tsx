@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { Avatar, Badge, Button, Card, EmptyState, ListRow, PageHeader, Screen, SearchField, Segmented, Text } from '@/ui';
 import { guestsInfinite } from '../api/queries';
+import { BulkToolbar, SelectBox, useSelection, type Selection } from '../bulk';
 import { CredentialsSheet, type CredentialsShown } from '../components/CredentialsSheet';
 import { FamiliesPanel } from '../components/FamiliesPanel';
 import { GuestSheet } from '../components/GuestSheet';
@@ -29,6 +30,7 @@ export default function GuestsScreen() {
   const q = useInfiniteQuery(guestsInfinite(debounced, allowed && seg === 'guests' && searchOk));
   const [edit, setEdit] = useState<GuestLite | 'new' | null>(null);
   const [creds, setCreds] = useState<CredentialsShown | null>(null);
+  const sel = useSelection();
   if (!allowed) return <Denied />;
   const showFamilies = registrar && seg === 'families';
   return (
@@ -47,6 +49,7 @@ export default function GuestsScreen() {
       ) : (
         <>
           <SearchField testID="guests-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.guestSearch')} />
+          <BulkToolbar entity="guests" sel={sel} allIds={(q.data?.pages.flatMap((p) => p.items) ?? []).map((g) => g.id)} filter={{ q: debounced.trim() }} enabled={registrar} />
           {!searchOk ? (
             <View testID="guests-type-hint">
               <EmptyState title={t('sanGuests.typeToSearch')} message={t('sanatorium.guestSearchHint')} />
@@ -59,7 +62,7 @@ export default function GuestsScreen() {
                 ) : (
                   <Card>
                     {items.map((g) => (
-                      <GuestRow key={g.id} g={g} registrar={registrar} />
+                      <GuestRow key={g.id} g={g} registrar={registrar} sel={sel} />
                     ))}
                   </Card>
                 )
@@ -80,7 +83,7 @@ export default function GuestsScreen() {
   );
 }
 
-function GuestRow({ g, registrar }: { g: GuestLite; registrar: boolean }) {
+function GuestRow({ g, registrar, sel }: { g: GuestLite; registrar: boolean; sel: Selection }) {
   const { t } = useTranslation();
   const st = g.active_stay;
   const sub = [
@@ -94,7 +97,7 @@ function GuestRow({ g, registrar }: { g: GuestLite; registrar: boolean }) {
       testID={`guest-${g.id}`}
       title={g.full_name}
       subtitle={sub}
-      left={<Avatar name={g.full_name} size={40} />}
+      left={sel.on ? <SelectBox on={sel.has(g.id)} onPress={() => sel.toggle(g.id)} testID={`guest-check-${g.id}`} /> : <Avatar name={g.full_name} size={40} />}
       below={
         st || Number(g.debt_left) > 0 ? (
           <View style={styles.stay} testID={`guest-stay-${g.id}`}>
@@ -108,8 +111,8 @@ function GuestRow({ g, registrar }: { g: GuestLite; registrar: boolean }) {
           </View>
         ) : undefined
       }
-      chevron
-      onPress={() => router.push({ pathname: '/sanatorium-guest', params: { id: String(g.id) } })}
+      chevron={!sel.on}
+      onPress={() => (sel.on ? sel.toggle(g.id) : router.push({ pathname: '/sanatorium-guest', params: { id: String(g.id) } }))}
     />
   );
 }

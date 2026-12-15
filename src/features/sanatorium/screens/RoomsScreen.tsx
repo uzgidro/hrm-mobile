@@ -16,6 +16,7 @@ import { availabilityQuery, roomsQuery, sanKeys } from '../api/queries';
 import { ChoiceField, ErrorLine, opt, optNull, SwitchRow } from '../components/forms';
 import { Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
 import { OccupancyGrid } from '../components/OccupancyGrid';
+import { BulkToolbar, RowBox, useSelection, type Selection } from '../bulk';
 import { PoiField, usePoiOn } from '../components/sections1/PoiField';
 import { RoomCover } from '../components/RoomCover';
 import { RoomGallery, type GalleryState } from '../components/RoomGallery';
@@ -69,9 +70,11 @@ function RoomsList() {
   const avail = useQuery(availabilityQuery(start, DAYS, true));
   const [edit, setEdit] = useState<Room | 'new' | null>(null);
   const [gallery, setGallery] = useState<GalleryState>(null);
+  const sel = useSelection();
   const byId = new Map((avail.data?.rooms ?? []).map((r) => [r.id, r]));
   return (
     <View testID="rooms-list">
+      <BulkToolbar entity="rooms" sel={sel} allIds={(rooms.data ?? []).map((r) => r.id)} />
       {!readOnly && <Button testID="room-add" label={t('sanatorium.addRoom')} icon="plus" size="sm" variant="soft" onPress={() => setEdit('new')} />}
       <QueryBlock query={rooms}>
         {(items) =>
@@ -80,7 +83,7 @@ function RoomsList() {
           ) : (
             <View style={styles.stack}>
               {items.map((r) => (
-                <RoomCard key={r.id} room={r} occ={byId.get(r.id)} start={start} onEdit={readOnly ? undefined : () => setEdit(r)} onGallery={() => setGallery({ title: `${t('sanatorium.room')} ${roomLabel(r)}`, photos: r.photos ?? [], index: 0 })} />
+                <RoomCard key={r.id} sel={sel} room={r} occ={byId.get(r.id)} start={start} onEdit={readOnly ? undefined : () => setEdit(r)} onGallery={() => setGallery({ title: `${t('sanatorium.room')} ${roomLabel(r)}`, photos: r.photos ?? [], index: 0 })} />
               ))}
             </View>
           )
@@ -92,13 +95,14 @@ function RoomsList() {
   );
 }
 
-function RoomCard({ room, occ, start, onEdit, onGallery }: { room: Room; occ?: AvailabilityRoom; start: string; onEdit?: () => void; onGallery: () => void }) {
+function RoomCard({ sel, room, occ, start, onEdit, onGallery }: { sel: Selection; room: Room; occ?: AvailabilityRoom; start: string; onEdit?: () => void; onGallery: () => void }) {
   const { t } = useTranslation();
   const { colors: c } = useTheme();
   const price = room.price_per_day ? `${roomPrices(t, room)} / ${t(room.price_mode === 'per_room' ? 'sanatorium.perRoom' : 'sanatorium.perBed')}` : null;
   return (
     <Card testID={`room-${room.id}`}>
       <View style={styles.head}>
+        <RowBox sel={sel} id={room.id} testID={`room-check-${room.id}`} />
         <RoomCover photos={room.photos} onOpen={onGallery} testID={`cover-${room.id}`} />
         <View style={styles.flex}>
           <Text variant="heading">{t('sanatorium.room')} {room.number}</Text>

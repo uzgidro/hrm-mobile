@@ -14,6 +14,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
 import { Badge, Button, Chip, EmptyState, ListRow, PageHeader, Screen, SearchField, Text } from '@/ui';
 import { checkIn } from '../api/mutations';
+import { BulkToolbar, useBulkAvailable, useSelection } from '../bulk';
 import { roomsQuery, sanKeys, staysInfinite, type StayFilter } from '../api/queries';
 import { BookingSheet } from '../components/BookingSheet';
 import { StayMoneyLine, TypeBadge } from '../components/GuestParts';
@@ -45,8 +46,12 @@ export default function BookingsScreen() {
   const [roomId, setRoomId] = useState<number | null>(null);
   const [date, setDate] = useState<string | null>(null);
   const [booking, setBooking] = useState(false);
-  const [selecting, setSelecting] = useState(false);
-  const [picked, setPicked] = useState<number[]>([]);
+  const sel = useSelection();
+  const selecting = sel.on;
+  const picked = sel.ids;
+  // With the Excel tools (registrar, server knows them) every row can be picked for bulk edit; otherwise
+  // only booked rows can be picked, for the bulk check-in (also the room keeper's).
+  const tools = useBulkAvailable(allowed && registrar);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const choice = useStayChoice();
   const q = useDebouncedValue(term);
@@ -65,17 +70,15 @@ export default function BookingsScreen() {
   const rows: StayFull[] = list.data?.pages.flatMap((p) => p.items) ?? [];
   const bookedIds = rows.filter((r) => r.status === 'booked').map((r) => r.id);
 
-  const toggle = (id: number) => setPicked((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
-  const stopSelect = () => {
-    setSelecting(false);
-    setPicked([]);
-  };
+  const toggle = sel.toggle;
+  const stopSelect = sel.stop;
+  const checkInIds = rows.filter((r) => r.status === 'booked' && picked.includes(r.id)).map((r) => r.id);
   const bulkCheckIn = async () => {
-    if (progress || picked.length === 0) return;
-    if (!(await confirm({ title: t('sanGuests.bulkCheckIn'), message: t('sanFlow.bulk.ask', { n: picked.length }), confirmLabel: t('sanGuests.bulkCheckIn'), cancelLabel: t('common.cancel') }))) return;
+    if (progress || checkInIds.length === 0) return;
+    if (!(await confirm({ title: t('sanGuests.bulkCheckIn'), message: t('sanFlow.bulk.ask', { n: checkInIds.length }), confirmLabel: t('sanGuests.bulkCheckIn'), cancelLabel: t('common.cancel') }))) return;
     const names = new Map(rows.map((r) => [r.id, r.guest?.full_name ?? `#${r.id}`]));
-    setProgress({ done: 0, total: picked.length });
-    const res = await runBulkWithChoice(picked, (id, body) => checkIn({ id, body }), (e) => sanErrorMessage(e, t('errors.generic')), choice.ask, (done, total) => setProgress({ done, total }));
+    setProgress({ done: 0, total: checkInIds.length });
+    const res = await runBulkWithChoice(checkInIds, (id, body) => checkIn({ id, body }), (e) => sanErrorMessage(e, t('errors.generic')), choice.ask, (done, total) => setProgress({ done, total }));
     setProgress(null);
     void qc.invalidateQueries({ queryKey: sanKeys.all });
     // One toast per distinct warning (room not ready, room full ...), not one per stay.
@@ -87,7 +90,7 @@ export default function BookingsScreen() {
       toast.error(t('sanGuests.bulkFailed', { count: res.failed.length, list }), 10000);
     }
     // Failed ones stay selected so the keeper can retry after fixing the room.
-    setPicked(res.failed.map((x) => x.id));
+    sel.setAll(res.failed.map((x) => x.id));
     if (res.failed.length === 0) stopSelect();
   };
 
@@ -131,16 +134,31 @@ export default function BookingsScreen() {
       {filtered && (
         <Button testID="bf-clear" label={t('sanatorium.clearFilters')} variant="link" size="sm" onPress={() => { setType(null); setRoomId(null); setDate(null); }} />
       )}
-      {canBulk && bookedIds.length > 0 && (
+      {tools && (
+        <BulkToolbar
+          entity="bookings"
+          sel={sel}
+          allIds={rows.map((r) => r.id)}
+          filter={{ ...(q.trim() ? { q: q.trim() } : {}), ...(early ? { left_early: true } : f !== 'all' ? { status: f } : {}), ...(type ? { guest_type: type } : {}), ...(roomId ? { room_id: roomId } : {}), ...(date ? { on_date: date } : {}) }}
+          extra={
+            <View style={styles.bulk} testID="bulk-bar">
+              {progress && <Text variant="label" testID="bulk-progress">{t('sanGuests.bulkProgress', { done: progress.done, total: progress.total })}</Text>}
+              <Button testID="bulk-checkin" label={t('sanGuests.bulkCheckIn')} icon="check" variant="soft" full disabled={checkInIds.length === 0} loading={!!progress} onPress={() => void bulkCheckIn()} />
+              {checkInIds.length === 0 && <Text variant="caption" tone="muted" testID="bulk-checkin-reason">{t('sanBulk.noBooked')}</Text>}
+            </View>
+          }
+        />
+      )}
+      {!tools && canBulk && bookedIds.length > 0 && (
         <View style={styles.selectBar}>
           {selecting ? (
             <>
               <Text variant="label" testID="bulk-count">{t('sanGuests.selected', { count: picked.length })}</Text>
-              <Button testID="bulk-all" label={t('sanGuests.selectAll')} variant="link" size="sm" onPress={() => setPicked(bookedIds)} />
+              <Button testID="bulk-all" label={t('sanGuests.selectAll')} variant="link" size="sm" onPress={() => sel.setAll(bookedIds)} />
               <Button testID="bulk-cancel" label={t('common.cancel')} variant="link" size="sm" onPress={stopSelect} />
             </>
           ) : (
-            <Button testID="bulk-select" label={t('sanGuests.select')} icon="checklist" variant="soft" size="sm" onPress={() => setSelecting(true)} />
+            <Button testID="bulk-select" label={t('sanGuests.select')} icon="checklist" variant="soft" size="sm" onPress={sel.start} />
           )}
         </View>
       )}
@@ -151,7 +169,7 @@ export default function BookingsScreen() {
           ) : (
             <View style={styles.stack} testID="bookings-list">
               {items.map((s) => {
-                const booked = s.status === 'booked';
+                const booked = s.status === 'booked' || tools;
                 const on = picked.includes(s.id);
                 return (
                   <ListRow
@@ -197,7 +215,7 @@ export default function BookingsScreen() {
           )
         }
       </PagedBlock>
-      {selecting && (
+      {selecting && !tools && (
         <View style={styles.bulk} testID="bulk-bar">
           {progress && <Text variant="label" testID="bulk-progress">{t('sanGuests.bulkProgress', { done: progress.done, total: progress.total })}</Text>}
           <Button

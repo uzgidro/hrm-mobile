@@ -9,6 +9,7 @@ import { toast } from '@/lib/toast';
 import { Badge, Button, Card, Chip, EmptyState, Segmented, Sheet, Text } from '@/ui';
 import { allSpecialtiesQuery } from '../../api/queries';
 import { procRoomsQuery, useDeleteProcRoom, useSaveProcRoom, type ProcRoom } from '../../api/sections2';
+import { BulkToolbar, RowBox, useSelection } from '../../bulk';
 import { QueryBlock, useSanReadOnly } from '../../components/common';
 import { ChoiceField, ErrorLine, SwitchRow } from '../../components/forms';
 import { ChipWrap, FieldLabel, RowTools, SectionScreen, useConfirmDelete, useWeekdayNames } from '../../components/sections2/kit';
@@ -53,7 +54,10 @@ function Rooms({ q, onEdit }: { q: ReturnType<typeof useQuery<ProcRoom[]>>; onEd
   const names = useWeekdayNames();
   const del = useDeleteProcRoom();
   const confirmDelete = useConfirmDelete();
+  const sel = useSelection();
   return (
+    <>
+    <BulkToolbar entity="procedure_rooms" sel={sel} allIds={(q.data ?? []).map((r) => r.id)} />
     <QueryBlock query={q}>
       {(list) =>
         list.length === 0 ? (
@@ -63,6 +67,7 @@ function Rooms({ q, onEdit }: { q: ReturnType<typeof useQuery<ProcRoom[]>>; onEd
             {list.map((r) => (
               <Card key={r.id} testID={`proc-room-${r.id}`}>
                 <View style={styles.head}>
+                  <RowBox sel={sel} id={r.id} testID={`proc-room-check-${r.id}`} />
                   <Text variant="heading" style={styles.flex}>{r.label ?? r.name}</Text>
                   {!r.is_active && <Badge label={t('sanatorium.s2.inactive')} tone="warning" />}
                 </View>
@@ -76,6 +81,7 @@ function Rooms({ q, onEdit }: { q: ReturnType<typeof useQuery<ProcRoom[]>>; onEd
         )
       }
     </QueryBlock>
+    </>
   );
 }
 

@@ -12,6 +12,7 @@ import { Badge, Button, Card, EmptyState, SearchField, Segmented, Sheet, Text } 
 import {
   servicesQuery, useDeleteService, useDeleteServicePhoto, useReorderServices, useSaveService, useUploadServicePhoto, type SanService,
 } from '../../api/sections2';
+import { BulkToolbar, RowBox, useSelection } from '../../bulk';
 import { QueryBlock } from '../../components/common';
 import { ChoiceField, ErrorLine, SwitchRow } from '../../components/forms';
 import {
@@ -68,6 +69,7 @@ function Catalog({ q, onEdit }: { q: ReturnType<typeof useQuery<SanService[]>>; 
   const del = useDeleteService();
   const confirmDelete = useConfirmDelete();
   const [f, setF] = useState<ServiceFilter>({ q: '', category: null, active: null });
+  const sel = useSelection();
   const all = q.data ?? [];
   const ids = all.map((s) => s.id);
   const filtering = serviceFilterOn(f);
@@ -83,6 +85,7 @@ function Catalog({ q, onEdit }: { q: ReturnType<typeof useQuery<SanService[]>>; 
         isOn={(v) => (v === 'on' ? f.active === true : f.active === false)}
         onToggle={(v) => setF((x) => ({ ...x, active: v === 'on' ? (x.active === true ? null : true) : x.active === false ? null : false }))}
       />
+      <BulkToolbar entity="services" sel={sel} allIds={filterServices(all, f).map((s) => s.id)} filter={{ include_inactive: true, ...(f.q.trim() ? { q: f.q.trim() } : {}), ...(f.category ? { category: f.category } : {}), ...(f.active === null ? {} : { is_active: f.active }) }} />
       {filtering && <Button testID="svc-filters-clear" label={t('sanatorium.clearFilters')} size="sm" variant="ghost" onPress={() => setF({ q: '', category: null, active: null })} />}
       <QueryBlock query={q}>
         {(data) => {
@@ -94,6 +97,7 @@ function Catalog({ q, onEdit }: { q: ReturnType<typeof useQuery<SanService[]>>; 
               {list.map((s, i) => (
                 <Card key={s.id} testID={`service-${s.id}`}>
                   <View style={styles.head}>
+                    <RowBox sel={sel} id={s.id} testID={`service-check-${s.id}`} />
                     {s.photo ? <Image source={{ uri: s.photo.thumb_url }} style={styles.thumb} contentFit="cover" /> : null}
                     <View style={styles.flex}>
                       <Text variant="heading">{pickText(s as never, 'name', lang)}</Text>

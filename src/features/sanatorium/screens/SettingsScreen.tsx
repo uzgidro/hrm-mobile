@@ -9,6 +9,7 @@ import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, ListRow, PageHeader, Screen, SearchField, Segmented, Sheet, Text } from '@/ui';
 import { useSaveSettings, useSaveSpecialty } from '../api/mutations';
+import { BulkToolbar, SelectBox, useSelection } from '../bulk';
 import { allSpecialtiesQuery, settingsQuery, staffQuery } from '../api/queries';
 import { ChoiceField, ErrorLine, optNull, SwitchRow } from '../components/forms';
 import { Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
@@ -41,6 +42,7 @@ export default function SettingsScreen() {
   const settings = useQuery(settingsQuery(allowed));
   const [editStaff, setEditStaff] = useState<StaffMember | 'new' | null>(null);
   const [editSpec, setEditSpec] = useState<Specialty | 'new' | null>(null);
+  const sel = useSelection();
   if (!allowed) return <Denied />;
   const cur = seg === 'staff' ? staff : seg === 'specialties' ? specs : settings;
 
@@ -122,6 +124,7 @@ export default function SettingsScreen() {
           <QueryBlock query={specs}>
             {(items) => (
               <View style={styles.stack}>
+                <BulkToolbar entity="specialties" sel={sel} allIds={items.map((s) => s.id)} />
                 {items.map((s) => (
                   <ListRow
                     key={s.id}
@@ -129,9 +132,10 @@ export default function SettingsScreen() {
                     testID={`spec-${s.id}`}
                     title={s.name}
                     subtitle={t(`sanatorium.kind.${s.kind}`)}
+                    left={sel.on ? <SelectBox on={sel.has(s.id)} onPress={() => sel.toggle(s.id)} testID={`spec-check-${s.id}`} /> : undefined}
                     right={!s.is_active ? <Badge label={t('sanatorium.inactive')} tone="neutral" /> : undefined}
-                    chevron={!readOnly}
-                    onPress={readOnly ? undefined : () => setEditSpec(s)}
+                    chevron={!readOnly && !sel.on}
+                    onPress={sel.on ? () => sel.toggle(s.id) : readOnly ? undefined : () => setEditSpec(s)}
                   />
                 ))}
               </View>

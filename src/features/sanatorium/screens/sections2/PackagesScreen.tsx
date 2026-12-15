@@ -20,6 +20,7 @@ import { ChoiceField, ErrorLine, SwitchRow } from '../../components/forms';
 import {
   ChipWrap, FieldLabel, PhotoField, RowTools, SectionScreen, TextTrio, emptyPhoto, useConfirmDelete, useContentLang, type PhotoValue,
 } from '../../components/sections2/kit';
+import { BulkToolbar, RowBox, useSelection } from '../../bulk';
 import { GUEST_TYPES } from '../../types';
 import { emptyPackageDraft, limitRows, packageBody, pickText, reorderIds, toggleValue, type PackageDraft } from '../../utils/sections2';
 import { fmtMoney, sanErrorMessage } from '../../utils/sanatorium';
@@ -34,11 +35,13 @@ export default function PackagesScreen() {
   const del = useDeletePackage();
   const confirmDelete = useConfirmDelete();
   const [edit, setEdit] = useState<SanPackage | 'new' | null>(null);
+  const sel = useSelection();
   const ids = (q.data ?? []).map((p) => p.id);
   const move = (id: number, d: number) => reorder.mutate(reorderIds(ids, id, d), { onError: (e) => toast.error(sanErrorMessage(e, t('errors.generic'))) });
 
   return (
     <SectionScreen title={t('sanatorium.s2.packages')} feature="packages" roles={['registrar']} testID="san-packages-screen" refreshing={q.isRefetching} onRefresh={() => void q.refetch()} onAdd={() => setEdit('new')} addLabel={t('sanatorium.s2.addPackage')}>
+      <BulkToolbar entity="packages" sel={sel} allIds={ids} filter={{ include_inactive: true }} />
       <QueryBlock query={q}>
         {(list) =>
           list.length === 0 ? (
@@ -48,6 +51,7 @@ export default function PackagesScreen() {
               {list.map((p, i) => (
                 <Card key={p.id} testID={`package-${p.id}`}>
                   <View style={styles.head}>
+                    <RowBox sel={sel} id={p.id} testID={`package-check-${p.id}`} />
                     {p.photo ? <Image source={{ uri: p.photo.thumb_url }} style={styles.thumb} contentFit="cover" /> : null}
                     <View style={styles.flex}>
                       <Text variant="heading">{pickText(p as never, 'name', lang)}</Text>

@@ -9,6 +9,7 @@ import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, Sheet, Text } from '@/ui';
 import { packagesQuery, seasonsQuery, useDeleteSeason, useSaveSeason, type SeasonRule } from '../../api/sections2';
 import { roomsQuery } from '../../api/queries';
+import { BulkToolbar, RowBox, useSelection } from '../../bulk';
 import { QueryBlock } from '../../components/common';
 import { ChoiceField, DateField, ErrorLine, SwitchRow } from '../../components/forms';
 import { ChipWrap, FieldLabel, RowTools, SectionScreen, useConfirmDelete, useContentLang } from '../../components/sections2/kit';
@@ -24,6 +25,7 @@ export default function SeasonsScreen() {
   const [edit, setEdit] = useState<SeasonRule | 'new' | null>(null);
   const [scope, setScope] = useState<string | null>(null);
   const lang = useContentLang();
+  const sel = useSelection();
   const rooms = useQuery(roomsQuery());
   const packages = useQuery(packagesQuery(true));
   // Maps a scope value (room / package id) to its label; unknown ids stay as they are.
@@ -39,6 +41,7 @@ export default function SeasonsScreen() {
     <SectionScreen title={t('sanatorium.s2.seasons')} feature="seasonal_pricing" roles={['registrar']} testID="san-seasons-screen" refreshing={q.isRefetching} onRefresh={() => void q.refetch()} onAdd={() => setEdit('new')} addLabel={t('sanatorium.s2.addSeason')}>
       <Text variant="caption" tone="muted">{t('sanatorium.s2.seasonsHint')}</Text>
       <ChoiceField label={t('sanatorium.s2.scopeLabel')} value={scope} noneLabel={t('sanCatalog.season.anyScope')} options={SEASON_SCOPES.map((x) => ({ value: x as string, label: t(`sanatorium.s2.scope.${x}`) }))} onChange={setScope} testID="season-scope-filter" />
+      <BulkToolbar entity="seasons" sel={sel} allIds={filterSeasons(q.data ?? [], scope).map((r) => r.id)} filter={scope ? { scope } : {}} />
       <QueryBlock query={q}>
         {(all) => {
           const list = filterSeasons(all, scope);
@@ -49,6 +52,7 @@ export default function SeasonsScreen() {
               {list.map((r) => (
                 <Card key={r.id} testID={`season-${r.id}`}>
                   <View style={styles.head}>
+                    <RowBox sel={sel} id={r.id} testID={`season-check-${r.id}`} />
                     <Text variant="heading" style={styles.flex}>{r.name}</Text>
                     {!r.is_active && <Badge label={t('sanatorium.s2.inactive')} tone="warning" />}
                   </View>

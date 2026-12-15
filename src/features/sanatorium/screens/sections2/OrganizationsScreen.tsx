@@ -12,6 +12,7 @@ import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { Badge, Button, Card, EmptyState, ListRow, SearchField, Sheet, Text } from '@/ui';
 import { invoiceQuery, orgsQuery, useDeleteOrganization, useSaveOrganization, type Organization } from '../../api/sections2';
+import { BulkToolbar, RowBox, useSelection } from '../../bulk';
 import { QueryBlock } from '../../components/common';
 import { DateField, ErrorLine, SwitchRow } from '../../components/forms';
 import { ChipWrap, DownloadButton, RowTools, SectionScreen, useConfirmDelete } from '../../components/sections2/kit';
@@ -31,6 +32,7 @@ export default function OrganizationsScreen() {
   const [edit, setEdit] = useState<Organization | 'new' | null>(null);
   const [invoice, setInvoice] = useState<Organization | null>(null);
   const [active, setActive] = useState<boolean | null>(null);
+  const sel = useSelection();
   return (
     <SectionScreen title={t('sanatorium.s2.organizations')} feature="documents" roles={['registrar']} testID="san-orgs-screen" refreshing={q.isRefetching} onRefresh={() => void q.refetch()} onAdd={() => setEdit('new')} addLabel={t('sanatorium.s2.addOrg')}>
       <SearchField testID="org-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.s2.searchOrg')} />
@@ -40,6 +42,7 @@ export default function OrganizationsScreen() {
         isOn={(v) => (v === 'on' ? active === true : active === false)}
         onToggle={(v) => setActive(v === 'on' ? (active === true ? null : true) : active === false ? null : false)}
       />
+      <BulkToolbar entity="organizations" sel={sel} allIds={filterOrgs(q.data ?? [], active).map((o) => o.id)} filter={{ q: term, include_inactive: true, ...(active === null ? {} : { is_active: active }) }} />
       <QueryBlock query={q}>
         {(all) => {
           const list = filterOrgs(all, active);
@@ -50,6 +53,7 @@ export default function OrganizationsScreen() {
               {list.map((o) => (
                 <Card key={o.id} testID={`org-${o.id}`}>
                   <View style={styles.head}>
+                    <RowBox sel={sel} id={o.id} testID={`org-check-${o.id}`} />
                     <Text variant="heading" style={styles.flex}>{o.name}</Text>
                     {!o.is_active && <Badge label={t('sanatorium.s2.inactive')} tone="warning" />}
                   </View>
