@@ -5,6 +5,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, ListRow, PageHeader, Screen, SearchField, Segmented, Sheet, Text } from '@/ui';
 import { useSaveSettings, useSaveSpecialty } from '../api/mutations';
@@ -190,6 +191,7 @@ function SpecialtyForm({ spec, onClose }: { spec: Specialty | null; onClose: () 
 
 function TextsForm({ s }: { s: SanSettings }) {
   const { t } = useTranslation();
+  const sp = useSpeech('settings');
   const save = useSaveSettings();
   const flight = useSingleFlight();
   const readOnly = useSanReadOnly();
@@ -234,10 +236,10 @@ function TextsForm({ s }: { s: SanSettings }) {
   };
   return (
     <Card testID="settings-texts">
-      <FormInput label={t('sanatorium.contacts')} value={contacts} onChangeText={readOnly ? () => {} : setContacts} multiline maxLength={2000} testID="set-contacts" />
-      <FormInput label={t('sanatorium.addresses')} value={addresses} onChangeText={readOnly ? () => {} : setAddresses} multiline maxLength={2000} testID="set-addresses" />
+      <MicInput speech={sp} field="contacts" label={t('sanatorium.contacts')} value={contacts} onChangeText={readOnly ? () => {} : setContacts} multiline maxLength={2000} testID="set-contacts" />
+      <MicInput speech={sp} field="addresses" label={t('sanatorium.addresses')} value={addresses} onChangeText={readOnly ? () => {} : setAddresses} multiline maxLength={2000} testID="set-addresses" />
       <FormInput label={t('sanatorium.workHours')} value={hours} onChangeText={readOnly ? () => {} : setHours} maxLength={500} testID="set-hours" />
-      <FormInput label={t('sanatorium.about')} value={about} onChangeText={readOnly ? () => {} : setAbout} multiline maxLength={2000} testID="set-about" />
+      <MicInput speech={sp} field="about" label={t('sanatorium.about')} value={about} onChangeText={readOnly ? () => {} : setAbout} multiline maxLength={2000} testID="set-about" />
       <FormInput label={t('sanatorium.childDiscountPercent')} value={percent} onChangeText={readOnly ? () => {} : setPercent} keyboardType="number-pad" testID="set-percent" />
       <FormInput label={t('sanatorium.childAgeLimit')} value={age} onChangeText={readOnly ? () => {} : setAge} keyboardType="number-pad" testID="set-age" />
       <FormInput label={t('sanatorium.infantAge')} value={infant} onChangeText={readOnly ? () => {} : setInfant} keyboardType="number-pad" testID="set-infant" />
@@ -251,7 +253,7 @@ function TextsForm({ s }: { s: SanSettings }) {
         </>
       )}
       <ErrorLine message={error} />
-      {!readOnly && <Button testID="settings-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />}
+      {!readOnly && <Button testID="settings-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />}
       <Text variant="caption" tone="muted" style={styles.hint}>{t('sanatorium.textsHint')}</Text>
     </Card>
   );

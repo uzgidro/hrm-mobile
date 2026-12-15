@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { MicInput, type Speech } from '@/features/sanatorium/spoken/MicField';
 import { Text } from '@/ui';
 import { availabilityQuery, staffRoleQuery } from '../api/queries';
 import { GUEST_TYPES, type GuestType } from '../types';
@@ -60,6 +60,7 @@ export function BookingFields({
   keepRoom,
   need = 1,
   fromRange,
+  speech,
 }: {
   draft: BookingDraft;
   onChange: (patch: Partial<BookingDraft>) => void;
@@ -68,6 +69,8 @@ export function BookingFields({
   keepRoom?: { id: number; label: string } | null;
   /** People to seat: only rooms with at least this many free beds on every night are offered. */
   need?: number;
+  /** The form's speech scope: the notes get a microphone (the form must not be saved while speech is on its way). */
+  speech?: Speech;
   /** Checked-in stay being edited: the start may only move inside this range and keeps the room. */
   fromRange?: { min: string; max: string } | null;
 }) {
@@ -116,7 +119,7 @@ export function BookingFields({
       <SwitchRow label={t('sanatorium.withMeals')} value={draft.meals} onChange={(v) => onChange({ meals: v })} testID="bk-meals" />
       <SwitchRow label={t('sanatorium.price.withTreatment')} value={treatmentOf(draft.treatment, draft.type)} onChange={(v) => onChange({ treatment: v })} testID="bk-treatment" />
       <Text variant="caption" tone="muted">{t('sanatorium.price.withTreatmentHint')}</Text>
-      {showDiet && draft.meals && <FormInput label={t('sanatorium.dietNote')} value={draft.diet} onChangeText={(v) => onChange({ diet: v.slice(0, 300) })} testID="bk-diet" />}
+      {showDiet && draft.meals && <MicInput speech={speech} field="diet" label={t('sanatorium.dietNote')} value={draft.diet} onChangeText={(v) => onChange({ diet: v.slice(0, 300) })} testID="bk-diet" />}
       <ChoiceField
         label={t('sanatorium.doctor')}
         value={draft.doctorId}
@@ -137,9 +140,9 @@ export function BookingFields({
       />
       <BookingSectionFields draft={draft} onChange={onChange} />
       {draft.type === 'contract' && (
-        <FormInput label={t('sanatorium.contractNote')} value={draft.contract} onChangeText={(v) => onChange({ contract: v.slice(0, 300) })} testID="bk-contract" />
+        <MicInput speech={speech} field="contract" label={t('sanatorium.contractNote')} value={draft.contract} onChangeText={(v) => onChange({ contract: v.slice(0, 300) })} testID="bk-contract" />
       )}
-      <FormInput label={t('sanatorium.notes')} value={draft.note} onChangeText={(v) => onChange({ note: v.slice(0, 500) })} multiline testID="bk-note" />
+      <MicInput speech={speech} field="note" label={t('sanatorium.notes')} value={draft.note} onChangeText={(v) => onChange({ note: v.slice(0, 500) })} multiline testID="bk-note" />
     </View>
   );
 }

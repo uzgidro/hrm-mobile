@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, SearchField, Sheet, Text } from '@/ui';
 import { dietsQuery, useDeleteDiet, useSaveDiet, type Diet } from '../../api/sections2';
@@ -73,6 +74,7 @@ function DietCatalog() {
 
 function DietForm({ diet, onClose }: { diet: Diet | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(diet?.id);
   const save = useSaveDiet();
   const [d, setD] = useState<DietDraft>(() =>
     diet ? { code: diet.code, nameUz: diet.name_uz, nameRu: diet.name_ru ?? '', nameEn: diet.name_en ?? '', description: diet.description ?? '', sort: String(diet.sort_order), active: diet.is_active } : emptyDietDraft(),
@@ -95,11 +97,11 @@ function DietForm({ diet, onClose }: { diet: Diet | null; onClose: () => void })
     <View testID="diet-form">
       <FormInput label={t('sanatorium.s2.dietCode')} value={d.code} onChangeText={(v) => set({ code: v })} required testID="dt-code" />
       <TextTrio label={t('sanatorium.s2.name')} values={[d.nameUz, d.nameRu, d.nameEn]} onChange={(i, v) => set(i === 0 ? { nameUz: v } : i === 1 ? { nameRu: v } : { nameEn: v })} testID="dt-name" />
-      <FormInput label={t('sanatorium.s2.description')} value={d.description} onChangeText={(v) => set({ description: v })} multiline testID="dt-desc" />
+      <MicInput speech={sp} field="desc" label={t('sanatorium.s2.description')} value={d.description} onChangeText={(v) => set({ description: v })} multiline testID="dt-desc" />
       <FormInput label={t('sanatorium.s2.sortOrder')} value={d.sort} onChangeText={(v) => set({ sort: v })} keyboardType="number-pad" testID="dt-sort" />
       <SwitchRow label={t('sanatorium.s2.active')} value={d.active} onChange={(v) => set({ active: v })} testID="dt-active" />
       <ErrorLine message={error} testID="dt-error" />
-      <Button testID="dt-save" label={t('common.save')} full loading={save.isPending} onPress={() => void submit()} />
+      <Button testID="dt-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending} onPress={() => void submit()} />
     </View>
   );
 }

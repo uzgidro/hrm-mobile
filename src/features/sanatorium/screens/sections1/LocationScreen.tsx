@@ -1,6 +1,7 @@
 // Sanatorium location (registrar): latitude / longitude picked on our own map or typed, address,
 // zoom and «how to get here» notes in uz / ru / en. Guests see it in the bot and the cabinet.
 import React, { useState } from 'react';
+import { useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -32,6 +33,7 @@ export default function LocationScreen() {
 
 function LocationForm({ loc }: { loc: SanLocation }) {
   const { t } = useTranslation();
+  const sp = useSpeech('location');
   const save = useSaveLocation();
   const readOnly = useSanReadOnly();
   const [lat, setLat] = useState(loc.latitude != null ? String(loc.latitude) : '');
@@ -80,10 +82,10 @@ function LocationForm({ loc }: { loc: SanLocation }) {
       </Card>
       <Card>
         <FormInput label={t('san1.location.address')} value={address} onChangeText={readOnly ? () => {} : setAddress} multiline maxLength={300} testID="loc-address" />
-        <LangFields label={t('san1.location.notes')} values={notes} onChange={readOnly ? () => {} : setNotes} multiline maxLength={1000} testID="loc-note" />
+        <LangFields speech={sp} label={t('san1.location.notes')} values={notes} onChange={readOnly ? () => {} : setNotes} multiline maxLength={1000} testID="loc-note" />
       </Card>
       <ErrorLine message={error} testID="loc-error" />
-      {!readOnly && <Button testID="loc-save" label={t('common.save')} full loading={save.isPending} onPress={() => void flight.run(submit)} />}
+      {!readOnly && <Button testID="loc-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending} onPress={() => void flight.run(submit)} />}
     </View>
   );
 }

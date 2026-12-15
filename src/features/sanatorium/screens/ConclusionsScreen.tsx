@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { sanKeys } from '../api/queries';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useAuthStore } from '@/store/authStore';
@@ -97,6 +97,7 @@ function ConclusionCard({ r, canWrite, onWrite }: { r: ConclusionRow; canWrite: 
 
 function ConclusionForm({ row, onClose }: { row: ConclusionRow; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(row.stay_id);
   const save = useSaveConclusion();
   const qc = useQueryClient();
   const flight = useSingleFlight();
@@ -124,10 +125,10 @@ function ConclusionForm({ row, onClose }: { row: ConclusionRow; onClose: () => v
           <Chip key={r} testID={`conc-result-${r}`} label={t(`sanDay.conc.${r}`)} tone={TONE[r]} tintSelected selected={result === r} onPress={() => { setResult(r); setError(null); }} />
         ))}
       </View>
-      <FormInput label={t('sanDay.conc.text')} value={text} onChangeText={(v) => { setText(v); setError(null); }} multiline maxLength={CONC_MAX} testID="conc-text" />
+      <MicInput speech={sp} field="text" label={t('sanDay.conc.text')} value={text} onChangeText={(v) => { setText(v); setError(null); }} multiline maxLength={CONC_MAX} testID="conc-text" />
       <Text variant="caption" tone="muted">{t('sanDay.conc.textHint')}</Text>
       {!!error && <Text variant="label" tone="danger" testID="conc-error">{error}</Text>}
-      <Button testID="conc-save" label={t('sanDay.conc.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+      <Button testID="conc-save" label={t('sanDay.conc.save')} full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );
 }

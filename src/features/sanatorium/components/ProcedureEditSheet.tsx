@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Button, Sheet } from '@/ui';
 import { useUpdateProcedure } from '../api/mutations';
@@ -23,6 +24,7 @@ export function ProcedureEditSheet({ proc, onClose }: { proc: Procedure | null; 
 
 function ProcForm({ proc, onClose }: { proc: Procedure; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(proc.id);
   const save = useUpdateProcedure();
   const flight = useSingleFlight();
   const [name, setName] = useState(proc.name);
@@ -62,10 +64,10 @@ function ProcForm({ proc, onClose }: { proc: Procedure; onClose: () => void }) {
       <DateField label={t('sanatorium.endDate')} value={end} onChange={setEnd} />
       <FormInput label={t('sanatorium.timeText')} value={timeText} onChangeText={setTimeText} maxLength={50} />
       <FormInput label={t('sanatorium.place')} value={place} onChangeText={setPlace} maxLength={100} />
-      <FormInput label={t('sanatorium.notes')} value={notes} onChangeText={setNotes} multiline maxLength={2000} />
+      <MicInput speech={sp} field="notes" label={t('sanatorium.notes')} value={notes} onChangeText={setNotes} multiline maxLength={2000} />
       <ChoiceField label={t('sanatorium.statusLabel')} value={status} options={(['active', 'done', 'cancelled'] as ProcStatus[]).map((s) => ({ value: s, label: t(`sanatorium.procStatus.${s}`) }))} onChange={(v) => v && setStatus(v)} />
       <ErrorLine message={error} testID="pe-error" />
-      <Button testID="pe-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+      <Button testID="pe-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );
 }

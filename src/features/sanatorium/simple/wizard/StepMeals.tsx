@@ -2,7 +2,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { MicInput } from '@/features/sanatorium/spoken/MicField';
 import { Chip, Text } from '@/ui';
 import { useSanFeatures } from '../../utils/features';
 import { pickLang } from '../../utils/sections1';
@@ -37,7 +37,7 @@ export function StepMeals({ s, set, o, d }: { s: WizState; set: StepSet; o?: Arr
               </View>
             </>
           )}
-          <FormInput label={t('sanFlow.meals.note')} placeholder={t('sanFlow.meals.noteHint')} value={s.dietNote} maxLength={255} onChangeText={(v) => set({ dietNote: v, mealsTouched: true })} testID="wiz-diet-note" />
+          <MicInput field="diet" label={t('sanFlow.meals.note')} placeholder={t('sanFlow.meals.noteHint')} value={s.dietNote} maxLength={255} onChangeText={(v) => set({ dietNote: v, mealsTouched: true })} testID="wiz-diet-note" />
           {features.on('diet') && (
             <>
               <Text variant="heading">{t('sanFlow.meals.allergy')}</Text>
@@ -58,7 +58,8 @@ function AllergyInput({ m, i, s, set }: { m: WizMember; i: number; s: WizState; 
   const { t } = useTranslation();
   useAllergiesOnFile(m, s, set);
   return (
-    <FormInput
+    <MicInput
+      field={`allergies-${m.key}`}
       label={s.members.length > 1 ? m.full_name || t('sanFlow.who.guestN', { n: i + 1 }) : t('sanFlow.meals.allergyShort')} placeholder={t('sanFlow.meals.allergyNone')}
       value={s.allergies[m.key] ?? ''} maxLength={1000} onChangeText={(v) => set({ allergies: { ...s.allergies, [m.key]: v } })} testID={`wiz-allergies-${i}`}
     />

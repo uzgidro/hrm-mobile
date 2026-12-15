@@ -16,6 +16,7 @@ import { isChildMember } from '../utils/guests';
 import { sanErrorMessage } from '../utils/sanatorium';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import { BookingFields, newBookingDraft, type BookingDraft } from './BookingFields';
+import { useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { treatmentOf } from '../utils/treatmentPrice';
 import { ChoiceField, ErrorLine, opt, SwitchRow } from './forms';
 
@@ -34,6 +35,7 @@ export function BookingSheet({ open, onClose, onDone }: { open: { guests: GuestL
 
 function BookingForm({ initial, onClose, onDone }: { initial: GuestLite[]; onClose: () => void; onDone?: (ids: number[]) => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech();
   const create = useCreateStays();
   const flight = useSingleFlight();
   const families = useQuery(familiesQuery(''));
@@ -131,9 +133,9 @@ function BookingForm({ initial, onClose, onDone }: { initial: GuestLite[]; onClo
       {(found.data ?? []).filter((g) => !members.some((m) => m.id === g.id)).slice(0, 6).map((g) => (
         <ListRow key={g.id} testID={`bs-found-${g.id}`} title={g.full_name} subtitle={g.phone ?? undefined} chevron onPress={() => add(g)} />
       ))}
-      <BookingFields draft={draft} onChange={(p) => setDraft((d) => ({ ...d, ...p }))} need={Math.max(1, members.filter((m) => !noBedOf(m)).length)} />
+      <BookingFields speech={sp} draft={draft} onChange={(p) => setDraft((d) => ({ ...d, ...p }))} need={Math.max(1, members.filter((m) => !noBedOf(m)).length)} />
       <ErrorLine message={error} testID="bs-error" />
-      <Button testID="bs-save" label={t('sanatorium.createBooking')} full loading={create.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+      <Button testID="bs-save" label={t('sanatorium.createBooking')} full disabled={sp.speaking > 0} loading={create.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );
 }

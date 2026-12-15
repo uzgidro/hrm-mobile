@@ -1,6 +1,7 @@
 // Broadcasts (registrar): a message to a guest group through the Telegram bot, with audience
 // counts before sending, an optional photo, and the history with live progress.
 import React, { useState } from 'react';
+import { useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -80,6 +81,7 @@ function BroadcastCard({ b }: { b: Broadcast }) {
 
 function ComposeForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech();
   const counts = useQuery(audiencesQuery());
   const send = useSendBroadcast();
   const uploadPhoto = useUploadBroadcastPhoto();
@@ -148,7 +150,7 @@ function ComposeForm({ onClose }: { onClose: () => void }) {
       )}
       {c && c.skipped > 0 && <Text variant="caption" tone="subtle">{t('sanPlaces.bc.skippedHint')}</Text>}
       {c && !canSendBroadcast(c.reachable) && <Text variant="caption" tone="danger" testID="bc-no-reachable">{t('sanPlaces.bc.noReachable')}</Text>}
-      <LangFields label={t('san1.broadcast.text')} values={text} onChange={setText} multiline requiredUz maxLength={MAX_TEXT} testID="bc-text" />
+      <LangFields speech={sp} label={t('san1.broadcast.text')} values={text} onChange={setText} multiline requiredUz maxLength={MAX_TEXT} testID="bc-text" />
       <Text variant="caption" tone="muted">{t('san1.broadcast.langHint')}</Text>
       {photo && <Image source={{ uri: photo.uri }} style={styles.preview} contentFit="cover" />}
       <View style={styles.row}>
@@ -156,7 +158,7 @@ function ComposeForm({ onClose }: { onClose: () => void }) {
         {photo && <Button label={t('sanatorium.remove')} variant="dangerGhost" size="sm" onPress={() => setPhoto(null)} />}
       </View>
       <ErrorLine message={error} testID="bc-error" />
-      <Button testID="bc-send" label={t('san1.broadcast.send')} full icon="mail" disabled={!canSendBroadcast(c?.reachable)} loading={flight.pending || send.isPending || uploadPhoto.isPending} onPress={() => void flight.run(submit)} />
+      <Button testID="bc-send" label={t('san1.broadcast.send')} full icon="mail" disabled={sp.speaking > 0 || !canSendBroadcast(c?.reachable)} loading={flight.pending || send.isPending || uploadPhoto.isPending} onPress={() => void flight.run(submit)} />
     </View>
   );
 }

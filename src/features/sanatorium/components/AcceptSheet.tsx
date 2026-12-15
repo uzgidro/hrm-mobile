@@ -18,6 +18,7 @@ import { useSanFeatures } from '../utils/features';
 import { DuplicateSheet, confirmIdentity } from './GuestResolve';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import { BookingFields, newBookingDraft, type BookingDraft } from './BookingFields';
+import { useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { treatmentOf } from '../utils/treatmentPrice';
 import { ChoiceField, ErrorLine, opt, SwitchRow } from './forms';
 
@@ -48,6 +49,7 @@ export function AcceptSheet({
 // Mounted per opening: dates default to the request's referral period.
 function AcceptForm({ request, onAccepted }: { request: SanRequest; onAccepted: (a: Accepted) => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(request.id);
   const accept = useAcceptRequest();
   const flight = useSingleFlight();
   const families = useQuery(familiesQuery(''));
@@ -114,6 +116,7 @@ function AcceptForm({ request, onAccepted }: { request: SanRequest; onAccepted: 
       <Text variant="body" weight="600">{request.full_name}</Text>
       {!!request.party_size && <Text variant="label" tone="muted" testID="accept-party">{t('sanatorium.partySize')}: {request.party_size}{request.party_size > 1 ? ` · ${t('sanatorium.partyHint')}` : ''}</Text>}
       <BookingFields
+        speech={sp}
         draft={draft}
         onChange={(p) => setDraft((d) => ({ ...d, ...p }))}
         showDiet={false}
@@ -137,7 +140,7 @@ function AcceptForm({ request, onAccepted }: { request: SanRequest; onAccepted: 
         onPick={(id) => { const b = dup?.body; setDup(null); if (b) void flight.run(() => send(resendBody(b, null, { type: 'pick', id }))); }}
         onNew={() => { const b = dup?.body; setDup(null); if (b) void flight.run(() => send(resendBody(b, null, { type: 'new' }))); }}
       />
-      <Button testID="accept-save" label={t('sanatorium.accept')} full loading={accept.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+      <Button testID="accept-save" label={t('sanatorium.accept')} full disabled={sp.speaking > 0} loading={accept.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );
 }

@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput } from '@/features/sanatorium/spoken/MicField';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { Badge, Button, Card, Chip, Segmented, Text } from '@/ui';
 import { orgsQuery } from '../../api/sections2';
@@ -74,7 +75,7 @@ export function StepWho({ s, set, limit, percent, infant, showErrors, party }: {
       <Text variant="caption" tone="muted">{t('sanatorium.price.withTreatmentHint')}</Text>
       {s.guestType === 'contract' && (
         <>
-          <FormInput label={t('sanFlow.review.contractNote')} value={s.contractNote} maxLength={255} onChangeText={(v) => set({ contractNote: v })} testID="wiz-contract" />
+          <MicInput field="contract" label={t('sanFlow.review.contractNote')} value={s.contractNote} maxLength={255} onChangeText={(v) => set({ contractNote: v })} testID="wiz-contract" />
           {features.on('documents') && (
             <ChoiceField
               label={t('sanFlow.review.organization')} value={s.organizationId || null} noneLabel={t('sanFlow.review.noOrganization')}
@@ -210,8 +211,8 @@ function Anamnesis({ m, i, s, set }: { m: WizMember; i: number; s: WizState; set
   const open = s.guestType === 'treatment' || !!s.complaint[m.key] || !!s.conditions[m.key];
   const body = (
     <>
-      <FormInput label={t('sanDay.hist.complaintNow')} value={s.complaint[m.key] ?? ''} onChangeText={(v) => set({ complaint: { ...s.complaint, [m.key]: v } })} placeholder={t('sanDay.hist.complaintPh')} multiline maxLength={2000} testID={`person-complaint-${i}`} />
-      <FormInput label={t('sanDay.hist.conditions')} value={conditions} onChangeText={(v) => set({ conditions: { ...s.conditions, [m.key]: v }, ...(file.data && s.conditionsSeen[m.key] === undefined ? { conditionsSeen: { ...s.conditionsSeen, [m.key]: file.data.conditions ?? '' } } : {}) })} placeholder={t('sanDay.hist.conditionsPh')} multiline maxLength={2000} testID={`person-conditions-${i}`} />
+      <MicInput field={`complaint-${m.key}`} label={t('sanDay.hist.complaintNow')} value={s.complaint[m.key] ?? ''} onChangeText={(v) => set({ complaint: { ...s.complaint, [m.key]: v } })} placeholder={t('sanDay.hist.complaintPh')} multiline maxLength={2000} testID={`person-complaint-${i}`} />
+      <MicInput field={`conditions-${m.key}`} label={t('sanDay.hist.conditions')} value={conditions} onChangeText={(v) => set({ conditions: { ...s.conditions, [m.key]: v }, ...(file.data && s.conditionsSeen[m.key] === undefined ? { conditionsSeen: { ...s.conditionsSeen, [m.key]: file.data.conditions ?? '' } } : {}) })} placeholder={t('sanDay.hist.conditionsPh')} multiline maxLength={2000} testID={`person-conditions-${i}`} />
     </>
   );
   return open ? <View style={styles.stack}>{body}</View> : <MoreBlock title={t('sanDay.hist.forDoctor')} testID={`person-health-${i}`}>{body}</MoreBlock>;

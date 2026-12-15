@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { Button, Card, IconButton, PageHeader, Screen, Text } from '@/ui';
@@ -95,6 +95,7 @@ type Draft = Record<string, Cell>; // key = `${date}|${meal}`
 
 function WeekForm({ start, days, dirty, onDirty }: { start: string; days: MenuDay[]; dirty: boolean; onDirty: (v: boolean) => void }) {
   const { t, i18n } = useTranslation();
+  const sp = useSpeech(start);
   const save = usePutMenu();
   const flight = useSingleFlight();
   const readOnly = useSanReadOnly();
@@ -160,15 +161,15 @@ function WeekForm({ start, days, dirty, onDirty }: { start: string; days: MenuDa
             const name = mealLabel(x, i18n.language, (k) => t(`sanatorium.meal.${k}`));
             return (
               <View key={m}>
-                <FormInput label={x.time ? `${name} · ${x.time}` : name} value={draft[`${date}|${m}`]!.dishes} onChangeText={(v) => (readOnly ? undefined : set(`${date}|${m}`, { dishes: v }))} multiline maxLength={2000} testID={`wk-${date}-${m}`} />
-                <DietDishesEditor mealName={name} items={draft[`${date}|${m}`]!.items} choices={choices} readOnly={readOnly} onChange={(items) => set(`${date}|${m}`, { items })} testID={`wk-diet-${date}-${m}`} />
+                <MicInput speech={readOnly ? undefined : sp} field={`dishes-${date}-${m}`} label={x.time ? `${name} · ${x.time}` : name} value={draft[`${date}|${m}`]!.dishes} onChangeText={(v) => (readOnly ? undefined : set(`${date}|${m}`, { dishes: v }))} multiline maxLength={2000} testID={`wk-${date}-${m}`} />
+                <DietDishesEditor speech={sp} mealName={name} items={draft[`${date}|${m}`]!.items} choices={choices} readOnly={readOnly} onChange={(items) => set(`${date}|${m}`, { items })} testID={`wk-diet-${date}-${m}`} />
               </View>
             );
           })}
         </Card>
       ))}
       <ErrorLine message={error} />
-      {!readOnly && <Button testID="week-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />}
+      {!readOnly && <Button testID="week-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />}
     </View>
   );
 }

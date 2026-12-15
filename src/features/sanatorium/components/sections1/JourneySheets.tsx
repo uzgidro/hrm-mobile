@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSingleFlight } from '../../simple/useSingleFlight';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Button, Sheet, Text } from '@/ui';
 import { stagesQuery, useDeleteStage, useMoveStay, useSaveStage } from '../../api/sections1';
@@ -31,6 +32,7 @@ export function MoveStageSheet({ stayId, currentId, stages, onClose }: { stayId:
 
 function MoveForm({ stayId, currentId, given, onClose }: { stayId: number; currentId: number | null; given?: JourneyStage[]; onClose: () => void }) {
   const { t, i18n } = useTranslation();
+  const sp = useSpeech(stayId);
   const loaded = useQuery(stagesQuery(!given));
   const stages = given ? { data: given, isPending: false } : loaded;
   const move = useMoveStay();
@@ -54,10 +56,10 @@ function MoveForm({ stayId, currentId, given, onClose }: { stayId: number; curre
   return (
     <View style={styles.form} testID="journey-move-sheet">
       <ChoiceField label={t('san1.journey.stage')} value={stageId} options={options} loading={stages.isPending} onChange={setStageId} testID="move-stage" />
-      <FormInput label={t('san1.journey.note')} value={note} onChangeText={setNote} multiline maxLength={500} testID="move-note" />
+      <MicInput speech={sp} field="note" label={t('san1.journey.note')} value={note} onChangeText={setNote} multiline maxLength={500} testID="move-note" />
       <Text variant="caption" tone="muted">{t('san1.journey.moveHint')}</Text>
       <ErrorLine message={error} testID="move-error" />
-      <Button testID="move-save" label={t('san1.journey.move')} full loading={move.isPending} onPress={() => void flight.run(submit)} />
+      <Button testID="move-save" label={t('san1.journey.move')} full disabled={sp.speaking > 0} loading={move.isPending} onPress={() => void flight.run(submit)} />
       <Button
         testID="move-open-stay"
         label={t('san1.journey.openStay')}
@@ -83,6 +85,7 @@ export function StageSheet({ stage, onClose }: { stage: JourneyStage | 'new' | n
 
 function StageForm({ stage, onClose }: { stage: JourneyStage | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(stage?.id);
   const save = useSaveStage();
   const del = useDeleteStage();
   const [key, setKey] = useState(stage?.key ?? '');
@@ -162,10 +165,10 @@ function StageForm({ stage, onClose }: { stage: JourneyStage | null; onClose: ()
       />
       <Text variant="caption" tone="muted">{t('sanPlaces.journey.triggerHint')}</Text>
       <SwitchRow label={t('san1.journey.notifyGuest')} value={notify} onChange={setNotify} testID="stage-notify" />
-      {notify && <LangFields label={t('san1.journey.message')} values={msg} onChange={setMsg} multiline requiredUz maxLength={1000} testID="stage-msg" />}
+      {notify && <LangFields speech={sp} label={t('san1.journey.message')} values={msg} onChange={setMsg} multiline requiredUz maxLength={1000} testID="stage-msg" />}
       <SwitchRow label={t('sanatorium.active')} value={active} onChange={setActive} />
       <ErrorLine message={error} testID="stage-error" />
-      <Button testID="stage-save" label={t('common.save')} full loading={save.isPending} onPress={() => void flight.run(submit)} />
+      <Button testID="stage-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending} onPress={() => void flight.run(submit)} />
       {stage && <Button testID="stage-delete" label={t('sanatorium.remove')} variant="dangerGhost" full loading={del.isPending} onPress={() => void flight.run(remove)} />}
     </View>
   );

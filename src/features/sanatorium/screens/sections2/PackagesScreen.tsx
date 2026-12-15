@@ -6,6 +6,7 @@ import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
@@ -102,6 +103,7 @@ function draftOf(p: SanPackage | null): PackageDraft {
 
 function PackageForm({ pkg, onClose }: { pkg: SanPackage | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(pkg?.id);
   const lang = useContentLang();
   const features = useSanFeatures();
   const save = useSavePackage();
@@ -132,7 +134,7 @@ function PackageForm({ pkg, onClose }: { pkg: SanPackage | null; onClose: () => 
   return (
     <View testID="package-form">
       <TextTrio label={t('sanatorium.s2.name')} values={[d.nameUz, d.nameRu, d.nameEn]} onChange={(i, v) => set(i === 0 ? { nameUz: v } : i === 1 ? { nameRu: v } : { nameEn: v })} testID="pk-name" />
-      <TextTrio label={t('sanatorium.s2.description')} multiline values={[d.descUz, d.descRu, d.descEn]} onChange={(i, v) => set(i === 0 ? { descUz: v } : i === 1 ? { descRu: v } : { descEn: v })} testID="pk-desc" />
+      <TextTrio speech={sp} label={t('sanatorium.s2.description')} multiline values={[d.descUz, d.descRu, d.descEn]} onChange={(i, v) => set(i === 0 ? { descUz: v } : i === 1 ? { descRu: v } : { descEn: v })} testID="pk-desc" />
       <FormInput label={t('sanatorium.s2.nights')} value={d.nights} onChangeText={(v) => set({ nights: v })} keyboardType="number-pad" required testID="pk-nights" />
       <FormInput label={t('sanatorium.s2.price')} value={d.price} onChangeText={(v) => set({ price: v })} keyboardType="decimal-pad" required testID="pk-price" />
       <ChoiceField
@@ -160,7 +162,7 @@ function PackageForm({ pkg, onClose }: { pkg: SanPackage | null; onClose: () => 
               testID={`pk-item-${i}-service`}
             />
           )}
-          <FormInput label={t('sanatorium.s2.itemText')} value={it.text} onChangeText={(v) => set({ items: d.items.map((x, j) => (j === i ? { ...x, text: v } : x)) })} testID={`pk-item-${i}-text`} />
+          <MicInput speech={sp} field={`item-${i}`} label={t('sanatorium.s2.itemText')} value={it.text} onChangeText={(v) => set({ items: d.items.map((x, j) => (j === i ? { ...x, text: v } : x)) })} testID={`pk-item-${i}-text`} />
           <FormInput label={t('sanatorium.s2.quantity')} value={it.quantity} onChangeText={(v) => set({ items: d.items.map((x, j) => (j === i ? { ...x, quantity: v } : x)) })} keyboardType="number-pad" testID={`pk-item-${i}-qty`} />
           <Button testID={`pk-item-${i}-remove`} label={t('sanatorium.remove')} variant="dangerGhost" size="sm" onPress={() => set({ items: d.items.filter((_, j) => j !== i) })} />
         </View>
@@ -171,7 +173,7 @@ function PackageForm({ pkg, onClose }: { pkg: SanPackage | null; onClose: () => 
       <SwitchRow label={t('sanatorium.s2.active')} value={d.active} onChange={(v) => set({ active: v })} testID="pk-active" />
       <PhotoField value={photo} onChange={setPhoto} testID="pk-photo" />
       <ErrorLine message={error} testID="pk-error" />
-      <Button testID="pk-save" label={t('common.save')} full loading={save.isPending || upload.isPending || delPhoto.isPending} onPress={() => void submit()} />
+      <Button testID="pk-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending || upload.isPending || delPhoto.isPending} onPress={() => void submit()} />
     </View>
   );
 }

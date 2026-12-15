@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { MicInput } from '@/features/sanatorium/spoken/MicField';
 import { Button, Card, Text } from '@/ui';
 import { stayQuery } from '../../api/queries';
 import { orgsQuery } from '../../api/sections2';
@@ -116,7 +116,7 @@ export function StepReview({ s, set, o, d, limit, go, mealsStep }: { s: WizState
             options={(orgs.data ?? []).map((x) => ({ value: String(x.id), label: x.name }))} onChange={(v) => set({ organizationId: v ?? '' })}
           />
         )}
-        <FormInput label={t('sanatorium.notes')} value={s.note} maxLength={2000} multiline onChangeText={(v) => set({ note: v })} testID="wiz-note" />
+        <MicInput field="note" label={t('sanatorium.notes')} value={s.note} maxLength={2000} multiline onChangeText={(v) => set({ note: v })} testID="wiz-note" />
       </MoreBlock>
     </View>
   );

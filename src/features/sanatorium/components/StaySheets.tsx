@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Button, Sheet, Text } from '@/ui';
 import { useCancelStay, useUpdatePayment, useUpdateStay } from '../api/mutations';
@@ -35,6 +36,7 @@ export function StaySheets({ stay, kind, onClose }: { stay: StayFull; kind: Stay
 
 function EditForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(stay.id);
   const save = useUpdateStay();
   const [draft, setDraft] = useState<BookingDraft>(() =>
     newBookingDraft({
@@ -109,6 +111,7 @@ function EditForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
   return (
     <View style={styles.form} testID="stay-edit-sheet">
       <BookingFields
+        speech={sp}
         draft={draft}
         onChange={(p) => setDraft((d) => ({ ...d, ...p }))}
         fromRange={fromRange}
@@ -119,11 +122,11 @@ function EditForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
       {hasDiscount && (
         <>
           <FormInput label={t('sanatorium.money.manualDiscount')} value={manual} onChangeText={(v) => { setManual(v); setError(null); }} keyboardType="decimal-pad" testID="stay-discount" />
-          <FormInput label={t('sanatorium.money.discountReason')} value={reason} onChangeText={(v) => { setReason(v.slice(0, 255)); setError(null); }} maxLength={255} testID="stay-discount-reason" />
+          <MicInput speech={sp} field="discount" label={t('sanatorium.money.discountReason')} value={reason} onChangeText={(v) => { setReason(v.slice(0, 255)); setError(null); }} maxLength={255} testID="stay-discount-reason" />
         </>
       )}
       <ErrorLine message={error} testID="stay-edit-error" />
-      <Button testID="stay-edit-save" label={t('common.save')} full loading={save.isPending} onPress={() => void submit()} />
+      <Button testID="stay-edit-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending} onPress={() => void submit()} />
     </View>
   );
 }
@@ -166,6 +169,7 @@ function PaymentForm({ stay, onClose }: { stay: StayFull; onClose: () => void })
 
 function CancelForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(stay.id);
   const cancel = useCancelStay();
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -198,9 +202,9 @@ function CancelForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) 
   return (
     <View style={styles.form} testID="cancel-sheet">
       <Text variant="body" weight="600">{stay.guest?.full_name}</Text>
-      <FormInput label={t('sanatorium.reason')} value={reason} onChangeText={(v) => { setReason(v); setError(null); }} multiline required maxLength={1000} testID="cancel-reason" />
+      <MicInput speech={sp} field="reason" label={t('sanatorium.reason')} value={reason} onChangeText={(v) => { setReason(v); setError(null); }} multiline required maxLength={1000} testID="cancel-reason" />
       <ErrorLine message={error} />
-      <Button testID="cancel-save" label={t('sanatorium.cancelStay')} variant="danger" full loading={cancel.isPending} onPress={() => void submit()} />
+      <Button testID="cancel-save" label={t('sanatorium.cancelStay')} variant="danger" full disabled={sp.speaking > 0} loading={cancel.isPending} onPress={() => void submit()} />
     </View>
   );
 }

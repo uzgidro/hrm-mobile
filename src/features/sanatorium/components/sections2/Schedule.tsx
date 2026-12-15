@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { confirm } from '@/lib/confirm';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { DateTimePickerModal } from '@/components/DateTimePicker';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, ProgressBar, SelectField, Sheet, Text } from '@/ui';
@@ -77,19 +78,25 @@ export function ScheduleBoard({ canAct = true }: { canAct?: boolean }) {
 }
 
 /** Optional note (max 255) asked before marking a session missed or cancelling it. */
+// Mounted per opening: a recording made here can only come back to this opening's field.
+function NoteBody({ confirmLabel, pending, onSubmit }: { confirmLabel: string; pending: boolean; onSubmit: (note: string) => void }) {
+  const { t } = useTranslation();
+  const sp = useSpeech();
+  const [note, setNote] = useState('');
+  return (
+    <View testID="session-note-sheet">
+      <MicInput speech={sp} field="note" label={t('sanCatalog.sched.note')} value={note} onChangeText={setNote} maxLength={255} multiline testID="session-note" />
+      <Button testID="session-note-ok" label={confirmLabel} full disabled={sp.speaking > 0} loading={pending} onPress={() => onSubmit(note.trim())} />
+    </View>
+  );
+}
+
 function NoteSheet({ open, title, confirmLabel, pending, onClose, onSubmit }: {
   open: boolean; title: string; confirmLabel: string; pending: boolean; onClose: () => void; onSubmit: (note: string) => void;
 }) {
-  const { t } = useTranslation();
-  const [note, setNote] = useState('');
   return (
     <Sheet visible={open} onClose={onClose} title={title}>
-      {open && (
-        <View testID="session-note-sheet">
-          <FormInput label={t('sanCatalog.sched.note')} value={note} onChangeText={setNote} maxLength={255} multiline testID="session-note" />
-          <Button testID="session-note-ok" label={confirmLabel} full loading={pending} onPress={() => onSubmit(note.trim())} />
-        </View>
-      )}
+      {open && <NoteBody confirmLabel={confirmLabel} pending={pending} onSubmit={onSubmit} />}
     </Sheet>
   );
 }

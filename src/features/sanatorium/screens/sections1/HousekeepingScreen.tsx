@@ -6,6 +6,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useTranslation } from 'react-i18next';
 import { useSingleFlight } from '../../simple/useSingleFlight';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/store/authStore';
 import { Badge, Button, Card, EmptyState, ListRow, PageHeader, Screen, Segmented, Sheet, Text } from '@/ui';
@@ -132,6 +133,7 @@ function Board({ supervisor, readOnly }: { supervisor: boolean; readOnly: boolea
 
 function RoomStatusForm({ room, supervisor, onClose }: { room: HkRoom; supervisor: boolean; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(room.id);
   const set = useSetRoomHkStatus();
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -153,10 +155,10 @@ function RoomStatusForm({ room, supervisor, onClose }: { room: HkRoom; superviso
         {!room.ready && <Badge label={t('san1.hk.notReady')} tone="warning" />}
         {room.out_of_service && <Badge label={t('sanPlaces.hk.oos')} tone="neutral" />}
       </View>
-      <FormInput label={t('sanatorium.notes')} value={note} onChangeText={setNote} maxLength={300} testID="hk-room-note" />
+      <MicInput speech={sp} field="note" label={t('sanatorium.notes')} value={note} onChangeText={setNote} maxLength={300} testID="hk-room-note" />
       <ErrorLine message={error} testID="hk-room-error" />
       {hkAllowedStatuses(HK_STATUSES, supervisor).filter((s) => s !== room.hk_status).map((s) => (
-        <Button key={s} testID={`hk-set-${s}`} label={t(`san1.hk.status.${s}`)} variant="soft" full loading={set.isPending} onPress={() => void flight.run(() => apply(s))} />
+        <Button key={s} testID={`hk-set-${s}`} label={t(`san1.hk.status.${s}`)} variant="soft" full disabled={sp.speaking > 0} loading={set.isPending} onPress={() => void flight.run(() => apply(s))} />
       ))}
     </View>
   );
@@ -232,6 +234,7 @@ function Tasks({ onEdit }: { onEdit?: (t: HkTask) => void }) {
 
 function TaskForm({ task, onClose }: { task: HkTask | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(task?.id);
   const save = useSaveHkTask();
   const del = useDeleteHkTask();
   const board = useQuery(hkBoardQuery('all'));
@@ -304,9 +307,9 @@ function TaskForm({ task, onClose }: { task: HkTask | null; onClose: () => void 
           testID="hk-task-statusfield"
         />
       )}
-      <FormInput label={t('sanatorium.notes')} value={note} onChangeText={setNote} multiline maxLength={500} testID="hk-task-note" />
+      <MicInput speech={sp} field="note" label={t('sanatorium.notes')} value={note} onChangeText={setNote} multiline maxLength={500} testID="hk-task-note" />
       <ErrorLine message={error} testID="hk-task-error" />
-      <Button testID="hk-task-save" label={t('common.save')} full loading={save.isPending} onPress={() => void flight.run(submit)} />
+      <Button testID="hk-task-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending} onPress={() => void flight.run(submit)} />
       {task && <Button testID="hk-task-delete" label={t('sanatorium.remove')} variant="dangerGhost" full loading={del.isPending} onPress={() => void flight.run(remove)} />}
     </View>
   );

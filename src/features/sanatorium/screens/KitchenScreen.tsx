@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Button, Card, PageHeader, Screen, Segmented, Sheet, Text } from '@/ui';
 import { usePutMenu } from '../api/mutations';
@@ -117,6 +117,7 @@ function MenuEditor({ day, onClose }: { day: MenuDay | null; onClose: () => void
 // Mounted per opening; the draft starts from the day's saved dishes.
 function MenuForm({ day, onClose }: { day: MenuDay; onClose: () => void }) {
   const { t, i18n } = useTranslation();
+  const sp = useSpeech(day.date);
   const save = usePutMenu();
   const flight = useSingleFlight();
   const choices = useDietChoices(true);
@@ -151,7 +152,7 @@ function MenuForm({ day, onClose }: { day: MenuDay; onClose: () => void }) {
           const name = mealLabel(x, i18n.language, (k) => t(`sanatorium.meal.${k}`));
           return (
             <View key={m}>
-              <FormInput
+              <MicInput speech={sp} field={`dishes-${m}`}
                 label={name}
                 value={draft[m]!.dishes}
                 onChangeText={(v) => setDraft((d) => ({ ...d, [m]: { ...d[m]!, dishes: v } }))}
@@ -159,7 +160,7 @@ function MenuForm({ day, onClose }: { day: MenuDay; onClose: () => void }) {
                 maxLength={2000}
                 testID={`menu-${m}`}
               />
-              <DietDishesEditor
+              <DietDishesEditor speech={sp}
                 mealName={name}
                 items={draft[m]!.items}
                 choices={choices}
@@ -170,7 +171,7 @@ function MenuForm({ day, onClose }: { day: MenuDay; onClose: () => void }) {
           );
         })}
         {!!error && <Text variant="label" tone="danger">{error}</Text>}
-        <Button testID="menu-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+        <Button testID="menu-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );
 }

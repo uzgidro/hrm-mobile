@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { DateTimePickerModal } from '@/components/DateTimePicker';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Button, SelectField, Sheet } from '@/ui';
 import { useCreateAppointment } from '../api/mutations';
@@ -27,6 +28,7 @@ export function AppointmentSheet({ stayId, from, to, onClose }: { stayId: number
 
 function AppointmentForm({ stayId, from, to, onClose }: { stayId: number; from?: string; to?: string; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(stayId);
   const create = useCreateAppointment();
   const specialties = useQuery(specialtiesQuery());
   const doctors = useQuery(staffRoleQuery('doctor'));
@@ -94,9 +96,9 @@ function AppointmentForm({ stayId, from, to, onClose }: { stayId: number; from?:
       <SelectField label={t('sanatorium.dateTime')} value={queue ? t('sanCare.queue') : fmtDateTime(when)} icon="calendar" onPress={() => setPickWhen(true)} testID="ac-when" />
       <SlotChips staffId={doctorId} day={dayIso} minutes={Number.parseInt(duration, 10) || 20} value={when} queue={queue} onQueue={() => setMode('queue')} onPick={(iso) => { setMode('time'); setWhen(toLocalIso(iso)); }} />
       <FormInput label={t('sanatorium.duration')} value={duration} onChangeText={setDuration} keyboardType="number-pad" testID="ac-duration" />
-      <FormInput label={t('sanatorium.referralNote')} value={note} onChangeText={setNote} multiline testID="ac-note" />
+      <MicInput speech={sp} field="note" label={t('sanatorium.referralNote')} value={note} onChangeText={setNote} multiline testID="ac-note" />
       <ErrorLine message={error} testID="ac-error" />
-      <Button testID="ac-save" label={t('sanatorium.newAppointment')} full loading={create.isPending} onPress={() => void submit()} />
+      <Button testID="ac-save" label={t('sanatorium.newAppointment')} full disabled={sp.speaking > 0} loading={create.isPending} onPress={() => void submit()} />
       <DateTimePickerModal visible={pickWhen} value={when} title={t('sanatorium.dateTime')} onConfirm={(iso) => { setMode('time'); setWhen(toLocalIso(iso)); }} onClose={() => setPickWhen(false)} />
     </View>
   );
