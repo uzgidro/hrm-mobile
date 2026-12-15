@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Button, Sheet } from '@/ui';
 import { useSaveGuest } from '../api/mutations';
@@ -43,6 +44,7 @@ export function GuestSheet({
 
 function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClose: () => void; onSaved: (i: GuestSavedInfo) => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(guest?.id);
   const save = useSaveGuest();
   const flight = useSingleFlight();
   const families = useQuery(familiesQuery(''));
@@ -118,7 +120,7 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
       <FormInput label={t('sanatorium.phone')} value={phone} onChangeText={(v) => setPhone(clip(v, 20))} placeholder="+998901234567" keyboardType="phone-pad" error={msg(fieldErr.phone)} testID="guest-phone" />
       <FormInput label={t('sanatorium.organization')} value={org} onChangeText={(v) => setOrg(clip(v, LIMITS.short))} testID="guest-org" />
       <FormInput label={t('sanatorium.address')} value={address} onChangeText={(v) => setAddress(clip(v, LIMITS.short))} testID="guest-address" />
-      <FormInput label={t('sanatorium.notes')} value={note} onChangeText={(v) => setNote(clip(v, LIMITS.note))} multiline testID="guest-note" />
+      <MicInput speech={sp} field="note" label={t('sanatorium.notes')} value={note} onChangeText={(v) => setNote(clip(v, LIMITS.note))} multiline testID="guest-note" />
       <EmployeeLinkField value={employee} onChange={setEmployee} testID="guest-employee" />
       <ChoiceField
         label={t('sanatorium.family')}
@@ -146,7 +148,7 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
         onPick={(id) => { setDup(null); onClose(); router.push({ pathname: '/sanatorium-guest', params: { id: String(id) } }); }}
         onNew={() => { const b = dup?.body; setDup(null); if (b) void flight.run(() => send(resendBody(b, null, { type: 'new' }))); }}
       />
-      <Button testID="guest-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+      <Button testID="guest-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );
 }

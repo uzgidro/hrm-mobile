@@ -8,6 +8,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
 import { DatePickerModal } from '@/components/DatePicker';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Button, SearchField, SelectField, Sheet, Text } from '@/ui';
 import { useCreateProcedure } from '../api/mutations';
@@ -100,6 +101,7 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
   target: Target; presets: MyProcedure[]; reception: boolean; listFailed: boolean; rooms: ProcRoom[] | null; onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const sp = useSpeech(target.appointmentId != null ? `${target.stayId}:${target.appointmentId}` : target.stayId);
   const { colors: c } = useTheme();
   const bulk = usePrescribeBulk();
   const both = usePrescribeAndSchedule();
@@ -232,7 +234,7 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
               <>
                 <FormInput label={t('sanatorium.timeText')} value={typed.time_text ?? ""} onChangeText={(v) => setTyped((x) => ({ ...x, time_text: v }))} placeholder="09:00" maxLength={50} testID="bulk-time" />
                 <FormInput label={t('sanatorium.place')} value={typed.place ?? ""} onChangeText={(v) => setTyped((x) => ({ ...x, place: v }))} maxLength={100} testID="bulk-place" />
-                <FormInput label={t('sanatorium.notes')} value={typed.notes ?? ""} onChangeText={(v) => setTyped((x) => ({ ...x, notes: v }))} multiline maxLength={2000} testID="bulk-notes" />
+                <MicInput speech={sp} field="notes" label={t('sanatorium.notes')} value={typed.notes ?? ""} onChangeText={(v) => setTyped((x) => ({ ...x, notes: v }))} multiline maxLength={2000} testID="bulk-notes" />
               </>
             )}
             {!reception && <SwitchRow label={t('sanDay.bulk.remember')} value={typed.remember} onChange={(v) => setTyped((x) => ({ ...x, remember: v }))} testID="bulk-remember" />}
@@ -240,7 +242,7 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
         )}
         <SelectField label={t('sanatorium.startDate')} value={fmtDate(start)} icon="calendar" onPress={() => setPickDate(true)} testID="bulk-start" />
         {!!error && <Text variant="label" tone="danger" testID="bulk-error">{error}</Text>}
-        <Button testID="bulk-save" label={t('sanDay.bulk.save', { count })} full disabled={count === 0} loading={bulk.isPending || both.isPending || create.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+        <Button testID="bulk-save" label={t('sanDay.bulk.save', { count })} full disabled={count === 0 || sp.speaking > 0} loading={bulk.isPending || both.isPending || create.isPending || flight.pending} onPress={() => void flight.run(submit)} />
       </View>
       {canAssign && <AssignSpecialistSheet stayId={target.stayId} visible={assignOpen} onClose={() => setAssignOpen(false)} onDone={onClose} />}
       {pickDate && <DatePickerModal visible value={start} title={t('sanatorium.startDate')} onConfirm={setStart} onClose={() => setPickDate(false)} />}

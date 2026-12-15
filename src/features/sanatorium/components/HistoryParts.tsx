@@ -4,8 +4,9 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { DictatedInput } from '@/features/medicalExam/dictation/DictatedInput';
 import { toast } from '@/lib/toast';
+import { isTemporary, useRetry } from '@/lib/unsent';
 import { Badge, Button, Card, ErrorState, Sheet, Text } from '@/ui';
 import { medicalHistoryQuery, useSaveAnamnesis } from '../api/care2';
 import type { HistStay, MedicalHistory } from '../types2';
@@ -71,9 +72,13 @@ export function FullHistory({ h }: { h: MedicalHistory }) {
 export function GuestHistoryBlock({ guestId, stayId, visitId, canEdit, onAll }: { guestId: number; stayId: number; visitId: number; canEdit: boolean; onAll: () => void }) {
   const { t } = useTranslation();
   const q = useQuery(medicalHistoryQuery(guestId));
+  const offline = q.isError && isTemporary(q.error);
+  useRetry(offline, () => void q.refetch());
   const [editing, setEditing] = useState(false);
   const h = q.data;
   // A refusal (404 / 403) draws nothing; any other failure is shown with a retry.
+  // Without a connection the visit goes on: one line instead of an error filling the screen.
+  if (offline) return <Text variant="label" tone="muted" testID="hist-block-offline">{t('sanDay.offline.history')}</Text>;
   if (q.isError) return <Card testID="hist-block-error"><ErrorState onRetry={() => void q.refetch()} /></Card>;
   if (!h) return null;
   const cur = h.stays.find((s) => s.stay_id === stayId);
@@ -120,6 +125,8 @@ function AnamnesisForm({ stayId, complaint, conditions, onClose }: { stayId: num
   const [c, setC] = useState(complaint);
   const [d, setD] = useState(conditions);
   const [error, setError] = useState<string | null>(null);
+  const [speaking, setSpeaking] = useState(0);
+  const onBusy = (delta: 1 | -1) => setSpeaking((n) => n + delta);
   const submit = async () => {
     const body: { complaint?: string; conditions?: string } = {};
     if (c.trim() !== complaint.trim()) body.complaint = c.trim();
@@ -135,11 +142,11 @@ function AnamnesisForm({ stayId, complaint, conditions, onClose }: { stayId: num
   };
   return (
     <View style={styles.body} testID="anamnesis-form">
-      <FormInput label={t('sanDay.hist.complaintNow')} value={c} onChangeText={setC} placeholder={t('sanDay.hist.complaintPh')} multiline maxLength={MAX} testID="anamnesis-complaint" />
-      <FormInput label={t('sanDay.hist.conditions')} value={d} onChangeText={setD} placeholder={t('sanDay.hist.conditionsPh')} multiline maxLength={MAX} testID="anamnesis-conditions" />
+      <DictatedInput clip={`sanatorium|stay:${stayId}|complaint`} limit={MAX} onBusy={onBusy} label={t('sanDay.hist.complaintNow')} value={c} onChangeText={setC} placeholder={t('sanDay.hist.complaintPh')} multiline maxLength={MAX} testID="anamnesis-complaint" />
+      <DictatedInput clip={`sanatorium|stay:${stayId}|conditions`} limit={MAX} onBusy={onBusy} label={t('sanDay.hist.conditions')} value={d} onChangeText={setD} placeholder={t('sanDay.hist.conditionsPh')} multiline maxLength={MAX} testID="anamnesis-conditions" />
       <Text variant="caption" tone="muted">{t('sanDay.hist.conditionsHint')}</Text>
       {!!error && <Text variant="label" tone="danger" testID="anamnesis-error">{error}</Text>}
-      <Button testID="anamnesis-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+      <Button testID="anamnesis-save" label={t('common.save')} full disabled={speaking > 0} loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );
 }

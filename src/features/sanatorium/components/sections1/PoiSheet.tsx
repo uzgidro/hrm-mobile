@@ -1,6 +1,7 @@
 // Create / edit one point of interest: names and descriptions in uz / ru / en, kind, floor and
 // the position — tap the plan to place the pin (stored as percentages of the image).
 import React, { useState } from 'react';
+import { useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSingleFlight } from '../../simple/useSingleFlight';
@@ -26,6 +27,7 @@ export function PoiSheet({ poi, plan, others, onClose }: { poi: Poi | 'new' | nu
 
 function PoiForm({ poi, plan, others, onClose }: { poi: Poi | null; plan: TerritoryPlan; others: Poi[]; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(poi?.id);
   const save = useSavePoi();
   const del = useDeletePoi();
   const [name, setName] = useState({ uz: poi?.name_uz ?? '', ru: poi?.name_ru ?? '', en: poi?.name_en ?? '' });
@@ -87,10 +89,10 @@ function PoiForm({ poi, plan, others, onClose }: { poi: Poi | null; plan: Territ
       <LangFields label={t('sanatorium.name')} values={name} onChange={setName} requiredUz maxLength={150} testID="poi-name" />
       <ChoiceField label={t('san1.poi.kindLabel')} value={kind} options={POI_KINDS.map((k) => ({ value: k as PoiKind, label: t(`san1.poi.kind.${k}`) }))} onChange={(v) => v && setKind(v)} testID="poi-kind" />
       <FormInput label={t('san1.poi.floor')} value={floor} onChangeText={setFloor} keyboardType="numbers-and-punctuation" maxLength={4} testID="poi-floor" />
-      <LangFields label={t('sanatorium.description')} values={desc} onChange={setDesc} multiline maxLength={1000} testID="poi-desc" />
+      <LangFields speech={sp} label={t('sanatorium.description')} values={desc} onChange={setDesc} multiline maxLength={1000} testID="poi-desc" />
       <SwitchRow label={t('sanatorium.active')} value={active} onChange={setActive} />
       <ErrorLine message={error} testID="poi-error" />
-      <Button testID="poi-save" label={t('common.save')} full loading={save.isPending} onPress={() => void flight.run(submit)} />
+      <Button testID="poi-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending} onPress={() => void flight.run(submit)} />
       {poi && <Button testID="poi-delete" label={t('sanatorium.remove')} variant="dangerGhost" full loading={del.isPending} onPress={() => void flight.run(remove)} />}
     </View>
   );

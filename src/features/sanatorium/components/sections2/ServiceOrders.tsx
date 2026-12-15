@@ -7,6 +7,7 @@ import { radii } from '@/theme/tokens';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, ListRow, SearchField, Sheet, Text } from '@/ui';
@@ -80,6 +81,7 @@ export function ServiceOrderSheet({ open, stayId, onClose }: { open: boolean; st
 
 function OrderForm({ stayId, onClose }: { stayId?: number; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(stayId);
   const lang = useContentLang();
   const create = useCreateServiceOrder();
   const services = useQuery(servicesQuery(false));
@@ -125,9 +127,9 @@ function OrderForm({ stayId, onClose }: { stayId?: number; onClose: () => void }
       <FormInput label={t('sanatorium.s2.quantity')} value={qty} onChangeText={setQty} keyboardType="number-pad" maxLength={4} testID="or-qty" />
       {svc?.needs_booking && <SlotPicker serviceId={svc.id} value={slot} onChange={setSlot} />}
       <ChoiceField label={t('sanatorium.statusLabel')} value={status} options={(['confirmed', 'requested', 'done'] as const).map((s) => ({ value: s, label: t(`sanatorium.s2.orderStatus.${s}`) }))} onChange={(v) => v && setStatus(v)} testID="or-status" />
-      <FormInput label={t('sanatorium.notes')} value={note} onChangeText={setNote} multiline testID="or-note" />
+      <MicInput speech={sp} field="note" label={t('sanatorium.notes')} value={note} onChangeText={setNote} multiline testID="or-note" />
       <ErrorLine message={error} testID="or-error" />
-      <Button testID="or-save" label={t('sanatorium.s2.createOrder')} full loading={create.isPending} onPress={() => void submit()} />
+      <Button testID="or-save" label={t('sanatorium.s2.createOrder')} full disabled={sp.speaking > 0} loading={create.isPending} onPress={() => void submit()} />
     </View>
   );
 }

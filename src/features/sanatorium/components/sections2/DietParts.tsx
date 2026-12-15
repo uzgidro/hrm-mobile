@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, ListRow, SearchField, Sheet, Text } from '@/ui';
 import { dietCountsQuery, dietDayQuery, dietsQuery, useSaveStayDiet, type Diet } from '../../api/sections2';
@@ -47,6 +47,7 @@ export function StayDietSheet({ stay, onClose }: { stay: DietStay | null; onClos
 
 function DietForm({ stay, onClose }: { stay: DietStay; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(stay.id);
   const save = useSaveStayDiet();
   const { q, options } = useDietOptions(true);
   const initialAllergies = knownAllergies(stay);
@@ -80,14 +81,14 @@ function DietForm({ stay, onClose }: { stay: DietStay; onClose: () => void }) {
   return (
     <View testID="stay-diet-form">
       <ChoiceField label={t('sanatorium.s2.diet')} value={dietId} noneLabel={t('sanatorium.none')} options={options} onChange={setDietId} loading={q.isPending} testID="sd-diet" />
-      <FormInput label={t('sanatorium.dietNote')} value={note} onChangeText={setNote} multiline maxLength={255} testID="sd-note" />
-      <FormInput label={t('sanatorium.s2.allergies')} value={allergies} onChangeText={(v) => { setAllergies(v); setClear(false); }} placeholder={t('sanatorium.s2.allergiesPlaceholder')} multiline maxLength={1000} testID="sd-allergies" />
+      <MicInput speech={sp} field="note" label={t('sanatorium.dietNote')} value={note} onChangeText={setNote} multiline maxLength={255} testID="sd-note" />
+      <MicInput speech={sp} field="allergies" label={t('sanatorium.s2.allergies')} value={allergies} onChangeText={(v) => { setAllergies(v); setClear(false); }} placeholder={t('sanatorium.s2.allergiesPlaceholder')} multiline maxLength={1000} testID="sd-allergies" />
       <Text variant="caption" tone="subtle">{t('sanCatalog.diet.allergiesHint')}</Text>
       {initialAllergies === undefined && (
         <Button label={clear ? t('sanatorium.s2.allergiesWillClear') : t('sanatorium.s2.clearAllergies')} size="sm" variant={clear ? 'danger' : 'dangerGhost'} onPress={() => { setClear((v) => !v); setAllergies(''); }} testID="sd-clear" />
       )}
       <ErrorLine message={error} testID="sd-error" />
-      <Button testID="sd-save" label={t('common.save')} full loading={save.isPending} onPress={() => void submit()} />
+      <Button testID="sd-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending} onPress={() => void submit()} />
     </View>
   );
 }

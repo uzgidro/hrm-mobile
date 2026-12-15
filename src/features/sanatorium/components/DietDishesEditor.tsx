@@ -2,7 +2,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { MicInput, type Speech } from '@/features/sanatorium/spoken/MicField';
 import { Chip, IconButton, Text } from '@/ui';
 import { dietsQuery } from '../api/sections2';
 import { useQuery } from '@tanstack/react-query';
@@ -22,7 +22,7 @@ export function useDietChoices(enabled: boolean): { id: number | null; label: st
 }
 
 export function DietDishesEditor({
-  mealName, items, onChange, choices, readOnly, testID,
+  mealName, items, onChange, choices, readOnly, testID, speech,
 }: {
   mealName: string;
   items: MenuDietItem[];
@@ -30,6 +30,7 @@ export function DietDishesEditor({
   choices: { id: number | null; label: string }[];
   readOnly?: boolean;
   testID: string;
+  speech?: Speech;
 }) {
   const { t } = useTranslation();
   const label = (id: number | null) => choices.find((c) => c.id === id)?.label ?? String(id);
@@ -39,7 +40,9 @@ export function DietDishesEditor({
       {items.map((it, i) => (
         <View key={String(it.diet_id)} style={styles.row}>
           <View style={styles.flex}>
-            <FormInput
+            <MicInput
+              speech={readOnly ? undefined : speech}
+              field={`${testID}-${it.diet_id ?? 'any'}`}
               label={`${mealName} · ${label(it.diet_id)}`}
               value={it.dishes}
               onChangeText={(v) => (readOnly ? undefined : onChange(items.map((x, j) => (j === i ? { ...x, dishes: v } : x))))}

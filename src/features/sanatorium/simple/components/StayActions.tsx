@@ -8,7 +8,7 @@ import { StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Button, Chip, LoadingView, Sheet, Text } from '@/ui';
 import { useCreateAppointment, useUpdateStay } from '../../api/mutations';
@@ -179,6 +179,7 @@ function RoomSheet({ party, onClose }: { party: Party; onClose: () => void }) {
 
 function PaymentSheet({ party, debt, onClose, onPaid }: { party: Party; debt?: string | null; onClose: () => void; onPaid?: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(party.stayId);
   const done = useDone();
   const save = useAddPayment();
   const flight = useSingleFlight();
@@ -218,11 +219,11 @@ function PaymentSheet({ party, debt, onClose, onPaid }: { party: Party; debt?: s
         <Text variant="caption" tone="muted">{t('sanFlow.act.payHint')}</Text>
         {owed > 0 && n !== owed && <Button testID="pay-all" label={t('sanFlow.act.payAll', { sum: fmtMoney(owed) })} size="sm" variant="soft" onPress={() => setAmount(String(owed))} />}
         {n > owed && n > 0 && <Note tone="warning" testID="pay-over">{t('sanFlow.act.payOver', { sum: fmtMoney(n - owed) })}</Note>}
-        <FormInput label={t('sanSimple.act.payNote')} value={note} maxLength={255} onChangeText={setNote} testID="payment-note" />
+        <MicInput speech={sp} field="note" label={t('sanSimple.act.payNote')} value={note} maxLength={255} onChangeText={setNote} testID="payment-note" />
         <ErrorLine message={error} testID="payment-error" />
         {locked
           ? <Button testID="pay-check" label={t('sanFlow.act.payCheck')} full variant="soft" onPress={onClose} />
-          : <Button testID="payment-save" label={t('sanFlow.act.payOk')} full disabled={!(n > 0)} loading={save.isPending || flight.pending} onPress={() => void submit()} />}
+          : <Button testID="payment-save" label={t('sanFlow.act.payOk')} full disabled={sp.speaking > 0 || !(n > 0)} loading={save.isPending || flight.pending} onPress={() => void submit()} />}
       </View>
     </Sheet>
   );
@@ -306,6 +307,7 @@ function CheckOutSheet({ party, debt, stay, onClose }: { party: Party; debt?: st
 
 function NoShowSheet({ party, plannedFrom, onClose }: { party: Party; plannedFrom?: string | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(party.stayId);
   const done = useDone();
   const save = useNoShow();
   const flight = useSingleFlight();
@@ -329,9 +331,9 @@ function NoShowSheet({ party, plannedFrom, onClose }: { party: Party; plannedFro
       <View style={styles.form} testID="noshow-sheet">
         <Text variant="body" weight="600">{party.name}</Text>
         <Text variant="body">{t('sanFlow.act.noShowText', { date: fmtDate(plannedFrom) })}</Text>
-        <FormInput label={t('sanFlow.act.noShowReason')} placeholder={t('sanFlow.common.optional')} value={reason} maxLength={255} onChangeText={setReason} testID="noshow-reason" />
+        <MicInput speech={sp} field="reason" label={t('sanFlow.act.noShowReason')} placeholder={t('sanFlow.common.optional')} value={reason} maxLength={255} onChangeText={setReason} testID="noshow-reason" />
         <ErrorLine message={error} testID="noshow-error" />
-        <Button testID="noshow-save" label={t('sanFlow.act.noShowOk')} variant="danger" full loading={save.isPending || flight.pending} onPress={() => void submit()} />
+        <Button testID="noshow-save" label={t('sanFlow.act.noShowOk')} variant="danger" full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void submit()} />
       </View>
     </Sheet>
   );

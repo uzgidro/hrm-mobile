@@ -4,12 +4,14 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Card, Chip, Text } from '@/ui';
+import { useUnsent } from '@/lib/unsent';
 import type { MyGuest } from '../simple/types';
 import type { Appointment } from '../types';
 import { apptTime, hasTime } from '../utils/apptWhen';
 import { roomLabel } from '../utils/sanatorium';
 import { calledTime, callLabelKey, canCallRow, canPostpone } from '../utils/queueCall';
 import { PhoneLink } from './common';
+import { VISIT_DRAFT } from './VisitOutbox';
 
 const allergy = (v?: string | null) => (v && v.trim() ? v.trim() : null);
 
@@ -22,6 +24,8 @@ export function VisitRow({ appt, label, readOnly, busy, call, onOpen, onStart }:
   const sender = appt.referred_by ? [appt.referred_by.doctor, appt.referred_by.specialty].filter(Boolean).join(' · ') : '';
   const al = allergy(appt.guest?.allergies);
   const calledAt = calledTime(appt);
+  const draftKey = `${VISIT_DRAFT}${appt.id}`;
+  const unsent = useUnsent('draft', draftKey).find((x) => x.key === draftKey);
   return (
     <Card testID={`appt-${appt.id}`}>
       <View style={styles.row}>
@@ -35,6 +39,7 @@ export function VisitRow({ appt, label, readOnly, busy, call, onOpen, onStart }:
       {!!appt.referral_note && <Text variant="body" tone="muted" testID={`appt-note-${appt.id}`}>{appt.referral_note}</Text>}
       {!!al && <Badge label={`${t('sanStaff.my.allergy')}: ${al}`} tone="danger" testID={`appt-allergy-${appt.id}`} />}
       {!!calledAt && appt.status === 'scheduled' && <Badge label={t('sanDay.call.calledAt', { time: calledAt })} tone="warning" testID={`appt-called-${appt.id}`} />}
+      {!!unsent && <Badge label={t(unsent.ready ? 'sanDay.offline.waiting' : 'sanDay.offline.draft')} tone="warning" testID={`appt-unsent-${appt.id}`} />}
       {appt.status === 'done' && (!!appt.diagnosis || !!appt.recommendation) && (
         <View style={styles.findings} testID={`appt-findings-${appt.id}`}>
           {!!appt.diagnosis && <Text variant="caption"><Text variant="label">{t('sanatorium.diagnosis')}: </Text>{appt.diagnosis}</Text>}

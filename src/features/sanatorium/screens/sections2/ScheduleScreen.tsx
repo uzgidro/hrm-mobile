@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, Chip, EmptyState, Segmented, Sheet, Text } from '@/ui';
 import { allSpecialtiesQuery } from '../../api/queries';
@@ -80,6 +81,7 @@ function Rooms({ q, onEdit }: { q: ReturnType<typeof useQuery<ProcRoom[]>>; onEd
 
 function RoomForm({ room, onClose }: { room: ProcRoom | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(room?.id);
   const names = useWeekdayNames();
   const save = useSaveProcRoom();
   const specs = useQuery(allSpecialtiesQuery());
@@ -124,10 +126,10 @@ function RoomForm({ room, onClose }: { room: ProcRoom | null; onClose: () => voi
       <FormInput label={t('sanatorium.s2.workTo')} value={d.workTo} onChangeText={(v) => set({ workTo: v })} placeholder="18:00" testID="pr-to" />
       <FieldLabel>{t('sanatorium.s2.weekdays')}</FieldLabel>
       <ChipWrap options={names.map((n, i) => ({ value: i, label: n }))} isOn={(v) => d.weekdays.includes(v)} onToggle={(v) => set({ weekdays: toggleValue(d.weekdays, v) })} testID="pr-days" />
-      <FormInput label={t('sanatorium.s2.description')} value={d.description} onChangeText={(v) => set({ description: v })} multiline />
+      <MicInput speech={sp} field="desc" label={t('sanatorium.s2.description')} value={d.description} onChangeText={(v) => set({ description: v })} multiline />
       <SwitchRow label={t('sanatorium.s2.active')} value={d.active} onChange={(v) => set({ active: v })} testID="pr-active" />
       <ErrorLine message={error} testID="pr-error" />
-      <Button testID="pr-save" label={t('common.save')} full loading={save.isPending} onPress={() => void submit()} />
+      <Button testID="pr-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending} onPress={() => void submit()} />
     </View>
   );
 }

@@ -3,6 +3,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, type Speech } from '@/features/sanatorium/spoken/MicField';
 import { confirm } from '@/lib/confirm';
 import { isUzPhoneEmpty, UZ_PHONE_PREFIX, uzPhoneFromInput, uzPhoneInputValue } from '@/utils/phone';
 import { EmptyState, IconButton, Text } from '@/ui';
@@ -51,6 +52,7 @@ export function LangFields({
   requiredUz,
   maxLength,
   testID,
+  speech,
 }: {
   label: string;
   values: { uz: string; ru: string; en: string };
@@ -60,12 +62,16 @@ export function LangFields({
   /** Per-language character limit (the server limits every language the same). */
   maxLength?: number;
   testID?: string;
+  /** Sentences (multiline) get a microphone when the form gives a speech scope. */
+  speech?: Speech;
 }) {
   return (
     <View style={styles.lang}>
       <Text variant="label" tone="muted">{label}</Text>
       {(['uz', 'ru', 'en'] as const).map((l) => (
-        <FormInput
+        <MicInput
+          speech={multiline ? speech : undefined}
+          field={`${testID ?? label}-${l}`}
           key={l}
           label={l.toUpperCase()}
           value={values[l]}

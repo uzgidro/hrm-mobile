@@ -5,6 +5,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Badge, Button, Card, Chip, EmptyState, PageHeader, Screen, Segmented, Sheet, Text } from '@/ui';
@@ -141,6 +142,7 @@ function RoomSheet({ room, onClose, onCreated }: { room: Room | 'new' | null; on
 
 function RoomForm({ room, onClose, onCreated }: { room: Room | null; onClose: () => void; onCreated: (r: Room) => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(room?.id);
   const save = useSaveRoom();
   const flight = useSingleFlight();
   const [number, setNumber] = useState(room?.number ?? '');
@@ -235,13 +237,13 @@ function RoomForm({ room, onClose, onCreated }: { room: Room | null; onClose: ()
         onChange={(v) => v && setMode(v)}
         testID="room-mode"
       />
-      <FormInput label={t('sanatorium.description')} value={desc} onChangeText={setDesc} multiline testID="room-desc" />
+      <MicInput speech={sp} field="desc" label={t('sanatorium.description')} value={desc} onChangeText={setDesc} multiline testID="room-desc" />
       <PoiField value={poiId} onChange={setPoiId} testID="room-poi" />
       <SwitchRow label={t('sanatorium.outOfService')} value={oos} onChange={setOos} testID="room-oos" />
-      {oos && <FormInput label={t('sanatorium.outOfServiceNote')} value={oosNote} onChangeText={setOosNote} testID="room-oos-note-input" />}
+      {oos && <MicInput speech={sp} field="oosnote" label={t('sanatorium.outOfServiceNote')} value={oosNote} onChangeText={setOosNote} testID="room-oos-note-input" />}
       <SwitchRow label={t('sanatorium.active')} value={active} onChange={setActive} testID="room-active" />
       <ErrorLine message={error} testID="room-error" />
-      <Button testID="room-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+      <Button testID="room-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );
 }

@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { SANATORIUM_ORG_INVOICE_FILE } from '@/api/urls';
 import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
@@ -77,6 +78,7 @@ export default function OrganizationsScreen() {
 
 function OrgForm({ org, onClose }: { org: Organization | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(org?.id);
   const save = useSaveOrganization();
   const [d, setD] = useState<OrgDraft>(() =>
     org
@@ -120,10 +122,10 @@ function OrgForm({ org, onClose }: { org: Organization | null; onClose: () => vo
       <Text variant="caption" tone="muted">{t('sanatorium.price.orgHint')}</Text>
       <FormInput label={t('sanatorium.price.orgPrice')} value={d.price ?? ''} onChangeText={(v) => set({ price: v })} keyboardType="decimal-pad" testID="og-price" />
       <FormInput label={t('sanatorium.price.orgPriceTreatment')} value={d.priceTreatment ?? ''} onChangeText={(v) => set({ priceTreatment: v })} keyboardType="decimal-pad" testID="og-price-treatment" />
-      <FormInput label={t('sanatorium.notes')} value={d.note} onChangeText={(v) => set({ note: v })} multiline />
+      <MicInput speech={sp} field="note" label={t('sanatorium.notes')} value={d.note} onChangeText={(v) => set({ note: v })} multiline />
       <SwitchRow label={t('sanatorium.s2.active')} value={d.active} onChange={(v) => set({ active: v })} testID="og-active" />
       <ErrorLine message={error} testID="og-error" />
-      <Button testID="og-save" label={t('common.save')} full loading={save.isPending} onPress={() => void submit()} />
+      <Button testID="og-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending} onPress={() => void submit()} />
     </View>
   );
 }

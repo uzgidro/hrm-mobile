@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech, type Speech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -70,7 +71,8 @@ function StayPicker({ onPick, onBack }: { onPick: (s: { id: number; label: strin
   );
 }
 
-function ItemEditor({ it, index, doctors, onChange, onRemove }: {
+function ItemEditor({ it, index, doctors, onChange, onRemove, speech }: {
+  speech: Speech;
   it: FeedbackItemDraft; index: number; doctors: { value: number; label: string }[]; onChange: (p: Partial<FeedbackItemDraft>) => void; onRemove: () => void;
 }) {
   const { t } = useTranslation();
@@ -90,7 +92,7 @@ function ItemEditor({ it, index, doctors, onChange, onRemove }: {
         <FormInput label={t('sanCatalog.fb.serviceName')} value={it.name} onChangeText={(v) => onChange({ name: v })} maxLength={150} testID={`${id}-name`} />
       )}
       <StarInput label={t('sanCatalog.fb.rating')} value={it.rating} onChange={(n) => onChange({ rating: n })} testID={`${id}-stars`} />
-      <FormInput label={t('sanCatalog.fb.comment')} value={it.comment} onChangeText={(v) => onChange({ comment: v })} maxLength={500} testID={`${id}-comment`} />
+      <MicInput speech={speech} field={`item-${index}-comment`} label={t('sanCatalog.fb.comment')} value={it.comment} onChangeText={(v) => onChange({ comment: v })} maxLength={500} testID={`${id}-comment`} />
       <Button label={t('sanatorium.remove')} size="sm" variant="dangerGhost" onPress={onRemove} testID={`${id}-remove`} />
     </View>
   );
@@ -108,6 +110,7 @@ export function PaperFeedbackSheet({ open, onClose }: { open: boolean; onClose: 
 
 function PaperForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech();
   const save = useCreateFeedback();
   const doctors = useQuery(staffRoleQuery('doctor'));
   const [d, setD] = useState<FeedbackDraft>(emptyFeedbackDraft);
@@ -144,14 +147,14 @@ function PaperForm({ onClose }: { onClose: () => void }) {
       <StarInput label={t('sanCatalog.fb.food')} value={d.food} onChange={(n) => set({ food: n })} clearable testID="fb-food" />
       <FieldLabel>{t('sanCatalog.fb.staff')}</FieldLabel>
       <StarInput label={t('sanCatalog.fb.staff')} value={d.staff} onChange={(n) => set({ staff: n })} clearable testID="fb-staff" />
-      <FormInput label={t('sanCatalog.fb.comment')} value={d.comment} onChangeText={(v) => set({ comment: v })} multiline maxLength={2000} testID="fb-comment" />
+      <MicInput speech={sp} field="comment" label={t('sanCatalog.fb.comment')} value={d.comment} onChangeText={(v) => set({ comment: v })} multiline maxLength={2000} testID="fb-comment" />
       <FieldLabel>{t('sanCatalog.fb.items')}</FieldLabel>
       {d.items.map((it, i) => (
-        <ItemEditor key={i} it={it} index={i} doctors={doctorOptions} onChange={(p) => setItem(i, p)} onRemove={() => setD((x) => ({ ...x, items: x.items.filter((_, k) => k !== i) }))} />
+        <ItemEditor speech={sp} key={i} it={it} index={i} doctors={doctorOptions} onChange={(p) => setItem(i, p)} onRemove={() => setD((x) => ({ ...x, items: x.items.filter((_, k) => k !== i) }))} />
       ))}
       {d.items.length < 30 && <Button label={t('sanCatalog.fb.addItem')} icon="plus" size="sm" variant="soft" onPress={() => setD((x) => ({ ...x, items: [...x.items, emptyFeedbackItem()] }))} testID="fb-add-item" />}
       <ErrorLine message={error} testID="fb-error" />
-      <Button testID="fb-save" label={t('common.save')} full loading={save.isPending} onPress={() => void submit()} />
+      <Button testID="fb-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending} onPress={() => void submit()} />
     </View>
   );
 }

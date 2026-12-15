@@ -1,6 +1,7 @@
 // Info sections (registrar): the «about the sanatorium» cards the Telegram bot and the guest
 // cabinet show. Texts in uz / ru / en, an emoji, a photo, order and where each one is shown.
 import React, { useState } from 'react';
+import { useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
@@ -74,6 +75,7 @@ export default function InfoSectionsScreen() {
 
 function InfoForm({ item, onClose }: { item: InfoSection | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(item?.id);
   const save = useSaveInfoSection();
   const del = useDeleteInfoSection();
   const upload = useUploadInfoPhoto();
@@ -144,7 +146,7 @@ function InfoForm({ item, onClose }: { item: InfoSection | null; onClose: () => 
   return (
     <View style={styles.form} testID="info-sheet">
       <LangFields label={t('san1.info.titleLabel')} values={title} onChange={setTitle} requiredUz maxLength={150} testID="info-title" />
-      <LangFields label={t('san1.info.body')} values={body} onChange={setBody} multiline requiredUz maxLength={3500} testID="info-body" />
+      <LangFields speech={sp} label={t('san1.info.body')} values={body} onChange={setBody} multiline requiredUz maxLength={3500} testID="info-body" />
       <FormInput label={t('san1.info.emoji')} value={emoji} onChangeText={setEmoji} maxLength={8} testID="info-emoji" />
       {!!shown && <Image source={{ uri: shown }} style={styles.preview} contentFit="cover" />}
       <View style={styles.row}>
@@ -155,7 +157,7 @@ function InfoForm({ item, onClose }: { item: InfoSection | null; onClose: () => 
       <SwitchRow label={t('san1.info.showInCabinet')} value={cabinet} onChange={setCabinet} testID="info-cabinet" />
       <SwitchRow label={t('sanatorium.active')} value={active} onChange={setActive} />
       <ErrorLine message={error} testID="info-error" />
-      <Button testID="info-save" label={t('common.save')} full loading={save.isPending || upload.isPending} onPress={() => void flight.run(submit)} />
+      <Button testID="info-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending || upload.isPending} onPress={() => void flight.run(submit)} />
       {item && <Button testID="info-delete" label={t('sanatorium.remove')} variant="dangerGhost" full loading={del.isPending} onPress={() => void flight.run(remove)} />}
     </View>
   );

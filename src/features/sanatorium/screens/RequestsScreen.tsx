@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { Badge, Button, Card, EmptyState, PageHeader, Screen, SearchField, Segmented, Sheet, Text } from '@/ui';
@@ -120,6 +120,7 @@ export default function RequestsScreen() {
 
 function RejectSheet({ request, onClose }: { request: SanRequest | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(request?.id);
   const reject = useRejectRequest();
   const flight = useSingleFlight();
   const [reason, setReason] = useState('');
@@ -141,9 +142,9 @@ function RejectSheet({ request, onClose }: { request: SanRequest | null; onClose
     <Sheet visible={!!request} onClose={onClose} title={t('sanatorium.reject')} scroll>
       <View style={styles.creds} testID="reject-sheet">
         <Text variant="body" weight="600">{request?.full_name}</Text>
-        <FormInput label={t('sanatorium.reason')} value={reason} onChangeText={(v) => { setReason(clip(v, LIMITS.reason)); setError(null); }} multiline required testID="reject-reason" />
+        <MicInput speech={sp} field="reason" label={t('sanatorium.reason')} value={reason} onChangeText={(v) => { setReason(clip(v, LIMITS.reason)); setError(null); }} multiline required testID="reject-reason" />
         {!!error && <Text variant="label" tone="danger">{error}</Text>}
-        <Button testID="reject-save" label={t('sanatorium.reject')} variant="danger" full loading={reject.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+        <Button testID="reject-save" label={t('sanatorium.reject')} variant="danger" full disabled={sp.speaking > 0} loading={reject.isPending || flight.pending} onPress={() => void flight.run(submit)} />
       </View>
     </Sheet>
   );

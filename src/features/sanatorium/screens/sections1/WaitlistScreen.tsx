@@ -6,6 +6,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSingleFlight } from '../../simple/useSingleFlight';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { Badge, Button, EmptyState, PageHeader, Screen, SearchField, Segmented, Sheet, Text } from '@/ui';
@@ -99,6 +100,7 @@ export default function WaitlistScreen() {
 
 function EntryForm({ item, onClose, onConvert }: { item: WaitlistItem | null; onClose: () => void; onConvert: (w: WaitlistItem) => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(item?.id);
   const create = useCreateWaitlist();
   const patch = usePatchWaitlist();
   const cancel = useCancelWaitlist();
@@ -208,13 +210,13 @@ function EntryForm({ item, onClose, onConvert }: { item: WaitlistItem | null; on
           />
         </>
       )}
-      <FormInput label={t('sanatorium.notes')} value={note} onChangeText={setNote} multiline maxLength={500} testID="wl-note" />
+      <MicInput speech={sp} field="note" label={t('sanatorium.notes')} value={note} onChangeText={setNote} multiline maxLength={500} testID="wl-note" />
       <ErrorLine message={error} testID="wl-error" />
-      {!readOnly && <Button testID="wl-save" label={t('common.save')} full loading={create.isPending || patch.isPending} onPress={() => void flight.run(submit)} />}
+      {!readOnly && <Button testID="wl-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={create.isPending || patch.isPending} onPress={() => void flight.run(submit)} />}
       {item && isOpen(item) && (
         <>
           <Button testID="wl-convert" label={t('san1.waitlist.convert')} variant="soft" full icon="check" onPress={() => onConvert(item)} />
-          <FormInput label={t('san1.waitlist.cancelReason')} value={reason} onChangeText={setReason} maxLength={255} testID="wl-reason" />
+          <MicInput speech={sp} field="reason" label={t('san1.waitlist.cancelReason')} value={reason} onChangeText={setReason} maxLength={255} testID="wl-reason" />
           <Button testID="wl-cancel" label={t('san1.waitlist.cancelEntry')} variant="dangerGhost" full loading={cancel.isPending} onPress={() => void flight.run(doCancel)} />
         </>
       )}

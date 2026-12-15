@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { Button, Card, Chip, EmptyState, PageHeader, Screen, SearchField, Sheet, Text } from '@/ui';
@@ -149,6 +150,7 @@ function PhraseList({ rows, total, onEdit }: { rows: MyPhrase[]; total: number; 
 
 function ProcedureForm({ row, onClose }: { row: MyProcedure | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(row?.id);
   const save = useSaveMyProcedure();
   const flight = useSingleFlight();
   const [name, setName] = useState(row?.name ?? '');
@@ -174,15 +176,16 @@ function ProcedureForm({ row, onClose }: { row: MyProcedure | null; onClose: () 
       <FormInput label={t('sanatorium.sessionsTotal')} value={sessions} onChangeText={setSessions} keyboardType="number-pad" required testID="my-proc-sessions" />
       <FormInput label={t('sanatorium.timeText')} value={timeText} onChangeText={setTimeText} placeholder="09:00" maxLength={50} testID="my-proc-time" />
       <FormInput label={t('sanatorium.place')} value={place} onChangeText={setPlace} maxLength={100} testID="my-proc-place" />
-      <FormInput label={t('sanatorium.notes')} value={notes} onChangeText={setNotes} multiline maxLength={2000} testID="my-proc-notes" />
+      <MicInput speech={sp} field="notes" label={t('sanatorium.notes')} value={notes} onChangeText={setNotes} multiline maxLength={2000} testID="my-proc-notes" />
       <ErrorLine message={error} testID="my-proc-error" />
-      <Button testID="my-proc-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+      <Button testID="my-proc-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );
 }
 
 function PhraseForm({ row, onClose }: { row: MyPhrase | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(row?.id);
   const save = useSaveMyPhrase();
   const flight = useSingleFlight();
   const [field, setField] = useState<PhraseField>(row?.field ?? 'complaint');
@@ -203,9 +206,9 @@ function PhraseForm({ row, onClose }: { row: MyPhrase | null; onClose: () => voi
       <View style={styles.seg}>
         {PHRASE_FIELDS.map((f) => <Chip key={f} label={t(`sanDay.phrase.field.${f}`)} selected={field === f} onPress={() => setField(f)} testID={`my-phrase-field-${f}`} />)}
       </View>
-      <FormInput label={t('sanDay.phrase.text')} value={text} onChangeText={setText} multiline required maxLength={500} testID="my-phrase-text" />
+      <MicInput speech={sp} field="text" label={t('sanDay.phrase.text')} value={text} onChangeText={setText} multiline required maxLength={500} testID="my-phrase-text" />
       <ErrorLine message={error} testID="my-phrase-error" />
-      <Button testID="my-phrase-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+      <Button testID="my-phrase-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );
 }

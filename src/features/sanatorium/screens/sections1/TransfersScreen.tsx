@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useSingleFlight } from '../../simple/useSingleFlight';
 import { DateTimePickerModal } from '@/components/DateTimePicker';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { Badge, Button, EmptyState, ListRow, PageHeader, Screen, SearchField, Segmented, SelectField, Sheet, Text } from '@/ui';
@@ -111,6 +112,7 @@ export default function TransfersScreen() {
 
 function TransferForm({ item, onClose }: { item: Transfer | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(item?.id);
   const create = useCreateTransfer();
   const patch = usePatchTransfer();
   const confirmTr = useConfirmTransfer();
@@ -233,7 +235,7 @@ function TransferForm({ item, onClose }: { item: Transfer | null; onClose: () =>
       <FormInput label={t('san1.transfer.transportNo')} value={transportNo} onChangeText={setTransportNo} maxLength={50} testID="tr-transport" />
       <FormInput label={t('san1.transfer.contactPhone')} value={contact} onChangeText={setContact} keyboardType="phone-pad" testID="tr-contact" />
       <FormInput label={t('san1.transfer.price')} value={price} onChangeText={setPrice} keyboardType="decimal-pad" testID="tr-price" />
-      <FormInput label={t('sanatorium.notes')} value={note} onChangeText={setNote} multiline maxLength={500} testID="tr-note" />
+      <MicInput speech={sp} field="note" label={t('sanatorium.notes')} value={note} onChangeText={setNote} multiline maxLength={500} testID="tr-note" />
       {item && !final && (
         <>
           <ChoiceField
@@ -254,7 +256,7 @@ function TransferForm({ item, onClose }: { item: Transfer | null; onClose: () =>
           />
           <FormInput label={t('san1.transfer.driver')} value={driver} onChangeText={setDriver} maxLength={150} testID="tr-driver" />
           <FormInput label={t('san1.transfer.driverPhone')} value={driverPhone} onChangeText={setDriverPhone} keyboardType="phone-pad" testID="tr-driver-phone" />
-          {status === 'cancelled' && <FormInput label={t('san1.transfer.cancelReason')} value={reason} onChangeText={setReason} maxLength={255} testID="tr-reason" />}
+          {status === 'cancelled' && <MicInput speech={sp} field="reason" label={t('san1.transfer.cancelReason')} value={reason} onChangeText={setReason} maxLength={255} testID="tr-reason" />}
         </>
       )}
       {final && item && (
@@ -274,7 +276,7 @@ function TransferForm({ item, onClose }: { item: Transfer | null; onClose: () =>
  {item?.status === 'requested' && (
         <Button testID="tr-confirm" label={t('sanPlaces.transfer.confirm')} variant="soft" full icon="check" loading={confirmTr.isPending} onPress={() => void flight.run(confirmNow)} />
       )}
-      {!final && <Button testID="tr-save" label={t('common.save')} full loading={create.isPending || patch.isPending} onPress={() => void flight.run(submit)} />}
+      {!final && <Button testID="tr-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={create.isPending || patch.isPending} onPress={() => void flight.run(submit)} />}
       <DateTimePickerModal visible={pickWhen} value={when} title={t('sanatorium.dateTime')} onConfirm={(iso) => setWhen(toLocalIso(iso))} onClose={() => setPickWhen(false)} />
     </View>
   );

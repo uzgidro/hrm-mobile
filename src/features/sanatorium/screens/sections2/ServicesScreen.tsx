@@ -1,5 +1,6 @@
 // Paid services: catalog CRUD (+photo, reorder) and the orders list with filters and a create sheet.
 import React, { useState } from 'react';
+import { useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
@@ -115,6 +116,7 @@ function Catalog({ q, onEdit }: { q: ReturnType<typeof useQuery<SanService[]>>; 
 
 function ServiceForm({ svc, categories, onClose }: { svc: SanService | null; categories: string[]; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(svc?.id);
   const names = useWeekdayNames();
   const save = useSaveService();
   const upload = useUploadServicePhoto();
@@ -140,7 +142,7 @@ function ServiceForm({ svc, categories, onClose }: { svc: SanService | null; cat
   return (
     <View testID="service-form">
       <TextTrio label={t('sanatorium.s2.name')} values={[d.nameUz, d.nameRu, d.nameEn]} onChange={(i, v) => set(i === 0 ? { nameUz: v } : i === 1 ? { nameRu: v } : { nameEn: v })} testID="sv-name" />
-      <TextTrio label={t('sanatorium.s2.description')} multiline values={[d.descUz, d.descRu, d.descEn]} onChange={(i, v) => set(i === 0 ? { descUz: v } : i === 1 ? { descRu: v } : { descEn: v })} testID="sv-desc" />
+      <TextTrio speech={sp} label={t('sanatorium.s2.description')} multiline values={[d.descUz, d.descRu, d.descEn]} onChange={(i, v) => set(i === 0 ? { descUz: v } : i === 1 ? { descRu: v } : { descEn: v })} testID="sv-desc" />
       <FormInput label={t('sanatorium.s2.category')} value={d.category} onChangeText={(v) => set({ category: v })} maxLength={80} testID="sv-category" />
       {categories.length > 0 && <ChipWrap testID="sv-category-suggest" options={categories.map((c) => ({ value: c, label: c }))} isOn={(v) => v === d.category.trim()} onToggle={(v) => set({ category: v })} />}
       <FormInput label={t('sanatorium.s2.price')} value={d.price} onChangeText={(v) => set({ price: v })} keyboardType="decimal-pad" required testID="sv-price" />
@@ -155,7 +157,7 @@ function ServiceForm({ svc, categories, onClose }: { svc: SanService | null; cat
       <SwitchRow label={t('sanatorium.s2.active')} value={d.active} onChange={(v) => set({ active: v })} testID="sv-active" />
       <PhotoField value={photo} onChange={setPhoto} testID="sv-photo" />
       <ErrorLine message={error} testID="sv-error" />
-      <Button testID="sv-save" label={t('common.save')} full loading={save.isPending || upload.isPending || delPhoto.isPending} onPress={() => void submit()} />
+      <Button testID="sv-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending || upload.isPending || delPhoto.isPending} onPress={() => void submit()} />
     </View>
   );
 }

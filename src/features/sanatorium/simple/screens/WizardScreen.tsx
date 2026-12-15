@@ -26,6 +26,7 @@ import type { ArrivalOptions, ArrivalResult, Prefill } from '../types';
 import { parseIds } from '../utils';
 import { StepDoctor } from '../wizard/StepDoctor';
 import { StepMeals } from '../wizard/StepMeals';
+import { SpeechContext, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { StepReview } from '../wizard/StepReview';
 import { StepRoom } from '../wizard/StepRoom';
 import { StepWho } from '../wizard/StepWho';
@@ -99,6 +100,8 @@ const goHome = () => (router.canGoBack() ? router.back() : router.replace('/sana
 
 function Wizard({ initial, first, requestId, stayId, known = null }: { initial: WizState; first?: ArrivalOptions; requestId?: number; stayId?: number; known?: Prefill | null }) {
   const { t } = useTranslation();
+  // One scope for every step's free-text fields; the steps unmount when left, a waiting recording returns with its step.
+  const sp = useSpeech(stayId ?? (requestId != null ? `request${requestId}` : null));
   const features = useSanFeatures();
   const settings = useQuery(settingsQuery());
   const infant = settings.data?.infant_no_bed_age ?? 3;
@@ -277,6 +280,7 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
 
   return (
     // A new step starts from its top.
+    <SpeechContext.Provider value={sp}>
     <Screen key={current} testID="sanatorium-arrive-screen">
       <PageHeader
         title={t(s.source === 'stay' ? 'sanFlow.wizard.titleStay' : s.source === 'request' ? 'sanFlow.wizard.titleRequest' : 'sanFlow.wizard.title')}
@@ -315,14 +319,14 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
         {current === 'who' && showErrors && !whoOk && <Note tone="danger" testID="fix-first">{t('sanFlow.who.fixFirst')}</Note>}
 
         {current !== 'review' ? (
-          <Button testID="wizard-next" label={t('sanFlow.wizard.next')} size="lg" full onPress={next} />
+          <Button testID="wizard-next" label={t('sanFlow.wizard.next')} size="lg" full disabled={sp.speaking > 0} onPress={next} />
         ) : (
           <>
             <Button
-              testID="wizard-finish" size="lg" full icon="check" loading={busy === (canSettle ? 'in' : 'book')} disabled={busy !== null || s.end <= s.start} onPress={() => void submit(canSettle)}
+              testID="wizard-finish" size="lg" full icon="check" loading={busy === (canSettle ? 'in' : 'book')} disabled={busy !== null || s.end <= s.start || sp.speaking > 0} onPress={() => void submit(canSettle)}
               label={t(canSettle ? 'sanFlow.wizard.settle' : s.source === 'stay' ? 'sanFlow.wizard.saveOnly' : 'sanFlow.wizard.book')}
             />
-            {canSettle && <Button testID="wizard-book" label={t(s.source === 'stay' ? 'sanFlow.wizard.saveOnly' : 'sanFlow.wizard.bookOnly')} variant="soft" full loading={busy === 'book'} disabled={busy !== null} onPress={() => void submit(false)} />}
+            {canSettle && <Button testID="wizard-book" label={t(s.source === 'stay' ? 'sanFlow.wizard.saveOnly' : 'sanFlow.wizard.bookOnly')} variant="soft" full loading={busy === 'book'} disabled={busy !== null || sp.speaking > 0} onPress={() => void submit(false)} />}
             {!canSettle && <Text variant="caption" tone="muted" testID="wizard-why">{t(d.roomId ? 'sanFlow.wizard.bookOnlyWhyDate' : 'sanFlow.wizard.bookOnlyWhyRoom')}</Text>}
           </>
         )}
@@ -331,6 +335,7 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
       <HelpSheet open={help} onClose={() => setHelp(false)} />
       <DuplicateSheet info={dup?.info ?? null} onClose={() => setDup(null)} onPick={(id) => resolveDup({ type: 'pick', id })} onNew={() => resolveDup({ type: 'new' })} />
     </Screen>
+    </SpeechContext.Provider>
   );
 }
 

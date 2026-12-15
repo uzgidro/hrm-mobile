@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
@@ -37,6 +38,7 @@ export function AssignSpecialistSheet({ stayId, visible, onClose, onDone }: { st
 
 function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayId: number; plannedFrom: string; plannedTo: string; onClose: () => void; onDone?: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(stayId);
   const range = useMemo(() => defaultRange(plannedFrom, plannedTo, todayIso()), [plannedFrom, plannedTo]);
   const specialties = useQuery(specialtiesQuery());
   const doctors = useQuery(staffRoleQuery('doctor'));
@@ -162,7 +164,7 @@ function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayI
       {timeOn && <TimeField label={t('sanatorium.assign.time')} value={time} onChange={setTime} optional testID="assign-time" />}
       {timeOn && !time && <Text variant="caption" tone="muted">{t('sanatorium.assign.timeHint')}</Text>}
       <FormInput label={t('sanatorium.assign.duration')} value={duration} onChangeText={(v) => setDuration(v.replace(/\D/g, ''))} keyboardType="number-pad" maxLength={3} testID="assign-duration" />
-      <FormInput label={t('sanatorium.assign.note')} value={note} onChangeText={setNote} multiline maxLength={2000} testID="assign-note" />
+      <MicInput speech={sp} field="note" label={t('sanatorium.assign.note')} value={note} onChangeText={setNote} multiline maxLength={2000} testID="assign-note" />
 
       {!!data && data.outside.length > 0 && (
         <Text variant="label" tone="danger" testID="assign-outside">{t('sanatorium.assign.outside', { days: data.outside.map((o) => dayMonth(o.date)).join(', ') })}</Text>
@@ -203,7 +205,7 @@ function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayI
         testID="assign-save"
         label={t('sanatorium.assign.save', { n: count })}
         full
-        disabled={!data || count === 0 || check.isFetching}
+        disabled={!data || count === 0 || check.isFetching || sp.speaking > 0}
         loading={assign.isPending || flight.pending}
         onPress={() => void flight.run(submit)}
       />

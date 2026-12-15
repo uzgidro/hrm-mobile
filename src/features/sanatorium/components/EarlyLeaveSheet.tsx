@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { DatePickerModal } from '@/components/DatePicker';
-import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Button, SelectField, Sheet, Text } from '@/ui';
 import { useAuthStore } from '@/store/authStore';
@@ -37,6 +37,7 @@ export function EarlyLeaveSheet({ stay, group, onDone, onClose }: { stay: Stay |
 // State lives here and starts fresh each time the sheet opens (the form is mounted per stay).
 export function EarlyLeaveForm({ stay, group, onDone, onClose }: { stay: Stay; group?: Party; /** The guest has left (called after the sheet is closed). */ onDone?: () => void; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(stay.id);
   const save = useEarlyLeave();
   const flight = useSingleFlight();
   const registrar = hasSanRole(useAuthStore((s) => s.user), 'registrar');
@@ -88,7 +89,7 @@ export function EarlyLeaveForm({ stay, group, onDone, onClose }: { stay: Stay; g
             ].join('\n')}
           </Note>
         )}
-        <FormInput
+        <MicInput speech={sp} field="reason"
           label={t('sanatorium.reason')}
           value={reason}
           maxLength={1000}
@@ -105,7 +106,7 @@ export function EarlyLeaveForm({ stay, group, onDone, onClose }: { stay: Stay; g
             {error}
           </Text>
         )}
-        <Button testID="early-save" label={t('sanatorium.confirm')} full loading={save.isPending || flight.pending} onPress={() => void submit()} />
+        <Button testID="early-save" label={t('sanatorium.confirm')} full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void submit()} />
       </View>
       {pickDate && <DatePickerModal
         visible value={date} title={t('sanatorium.leaveDate')} onClose={() => setPickDate(false)}

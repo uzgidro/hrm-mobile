@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
@@ -77,6 +78,7 @@ export function FamiliesPanel() {
 
 function FamilyForm({ family, onClose }: { family: Family | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const sp = useSpeech(family?.id);
   const save = useSaveFamily();
   const flight = useSingleFlight();
   const [name, setName] = useState(family?.name ?? '');
@@ -95,9 +97,9 @@ function FamilyForm({ family, onClose }: { family: Family | null; onClose: () =>
   return (
     <View style={styles.form} testID="family-sheet">
       <FormInput label={t('sanatorium.name')} value={name} onChangeText={(v) => setName(clip(v, LIMITS.family))} required testID="family-name" />
-      <FormInput label={t('sanatorium.notes')} value={note} onChangeText={(v) => setNote(clip(v, LIMITS.note))} multiline testID="family-note" />
+      <MicInput speech={sp} field="note" label={t('sanatorium.notes')} value={note} onChangeText={(v) => setNote(clip(v, LIMITS.note))} multiline testID="family-note" />
       <ErrorLine message={error} />
-      <Button testID="family-save" label={t('common.save')} full loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+      <Button testID="family-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );
 }

@@ -6,7 +6,7 @@ import { Image } from 'expo-image';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { MicInput, type Speech } from '@/features/sanatorium/spoken/MicField';
 import { confirm } from '@/lib/confirm';
 import { downloadAndSave } from '@/lib/saveFile';
 import { ensureMediaLibraryAccess } from '@/lib/mediaLibraryAccess';
@@ -42,20 +42,24 @@ export function useWeekdayNames(): string[] {
 
 /** Uzbek / Russian / English input trio for catalog texts; Uzbek is the required one. */
 export function TextTrio({
-  label, values, onChange, multiline, testID,
+  label, values, onChange, multiline, testID, speech,
 }: {
   label: string;
   values: [string, string, string];
   onChange: (i: 0 | 1 | 2, v: string) => void;
   multiline?: boolean;
   testID?: string;
+  /** Sentences (multiline) get a microphone when the form gives a speech scope. */
+  speech?: Speech;
 }) {
   const { t } = useTranslation();
   const langs = ['uz', 'ru', 'en'] as const;
   return (
     <View>
       {langs.map((l, i) => (
-        <FormInput
+        <MicInput
+          speech={multiline ? speech : undefined}
+          field={`${testID ?? label}-${l}`}
           key={l}
           label={`${label} (${t(`sanatorium.s2.lang.${l}`)})`}
           value={values[i]}
