@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 
 export type SanFeatureKey =
-  | 'telegram_bot' | 'public_form' | 'room_choice' | 'kitchen_menu' | 'guest_cabinet'
+  | 'telegram_bot' | 'telegram_staff' | 'public_form' | 'room_choice' | 'kitchen_menu' | 'guest_cabinet'
   | 'journey' | 'location_map' | 'territory_map' | 'info_sections' | 'broadcasts'
   | 'packages' | 'seasonal_pricing' | 'paid_services' | 'documents'
   | 'waitlist' | 'procedure_schedule' | 'housekeeping' | 'transfer' | 'diet' | 'feedback' | 'analytics';

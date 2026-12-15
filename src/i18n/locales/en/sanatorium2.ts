@@ -321,5 +321,8 @@ export default {
     feedback_exists: "Feedback has already been left",
     invalid_doctor: "Invalid doctor",
     stay_required: "A stay is required",
+    staff_bot_off: "The Telegram bot for employees is switched off now",
+    staff_link_limit: "You asked for too many links. Please try in an hour",
+    staff_link_failed: "The link could not be prepared. Please try again a little later",
   },
 };

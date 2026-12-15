@@ -15,6 +15,7 @@ import { useResolveGuestQr } from '../api/mutations';
 import { useCallGuest, usePostponeGuest } from '../api/care2';
 import { DayBar, Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
 import { GuideEntry } from '../guide/GuideEntry';
+import { StaffBotCard } from '../components/StaffBotCard';
 import { HistorySheet, ResolvedGuestSheet } from '../components/DeskParts';
 import { DoctorDayBlock } from '../components/DoctorDayBlock';
 import { GuestRow, VisitRow, type CallControls } from '../components/DeskRows';
@@ -171,6 +172,7 @@ export default function DoctorScreen() {
         {seg !== 'mine' && <DoctorDayBlock day={day} enabled={allowed} readOnly={readOnly} />}
       </View>
       <GuideEntry />
+      <StaffBotCard />
       <HistorySheet guest={history} onClose={() => setHistory(null)} />
       <ResolvedGuestSheet result={resolved} onClose={() => setResolved(null)} onHistory={setHistory} />
     </Screen>

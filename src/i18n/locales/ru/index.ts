@@ -58,6 +58,7 @@ import sanDay from './sanDay';
 import sanGuide from './sanGuide';
 import sanGuests from './sanGuests';
 import sanStaff from './sanStaff';
+import sanStaffBot from './sanStaffBot';
 import sanPlaces from './sanPlaces';
 import sanCatalog from './sanCatalog';
 import zoom from './zoom';
@@ -139,6 +140,7 @@ export default {
   sanGuide,
   sanGuests,
   sanStaff,
+  sanStaffBot,
   sanPlaces,
   sanCatalog,
   zoom,

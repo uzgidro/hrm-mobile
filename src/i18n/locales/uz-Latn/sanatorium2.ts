@@ -321,5 +321,8 @@ export default {
     feedback_exists: "Baho allaqachon qoldirilgan",
     invalid_doctor: "Shifokor noto'g'ri",
     stay_required: "Turarjoyni tanlang",
+    staff_bot_off: "Xodimlar uchun Telegram bot hozir o‘chirilgan",
+    staff_link_limit: "Juda ko‘p havola so‘radingiz. Bir soatdan keyin urinib ko‘ring",
+    staff_link_failed: "Havola tayyorlab bo‘lmadi. Birozdan keyin qayta bosing",
   },
 };
