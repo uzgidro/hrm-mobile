@@ -6,6 +6,7 @@ import { appendFile, type UploadFile } from '@/api/formFile';
 import i18n from '@/i18n';
 import { downloadAndSave, type SaveResult } from '@/lib/saveFile';
 import { sanKeys } from '../api/queries';
+import { sanErrorMessage } from '../utils/sanatorium';
 import type { BulkBody, BulkEntity, BulkResult, ImportPreview, ImportResult, RoomsCreateBody } from './types';
 
 export const excelUrl = (entity: BulkEntity, part: 'template' | 'export' | 'preview' | 'commit') => `sanatorium/excel/${entity}/${part}`;
@@ -64,6 +65,13 @@ export function useExcelSupport(enabled = true): boolean {
     queryFn: async () => (await apiClient.get(excelUrl('rooms', 'preview'), { validateStatus: () => true })).status !== 404,
   });
   return q.data === true;
+}
+
+/** The file-level errors come with a `message` already in the request language: show it as it is. */
+export function bulkErrorText(e: unknown, fallback: string): string {
+  const d = (e as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail as { code?: unknown; message?: unknown } | undefined;
+  if (d && typeof d === 'object' && typeof d.code === 'string' && typeof d.message === 'string' && d.message.trim()) return d.message;
+  return sanErrorMessage(e, fallback);
 }
 
 /** Drops every cached sanatorium list after a commit / bulk edit changed rows. */

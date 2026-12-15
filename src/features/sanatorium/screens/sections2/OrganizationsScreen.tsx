@@ -42,7 +42,7 @@ export default function OrganizationsScreen() {
         isOn={(v) => (v === 'on' ? active === true : active === false)}
         onToggle={(v) => setActive(v === 'on' ? (active === true ? null : true) : active === false ? null : false)}
       />
-      <BulkToolbar entity="organizations" sel={sel} allIds={filterOrgs(q.data ?? [], active).map((o) => o.id)} filter={{ q: term, include_inactive: true, ...(active === null ? {} : { is_active: active }) }} />
+      <BulkToolbar entity="organizations" sel={sel} allIds={filterOrgs(q.data ?? [], active).map((o) => o.id)} filter={{ q: term.trim() }} />
       <QueryBlock query={q}>
         {(all) => {
           const list = filterOrgs(all, active);

@@ -124,7 +124,7 @@ export default function SettingsScreen() {
           <QueryBlock query={specs}>
             {(items) => (
               <View style={styles.stack}>
-                <BulkToolbar entity="specialties" sel={sel} allIds={items.map((s) => s.id)} />
+                <BulkToolbar entity="specialties" filter={{ include_inactive: true }} sel={sel} allIds={items.map((s) => s.id)} />
                 {items.map((s) => (
                   <ListRow
                     key={s.id}

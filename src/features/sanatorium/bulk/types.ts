@@ -34,6 +34,8 @@ export type ImportPreview = {
     values: Record<string, string>;
     changes: Change[];
     errors: { key: string | null; message: string }[];
+    /** Why an `exists` row is not written. */
+    message?: string | null;
   }[];
 };
 
@@ -57,7 +59,8 @@ export type BulkResult = {
   total: number;
   succeeded: number;
   failed: number;
-  results: { id: number; title: string; ok: boolean; message: string | null; changes: Change[] }[];
+  /** `id` is null for a failed row of «add many rooms» (and in its dry run). */
+  results: { id: number | null; title: string; ok: boolean; message: string | null; changes: Change[] }[];
 };
 
 export type RoomsCreateBody = {

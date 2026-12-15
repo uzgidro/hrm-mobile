@@ -62,7 +62,7 @@ export default function WaitlistScreen() {
           </View>
           {(from || to) && <Button label={t('san1.waitlist.clearDates')} variant="link" size="sm" onPress={() => { setFrom(null); setTo(null); }} />}
         </View>
-        <BulkToolbar entity="waitlist" filter={{ ...(tab !== 'all' ? { status: tab } : {}), ...(q.trim() ? { q: q.trim() } : {}), ...(from ? { date_from: from } : {}), ...(to ? { date_to: to } : {}) }} />
+        <BulkToolbar entity="waitlist" filter={{ ...(tab !== 'all' ? { status: tab } : {}), ...(q.trim() ? { q: q.trim() } : {}), ...(from ? { from } : {}), ...(to ? { to } : {}) }} />
         <PagedBlock query={query}>
           {(items) =>
             items.length === 0 ? (

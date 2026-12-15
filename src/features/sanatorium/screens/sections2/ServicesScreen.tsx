@@ -85,7 +85,7 @@ function Catalog({ q, onEdit }: { q: ReturnType<typeof useQuery<SanService[]>>; 
         isOn={(v) => (v === 'on' ? f.active === true : f.active === false)}
         onToggle={(v) => setF((x) => ({ ...x, active: v === 'on' ? (x.active === true ? null : true) : x.active === false ? null : false }))}
       />
-      <BulkToolbar entity="services" sel={sel} allIds={filterServices(all, f).map((s) => s.id)} filter={{ include_inactive: true, ...(f.q.trim() ? { q: f.q.trim() } : {}), ...(f.category ? { category: f.category } : {}), ...(f.active === null ? {} : { is_active: f.active }) }} />
+      <BulkToolbar entity="services" sel={sel} allIds={filterServices(all, f).map((s) => s.id)} filter={{ include_inactive: true }} />
       {filtering && <Button testID="svc-filters-clear" label={t('sanatorium.clearFilters')} size="sm" variant="ghost" onPress={() => setF({ q: '', category: null, active: null })} />}
       <QueryBlock query={q}>
         {(data) => {

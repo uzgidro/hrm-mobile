@@ -57,7 +57,7 @@ function Rooms({ q, onEdit }: { q: ReturnType<typeof useQuery<ProcRoom[]>>; onEd
   const sel = useSelection();
   return (
     <>
-    <BulkToolbar entity="procedure_rooms" sel={sel} allIds={(q.data ?? []).map((r) => r.id)} />
+    <BulkToolbar entity="procedure_rooms" filter={{ include_inactive: true }} sel={sel} allIds={(q.data ?? []).map((r) => r.id)} />
     <QueryBlock query={q}>
       {(list) =>
         list.length === 0 ? (

@@ -12,8 +12,7 @@ import { pickText } from '../utils/sections2';
 import { staffQuery } from '../api/queries';
 import { ChoiceField, DateField, ErrorLine, SwitchRow } from '../components/forms';
 import { TimeField } from '../components/TimeField';
-import { sanErrorMessage } from '../utils/sanatorium';
-import { runBulk, useRefreshSan } from './api';
+import { bulkErrorText, runBulk, useRefreshSan } from './api';
 import { BULK_FIELDS, PRICE_FIELDS, buildChanges, type BulkField, type FieldValue } from './fields';
 import type { BulkEntity, BulkResult } from './types';
 
@@ -121,10 +120,10 @@ function Form({ entity, ids, onClose, onDone }: { entity: BulkEntity; ids: numbe
         setSaved(true);
         refresh();
         toast.success(t('sanBulk.edit.done', { count: r.succeeded }));
-        onDone(r.results.filter((x) => !x.ok).map((x) => x.id));
+        onDone(r.results.filter((x) => !x.ok && x.id !== null).map((x) => x.id as number));
       }
     } catch (e) {
-      setError(sanErrorMessage(e, t('errors.generic')));
+      setError(bulkErrorText(e, t('errors.generic')));
     } finally {
       setBusy(false);
     }
@@ -175,7 +174,7 @@ function Form({ entity, ids, onClose, onDone }: { entity: BulkEntity; ids: numbe
             {checked && <Badge label={t('sanBulk.edit.checkedOnly')} tone="info" />}
           </View>
           {result.results.slice(0, 80).map((r) => (
-            <Card key={r.id} testID={`bulk-row-${r.id}`}>
+            <Card key={`${r.id}-${r.title}`} testID={`bulk-row-${r.id}`}>
               <Text variant="label">{r.title}</Text>
               {r.changes.map((c) => (
                 <Text key={c.key} variant="caption" tone="muted">{`${c.label}: ${c.old ?? '—'} → ${c.new ?? '—'}`}</Text>

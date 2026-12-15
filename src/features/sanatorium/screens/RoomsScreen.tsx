@@ -74,7 +74,7 @@ function RoomsList() {
   const byId = new Map((avail.data?.rooms ?? []).map((r) => [r.id, r]));
   return (
     <View testID="rooms-list">
-      <BulkToolbar entity="rooms" sel={sel} allIds={(rooms.data ?? []).map((r) => r.id)} />
+      <BulkToolbar entity="rooms" filter={{ include_inactive: true }} sel={sel} allIds={(rooms.data ?? []).map((r) => r.id)} />
       {!readOnly && <Button testID="room-add" label={t('sanatorium.addRoom')} icon="plus" size="sm" variant="soft" onPress={() => setEdit('new')} />}
       <QueryBlock query={rooms}>
         {(items) =>

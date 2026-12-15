@@ -6,8 +6,7 @@ import { FormInput } from '@/components/FormInput';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, Sheet, Text } from '@/ui';
 import { ChoiceField, ErrorLine, optNull } from '../components/forms';
-import { sanErrorMessage } from '../utils/sanatorium';
-import { createRooms, useRefreshSan } from './api';
+import { bulkErrorText, createRooms, useRefreshSan } from './api';
 import type { BulkResult } from './types';
 
 export function BulkRoomsSheet({ onClose }: { onClose: () => void }) {
@@ -53,7 +52,7 @@ export function BulkRoomsSheet({ onClose }: { onClose: () => void }) {
         toast.success(t('sanBulk.rooms.done', { count: r.succeeded }));
       }
     } catch (e) {
-      setError(sanErrorMessage(e, t('errors.generic')));
+      setError(bulkErrorText(e, t('errors.generic')));
     } finally {
       setBusy(false);
     }

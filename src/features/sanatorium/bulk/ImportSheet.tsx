@@ -7,8 +7,8 @@ import { useTranslation } from 'react-i18next';
 import type { UploadFile } from '@/api/formFile';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, Chip, Sheet, Text } from '@/ui';
-import { sanErrorInfo, sanErrorMessage } from '../utils/sanatorium';
-import { commitImport, previewImport, useRefreshSan } from './api';
+import { sanErrorInfo } from '../utils/sanatorium';
+import { bulkErrorText, commitImport, previewImport, useRefreshSan } from './api';
 import type { BulkEntity, ImportPreview, ImportResult, ImportRowStatus } from './types';
 
 const XLSX_TYPES = [
@@ -30,7 +30,7 @@ export function ImportSheet({ entity, onClose }: { entity: BulkEntity; onClose: 
   const [onlyErrors, setOnlyErrors] = useState(false);
   const [shown, setShown] = useState(PAGE);
 
-  const fail = (e: unknown) => setError(sanErrorInfo(e).code === 'file_changed' ? t('sanBulk.import.fileChanged') : sanErrorMessage(e, t('sanBulk.import.fail')));
+  const fail = (e: unknown) => setError(sanErrorInfo(e).code === 'file_changed' ? t('sanBulk.import.fileChanged') : bulkErrorText(e, t('sanBulk.import.fail')));
 
   const pick = async () => {
     const res = await DocumentPicker.getDocumentAsync({ type: XLSX_TYPES, multiple: false, copyToCacheDirectory: true });
@@ -105,6 +105,7 @@ export function ImportSheet({ entity, onClose }: { entity: BulkEntity; onClose: 
                 {r.changes.map((c) => (
                   <Text key={c.key} variant="caption" tone="muted">{`${c.label}: ${c.old ?? '—'} → ${c.new ?? '—'}`}</Text>
                 ))}
+                {!!r.message && r.errors.length === 0 && <Text variant="caption" tone="muted">{r.message}</Text>}
                 {r.errors.map((e, i) => (
                   <Text key={i} variant="caption" tone="danger">{e.message}</Text>
                 ))}
