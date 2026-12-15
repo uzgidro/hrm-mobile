@@ -16,6 +16,7 @@ import { ChoiceField, DateField, ErrorLine } from './forms';
 import dayjs from 'dayjs';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import { roomPrices } from '../utils/treatmentPrice';
+import type { GuestType } from '../types';
 
 export function WalkInSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation();
@@ -41,6 +42,8 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
   const [lang, setLang] = useState<string | null>('uz');
   const [party, setParty] = useState('');
   const [roomId, setRoomId] = useState<number | null>(null);
+  // Optional: why the guest comes. The public room list has no contract price, so it is asked without it.
+  const [guestType, setGuestType] = useState<GuestType | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fieldErr, setFieldErr] = useState<GuestFormErrors>({});
   const msg = (k?: string) => (k ? t(k) : undefined);
@@ -48,7 +51,7 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
   // Free rooms for the period and party (a room needs enough free beds on every night).
   const people = Math.min(20, Math.max(1, Number.parseInt(party, 10) || 1));
   const periodOk = dayjs(to).isAfter(dayjs(from));
-  const rooms = useQuery(publicRoomsQuery(from, to, people, periodOk));
+  const rooms = useQuery(publicRoomsQuery(from, to, people, periodOk, guestType === 'contract' ? null : guestType));
 
   const submit = async () => {
     const iso = parseDmy(birth);
@@ -72,6 +75,7 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
         lang: lang ?? 'uz',
         ...(party.trim() ? { party_size: Number.parseInt(party, 10) } : {}),
         ...(roomId ? { preferred_room_id: roomId } : {}),
+        ...(guestType ? { guest_type: guestType } : {}),
       });
       toast.success(t('sanatorium.requestCreated'));
       onClose();
@@ -94,6 +98,14 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
       <FormInput label={t('sanatorium.organization')} value={org} onChangeText={(v) => setOrg(clip(v, LIMITS.short))} testID="wi-org" />
       <DateField label={t('sanatorium.dateFrom')} value={from} onChange={(v) => { setFrom(v); setRoomId(null); }} />
       <DateField label={t('sanatorium.dateTo')} value={to} onChange={(v) => { setTo(v); setRoomId(null); }} />
+      <ChoiceField
+        label={t('sanatorium.guestTypeLabel')}
+        value={guestType}
+        noneLabel={t('sanatorium.guestTypeNone')}
+        options={['treatment', 'rest', 'hotel', 'contract'].map((k) => ({ value: k as GuestType, label: t(`sanatorium.guestType.${k}`) }))}
+        onChange={(v) => { setGuestType(v); setRoomId(null); }}
+        testID="wi-guest-type"
+      />
       <FormInput label={t('sanatorium.partySize')} value={party} onChangeText={(v) => { setParty(v.replace(/\D/g, '')); setRoomId(null); }} keyboardType="number-pad" placeholder="1" testID="wi-party" />
       <RoomPickerField
         label={t('sanatorium.preferredRoom')}

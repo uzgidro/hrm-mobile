@@ -95,6 +95,7 @@ export default {
     contract: "Contract",
   },
   guestTypeLabel: "Guest type",
+  guestTypeNone: "Not given",
   gender: {
     m: "Male",
     f: "Female",

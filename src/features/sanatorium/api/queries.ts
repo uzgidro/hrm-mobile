@@ -210,7 +210,7 @@ export const guestQrQuery = (id: number, enabled: boolean) =>
   queryOptions({ queryKey: [...sanKeys.all, 'qr', id], queryFn: () => fetchGuestQr(id), enabled, gcTime: 0, staleTime: 0 });
 
 /** Rooms with enough free beds for the party over the whole period (also open to guests). */
-export const fetchPublicRooms = (start: string, end: string, people: number) =>
-  apiClient.get(SANATORIUM_PUBLIC_ROOMS, { params: { start, end, people } }).then((r) => unwrapList<PublicRoom>(r.data));
-export const publicRoomsQuery = (start: string, end: string, people: number, enabled = true) =>
-  queryOptions({ queryKey: [...sanKeys.all, 'public-rooms', start, end, people], queryFn: () => fetchPublicRooms(start, end, people), enabled });
+export const fetchPublicRooms = (start: string, end: string, people: number, guestType?: string | null) =>
+  apiClient.get(SANATORIUM_PUBLIC_ROOMS, { params: { start, end, people, guest_type: guestType || undefined } }).then((r) => unwrapList<PublicRoom>(r.data));
+export const publicRoomsQuery = (start: string, end: string, people: number, enabled = true, guestType: string | null = null) =>
+  queryOptions({ queryKey: [...sanKeys.all, 'public-rooms', start, end, people, guestType], queryFn: () => fetchPublicRooms(start, end, people, guestType), enabled });

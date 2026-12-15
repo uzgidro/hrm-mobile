@@ -95,6 +95,7 @@ export default {
     contract: "По договору",
   },
   guestTypeLabel: "Тип гостя",
+  guestTypeNone: "Не указан",
   gender: {
     m: "Мужской",
     f: "Женский",

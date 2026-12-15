@@ -72,6 +72,7 @@ export default function RequestsScreen() {
                     {(r.referral_from || r.referral_to) && (
                       <Text variant="body">{t('sanatorium.referralPeriod')}: {fmtDate(r.referral_from)} → {fmtDate(r.referral_to)}</Text>
                     )}
+                    {!!r.guest_type && <Badge label={t(`sanatorium.guestType.${r.guest_type}`)} tone="info" testID={`request-type-${r.id}`} />}
                     {(!!r.party_size || !!r.preferred_room) && (
                       <Text variant="body" testID={`request-party-${r.id}`}>
                         {[r.party_size ? `${t('sanatorium.partySize')}: ${r.party_size}` : null, r.preferred_room ? `${t('sanatorium.chosenRoom')}: ${roomLabel(r.preferred_room)}${r.preferred_room.room_type ? ` (${r.preferred_room.room_type})` : ''}` : null].filter(Boolean).join(' · ')}

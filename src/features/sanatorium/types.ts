@@ -424,6 +424,8 @@ export type PublicRoom = {
   free_beds: number;
   price_per_day: string;
   price_per_day_treatment?: string | null;
+  /** The night price for the guest type asked for; the plain price without one. */
+  price?: string | null;
   price_mode: PriceMode;
   description: string | null;
   photos: RoomPhoto[];

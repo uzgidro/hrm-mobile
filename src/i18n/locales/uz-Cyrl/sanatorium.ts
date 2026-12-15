@@ -95,6 +95,7 @@ export default {
     contract: "Шартнома асосида",
   },
   guestTypeLabel: "Меҳмон тури",
+  guestTypeNone: "Кўрсатилмаган",
   gender: {
     m: "Эркак",
     f: "Аёл",
