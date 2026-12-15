@@ -11,7 +11,7 @@ export const inUzbekistan = (lat: number, lng: number): boolean =>
 
 /** Section switches grouped for the settings screen (same groups as the web); unknown keys fall into «other». */
 export const FEATURE_GROUPS: { id: string; keys: SanFeatureKey[] }[] = [
-  { id: 'existing', keys: ['telegram_bot', 'public_form', 'room_choice', 'kitchen_menu', 'guest_cabinet'] },
+  { id: 'existing', keys: ['telegram_bot', 'telegram_staff', 'public_form', 'room_choice', 'kitchen_menu', 'guest_cabinet'] },
   { id: 'content', keys: ['journey', 'location_map', 'territory_map', 'info_sections', 'broadcasts'] },
   { id: 'catalog', keys: ['packages', 'seasonal_pricing', 'paid_services', 'documents'] },
   { id: 'ops', keys: ['waitlist', 'procedure_schedule', 'housekeeping', 'transfer', 'diet', 'feedback', 'analytics'] },

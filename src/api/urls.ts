@@ -672,6 +672,7 @@ export const SANATORIUM_PROCEDURE_TICK = (id: number) => `sanatorium/procedures/
 export const SANATORIUM_PROCEDURES_ASSIGN = 'sanatorium/procedures/assign';
 export const SANATORIUM_PROCEDURES_ASSIGN_CHECK = 'sanatorium/procedures/assign/check';
 export const SANATORIUM_PROCEDURES_DOCTOR_DAY = 'sanatorium/procedures/doctor-day';
+export const SANATORIUM_STAFF_LINK = 'sanatorium/telegram/staff-link';
 export const SANATORIUM_MENU_COPY = 'sanatorium/menu/copy';
 export const SANATORIUM_GUEST_LAST_STAY = (id: number) => `sanatorium/guests/${id}/last-stay`;
 export const SANATORIUM_WEEKLY_SUMMARY = 'sanatorium/weekly-summary';

@@ -321,5 +321,8 @@ export default {
     feedback_exists: "Отзыв уже оставлен",
     invalid_doctor: "Неверный врач",
     stay_required: "Выберите проживание",
+    staff_bot_off: "Telegram-бот для сотрудников сейчас выключен",
+    staff_link_limit: "Вы запросили слишком много ссылок. Попробуйте через час",
+    staff_link_failed: "Не удалось подготовить ссылку. Нажмите ещё раз чуть позже",
   },
 };
