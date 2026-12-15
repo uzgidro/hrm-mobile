@@ -91,6 +91,18 @@ describe('assign to a specialist', () => {
     await waitFor(() => expect(mockToast.success).toHaveBeenCalledWith('Nevrolog: 3 kunga yozildi'));
   });
 
+  it('a day that is already over is named, left out and does not block the rest', async () => {
+    const days = busyCheck.days.slice(1).map((d) => ({ ...d, conflicts: [] }));
+    mock.onPost('sanatorium/procedures/assign/check').reply(200, { ...busyCheck, busy: 0, count: 2, days, outside: [{ date: today, reason: 'in_the_past' }] });
+    mock.onPost('sanatorium/procedures/assign').reply(200, { procedure: { id: 1, name: 'Nevrolog', sessions_total: 2 }, sessions: [{}, {}] });
+    const r = await open();
+    expect(await r.findByTestId('assign-outside')).toHaveTextContent(/yozilmaydi/);
+    await waitFor(() => expect(r.getByTestId('assign-save')).not.toBeDisabled());
+    await fireEvent.press(r.getByTestId('assign-save'));
+    await waitFor(() => expect(mock.history.post.some((x) => x.url === 'sanatorium/procedures/assign')).toBe(true));
+    expect(JSON.parse(mock.history.post.find((x) => x.url === 'sanatorium/procedures/assign')!.data).skip_days).toEqual([today]);
+  });
+
   it('a 409 doctor_busy keeps the form and checks again', async () => {
     mock.onPost('sanatorium/procedures/assign/check').reply(200, { ...busyCheck, busy: 0, days: busyCheck.days.map((d) => ({ ...d, conflicts: [] })) });
     mock.onPost('sanatorium/procedures/assign').reply(409, { detail: { code: 'doctor_busy', params: { days: [] } } });

@@ -527,7 +527,7 @@ export default {
     confirmYes: "Ha, yozilsin",
     confirmBack: "Orqaga",
     days: "Yoziladigan kunlar ({{n}})",
-    outside: "Bu kunlar mehmon muddatiga kirmaydi yoki o‘tib ketgan: {{days}}",
+    outside: "Bu kunlar yozilmaydi, vaqti o‘tgan yoki mehmon muddatidan tashqarida: {{days}}",
     noTime: "Vaqti kelishilmagan",
     done: "{{name}}: {{n}} kunga yozildi",
     atDoctors: "Mutaxassislarda",

@@ -89,7 +89,8 @@ function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayI
       }
     : null;
   // The check trails the form by ~400 ms; the previous answer stays on screen meanwhile.
-  const settled = useDebouncedValue(body ? JSON.stringify(body) : null, 400);
+  const bodyKey = body ? JSON.stringify(body) : null;
+  const settled = useDebouncedValue(bodyKey, 400);
   const checkBody = settled ? (JSON.parse(settled) as AssignBody) : null;
   const check = useQuery({ ...assignCheckQuery(checkBody ?? ({} as AssignBody), checkBody != null), placeholderData: keepPreviousData });
   const data = checkBody ? check.data : undefined;
@@ -133,13 +134,13 @@ function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayI
       if (!ok) return;
     }
     try {
-      const r = await assign.mutateAsync({ ...body, allow_busy: busyCount > 0 });
+      const r = await assign.mutateAsync({ ...body, skip_days: [...new Set([...body.skip_days, ...data.outside.map((o) => o.date)])], allow_busy: busyCount > 0 });
       toast.success(t('sanatorium.assign.done', { name: r.procedure.name, n: r.sessions.length || r.procedure.sessions_total }));
       onDone?.();
       onClose();
     } catch (e) {
-      // Somebody booked meanwhile: show the fresh warnings and keep the form as it is.
-      if (sanErrorInfo(e).code === 'doctor_busy') void check.refetch();
+      // Somebody booked, or today's hour went by meanwhile: show the fresh days and keep the form as it is.
+      if (['doctor_busy', 'in_the_past', 'outside_stay'].includes(sanErrorInfo(e).code ?? '')) void check.refetch();
       setError(showErr(e));
     }
   };
@@ -205,7 +206,7 @@ function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayI
         testID="assign-save"
         label={t('sanatorium.assign.save', { n: count })}
         full
-        disabled={!data || count === 0 || check.isFetching || sp.speaking > 0}
+        disabled={!data || count === 0 || settled !== bodyKey || check.isFetching || sp.speaking > 0}
         loading={assign.isPending || flight.pending}
         onPress={() => void flight.run(submit)}
       />

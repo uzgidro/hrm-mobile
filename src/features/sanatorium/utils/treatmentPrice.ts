@@ -19,10 +19,10 @@ type Priced = { price_per_day?: string | null; price_per_day_treatment?: string 
 export const hasTreatmentPrice = (r: Priced): boolean =>
   r.price_per_day_treatment != null && r.price_per_day_treatment !== '' && Number(r.price_per_day_treatment) !== Number(r.price_per_day ?? 0);
 
-/** «100 000 muolajasiz · 150 000 muolaja bilan», or just «100 000» when both prices are the same. */
+/** «muolajasiz 100 000 · muolaja bilan 150 000» (the caller adds the currency), or just «100 000» when both are the same. */
 export function roomPrices(t: (k: string) => string, r: Priced): string {
   if (!hasTreatmentPrice(r)) return fmtMoney(r.price_per_day);
-  return `${fmtMoney(r.price_per_day)} ${t('sanatorium.price.withoutShort')} · ${fmtMoney(r.price_per_day_treatment)} ${t('sanatorium.price.withShort')}`;
+  return `${t('sanatorium.price.withoutShort')} ${fmtMoney(r.price_per_day)} · ${t('sanatorium.price.withShort')} ${fmtMoney(r.price_per_day_treatment)}`;
 }
 
 /** «Muolaja bilan» / «Muolajasiz», or «Shartnoma narxi (org)» when the organization's contract price is used. */

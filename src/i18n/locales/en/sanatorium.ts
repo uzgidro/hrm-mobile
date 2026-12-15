@@ -527,7 +527,7 @@ export default {
     confirmYes: "Yes, book",
     confirmBack: "Back",
     days: "Days to book ({{n}})",
-    outside: "These days are outside the stay or already past: {{days}}",
+    outside: "These days will not be booked, already past or outside the stay: {{days}}",
     noTime: "Time not agreed",
     done: "{{name}}: booked for {{n}} days",
     atDoctors: "With specialists",
