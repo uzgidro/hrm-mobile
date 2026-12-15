@@ -43,7 +43,7 @@ function DietCatalog() {
   return (
     <SectionScreen title={t('sanatorium.s2.diets')} feature="diet" roles={['registrar']} testID="san-diets-screen" refreshing={q.isRefetching} onRefresh={() => void q.refetch()} onAdd={() => setEdit('new')} addLabel={t('sanatorium.s2.addDiet')}>
       <SearchField testID="diet-catalog-search" value={term} onChangeText={setTerm} placeholder={t('sanCatalog.diet.search')} />
-      <BulkToolbar entity="diets" filter={{ include_inactive: true }} sel={sel} allIds={(q.data ?? []).map((d) => d.id)} />
+      <BulkToolbar entity="diets" filter={{ include_inactive: true }} sel={sel} allIds={(q.data ?? []).map((d) => d.id)} exportIds={term.trim() ? (q.data ?? []).filter((d) => `${d.code} ${d.name_uz} ${d.name_ru ?? ''} ${d.name_en ?? ''}`.toLowerCase().includes(term.trim().toLowerCase())).map((d) => d.id) : null} />
       <QueryBlock query={q}>
         {(all) => {
           const needle = term.trim().toLowerCase();

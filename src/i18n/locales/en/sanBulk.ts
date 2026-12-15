@@ -17,6 +17,7 @@ export default {
   valueOn: "On",
   clearValue: "Clear",
   noBooked: "No waiting bookings among the selected, so there is nobody to check in.",
+  emptyList: "The list is empty: nothing to download.",
   textClearHint: "Leave empty to clear the value",
   f: {
     building: "Building",

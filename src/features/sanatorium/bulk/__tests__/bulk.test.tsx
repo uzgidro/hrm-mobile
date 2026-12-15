@@ -10,6 +10,7 @@ import { SANATORIUM_GUESTS } from '@/api/urls';
 import { downloadAndSave } from '@/lib/saveFile';
 import GuestsScreen from '../../screens/GuestsScreen';
 import { BulkEditSheet } from '../BulkEditSheet';
+import { BulkToolbar } from '../BulkToolbar';
 import { ImportSheet } from '../ImportSheet';
 import { buildChanges, BULK_FIELDS } from '../fields';
 
@@ -165,5 +166,27 @@ describe('selection on the guests list', () => {
     const req = (downloadAndSave as jest.Mock).mock.calls[0]![0];
     expect(req.url).toBe('sanatorium/excel/guests/export');
     expect(req.params.lang).toBe('uz');
+  });
+});
+
+describe('export of a client-filtered list', () => {
+  const Bar = ({ ids }: { ids: number[] | null }) => <BulkToolbar entity="services" filter={{ include_inactive: true }} exportIds={ids} />;
+  beforeEach(() => mock.onGet('sanatorium/excel/rooms/preview').reply(405));
+
+  it('sends the ids left by the filter', async () => {
+    setUser(['registrar']);
+    await renderWithProviders(<Bar ids={[3, 5]} />);
+    await fireEvent.press(await screen.findByTestId('excel-open'));
+    await fireEvent.press(await screen.findByTestId('excel-export'));
+    await waitFor(() => expect(downloadAndSave).toHaveBeenCalled());
+    expect((downloadAndSave as jest.Mock).mock.calls[0]![0].params.ids).toBe('3,5');
+  });
+
+  it('does not call the export when the filter leaves nothing', async () => {
+    setUser(['registrar']);
+    await renderWithProviders(<Bar ids={[]} />);
+    await fireEvent.press(await screen.findByTestId('excel-open'));
+    await fireEvent.press(await screen.findByTestId('excel-export'));
+    expect(downloadAndSave).not.toHaveBeenCalled();
   });
 });

@@ -17,6 +17,7 @@ export default {
   valueOn: "Yoqilgan",
   clearValue: "Bo'sh qoldirish",
   noBooked: "Tanlanganlar orasida kutilayotgan bron yo'q, shuning uchun joylashtirib bo'lmaydi.",
+  emptyList: "Ro'yxat bo'sh: yuklab olinadigan narsa yo'q.",
   textClearHint: "Bo'sh qoldirsangiz, qiymat o'chadi",
   f: {
     building: "Bino",

@@ -41,7 +41,7 @@ export default function SeasonsScreen() {
     <SectionScreen title={t('sanatorium.s2.seasons')} feature="seasonal_pricing" roles={['registrar']} testID="san-seasons-screen" refreshing={q.isRefetching} onRefresh={() => void q.refetch()} onAdd={() => setEdit('new')} addLabel={t('sanatorium.s2.addSeason')}>
       <Text variant="caption" tone="muted">{t('sanatorium.s2.seasonsHint')}</Text>
       <ChoiceField label={t('sanatorium.s2.scopeLabel')} value={scope} noneLabel={t('sanCatalog.season.anyScope')} options={SEASON_SCOPES.map((x) => ({ value: x as string, label: t(`sanatorium.s2.scope.${x}`) }))} onChange={setScope} testID="season-scope-filter" />
-      <BulkToolbar entity="seasons" sel={sel} allIds={filterSeasons(q.data ?? [], scope).map((r) => r.id)} filter={{}} />
+      <BulkToolbar entity="seasons" sel={sel} allIds={filterSeasons(q.data ?? [], scope).map((r) => r.id)} filter={{}} exportIds={scope ? filterSeasons(q.data ?? [], scope).map((r) => r.id) : null} />
       <QueryBlock query={q}>
         {(all) => {
           const list = filterSeasons(all, scope);

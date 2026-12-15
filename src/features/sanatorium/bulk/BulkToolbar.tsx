@@ -26,6 +26,8 @@ type Props = {
   filter?: ExportParams;
   /** False for roles that only read (chairman) — the whole toolbar is hidden. */
   enabled?: boolean;
+  /** Ids left by a filter the screen applies itself (null = no such filter): the export is narrowed to them. */
+  exportIds?: number[] | null;
   /** An extra button when the screen has its own selection action (e.g. the bookings check-in). */
   extra?: React.ReactNode;
 };
@@ -36,7 +38,7 @@ export function useBulkAvailable(enabled = true): boolean {
   return useExcelSupport(enabled && write) && enabled && write;
 }
 
-export function BulkToolbar({ entity, sel, allIds = [], filter = {}, enabled = true, extra }: Props) {
+export function BulkToolbar({ entity, sel, allIds = [], filter = {}, enabled = true, extra, exportIds = null }: Props) {
   const { t } = useTranslation();
   const write = useSanWrite('registrar');
   const supported = useExcelSupport(enabled && write);
@@ -70,6 +72,7 @@ export function BulkToolbar({ entity, sel, allIds = [], filter = {}, enabled = t
           entity={entity}
           filter={filter}
           selected={sel?.on ? sel.ids : []}
+          scoped={exportIds}
           onClose={() => setMenu(false)}
           onImport={() => {
             setMenu(false);
@@ -84,7 +87,7 @@ export function BulkToolbar({ entity, sel, allIds = [], filter = {}, enabled = t
   );
 }
 
-function ExcelMenu({ entity, filter, selected, onClose, onImport }: { entity: BulkEntity; filter: ExportParams; selected: number[]; onClose: () => void; onImport: () => void }) {
+function ExcelMenu({ entity, filter, selected, scoped, onClose, onImport }: { entity: BulkEntity; filter: ExportParams; selected: number[]; scoped: number[] | null; onClose: () => void; onImport: () => void }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState<string | null>(null);
   const run = async (key: string, job: () => Promise<'saved' | 'cancelled'>) => {
@@ -101,7 +104,11 @@ function ExcelMenu({ entity, filter, selected, onClose, onImport }: { entity: Bu
     <Sheet visible onClose={onClose} title={t('sanBulk.excel')}>
       <View style={styles.menu} testID="excel-menu">
         <Text variant="caption" tone="muted">{t('sanBulk.menuIntro')}</Text>
-        <Button testID="excel-export" label={t('sanBulk.export')} icon="arrowDown" full loading={busy === 'export'} disabled={busy !== null} onPress={() => void run('export', () => downloadExport(entity, filter))} />
+        <Button testID="excel-export" label={t('sanBulk.export')} icon="arrowDown" full loading={busy === 'export'} disabled={busy !== null} onPress={() => {
+          // A filter the screen applies itself is sent as ids; an empty result is not exported at all.
+          if (scoped && scoped.length === 0) return toast.info(t('sanBulk.emptyList'));
+          void run('export', () => downloadExport(entity, filter, scoped ?? undefined));
+        }} />
         {selected.length > 0 && (
           <Button testID="excel-export-selected" label={t('sanBulk.exportSelected', { count: selected.length })} icon="arrowDown" variant="soft" full loading={busy === 'sel'} disabled={busy !== null} onPress={() => void run('sel', () => downloadExport(entity, filter, selected))} />
         )}
