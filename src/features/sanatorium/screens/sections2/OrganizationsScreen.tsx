@@ -32,7 +32,7 @@ export default function OrganizationsScreen() {
   const [edit, setEdit] = useState<Organization | 'new' | null>(null);
   const [invoice, setInvoice] = useState<Organization | null>(null);
   const [active, setActive] = useState<boolean | null>(null);
-  const sel = useSelection();
+  const sel = useSelection(`${term}|${active}`);
   return (
     <SectionScreen title={t('sanatorium.s2.organizations')} feature="documents" roles={['registrar']} testID="san-orgs-screen" refreshing={q.isRefetching} onRefresh={() => void q.refetch()} onAdd={() => setEdit('new')} addLabel={t('sanatorium.s2.addOrg')}>
       <SearchField testID="org-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.s2.searchOrg')} />

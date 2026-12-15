@@ -39,7 +39,7 @@ function DietCatalog() {
   const confirmDelete = useConfirmDelete();
   const [edit, setEdit] = useState<Diet | 'new' | null>(null);
   const [term, setTerm] = useState('');
-  const sel = useSelection();
+  const sel = useSelection(term);
   return (
     <SectionScreen title={t('sanatorium.s2.diets')} feature="diet" roles={['registrar']} testID="san-diets-screen" refreshing={q.isRefetching} onRefresh={() => void q.refetch()} onAdd={() => setEdit('new')} addLabel={t('sanatorium.s2.addDiet')}>
       <SearchField testID="diet-catalog-search" value={term} onChangeText={setTerm} placeholder={t('sanCatalog.diet.search')} />

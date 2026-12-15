@@ -25,7 +25,7 @@ export default function SeasonsScreen() {
   const [edit, setEdit] = useState<SeasonRule | 'new' | null>(null);
   const [scope, setScope] = useState<string | null>(null);
   const lang = useContentLang();
-  const sel = useSelection();
+  const sel = useSelection(String(scope));
   const rooms = useQuery(roomsQuery());
   const packages = useQuery(packagesQuery(true));
   // Maps a scope value (room / package id) to its label; unknown ids stay as they are.
@@ -41,7 +41,7 @@ export default function SeasonsScreen() {
     <SectionScreen title={t('sanatorium.s2.seasons')} feature="seasonal_pricing" roles={['registrar']} testID="san-seasons-screen" refreshing={q.isRefetching} onRefresh={() => void q.refetch()} onAdd={() => setEdit('new')} addLabel={t('sanatorium.s2.addSeason')}>
       <Text variant="caption" tone="muted">{t('sanatorium.s2.seasonsHint')}</Text>
       <ChoiceField label={t('sanatorium.s2.scopeLabel')} value={scope} noneLabel={t('sanCatalog.season.anyScope')} options={SEASON_SCOPES.map((x) => ({ value: x as string, label: t(`sanatorium.s2.scope.${x}`) }))} onChange={setScope} testID="season-scope-filter" />
-      <BulkToolbar entity="seasons" sel={sel} allIds={filterSeasons(q.data ?? [], scope).map((r) => r.id)} filter={{}} exportIds={scope ? filterSeasons(q.data ?? [], scope).map((r) => r.id) : null} />
+      <BulkToolbar entity="seasons" sel={sel} allIds={filterSeasons(q.data ?? [], scope).map((r) => r.id)} filter={{}} blockReason={new Set((q.data ?? []).filter((r) => sel.has(r.id)).map((r) => r.mode)).size > 1 ? t('sanBulk.seasonsMixed') : null} exportIds={scope ? filterSeasons(q.data ?? [], scope).map((r) => r.id) : null} />
       <QueryBlock query={q}>
         {(all) => {
           const list = filterSeasons(all, scope);

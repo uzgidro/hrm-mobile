@@ -46,7 +46,7 @@ export default function BookingsScreen() {
   const [roomId, setRoomId] = useState<number | null>(null);
   const [date, setDate] = useState<string | null>(null);
   const [booking, setBooking] = useState(false);
-  const sel = useSelection();
+  const sel = useSelection(`${term}|${f}|${type}|${roomId}|${date}`);
   const selecting = sel.on;
   const picked = sel.ids;
   // With the Excel tools (registrar, server knows them) every row can be picked for bulk edit; otherwise

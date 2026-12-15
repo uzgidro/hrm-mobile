@@ -30,7 +30,7 @@ export default function GuestsScreen() {
   const q = useInfiniteQuery(guestsInfinite(debounced, allowed && seg === 'guests' && searchOk));
   const [edit, setEdit] = useState<GuestLite | 'new' | null>(null);
   const [creds, setCreds] = useState<CredentialsShown | null>(null);
-  const sel = useSelection();
+  const sel = useSelection(`${debounced}|${seg}`);
   if (!allowed) return <Denied />;
   const showFamilies = registrar && seg === 'families';
   return (

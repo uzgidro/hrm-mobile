@@ -28,6 +28,8 @@ type Props = {
   enabled?: boolean;
   /** Ids left by a filter the screen applies itself (null = no such filter): the export is narrowed to them. */
   exportIds?: number[] | null;
+  /** Why «edit selected» is off although rows are picked (e.g. seasons of two kinds). */
+  blockReason?: string | null;
   /** An extra button when the screen has its own selection action (e.g. the bookings check-in). */
   extra?: React.ReactNode;
 };
@@ -38,7 +40,7 @@ export function useBulkAvailable(enabled = true): boolean {
   return useExcelSupport(enabled && write) && enabled && write;
 }
 
-export function BulkToolbar({ entity, sel, allIds = [], filter = {}, enabled = true, extra, exportIds = null }: Props) {
+export function BulkToolbar({ entity, sel, allIds = [], filter = {}, enabled = true, extra, exportIds = null, blockReason = null }: Props) {
   const { t } = useTranslation();
   const write = useSanWrite('registrar');
   const supported = useExcelSupport(enabled && write);
@@ -62,8 +64,8 @@ export function BulkToolbar({ entity, sel, allIds = [], filter = {}, enabled = t
             <Button testID="bulk-all" label={t('sanBulk.selectAll')} variant="link" size="sm" onPress={() => sel.setAll(allIds)} />
             <Button testID="bulk-cancel" label={t('common.cancel')} variant="link" size="sm" onPress={sel.stop} />
           </View>
-          <Button testID="bulk-edit" label={t('sanBulk.editSelected', { count: sel.count })} icon="edit" full disabled={sel.count === 0} onPress={() => setEditing(true)} />
-          {sel.count === 0 && <Text variant="caption" tone="muted" testID="bulk-edit-reason">{t('sanBulk.pickRows')}</Text>}
+          <Button testID="bulk-edit" label={t('sanBulk.editSelected', { count: sel.count })} icon="edit" full disabled={sel.count === 0 || !!blockReason} onPress={() => setEditing(true)} />
+          {(sel.count === 0 || !!blockReason) && <Text variant="caption" tone="muted" testID="bulk-edit-reason">{sel.count === 0 ? t('sanBulk.pickRows') : blockReason}</Text>}
           {extra}
         </View>
       )}

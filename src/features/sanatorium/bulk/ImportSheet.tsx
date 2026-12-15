@@ -8,7 +8,7 @@ import type { UploadFile } from '@/api/formFile';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, Chip, Sheet, Text } from '@/ui';
 import { sanErrorInfo } from '../utils/sanatorium';
-import { bulkErrorText, commitImport, previewImport, useRefreshSan } from './api';
+import { bulkErrorText, commitImport, isLostAnswer, newOpId, previewImport, useRefreshSan } from './api';
 import type { BulkEntity, ImportPreview, ImportResult, ImportRowStatus } from './types';
 
 const XLSX_TYPES = [
@@ -29,6 +29,9 @@ export function ImportSheet({ entity, onClose }: { entity: BulkEntity; onClose: 
   const [error, setError] = useState<string | null>(null);
   const [onlyErrors, setOnlyErrors] = useState(false);
   const [shown, setShown] = useState(PAGE);
+  // Made once per opened preview: repeating the commit after a lost answer applies it once.
+  const [opId, setOpId] = useState(newOpId);
+  const [lost, setLost] = useState(false);
 
   const fail = (e: unknown) => setError(sanErrorInfo(e).code === 'file_changed' ? t('sanBulk.import.fileChanged') : bulkErrorText(e, t('sanBulk.import.fail')));
 
@@ -41,6 +44,8 @@ export function ImportSheet({ entity, onClose }: { entity: BulkEntity; onClose: 
     setPreview(null);
     setResult(null);
     setError(null);
+    setLost(false);
+    setOpId(newOpId());
     setShown(PAGE);
     setBusy('preview');
     try {
@@ -57,12 +62,14 @@ export function ImportSheet({ entity, onClose }: { entity: BulkEntity; onClose: 
     setBusy('commit');
     setError(null);
     try {
-      const r = await commitImport(entity, file, preview.file_hash);
+      const r = await commitImport(entity, file, preview.file_hash, opId);
+      setLost(false);
       setResult(r);
       refresh();
       toast.success(t('sanBulk.import.done', { created: r.created, updated: r.updated }));
     } catch (e) {
-      fail(e);
+      if (isLostAnswer(e)) setLost(true);
+      else fail(e);
     } finally {
       setBusy(null);
     }
@@ -85,6 +92,12 @@ export function ImportSheet({ entity, onClose }: { entity: BulkEntity; onClose: 
           </>
         )}
         {!!error && <Text variant="caption" tone="danger" testID="bulk-import-error">{error}</Text>}
+        {lost && !result && (
+          <View style={styles.body} testID="bulk-import-lost">
+            <Text variant="caption" tone="danger">{t('sanBulk.lost')}</Text>
+            <Button testID="bulk-import-repeat" label={t('sanBulk.repeat')} variant="soft" full loading={busy === 'commit'} onPress={() => void commit()} />
+          </View>
+        )}
         {preview && !result && (
           <>
             <View style={styles.pair} testID="bulk-import-counts">
@@ -112,7 +125,7 @@ export function ImportSheet({ entity, onClose }: { entity: BulkEntity; onClose: 
               </Card>
             ))}
             {rows.length > shown && <Button testID="bulk-import-more" label={`${t('sanatorium.showMore')} (${shown}/${rows.length})`} variant="soft" full onPress={() => setShown((n) => n + PAGE)} />}
-            <Button testID="bulk-import-confirm" label={t('sanBulk.import.confirm', { count: writable })} icon="check" full disabled={!!reason} loading={busy === 'commit'} onPress={() => void commit()} />
+            <Button testID="bulk-import-confirm" label={t('sanBulk.import.confirm', { count: writable })} icon="check" full disabled={!!reason || lost} loading={busy === 'commit'} onPress={() => void commit()} />
             {!!reason && <Text variant="caption" tone="muted" testID="bulk-import-reason">{reason}</Text>}
           </>
         )}

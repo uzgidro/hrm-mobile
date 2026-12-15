@@ -53,6 +53,8 @@ export type BulkBody = {
   changes: Record<string, unknown>;
   price_change?: PriceChange;
   dry_run?: boolean;
+  /** Made once per opened preview; the same id applies the write once. */
+  op_id?: string;
 };
 
 export type BulkResult = {
@@ -73,4 +75,5 @@ export type RoomsCreateBody = {
   price_per_day_treatment?: string | null;
   price_mode: 'per_bed' | 'per_room';
   dry_run?: boolean;
+  op_id?: string;
 };

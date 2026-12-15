@@ -12,7 +12,7 @@ import { pickText } from '../utils/sections2';
 import { staffQuery } from '../api/queries';
 import { ChoiceField, DateField, ErrorLine, SwitchRow } from '../components/forms';
 import { TimeField } from '../components/TimeField';
-import { bulkErrorText, runBulk, useRefreshSan } from './api';
+import { BULK_PART, bulkErrorText, isLostAnswer, newOpId, runBulkParts, useRefreshSan } from './api';
 import { BULK_FIELDS, PRICE_FIELDS, buildChanges, type BulkField, type FieldValue } from './fields';
 import type { BulkEntity, BulkResult } from './types';
 
@@ -86,13 +86,22 @@ function Form({ entity, ids, onClose, onDone }: { entity: BulkEntity; ids: numbe
   const [pValue, setPValue] = useState('');
   const [pRound, setPRound] = useState('');
   const [result, setResult] = useState<BulkResult | null>(null);
+  // One id per 500-id part, made again after any change of the form (a repeat of the SAME form reuses them).
+  const [opIds, setOpIds] = useState<string[]>(() => Array.from({ length: Math.ceil(ids.length / BULK_PART) }, newOpId));
+  const [lost, setLost] = useState(false);
+  // Any change of the form drops the old check and its operation ids: Save is off until the new check ran.
+  const reset = () => {
+    setResult(null);
+    setLost(false);
+    setOpIds(Array.from({ length: Math.ceil(ids.length / BULK_PART) }, newOpId));
+  };
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const touch = (key: string, on: boolean) => setState((x) => ({ ...x, [key]: { value: x[key]?.value ?? null, on } }));
   const setVal = (key: string, value: FieldValue['value']) => {
-    setResult(null);
+    reset();
     setState((x) => ({ ...x, [key]: { on: true, value } }));
   };
 
@@ -105,7 +114,6 @@ function Form({ entity, ids, onClose, onDone }: { entity: BulkEntity; ids: numbe
   const reason = touched === 0 ? t('sanBulk.edit.nothing') : built.error ? t('sanBulk.edit.badValue', { field: t(`sanBulk.f.${built.error}`) }) : priceBad ? t('sanBulk.edit.badPrice') : clash ? t('sanBulk.edit.priceClash') : null;
 
   const body = (dry: boolean) => ({
-    ids,
     changes: built.changes,
     dry_run: dry,
     ...(priceOn ? { price_change: { field: pField, mode: pMode, value: pNum, ...(pRound.trim() && Number(pRound) > 0 ? { round_to: Number(pRound) } : {}) } } : {}),
@@ -114,7 +122,8 @@ function Form({ entity, ids, onClose, onDone }: { entity: BulkEntity; ids: numbe
     setBusy(true);
     setError(null);
     try {
-      const r = await runBulk(entity, body(dry));
+      const r = await runBulkParts(entity, body(dry), ids, opIds);
+      setLost(false);
       setResult(r);
       if (!dry) {
         setSaved(true);
@@ -123,7 +132,9 @@ function Form({ entity, ids, onClose, onDone }: { entity: BulkEntity; ids: numbe
         onDone(r.results.filter((x) => !x.ok && x.id !== null).map((x) => x.id as number));
       }
     } catch (e) {
-      setError(bulkErrorText(e, t('errors.generic')));
+      // No answer: the write may or may not have happened. Repeating with the same ids is safe.
+      if (!dry && isLostAnswer(e)) setLost(true);
+      else setError(bulkErrorText(e, t('errors.generic')));
     } finally {
       setBusy(false);
     }
@@ -132,40 +143,46 @@ function Form({ entity, ids, onClose, onDone }: { entity: BulkEntity; ids: numbe
   const checked = !!result && !saved;
   return (
     <View style={styles.body} testID="bulk-edit-sheet">
-      {!saved && <Text variant="caption" tone="muted">{t('sanBulk.edit.intro')}</Text>}
-      {!saved &&
+      {!saved && !lost && <Text variant="caption" tone="muted">{t('sanBulk.edit.intro')}</Text>}
+      {!saved && !lost &&
         fields.map((fd) => {
           const s = state[fd.key] ?? { on: false, value: null };
           return (
             <Card key={fd.key} testID={`bulk-field-${fd.key}`}>
-              <SwitchRow label={t(`sanBulk.f.${fd.key}`)} value={s.on} onChange={(v) => { setResult(null); touch(fd.key, v); }} testID={`bulk-on-${fd.key}`} />
+              <SwitchRow label={t(`sanBulk.f.${fd.key}`)} value={s.on} onChange={(v) => { reset(); touch(fd.key, v); }} testID={`bulk-on-${fd.key}`} />
               {s.on && <FieldInput field={fd} s={s} set={(v) => setVal(fd.key, v)} />}
             </Card>
           );
         })}
-      {!saved && priceFields.length > 0 && (
+      {!saved && !lost && priceFields.length > 0 && (
         <Card testID="bulk-price-card">
-          <SwitchRow label={t('sanBulk.price.title')} value={priceOn} onChange={(v) => { setResult(null); setPriceOn(v); }} testID="bulk-price-on" />
+          <SwitchRow label={t('sanBulk.price.title')} value={priceOn} onChange={(v) => { reset(); setPriceOn(v); }} testID="bulk-price-on" />
           {priceOn && (
             <View style={styles.gap}>
               {priceFields.length > 1 && (
-                <ChoiceField label={t('sanBulk.price.field')} value={pField} options={priceFields.map((k) => ({ value: k, label: t(`sanBulk.f.${k}`) }))} onChange={(v) => v && setPField(v)} testID="bulk-price-field" />
+                <ChoiceField label={t('sanBulk.price.field')} value={pField} options={priceFields.map((k) => ({ value: k, label: t(`sanBulk.f.${k}`) }))} onChange={(v) => { if (v) { reset(); setPField(v); } }} testID="bulk-price-field" />
               )}
               <ChoiceField
                 label={t('sanBulk.price.mode')}
                 value={pMode}
                 options={[{ value: 'percent' as const, label: t('sanBulk.price.percent') }, { value: 'amount' as const, label: t('sanBulk.price.amount') }]}
-                onChange={(v) => v && setPMode(v)}
+                onChange={(v) => { if (v) { reset(); setPMode(v); } }}
                 testID="bulk-price-mode"
               />
-              <FormInput label={t(pMode === 'percent' ? 'sanBulk.price.percentValue' : 'sanBulk.price.amountValue')} value={pValue} onChangeText={(v) => { setResult(null); setPValue(v); }} keyboardType="numbers-and-punctuation" testID="bulk-price-value" />
-              <FormInput label={t('sanBulk.price.round')} value={pRound} onChangeText={setPRound} keyboardType="number-pad" testID="bulk-price-round" />
+              <FormInput label={t(pMode === 'percent' ? 'sanBulk.price.percentValue' : 'sanBulk.price.amountValue')} value={pValue} onChangeText={(v) => { reset(); setPValue(v); }} keyboardType="numbers-and-punctuation" testID="bulk-price-value" />
+              <FormInput label={t('sanBulk.price.round')} value={pRound} onChangeText={(v) => { reset(); setPRound(v); }} keyboardType="number-pad" testID="bulk-price-round" />
               <Text variant="caption" tone="muted">{t('sanBulk.price.hint')}</Text>
             </View>
           )}
         </Card>
       )}
       <ErrorLine message={error} testID="bulk-error" />
+      {lost && (
+        <View style={styles.gap} testID="bulk-lost">
+          <Text variant="caption" tone="danger">{t('sanBulk.lost')}</Text>
+          <Button testID="bulk-repeat" label={t('sanBulk.repeat')} variant="soft" full loading={busy} onPress={() => void run(false)} />
+        </View>
+      )}
       {result && (
         <View style={styles.gap} testID="bulk-result">
           <View style={styles.pair}>
@@ -191,7 +208,7 @@ function Form({ entity, ids, onClose, onDone }: { entity: BulkEntity; ids: numbe
       ) : (
         <>
           <Button testID="bulk-check" label={t('sanBulk.edit.check')} variant="soft" full disabled={!!reason} loading={busy && !checked} onPress={() => void run(true)} />
-          <Button testID="bulk-save" label={t('sanBulk.edit.save', { count: ids.length })} icon="check" full disabled={!!reason || !checked || (result?.succeeded ?? 0) === 0} loading={busy && checked} onPress={() => void run(false)} />
+          <Button testID="bulk-save" label={t('sanBulk.edit.save', { count: ids.length })} icon="check" full disabled={!!reason || !checked || (result?.succeeded ?? 0) === 0 || lost} loading={busy && checked} onPress={() => void run(false)} />
           {(reason || !checked || (result?.succeeded ?? 0) === 0) && (
             <Text variant="caption" tone="muted" testID="bulk-reason">
               {reason ?? (!checked ? t('sanBulk.edit.checkFirst') : t('sanBulk.edit.nothingOk'))}

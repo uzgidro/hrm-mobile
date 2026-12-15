@@ -1,12 +1,12 @@
 // «Add many rooms»: numbers like "101-120, 201, 203" with shared building, floor, type, capacity and prices.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, Sheet, Text } from '@/ui';
 import { ChoiceField, ErrorLine, optNull } from '../components/forms';
-import { bulkErrorText, createRooms, useRefreshSan } from './api';
+import { bulkErrorText, createRooms, isLostAnswer, newOpId, useRefreshSan } from './api';
 import type { BulkResult } from './types';
 
 export function BulkRoomsSheet({ onClose }: { onClose: () => void }) {
@@ -24,6 +24,15 @@ export function BulkRoomsSheet({ onClose }: { onClose: () => void }) {
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [opId, setOpId] = useState(newOpId);
+  const [lost, setLost] = useState(false);
+  // Any change of the form drops the old check and makes a new operation id; Save needs a fresh check.
+  useEffect(() => {
+    setChecked(false);
+    setResult(null);
+    setLost(false);
+    setOpId(newOpId());
+  }, [numbers, building, floor, type, capacity, price, priceT, mode]);
 
   const cap = Number.parseInt(capacity, 10);
   const pr = Number(price.replace(',', '.'));
@@ -44,7 +53,9 @@ export function BulkRoomsSheet({ onClose }: { onClose: () => void }) {
         price_per_day_treatment: prT === null ? null : prT.toFixed(2),
         price_mode: mode,
         dry_run: dry,
+        ...(dry ? {} : { op_id: opId }),
       });
+      setLost(false);
       setResult(r);
       setChecked(dry);
       if (!dry) {
@@ -52,7 +63,9 @@ export function BulkRoomsSheet({ onClose }: { onClose: () => void }) {
         toast.success(t('sanBulk.rooms.done', { count: r.succeeded }));
       }
     } catch (e) {
-      setError(bulkErrorText(e, t('errors.generic')));
+      // No answer: the rooms may or may not have been added. Repeating with the same id is safe.
+      if (!dry && isLostAnswer(e)) setLost(true);
+      else setError(bulkErrorText(e, t('errors.generic')));
     } finally {
       setBusy(false);
     }
@@ -63,7 +76,7 @@ export function BulkRoomsSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet visible onClose={onClose} title={t('sanBulk.rooms.title')} scroll>
       <View style={styles.body} testID="bulk-rooms-sheet">
-        {!saved && (
+        {!saved && !lost && (
           <>
             <FormInput label={t('sanBulk.rooms.numbers')} value={numbers} onChangeText={(v) => { setNumbers(v); setChecked(false); setResult(null); }} placeholder="101-120, 201, 203" required testID="bulk-rooms-numbers" />
             <Text variant="caption" tone="muted">{t('sanBulk.rooms.hint')}</Text>
@@ -83,6 +96,12 @@ export function BulkRoomsSheet({ onClose }: { onClose: () => void }) {
           </>
         )}
         <ErrorLine message={error} testID="bulk-rooms-error" />
+        {lost && (
+          <View style={styles.body} testID="bulk-rooms-lost">
+            <Text variant="caption" tone="danger">{t('sanBulk.lost')}</Text>
+            <Button testID="bulk-rooms-repeat" label={t('sanBulk.repeat')} variant="soft" full loading={busy} onPress={() => void run(false)} />
+          </View>
+        )}
         {result && (
           <View style={styles.body} testID="bulk-rooms-result">
             <View style={styles.pair}>
@@ -102,7 +121,7 @@ export function BulkRoomsSheet({ onClose }: { onClose: () => void }) {
         ) : (
           <>
             <Button testID="bulk-rooms-check" label={t('sanBulk.edit.check')} variant="soft" full disabled={!!reason} loading={busy && !checked} onPress={() => void run(true)} />
-            <Button testID="bulk-rooms-save" label={t('sanBulk.rooms.save')} icon="check" full disabled={!canSave} loading={busy && checked} onPress={() => void run(false)} />
+            <Button testID="bulk-rooms-save" label={t('sanBulk.rooms.save')} icon="check" full disabled={!canSave || lost} loading={busy && checked} onPress={() => void run(false)} />
             {(!canSave || !!reason) && <Text variant="caption" tone="muted" testID="bulk-rooms-reason">{reason ?? (checked ? t('sanBulk.rooms.nothingNew') : t('sanBulk.edit.checkFirst'))}</Text>}
           </>
         )}

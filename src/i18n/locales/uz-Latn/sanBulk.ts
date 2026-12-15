@@ -18,6 +18,9 @@ export default {
   clearValue: "Bo'sh qoldirish",
   noBooked: "Tanlanganlar orasida kutilayotgan bron yo'q, shuning uchun joylashtirib bo'lmaydi.",
   emptyList: "Ro'yxat bo'sh: yuklab olinadigan narsa yo'q.",
+  lost: "Javob kelmadi: natija noma'lum, o'zgarish bo'lgan yoki bo'lmaganini bilmaymiz. Quyidagi tugma xuddi shu amalni qayta yuboradi, ikki marta bajarilmaydi.",
+  repeat: "Qayta yuborish (xavfsiz)",
+  seasonsMixed: "Foizli va qat'iy summali mavsumlarni birga tahrirlab bo'lmaydi: bir xil turdagisini tanlang.",
   textClearHint: "Bo'sh qoldirsangiz, qiymat o'chadi",
   f: {
     building: "Bino",

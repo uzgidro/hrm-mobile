@@ -12,6 +12,8 @@ import GuestsScreen from '../../screens/GuestsScreen';
 import { BulkEditSheet } from '../BulkEditSheet';
 import { BulkToolbar } from '../BulkToolbar';
 import { ImportSheet } from '../ImportSheet';
+import { runBulkParts } from '../api';
+import { useSelection } from '../useSelection';
 import { buildChanges, BULK_FIELDS } from '../fields';
 
 const mockPush = jest.fn();
@@ -125,17 +127,17 @@ describe('selection on the guests list', () => {
   });
 
   it('old server (404): no Excel or select buttons', async () => {
-    mock.onGet('sanatorium/excel/rooms/preview').reply(404);
+    mock.onGet('sanatorium/excel').reply(404);
     setUser(['registrar']);
     await renderWithProviders(<GuestsScreen />);
     expect(await screen.findByText('Karim Aliyev')).toBeTruthy();
-    await waitFor(() => expect(mock.history.get.some((r) => r.url === 'sanatorium/excel/rooms/preview')).toBe(true));
+    await waitFor(() => expect(mock.history.get.some((r) => r.url === 'sanatorium/excel')).toBe(true));
     expect(screen.queryByTestId('excel-open')).toBeNull();
     expect(screen.queryByTestId('bulk-select')).toBeNull();
   });
 
   it('new server: a plain tap opens the guest, selection mode toggles instead, edit stays off until a row is picked', async () => {
-    mock.onGet('sanatorium/excel/rooms/preview').reply(405);
+    mock.onGet('sanatorium/excel').reply(200, { entities: [] });
     setUser(['registrar']);
     await renderWithProviders(<GuestsScreen />);
     await fireEvent.press(await screen.findByText('Karim Aliyev'));
@@ -150,14 +152,14 @@ describe('selection on the guests list', () => {
   });
 
   it('room keeper sees no Excel tools', async () => {
-    mock.onGet('sanatorium/excel/rooms/preview').reply(405);
+    mock.onGet('sanatorium/excel').reply(200, { entities: [] });
     setUser(['room_keeper']);
     await renderWithProviders(<GuestsScreen />);
     expect(screen.queryByTestId('excel-open')).toBeNull();
   });
 
   it('export uses the lang and the screen filter', async () => {
-    mock.onGet('sanatorium/excel/rooms/preview').reply(405);
+    mock.onGet('sanatorium/excel').reply(200, { entities: [] });
     setUser(['registrar']);
     await renderWithProviders(<GuestsScreen />);
     await fireEvent.press(await screen.findByTestId('excel-open'));
@@ -171,7 +173,7 @@ describe('selection on the guests list', () => {
 
 describe('export of a client-filtered list', () => {
   const Bar = ({ ids }: { ids: number[] | null }) => <BulkToolbar entity="services" filter={{ include_inactive: true }} exportIds={ids} />;
-  beforeEach(() => mock.onGet('sanatorium/excel/rooms/preview').reply(405));
+  beforeEach(() => mock.onGet('sanatorium/excel').reply(200, { entities: [] }));
 
   it('sends the ids left by the filter', async () => {
     setUser(['registrar']);
@@ -188,5 +190,80 @@ describe('export of a client-filtered list', () => {
     await fireEvent.press(await screen.findByTestId('excel-open'));
     await fireEvent.press(await screen.findByTestId('excel-export'));
     expect(downloadAndSave).not.toHaveBeenCalled();
+  });
+});
+
+const OK = (ids: number[]) => ({ total: ids.length, succeeded: ids.length, failed: 0, results: ids.map((id) => ({ id, title: `D${id}`, ok: true, message: null, changes: [] })) });
+
+describe('fix round', () => {
+  it('op_id: absent on the check, present on the write, the same one on a repeat after a lost answer', async () => {
+    let n = 0;
+    mock.onPost('sanatorium/bulk/diets').reply((cfg) => {
+      const b = JSON.parse(cfg.data);
+      if (b.dry_run) return [200, OK([1])];
+      n += 1;
+      return n === 1 ? Promise.reject(Object.assign(new Error('Network Error'), { isAxiosError: true })) : [200, OK([1])];
+    });
+    await renderWithProviders(<BulkEditSheet entity="diets" ids={[1]} onClose={jest.fn()} onDone={jest.fn()} />);
+    await fireEvent(screen.getByTestId('bulk-on-is_active'), 'valueChange', true);
+    await fireEvent.press(screen.getByTestId('bulk-check'));
+    await screen.findByTestId('bulk-result');
+    await fireEvent.press(screen.getByTestId('bulk-save'));
+    expect(await screen.findByTestId('bulk-lost')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('bulk-repeat'));
+    await waitFor(() => expect(mock.history.post).toHaveLength(3));
+    const [dry, w1, w2] = mock.history.post.map((r) => JSON.parse(r.data));
+    expect(dry.op_id).toBeUndefined();
+    expect(w1.op_id).toBeTruthy();
+    expect(w2.op_id).toBe(w1.op_id);
+    expect(mock.history.post[1]!.timeout).toBe(300000);
+  });
+
+  it('any change of the form drops the check, so Save is off again', async () => {
+    mock.onPost('sanatorium/bulk/rooms').reply(200, OK([1]));
+    await renderWithProviders(<BulkEditSheet entity="rooms" ids={[1]} onClose={jest.fn()} onDone={jest.fn()} />);
+    await fireEvent(screen.getByTestId('bulk-on-is_active'), 'valueChange', true);
+    await fireEvent(screen.getByTestId('bulk-price-on'), 'valueChange', true);
+    await fireEvent.changeText(screen.getByTestId('bulk-price-value'), '10');
+    await fireEvent.press(screen.getByTestId('bulk-check'));
+    await screen.findByTestId('bulk-result');
+    await fireEvent.changeText(screen.getByTestId('bulk-price-round'), '1000');
+    expect(screen.queryByTestId('bulk-result')).toBeNull();
+    expect(screen.getByTestId('bulk-reason')).toBeTruthy();
+  });
+
+  it('more than 500 ids go in parts, one op_id each', async () => {
+    mock.onPost('sanatorium/bulk/guests').reply((cfg) => [200, OK(JSON.parse(cfg.data).ids)]);
+    const ids = Array.from({ length: 1200 }, (_, i) => i + 1);
+    const out = await runBulkParts('guests', { changes: { address: 'x' } }, ids, ['a', 'b', 'c']);
+    const bodies = mock.history.post.map((r) => JSON.parse(r.data));
+    expect(bodies.map((b) => b.ids.length)).toEqual([500, 500, 200]);
+    expect(bodies.map((b) => b.op_id)).toEqual(['a', 'b', 'c']);
+    expect(out.succeeded).toBe(1200);
+  });
+
+  it('the picked rows are dropped when the filter key changes', async () => {
+    const Probe = ({ k }: { k: string }) => {
+      const sel = useSelection(k);
+      return <BulkToolbar entity="seasons" sel={sel} allIds={[1, 2]} blockReason={sel.count > 0 ? 'mixed' : null} />;
+    };
+    mock.onGet('sanatorium/excel').reply(200, { entities: [] });
+    setUser(['registrar']);
+    const r = await renderWithProviders(<Probe k="a" />);
+    await fireEvent.press(await screen.findByTestId('bulk-select'));
+    await fireEvent.press(screen.getByTestId('bulk-all'));
+    expect(screen.getByTestId('bulk-count')).toHaveTextContent(/2/);
+    // a picked row with a block reason: the edit button is off and says why
+    expect(screen.getByTestId('bulk-edit-reason')).toHaveTextContent('mixed');
+    r.rerender(<Probe k="b" />);
+    await waitFor(() => expect(screen.getByTestId('bulk-count')).toHaveTextContent(/0/));
+  });
+
+  it('the old-server probe is one GET on /sanatorium/excel', async () => {
+    mock.onGet('sanatorium/excel').reply(404);
+    setUser(['registrar']);
+    await renderWithProviders(<BulkToolbar entity="rooms" />);
+    await waitFor(() => expect(mock.history.get.filter((r) => r.url === 'sanatorium/excel')).toHaveLength(1));
+    expect(screen.queryByTestId('excel-open')).toBeNull();
   });
 });

@@ -69,7 +69,7 @@ function Catalog({ q, onEdit }: { q: ReturnType<typeof useQuery<SanService[]>>; 
   const del = useDeleteService();
   const confirmDelete = useConfirmDelete();
   const [f, setF] = useState<ServiceFilter>({ q: '', category: null, active: null });
-  const sel = useSelection();
+  const sel = useSelection(JSON.stringify(f));
   const all = q.data ?? [];
   const ids = all.map((s) => s.id);
   const filtering = serviceFilterOn(f);

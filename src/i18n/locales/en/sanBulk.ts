@@ -18,6 +18,9 @@ export default {
   clearValue: "Clear",
   noBooked: "No waiting bookings among the selected, so there is nobody to check in.",
   emptyList: "The list is empty: nothing to download.",
+  lost: "No answer came back: the result is unknown, we do not know if the change was applied. The button below repeats the same operation; it will not run twice.",
+  repeat: "Repeat (safe)",
+  seasonsMixed: "Percent and fixed-amount seasons cannot be edited together: pick one kind.",
   textClearHint: "Leave empty to clear the value",
   f: {
     building: "Building",
