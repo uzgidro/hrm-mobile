@@ -6,7 +6,7 @@ import { FormInput } from '@/components/FormInput';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, Sheet, Text } from '@/ui';
 import { ChoiceField, ErrorLine, optNull } from '../components/forms';
-import { bulkErrorText, createRooms, isLostAnswer, newOpId, useRefreshSan } from './api';
+import { bulkErrorText, createRooms, isLostAnswer, isStillRunning, newOpId, useRefreshSan } from './api';
 import type { BulkResult } from './types';
 
 export function BulkRoomsSheet({ onClose }: { onClose: () => void }) {
@@ -26,6 +26,7 @@ export function BulkRoomsSheet({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [opId, setOpId] = useState(newOpId);
   const [lost, setLost] = useState(false);
+  const [running, setRunning] = useState(false);
   // Any change of the form drops the old check and makes a new operation id; Save needs a fresh check.
   useEffect(() => {
     setChecked(false);
@@ -64,7 +65,10 @@ export function BulkRoomsSheet({ onClose }: { onClose: () => void }) {
       }
     } catch (e) {
       // No answer: the rooms may or may not have been added. Repeating with the same id is safe.
-      if (!dry && isLostAnswer(e)) setLost(true);
+      if (!dry && (isLostAnswer(e) || isStillRunning(e))) {
+        setLost(true);
+        setRunning(isStillRunning(e));
+      }
       else setError(bulkErrorText(e, t('errors.generic')));
     } finally {
       setBusy(false);
@@ -98,7 +102,7 @@ export function BulkRoomsSheet({ onClose }: { onClose: () => void }) {
         <ErrorLine message={error} testID="bulk-rooms-error" />
         {lost && (
           <View style={styles.body} testID="bulk-rooms-lost">
-            <Text variant="caption" tone="danger">{t('sanBulk.lost')}</Text>
+            <Text variant="caption" tone="danger">{t(running ? 'sanBulk.running' : 'sanBulk.lost')}</Text>
             <Button testID="bulk-rooms-repeat" label={t('sanBulk.repeat')} variant="soft" full loading={busy} onPress={() => void run(false)} />
           </View>
         )}

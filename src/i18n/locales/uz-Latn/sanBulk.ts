@@ -21,6 +21,7 @@ export default {
   lost: "Javob kelmadi: natija noma'lum, o'zgarish bo'lgan yoki bo'lmaganini bilmaymiz. Quyidagi tugma xuddi shu amalni qayta yuboradi, ikki marta bajarilmaydi.",
   repeat: "Qayta yuborish (xavfsiz)",
   seasonsMixed: "Foizli va qat'iy summali mavsumlarni birga tahrirlab bo'lmaydi: bir xil turdagisini tanlang.",
+  running: "Avvalgi so'rov hali bajarilmoqda. Bir ozdan so'ng xuddi shu amalni qayta yuboring: ikki marta bajarilmaydi.",
   textClearHint: "Bo'sh qoldirsangiz, qiymat o'chadi",
   f: {
     building: "Bino",
@@ -122,6 +123,8 @@ export default {
     skipped: "O'tkazildi",
     ignored: "Tushunilmagan ustunlar (o'tkazib yuborildi): {{list}}",
     onlyErrors: "Faqat xatolar",
+    stale: "Ba'zi qatorlar fayl yuklab olingandan keyin o'zgargan. Yangi ro'yxatni yuklab olib, uni to'ldiring.",
+    fresh: "Yangi ro'yxatni yuklab olish",
     row: "{{row}}-qator",
     confirm: "Saqlash ({{count}})",
     st: {

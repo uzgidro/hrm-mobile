@@ -12,7 +12,7 @@ import { pickText } from '../utils/sections2';
 import { staffQuery } from '../api/queries';
 import { ChoiceField, DateField, ErrorLine, SwitchRow } from '../components/forms';
 import { TimeField } from '../components/TimeField';
-import { BULK_PART, bulkErrorText, isLostAnswer, newOpId, runBulkParts, useRefreshSan } from './api';
+import { BULK_PART, bulkErrorText, isLostAnswer, isStillRunning, newOpId, runBulkParts, useRefreshSan } from './api';
 import { BULK_FIELDS, PRICE_FIELDS, buildChanges, type BulkField, type FieldValue } from './fields';
 import type { BulkEntity, BulkResult } from './types';
 
@@ -89,6 +89,7 @@ function Form({ entity, ids, onClose, onDone }: { entity: BulkEntity; ids: numbe
   // One id per 500-id part, made again after any change of the form (a repeat of the SAME form reuses them).
   const [opIds, setOpIds] = useState<string[]>(() => Array.from({ length: Math.ceil(ids.length / BULK_PART) }, newOpId));
   const [lost, setLost] = useState(false);
+  const [running, setRunning] = useState(false);
   // Any change of the form drops the old check and its operation ids: Save is off until the new check ran.
   const reset = () => {
     setResult(null);
@@ -133,7 +134,10 @@ function Form({ entity, ids, onClose, onDone }: { entity: BulkEntity; ids: numbe
       }
     } catch (e) {
       // No answer: the write may or may not have happened. Repeating with the same ids is safe.
-      if (!dry && isLostAnswer(e)) setLost(true);
+      if (!dry && (isLostAnswer(e) || isStillRunning(e))) {
+        setLost(true);
+        setRunning(isStillRunning(e));
+      }
       else setError(bulkErrorText(e, t('errors.generic')));
     } finally {
       setBusy(false);
@@ -179,7 +183,7 @@ function Form({ entity, ids, onClose, onDone }: { entity: BulkEntity; ids: numbe
       <ErrorLine message={error} testID="bulk-error" />
       {lost && (
         <View style={styles.gap} testID="bulk-lost">
-          <Text variant="caption" tone="danger">{t('sanBulk.lost')}</Text>
+          <Text variant="caption" tone="danger">{t(running ? 'sanBulk.running' : 'sanBulk.lost')}</Text>
           <Button testID="bulk-repeat" label={t('sanBulk.repeat')} variant="soft" full loading={busy} onPress={() => void run(false)} />
         </View>
       )}

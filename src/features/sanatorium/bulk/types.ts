@@ -33,7 +33,7 @@ export type ImportPreview = {
     title: string;
     values: Record<string, string>;
     changes: Change[];
-    errors: { key: string | null; message: string }[];
+    errors: { key: string | null; message: string; code?: string | null }[];
     /** Why an `exists` row is not written. */
     message?: string | null;
   }[];

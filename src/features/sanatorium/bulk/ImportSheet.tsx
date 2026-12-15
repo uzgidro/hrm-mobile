@@ -8,7 +8,8 @@ import type { UploadFile } from '@/api/formFile';
 import { toast } from '@/lib/toast';
 import { Badge, Button, Card, Chip, Sheet, Text } from '@/ui';
 import { sanErrorInfo } from '../utils/sanatorium';
-import { bulkErrorText, commitImport, isLostAnswer, newOpId, previewImport, useRefreshSan } from './api';
+import { bulkErrorText, commitImport, downloadExport, isLostAnswer, isStillRunning, newOpId, previewImport, useRefreshSan } from './api';
+import type { ExportParams } from './api';
 import type { BulkEntity, ImportPreview, ImportResult, ImportRowStatus } from './types';
 
 const XLSX_TYPES = [
@@ -19,7 +20,7 @@ const XLSX_TYPES = [
 const PAGE = 60;
 const TONE: Record<ImportRowStatus, 'success' | 'info' | 'neutral' | 'warning' | 'danger'> = { new: 'success', update: 'info', unchanged: 'neutral', exists: 'warning', error: 'danger' };
 
-export function ImportSheet({ entity, onClose }: { entity: BulkEntity; onClose: () => void }) {
+export function ImportSheet({ entity, filter = {}, onClose }: { entity: BulkEntity; filter?: ExportParams; onClose: () => void }) {
   const { t } = useTranslation();
   const refresh = useRefreshSan();
   const [file, setFile] = useState<UploadFile | null>(null);
@@ -32,6 +33,7 @@ export function ImportSheet({ entity, onClose }: { entity: BulkEntity; onClose: 
   // Made once per opened preview: repeating the commit after a lost answer applies it once.
   const [opId, setOpId] = useState(newOpId);
   const [lost, setLost] = useState(false);
+  const [running, setRunning] = useState(false);
 
   const fail = (e: unknown) => setError(sanErrorInfo(e).code === 'file_changed' ? t('sanBulk.import.fileChanged') : bulkErrorText(e, t('sanBulk.import.fail')));
 
@@ -68,8 +70,10 @@ export function ImportSheet({ entity, onClose }: { entity: BulkEntity; onClose: 
       refresh();
       toast.success(t('sanBulk.import.done', { created: r.created, updated: r.updated }));
     } catch (e) {
-      if (isLostAnswer(e)) setLost(true);
-      else fail(e);
+      if (isLostAnswer(e) || isStillRunning(e)) {
+        setLost(true);
+        setRunning(isStillRunning(e));
+      } else fail(e);
     } finally {
       setBusy(null);
     }
@@ -94,7 +98,7 @@ export function ImportSheet({ entity, onClose }: { entity: BulkEntity; onClose: 
         {!!error && <Text variant="caption" tone="danger" testID="bulk-import-error">{error}</Text>}
         {lost && !result && (
           <View style={styles.body} testID="bulk-import-lost">
-            <Text variant="caption" tone="danger">{t('sanBulk.lost')}</Text>
+            <Text variant="caption" tone="danger">{t(running ? 'sanBulk.running' : 'sanBulk.lost')}</Text>
             <Button testID="bulk-import-repeat" label={t('sanBulk.repeat')} variant="soft" full loading={busy === 'commit'} onPress={() => void commit()} />
           </View>
         )}
@@ -107,6 +111,12 @@ export function ImportSheet({ entity, onClose }: { entity: BulkEntity; onClose: 
               {preview.exists > 0 && <Badge label={`${t('sanBulk.import.exists')}: ${preview.exists}`} tone="warning" />}
               {preview.with_errors > 0 && <Badge label={`${t('sanBulk.import.errors')}: ${preview.with_errors}`} tone="danger" />}
             </View>
+            {preview.rows.some((r) => r.errors.some((x) => x.code === 'row_changed')) && (
+              <View style={styles.body} testID="bulk-import-stale">
+                <Text variant="caption" tone="danger">{t('sanBulk.import.stale')}</Text>
+                <Button testID="bulk-import-fresh" label={t('sanBulk.import.fresh')} icon="arrowDown" variant="soft" full onPress={() => void downloadExport(entity, filter).then((r) => r === 'saved' && toast.success(t('sanBulk.saved'))).catch((e) => toast.error(bulkErrorText(e, t('sanBulk.fileFail'))))} />
+              </View>
+            )}
             {preview.ignored_columns.length > 0 && <Text variant="caption" tone="muted">{t('sanBulk.import.ignored', { list: preview.ignored_columns.join(', ') })}</Text>}
             {preview.with_errors > 0 && <Chip testID="bulk-import-only-errors" label={t('sanBulk.import.onlyErrors')} selected={onlyErrors} onPress={() => { setOnlyErrors((v) => !v); setShown(PAGE); }} />}
             {rows.slice(0, shown).map((r) => (

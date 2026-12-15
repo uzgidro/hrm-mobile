@@ -50,7 +50,16 @@ export function newOpId(): string {
 }
 
 /** True when no answer came back (timeout, lost connection): whether the write happened is unknown. */
-export const isLostAnswer = (e: unknown): boolean => !(e as { response?: unknown } | undefined)?.response;
+export const isLostAnswer = (e: unknown): boolean => {
+  const r = (e as { response?: { status?: number; data?: { detail?: { code?: unknown } } } } | undefined)?.response;
+  if (!r) return true;
+  // A 503 WITH a code is a plain refusal (nothing was written); any other 5xx leaves the result unknown.
+  return (r.status ?? 0) >= 500 && !(r.status === 503 && typeof r.data?.detail?.code === 'string');
+};
+
+/** 409 `op_running`: the first call with this op_id is still working. */
+export const isStillRunning = (e: unknown): boolean =>
+  (e as { response?: { status?: number; data?: { detail?: { code?: unknown } } } } | undefined)?.response?.data?.detail?.code === 'op_running';
 
 export const BULK_PART = 500;
 const LONG = 300_000;

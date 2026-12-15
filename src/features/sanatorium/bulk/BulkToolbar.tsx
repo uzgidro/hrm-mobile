@@ -82,7 +82,7 @@ export function BulkToolbar({ entity, sel, allIds = [], filter = {}, enabled = t
           }}
         />
       )}
-      {importing && <ImportSheet entity={entity} onClose={() => setImporting(false)} />}
+      {importing && <ImportSheet entity={entity} filter={filter} onClose={() => setImporting(false)} />}
       {editing && sel && <BulkEditSheet entity={entity} ids={sel.ids} onClose={() => setEditing(false)} onDone={(failed) => (failed.length === 0 ? sel.stop() : sel.setAll(failed))} />}
       {many && <BulkRoomsSheet onClose={() => setMany(false)} />}
     </View>

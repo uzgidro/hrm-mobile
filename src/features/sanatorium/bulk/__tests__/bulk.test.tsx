@@ -1,7 +1,7 @@
 // Excel import sheet, bulk edit sheet and row selection of the sanatorium lists.
 import React from 'react';
 import MockAdapter from 'axios-mock-adapter';
-import { fireEvent, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { apiClient } from '@/api/client';
 import { renderWithProviders, screen } from '@/test/renderWithProviders';
 import { useAuthStore } from '@/store/authStore';
@@ -12,7 +12,9 @@ import GuestsScreen from '../../screens/GuestsScreen';
 import { BulkEditSheet } from '../BulkEditSheet';
 import { BulkToolbar } from '../BulkToolbar';
 import { ImportSheet } from '../ImportSheet';
-import { runBulkParts } from '../api';
+import { isLostAnswer, isStillRunning, runBulkParts } from '../api';
+import { sanKeys } from '../../api/queries';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSelection } from '../useSelection';
 import { buildChanges, BULK_FIELDS } from '../fields';
 
@@ -265,5 +267,42 @@ describe('fix round', () => {
     await renderWithProviders(<BulkToolbar entity="rooms" />);
     await waitFor(() => expect(mock.history.get.filter((r) => r.url === 'sanatorium/excel')).toHaveLength(1));
     expect(screen.queryByTestId('excel-open')).toBeNull();
+  });
+});
+
+describe('error kinds and the probe after a refresh', () => {
+  it('a list refresh does not ask the probe again', async () => {
+    mock.onGet('sanatorium/excel').reply(200, { entities: [] });
+    setUser(['registrar']);
+    let client: ReturnType<typeof useQueryClient>;
+    const Spy = () => {
+      client = useQueryClient();
+      return null;
+    };
+    await renderWithProviders(<><Spy /><BulkToolbar entity="rooms" /></>);
+    expect(await screen.findByTestId('excel-open')).toBeTruthy();
+    await act(async () => {
+      await client!.invalidateQueries({ queryKey: sanKeys.all });
+    });
+    expect(mock.history.get.filter((r) => r.url === 'sanatorium/excel')).toHaveLength(1);
+  });
+
+  it('503 with a code is a refusal, a bare 5xx or no answer leaves the result unknown', () => {
+    const err = (status: number, code?: string) => ({ response: { status, data: { detail: code ? { code } : 'x' } } });
+    expect(isLostAnswer(err(503, 'redis_down'))).toBe(false);
+    expect(isLostAnswer(err(503))).toBe(true);
+    expect(isLostAnswer(err(502))).toBe(true);
+    expect(isLostAnswer({})).toBe(true);
+    expect(isLostAnswer(err(422, 'bad'))).toBe(false);
+    expect(isStillRunning(err(409, 'op_running'))).toBe(true);
+  });
+
+  it('a row_changed error shows one note with a fresh-list button', async () => {
+    mock.onPost('sanatorium/excel/rooms/preview').reply(200, { ...PREVIEW, rows: [{ row: 2, status: 'error', title: 'A', values: {}, changes: [], errors: [{ key: null, message: 'changed', code: 'row_changed' }, ] }, { row: 3, status: 'error', title: 'B', values: {}, changes: [], errors: [{ key: null, message: 'changed', code: 'row_changed' }] }] });
+    await renderWithProviders(<ImportSheet entity="rooms" onClose={jest.fn()} />);
+    await fireEvent.press(screen.getByTestId('bulk-import-pick'));
+    expect(await screen.findAllByTestId('bulk-import-stale')).toHaveLength(1);
+    await fireEvent.press(screen.getByTestId('bulk-import-fresh'));
+    await waitFor(() => expect(downloadAndSave).toHaveBeenCalled());
   });
 });

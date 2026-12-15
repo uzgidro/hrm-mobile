@@ -21,6 +21,7 @@ export default {
   lost: "No answer came back: the result is unknown, we do not know if the change was applied. The button below repeats the same operation; it will not run twice.",
   repeat: "Repeat (safe)",
   seasonsMixed: "Percent and fixed-amount seasons cannot be edited together: pick one kind.",
+  running: "The previous request is still running. Repeat the same operation in a moment; it will not run twice.",
   textClearHint: "Leave empty to clear the value",
   f: {
     building: "Building",
@@ -122,6 +123,8 @@ export default {
     skipped: "Skipped",
     ignored: "Unknown columns (ignored): {{list}}",
     onlyErrors: "Errors only",
+    stale: "Some rows changed after the file was downloaded. Download a fresh list and fill that in.",
+    fresh: "Download a fresh list",
     row: "Row {{row}}",
     confirm: "Save ({{count}})",
     st: {
