@@ -94,7 +94,7 @@ export function useAuthBootstrap() {
         // No valid session. If we had optimistically seeded a cached user,
         // clear it so the guard flips back to the login screen.
         cancelLegacyDraftAdoption();
-        await logout();
+        await logout({ keepUnsent: true });
         setLoading(false);
       }
       hideSplash();

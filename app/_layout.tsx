@@ -22,6 +22,8 @@ import { RootErrorBoundary } from '../src/components/RootErrorBoundary';
 import { ToastHost } from '../src/components/ToastHost';
 import { PageHeaderAccessory } from '../src/ui/PageHeader';
 import { SanGuideHost } from '../src/features/sanatorium/guide/SanGuideHost';
+import { VisitOutbox } from '../src/features/sanatorium/components/VisitOutbox';
+import { hasSanRole } from '../src/features/sanatorium/utils/sanatorium';
 import { SanPageHelpButton } from '../src/features/sanatorium/guide/PageHelp';
 import { ConfirmHost } from '../src/components/ConfirmHost';
 import UpdatingOverlay from '../src/components/UpdatingOverlay';
@@ -118,6 +120,7 @@ function ThemedNavigation() {
   // An invited doctor (`external-doctor`) is not an employee and the server refuses nearly every
   // route the shell calls (403 external_doctor_forbidden): no tabs, no NavRail — only the doctor's
   // desk screens (see the second Stack.Protected block below).
+  const sanDoctor = useAuthStore((s) => hasSanRole(s.user, 'doctor'));
   const externalDoctor = useAuthStore((s) => s.user?.type === 'external-doctor');
   const showRail = useRail && isAuthenticated && navReady && !externalDoctor;
 
@@ -304,6 +307,8 @@ function ThemedNavigation() {
       </PageHeaderAccessory.Provider>
       {/* Sanatorium introduction: the offer and the walk (draws nothing for anyone without a sanatorium role). */}
       {isAuthenticated && <SanGuideHost />}
+      {/* Visits that a sanatorium doctor finished without a connection (draws nothing). */}
+      {isAuthenticated && sanDoctor && <VisitOutbox />}
       <ToastHost />
       {/* Global confirm dialogs (logout, delete, reject, update) rendered once
           here so imperative confirm() works from hooks and services too. */}

@@ -21,6 +21,7 @@ import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { EmployeeAvatar } from '@/components/EmployeeAvatar';
 import { confirm } from '@/lib/confirm';
+import { countUnsent } from '@/lib/unsent';
 import { Flag } from '@/components/Flag';
 import { useLangStore } from '@/store/langStore';
 import { LANGUAGES, LANGUAGE_NATIVE_NAME, LANGUAGE_FLAG } from '@/i18n/locales';
@@ -117,9 +118,10 @@ export default function ProfileScreen() {
   }, [faceState, t]);
 
   const handleLogout = async () => {
+    const unsent = await countUnsent();
     const ok = await confirm({
       title: t('profile.logout'),
-      message: t('profile.logoutConfirm'),
+      message: unsent ? t('medicalExam.dictation.logoutLoses', { n: unsent }) : t('profile.logoutConfirm'),
       confirmLabel: t('profile.logoutYes'),
       cancelLabel: t('common.cancel'),
       icon: 'logout',

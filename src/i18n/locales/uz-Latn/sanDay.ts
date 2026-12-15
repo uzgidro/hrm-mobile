@@ -1,5 +1,14 @@
 // Sanatorium round 2026-12-11: queue call, own lists, card scan, menu copy, returning guest, weekly summary.
 export default {
+  offline: {
+    kept: 'Aloqa yo‘q. Yozuv shu qurilmada saqlandi, aloqa tiklanganda o‘zi yuboriladi',
+    sent: '{{name}}: qabul yozuvi yuborildi',
+    waiting: 'Aloqa kutilmoqda',
+    draft: 'Tugallanmagan yozuv',
+    clear: 'Tiklangan yozuvni o‘chirish',
+    history: 'Aloqa yo‘q. Mehmon tarixi aloqa tiklanganda ko‘rinadi',
+    list: 'Aloqa yo‘q. Ro‘yxat soat {{time}} dagi holatda',
+  },
   call: {
     next: "Keyingisini chaqirish",
     one: "Chaqirish",

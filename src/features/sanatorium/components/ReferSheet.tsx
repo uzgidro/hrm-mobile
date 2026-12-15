@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FormInput } from '@/components/FormInput';
+import { DictatedInput } from '@/features/medicalExam/dictation/DictatedInput';
 import { Icon } from '@/components/Icon';
 import { toast } from '@/lib/toast';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -45,6 +45,8 @@ function ReferForm({ appt, onClose }: { appt: Appointment; onClose: () => void }
   const [search, setSearch] = useState('');
   const [picked, setPicked] = useState<PickedTarget[]>([]);
   const [note, setNote] = useState('');
+  const [speaking, setSpeaking] = useState(0);
+  const onBusy = (delta: 1 | -1) => setSpeaking((n) => n + delta);
   const [error, setError] = useState<string | null>(null);
   const q = fold(search.trim());
 
@@ -125,10 +127,10 @@ function ReferForm({ appt, onClose }: { appt: Appointment; onClose: () => void }
           {picked.map((x) => <PickedRow key={x.key} x={x} name={nameOf(x)} onAt={(at, day) => setAt(x.key, at, day)} />)}
         </View>
       )}
-      <FormInput label={t('sanCare.refer.note')} value={note} onChangeText={setNote} multiline maxLength={REFER_NOTE_MAX} testID="refer-note" />
+      <DictatedInput clip={`sanatorium|refer:${appt.id}|note`} limit={REFER_NOTE_MAX} onBusy={onBusy} label={t('sanCare.refer.note')} value={note} onChangeText={setNote} multiline maxLength={REFER_NOTE_MAX} testID="refer-note" />
       <PhraseChips field="referral_note" value={note} onChange={setNote} max={REFER_NOTE_MAX} testID="refer-note-phrases" />
       <ErrorLine message={error} testID="refer-error" />
-      <Button testID="refer-save" label={t('sanCare.refer.send')} full disabled={picked.length === 0} loading={refer.isPending || flight.pending} onPress={() => void flight.run(submit)} />
+      <Button testID="refer-save" label={t('sanCare.refer.send')} full disabled={picked.length === 0 || speaking > 0} loading={refer.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>
   );
 }

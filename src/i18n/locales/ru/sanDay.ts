@@ -1,5 +1,14 @@
 // Sanatorium round 2026-12-11: queue call, own lists, card scan, menu copy, returning guest, weekly summary.
 export default {
+  offline: {
+    kept: 'Нет связи. Запись сохранена на этом устройстве и отправится сама, когда связь вернётся',
+    sent: '{{name}}: запись приёма отправлена',
+    waiting: 'Ждёт связи',
+    draft: 'Незаконченная запись',
+    clear: 'Удалить восстановленное',
+    history: 'Нет связи. История гостя появится, когда связь вернётся',
+    list: 'Нет связи. Список по состоянию на {{time}}',
+  },
   call: {
     next: "Вызвать следующего",
     one: "Вызвать",

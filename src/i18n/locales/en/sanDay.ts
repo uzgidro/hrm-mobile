@@ -1,5 +1,14 @@
 // Sanatorium round 2026-12-11: queue call, own lists, card scan, menu copy, returning guest, weekly summary.
 export default {
+  offline: {
+    kept: 'No connection. The record is kept on this device and will be sent when the connection returns',
+    sent: '{{name}}: visit record sent',
+    waiting: 'Waiting for connection',
+    draft: 'Unfinished record',
+    clear: 'Delete the restored text',
+    history: 'No connection. The guest’s history will appear when it returns',
+    list: 'No connection. The list is as of {{time}}',
+  },
   call: {
     next: "Call the next one",
     one: "Call",
