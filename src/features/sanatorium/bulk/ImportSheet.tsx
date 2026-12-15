@@ -19,6 +19,7 @@ const XLSX_TYPES = [
 ];
 const PAGE = 60;
 const TONE: Record<ImportRowStatus, 'success' | 'info' | 'neutral' | 'warning' | 'danger'> = { new: 'success', update: 'info', unchanged: 'neutral', exists: 'warning', error: 'danger' };
+const ORDER: Record<ImportRowStatus, number> = { error: 0, update: 1, new: 2, exists: 3, unchanged: 4 };
 
 export function ImportSheet({ entity, filter = {}, onClose }: { entity: BulkEntity; filter?: ExportParams; onClose: () => void }) {
   const { t } = useTranslation();
@@ -80,7 +81,8 @@ export function ImportSheet({ entity, filter = {}, onClose }: { entity: BulkEnti
   };
 
   const writable = preview ? preview.new + preview.update : 0;
-  const rows = (preview?.rows ?? []).filter((r) => (onlyErrors ? r.status === 'error' : true));
+  // Mistakes and changes come first: in a whole list most rows are unchanged.
+  const rows = (preview?.rows ?? []).filter((r) => (onlyErrors ? r.status === 'error' : true)).sort((a, b) => ORDER[a.status] - ORDER[b.status] || a.row - b.row);
   // The reason the save button is off is printed under it.
   const reason = !preview ? t('sanBulk.import.pickFirst') : writable === 0 ? t('sanBulk.import.nothingToSave') : null;
 
