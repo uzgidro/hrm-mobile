@@ -8,7 +8,7 @@ export default {
   account: "Telegram ҳисоби",
   since: "Уланган вақти",
   unknownName: "Номи кўрсатилмаган",
-  pressStart: "Telegram очилди. Ботда «Start» тугмасини босинг, сўнг шу ерга қайтинг.",
+  pressStart: "Telegram очилди. Ботда «Start», кейин «Ҳа, бу мен» тугмасини босинг, сўнг шу ерга қайтинг.",
   once: "Ҳавола 10 дақиқа ишлайди ва фақат бир марта. Уни ҳеч кимга юборманг.",
   openTelegram: "Telegramда очиш",
   noTelegram: "Telegram очилмади. Илова ўрнатилганини текширинг.",

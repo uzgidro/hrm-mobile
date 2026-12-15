@@ -8,7 +8,7 @@ export default {
   account: "Аккаунт Telegram",
   since: "Подключён с",
   unknownName: "Имя не указано",
-  pressStart: "Telegram открыт. Нажмите в боте «Start» и вернитесь сюда.",
+  pressStart: "Telegram открыт. Нажмите в боте «Start», затем «Да, это я» и вернитесь сюда.",
   once: "Ссылка действует 10 минут и только один раз. Никому её не отправляйте.",
   openTelegram: "Открыть в Telegram",
   noTelegram: "Telegram не открылся. Проверьте, установлено ли приложение.",

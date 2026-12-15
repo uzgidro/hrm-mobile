@@ -8,7 +8,7 @@ export default {
   account: "Telegram account",
   since: "Connected since",
   unknownName: "No name given",
-  pressStart: "Telegram is open. Press «Start» in the bot, then come back here.",
+  pressStart: "Telegram is open. Press «Start» in the bot, then «Yes, it is me», and come back here.",
   once: "The link works for 10 minutes and only once. Do not send it to anybody.",
   openTelegram: "Open in Telegram",
   noTelegram: "Telegram did not open. Check that the app is installed.",
