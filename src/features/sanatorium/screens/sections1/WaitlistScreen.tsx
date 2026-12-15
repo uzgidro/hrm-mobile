@@ -16,6 +16,7 @@ import { ConvertSheet, useAfterConvert } from '../../components/sections1/Conver
 import { MultiRow } from '../../components/sections1/MultiRow';
 import { PhoneField, SectionGate } from '../../components/sections1/shared';
 import { WAITLIST_STATUSES, type WaitlistItem, type WaitlistStatus } from '../../types1';
+import type { GuestType } from '../../types';
 import { normalizeUzPhone } from '../../utils/sections1';
 import { addDays, fmtDate, maskPassport, parseDmy, sanErrorMessage } from '../../utils/sanatorium';
 
@@ -71,7 +72,7 @@ export default function WaitlistScreen() {
                     testID={`wl-${w.id}`}
                     title={w.full_name}
                     right={<Badge label={t(`san1.waitlist.status.${w.status}`)} tone={tone(w.status)} />}
-                    lines={[[`${fmtDate(w.period_from)} → ${fmtDate(w.period_to)}`, `${w.party_size} ${t('san1.waitlist.people')}`, w.room_type].filter(Boolean).join(' · '), w.note]}
+                    lines={[[`${fmtDate(w.period_from)} → ${fmtDate(w.period_to)}`, `${w.party_size} ${t('san1.waitlist.people')}`, w.room_type, w.guest_type ? t(`sanatorium.guestType.${w.guest_type}`) : null].filter(Boolean).join(' · '), w.note]}
                     onPress={readOnly ? undefined : () => setEdit(w)}
                   >
                     <View style={styles.pair}>
@@ -107,6 +108,7 @@ function EntryForm({ item, onClose, onConvert }: { item: WaitlistItem | null; on
   const [pTo, setPTo] = useState<string | null>(item?.period_to ?? null);
   const [size, setSize] = useState(String(item?.party_size ?? 1));
   const [roomType, setRoomType] = useState(item?.room_type ?? '');
+  const [guestType, setGuestType] = useState<GuestType | null>(item?.guest_type ?? null);
   const [passport, setPassport] = useState('');
   const [birth, setBirth] = useState('');
   const [org, setOrg] = useState(item?.organization_name ?? '');
@@ -131,7 +133,7 @@ function EntryForm({ item, onClose, onConvert }: { item: WaitlistItem | null; on
       if (item) {
         await patch.mutateAsync({
           id: item.id,
-          body: { full_name: name.trim(), phone: phoneNorm, period_from: pFrom, period_to: pTo, party_size: n, room_type: opt(roomType) ?? null, note: opt(note) ?? null },
+          body: { full_name: name.trim(), phone: phoneNorm, period_from: pFrom, period_to: pTo, party_size: n, room_type: opt(roomType) ?? null, note: opt(note) ?? null, guest_type: guestType },
         });
       } else {
         await create.mutateAsync({
@@ -142,6 +144,7 @@ function EntryForm({ item, onClose, onConvert }: { item: WaitlistItem | null; on
           party_size: n,
           lang,
           ...(opt(roomType) ? { room_type: opt(roomType) } : {}),
+          ...(guestType ? { guest_type: guestType } : {}),
           ...(opt(passport) ? { passport: passport.trim().toUpperCase() } : {}),
           ...(birthIso ? { birth_date: birthIso } : {}),
           ...(opt(org) ? { organization_name: opt(org) } : {}),
@@ -183,6 +186,14 @@ function EntryForm({ item, onClose, onConvert }: { item: WaitlistItem | null; on
       <DateField label={t('san1.waitlist.to')} value={pTo} onChange={setPTo} testID="wl-pto" />
       <FormInput label={t('san1.waitlist.partySize')} value={size} onChangeText={setSize} keyboardType="number-pad" maxLength={2} testID="wl-size" />
       <FormInput label={t('san1.waitlist.roomType')} value={roomType} onChangeText={setRoomType} maxLength={50} testID="wl-roomtype" />
+      <ChoiceField
+        label={t('sanatorium.guestTypeLabel')}
+        value={guestType}
+        noneLabel={t('sanatorium.guestTypeNone')}
+        options={(['treatment', 'rest', 'hotel', 'contract'] as GuestType[]).map((k) => ({ value: k, label: t(`sanatorium.guestType.${k}`) }))}
+        onChange={setGuestType}
+        testID="wl-guest-type"
+      />
       {!item && (
         <>
           <FormInput label={t('san1.waitlist.passport')} value={passport} onChangeText={(v) => setPassport(v.toUpperCase())} maxLength={9} testID="wl-passport" />

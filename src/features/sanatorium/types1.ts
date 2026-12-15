@@ -1,6 +1,6 @@
 // Shapes of the sanatorium "sections" API, part 1 (see backend schemas/sanatorium_journey.py,
 // sanatorium_places.py, sanatorium_content.py, sanatorium_ops.py). Written from the API reports.
-import type { GuestLite } from './types';
+import type { GuestLite, GuestType } from './types';
 
 export type FeatureRow = { key: string; enabled: boolean; default: boolean; label_uz: string; label_ru: string };
 
@@ -124,6 +124,8 @@ export type WaitlistStatus = 'waiting' | 'offered' | 'converted' | 'cancelled';
 export const WAITLIST_STATUSES: WaitlistStatus[] = ['waiting', 'offered', 'converted', 'cancelled'];
 export type WaitlistItem = {
   id: number;
+  /** Why the guest comes; null = not said. */
+  guest_type?: GuestType | null;
   full_name: string;
   phone: string | null;
   birth_date: string | null;
