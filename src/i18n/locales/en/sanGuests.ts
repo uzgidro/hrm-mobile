@@ -53,4 +53,15 @@ export default {
   copied: "Copied",
   closedNote: "The password is closed and cannot be shown again",
   noMeals: "No meals",
+  // Organization fields: pick from the directory or add to it.
+  orgPick: {
+    placeholder: "Choose an organization",
+    add: "Add the organization “{{name}}”",
+    notInList: "Not in the list of organizations",
+    remember: "Add to the list",
+    added: "Added to the list of organizations",
+    existed: "This organization was already in the list, so it was picked",
+    revived: "This organization was switched off, it is on again",
+    short: "The name needs at least 2 letters",
+  },
 };

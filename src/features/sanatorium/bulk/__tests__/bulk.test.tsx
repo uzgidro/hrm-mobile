@@ -1,5 +1,5 @@
 // Excel import sheet, bulk edit sheet and row selection of the sanatorium lists.
-import React from 'react';
+import React, { useEffect } from 'react';
 import MockAdapter from 'axios-mock-adapter';
 import { act, fireEvent, waitFor } from '@testing-library/react-native';
 import { apiClient } from '@/api/client';
@@ -13,7 +13,7 @@ import { BulkToolbar } from '../BulkToolbar';
 import { ImportSheet } from '../ImportSheet';
 import { isLostAnswer, isStillRunning } from '../api';
 import { sanKeys } from '../../api/queries';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useSelection } from '../useSelection';
 import { GridEditor } from '../GridEditor';
 import { buildPatches, fillDown, maskNumber, type GridField, type GridRow } from '../grid';
@@ -294,15 +294,16 @@ describe('error kinds and the probe after a refresh', () => {
   it('a list refresh does not ask the probe again', async () => {
     mock.onGet('sanatorium/excel').reply(200, { entities: [] });
     setUser(['registrar']);
-    let client: ReturnType<typeof useQueryClient>;
+    const clients: QueryClient[] = [];
     const Spy = () => {
-      client = useQueryClient();
+      const client = useQueryClient();
+      useEffect(() => void clients.push(client), [client]);
       return null;
     };
     await renderWithProviders(<><Spy /><BulkToolbar entity="rooms" /></>);
     expect(await screen.findByTestId('excel-open')).toBeTruthy();
     await act(async () => {
-      await client!.invalidateQueries({ queryKey: sanKeys.all });
+      await clients[0]!.invalidateQueries({ queryKey: sanKeys.all });
     });
     expect(mock.history.get.filter((r) => r.url === 'sanatorium/excel')).toHaveLength(1);
   });

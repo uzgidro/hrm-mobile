@@ -4,13 +4,14 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
-import { orgsQuery, packagesQuery } from '../../api/sections2';
+import { packagesQuery } from '../../api/sections2';
 import { useSanFeatures } from '../../utils/features';
 import type { GuestType } from '../../types';
 import { packageFitsType } from '../../utils/guests';
 import { hasSanRole } from '../../utils/sanatorium';
 import { pickText } from '../../utils/sections2';
 import { ChoiceField } from '../forms';
+import { OrgIdField } from '../OrgFields';
 import { useDietOptions } from './DietParts';
 import { useContentLang } from './kit';
 
@@ -25,7 +26,6 @@ export function BookingSectionFields({ draft, onChange }: { draft: Draft; onChan
   const showOrg = registrar && f.on('documents');
   const showDiet = f.on('diet');
   const packages = useQuery(packagesQuery(false, showPkg));
-  const orgs = useQuery(orgsQuery('', false, showOrg));
   const diets = useDietOptions(showDiet && registrar);
   return (
     <>
@@ -41,15 +41,7 @@ export function BookingSectionFields({ draft, onChange }: { draft: Draft; onChan
         />
       )}
       {showOrg && (
-        <ChoiceField
-          label={t('sanatorium.s2.organization')}
-          value={draft.organizationId}
-          noneLabel={t('sanatorium.none')}
-          options={(orgs.data ?? []).map((o) => ({ value: o.id, label: o.name, sub: o.tin ?? undefined }))}
-          onChange={(v) => onChange({ organizationId: v })}
-          loading={orgs.isPending}
-          testID="bk-org"
-        />
+        <OrgIdField label={t('sanatorium.s2.organization')} value={draft.organizationId} noneLabel={t('sanatorium.none')} onChange={(v) => onChange({ organizationId: v })} testID="bk-org" />
       )}
       {showDiet && registrar && (
         <ChoiceField label={t('sanatorium.s2.diet')} value={draft.dietId} noneLabel={t('sanatorium.none')} options={diets.options} onChange={(v) => onChange({ dietId: v })} loading={diets.q.isPending} testID="bk-diet-id" />

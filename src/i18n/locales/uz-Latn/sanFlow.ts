@@ -282,6 +282,7 @@ export default {
     noNet: "Server javob bermadi. Internetni tekshirib, qayta urinib ko'ring.",
     fields: "Noto'g'ri to'ldirilgan: {{fields}}. Tekshirib, qayta saqlang.",
     form: "Kiritilgan ma'lumotda xato bor. Maydonlarni tekshirib, qayta saqlang.",
+    newer: "Server hali yangilanmagan: bu oynadagi yangi maydonni (masalan, muolaja bilan narx) bo'sh qoldirib saqlang.",
   },
   help: {
     qTitle: "Tez-tez so'raladi",

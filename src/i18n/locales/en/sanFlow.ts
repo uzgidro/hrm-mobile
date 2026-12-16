@@ -282,6 +282,7 @@ export default {
     noNet: "The server did not answer. Check the internet and try again.",
     fields: "Filled in wrongly: {{fields}}. Check and save again.",
     form: "Something is filled in wrongly. Check the fields and save again.",
+    newer: "The server is not updated yet: leave the new field of this form empty (for example, the price with treatment) and save.",
   },
   help: {
     qTitle: "Frequently asked",

@@ -57,6 +57,8 @@ export function sanErrorMessage(e: unknown, fallback?: string): string {
   if (err && !err.response && (err.isAxiosError === true || err.code === 'ERR_NETWORK')) return i18n.t('sanFlow.err.noNet');
   // The server's own validation sentences are English and name body keys: the fields are named in words instead.
   if (Array.isArray(err?.response?.data?.detail)) {
+    // A field the server does not have yet (the app is newer): nothing in the form is wrong.
+    if ((err!.response!.data!.detail as { type?: unknown }[]).every((d) => d?.type === 'extra_forbidden')) return i18n.t('sanFlow.err.newer');
     const names = (err!.response!.data!.detail as { loc?: unknown[] }[]).flatMap((d) => {
       const key = [...(d?.loc ?? [])].reverse().find((x): x is string => typeof x === 'string' && x !== 'body');
       return key && i18n.exists(`sanFlow.fields.${key}`) ? [i18n.t(`sanFlow.fields.${key}`)] : [];

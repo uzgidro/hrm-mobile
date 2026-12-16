@@ -41,7 +41,8 @@ describe('409 answers', () => {
   it('reads identity mismatch and organization duplicate', () => {
     expect(parseIdentity({ name: 'X', guest_id: 3, index: null, can_confirm: true })).toEqual({ name: 'X', guestId: 3, index: null, canConfirm: true });
     expect(parseIdentity({}).canConfirm).toBe(false);
-    expect(parseOrgDuplicate({ organization: { id: 4, name: 'Uzgidro' }, by: 'tin' })).toEqual({ name: 'Uzgidro', id: 4, by: 'tin' });
+    expect(parseOrgDuplicate({ organization: { id: 4, name: 'Uzgidro' }, by: 'tin' })).toEqual({ name: 'Uzgidro', id: 4, active: true, by: 'tin' });
+    expect(parseOrgDuplicate({ organization: { id: 4, name: 'Uzgidro', is_active: false } }).active).toBe(false);
   });
 });
 

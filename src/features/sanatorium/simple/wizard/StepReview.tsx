@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { MicInput } from '@/features/sanatorium/spoken/MicField';
 import { Button, Card, Text } from '@/ui';
 import { stayQuery } from '../../api/queries';
-import { orgsQuery } from '../../api/sections2';
 import { ChoiceField } from '../../components/forms';
+import { OrgIdField } from '../../components/OrgFields';
 import { useSanFeatures } from '../../utils/features';
 import { pickLang } from '../../utils/sections1';
 import { fmtDate, fmtMoney } from '../../utils/sanatorium';
@@ -52,7 +52,6 @@ export function StepReview({ s, set, o, d, limit, go, mealsStep }: { s: WizState
   const when = useWhen();
   const whenOf = (v: string) => (isQueue(v) ? t('sanCare.queue') : when(v));
   const roomText = useRoomText();
-  const orgs = useQuery(orgsQuery('', false, features.on('documents') && s.guestType !== 'contract'));
   const { owed, changed } = useBookedDebt(s, d);
   const estimate = useQuery(estimateQuery(estimateBody(s, d, limit), (s.source !== 'stay' || changed) && (!!d.roomId || !!s.packageId) && s.end > s.start));
   const total = owed ?? estimate.data?.total ?? null;
@@ -111,9 +110,9 @@ export function StepReview({ s, set, o, d, limit, go, mealsStep }: { s: WizState
           />
         )}
         {features.on('documents') && s.guestType !== 'contract' && (
-          <ChoiceField
-            label={t('sanFlow.review.organization')} value={s.organizationId || null} noneLabel={t('sanFlow.review.noOrganization')} testID="wiz-organization"
-            options={(orgs.data ?? []).map((x) => ({ value: String(x.id), label: x.name }))} onChange={(v) => set({ organizationId: v ?? '' })}
+          <OrgIdField
+            label={t('sanFlow.review.organization')} value={s.organizationId ? Number(s.organizationId) : null} noneLabel={t('sanFlow.review.noOrganization')} testID="wiz-organization"
+            onChange={(v) => set({ organizationId: v ? String(v) : '' })}
           />
         )}
         <MicInput field="note" label={t('sanatorium.notes')} value={s.note} maxLength={2000} multiline onChangeText={(v) => set({ note: v })} testID="wiz-note" />

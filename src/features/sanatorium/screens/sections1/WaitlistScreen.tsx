@@ -13,6 +13,7 @@ import { Badge, Button, EmptyState, PageHeader, Screen, SearchField, Segmented, 
 import { useCancelWaitlist, useCreateWaitlist, usePatchWaitlist, waitlistInfinite } from '../../api/sections1';
 import { PagedBlock, PhoneLink, useSanReadOnly } from '../../components/common';
 import { ChoiceField, DateField, ErrorLine, opt } from '../../components/forms';
+import { OrgNameField } from '../../components/OrgFields';
 import { ConvertSheet, useAfterConvert } from '../../components/sections1/ConvertSheet';
 import { MultiRow } from '../../components/sections1/MultiRow';
 import { PhoneField, SectionGate } from '../../components/sections1/shared';
@@ -202,7 +203,7 @@ function EntryForm({ item, onClose, onConvert }: { item: WaitlistItem | null; on
         <>
           <FormInput label={t('san1.waitlist.passport')} value={passport} onChangeText={(v) => setPassport(v.toUpperCase())} maxLength={9} testID="wl-passport" />
           <FormInput label={t('san1.waitlist.birth')} value={birth} onChangeText={setBirth} placeholder="14.03.1985" testID="wl-birth" />
-          <FormInput label={t('san1.waitlist.organization')} value={org} onChangeText={setOrg} maxLength={200} testID="wl-org" />
+          <OrgNameField label={t('san1.waitlist.organization')} value={org} onChange={setOrg} testID="wl-org" />
           <ChoiceField
             label={t('san1.waitlist.lang')}
             value={lang}

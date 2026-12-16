@@ -53,4 +53,15 @@ export default {
   copied: "Nusxalandi",
   closedNote: "Parol yopildi: qayta ko'rsatib bo'lmaydi",
   noMeals: "Ovqatsiz",
+  // Organization fields: pick from the directory or add to it.
+  orgPick: {
+    placeholder: "Tashkilotni tanlang",
+    add: "«{{name}}» tashkilotini qo'shish",
+    notInList: "Tashkilotlar ro'yxatida yo'q",
+    remember: "Ro'yxatga qo'shish",
+    added: "Tashkilotlar ro'yxatiga qo'shildi",
+    existed: "Bu tashkilot ro'yxatda bor edi, o'shani tanladik",
+    revived: "Bu tashkilot o'chirilgan edi, qayta yoqildi",
+    short: "Tashkilot nomi kamida 2 ta harf bo'lsin",
+  },
 };

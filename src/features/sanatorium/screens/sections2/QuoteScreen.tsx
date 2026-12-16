@@ -7,9 +7,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
 import { Badge, Button, Card, ListRow, Text } from '@/ui';
-import { orgsQuery, packagesQuery, servicesQuery, useQuote, type QuoteResult } from '../../api/sections2';
+import { packagesQuery, servicesQuery, useQuote, type QuoteResult } from '../../api/sections2';
 import { roomsQuery } from '../../api/queries';
 import { ChoiceField, DateField, ErrorLine, SwitchRow } from '../../components/forms';
+import { OrgIdField } from '../../components/OrgFields';
 import { ChipWrap, FieldLabel, SectionScreen, useContentLang } from '../../components/sections2/kit';
 import { useSanReadOnly } from '../../components/common';
 import { GUEST_TYPES, type GuestType } from '../../types';
@@ -26,7 +27,6 @@ export default function QuoteScreen() {
   const rooms = useQuery(roomsQuery());
   const packages = useQuery(packagesQuery(false, f.on('packages')));
   const services = useQuery(servicesQuery(false, f.on('paid_services')));
-  const orgs = useQuery(orgsQuery('', false, f.on('documents')));
   const quote = useQuote();
   // The calculator is a POST: the server refuses it for the view-only chairman.
   const readOnly = useSanReadOnly();
@@ -72,7 +72,7 @@ export default function QuoteScreen() {
         <SwitchRow label={t('sanatorium.price.withTreatment')} value={treatmentOf(d.treatment, d.guestType as GuestType | null)} onChange={(v) => set({ treatment: v })} testID="qt-treatment" />
         {f.on('documents') && (
           <>
-            <ChoiceField label={t('sanFlow.review.organization')} value={d.organizationId ?? null} noneLabel={t('sanFlow.review.noOrganization')} options={(orgs.data ?? []).map((o) => ({ value: o.id, label: o.name }))} onChange={(v) => set({ organizationId: v })} loading={orgs.isPending} testID="qt-organization" />
+            <OrgIdField label={t('sanFlow.review.organization')} value={d.organizationId ?? null} noneLabel={t('sanFlow.review.noOrganization')} onChange={(v) => set({ organizationId: v })} testID="qt-organization" />
             <Text variant="caption" tone="muted">{t('sanatorium.price.orgHint')}</Text>
           </>
         )}

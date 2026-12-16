@@ -8,8 +8,8 @@ import { FormInput } from '@/components/FormInput';
 import { MicInput } from '@/features/sanatorium/spoken/MicField';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { Badge, Button, Card, Chip, Segmented, Text } from '@/ui';
-import { orgsQuery } from '../../api/sections2';
 import { ChoiceField, SwitchRow } from '../../components/forms';
+import { OrgIdField, OrgNameField } from '../../components/OrgFields';
 import { PhoneField } from '../../components/sections1/shared';
 import { GUEST_TYPES, RELATIONS, type GuestType } from '../../types';
 import { useSanFeatures } from '../../utils/features';
@@ -31,7 +31,6 @@ export type StepSet = (p: Partial<WizState>) => void;
 export function StepWho({ s, set, limit, percent, infant, showErrors, party }: { s: WizState; set: StepSet; limit: number; percent: number; infant: number; showErrors: boolean; party?: number | null }) {
   const { t } = useTranslation();
   const features = useSanFeatures();
-  const orgs = useQuery(orgsQuery('', false, features.on('documents') && s.guestType === 'contract'));
   const patch = (key: string, p: Partial<WizMember>) => set({ members: s.members.map((m) => (m.key === key ? { ...m, ...p } : m)) });
   // Replacing / removing / adding a person goes through `withMembers`: «Shunday joylashtirish» is undone when its guest leaves.
   const setMembers = (members: WizMember[]) => set(withMembers(s, members));
@@ -77,9 +76,9 @@ export function StepWho({ s, set, limit, percent, infant, showErrors, party }: {
         <>
           <MicInput field="contract" label={t('sanFlow.review.contractNote')} value={s.contractNote} maxLength={255} onChangeText={(v) => set({ contractNote: v })} testID="wiz-contract" />
           {features.on('documents') && (
-            <ChoiceField
-              label={t('sanFlow.review.organization')} value={s.organizationId || null} noneLabel={t('sanFlow.review.noOrganization')}
-              options={(orgs.data ?? []).map((o) => ({ value: String(o.id), label: o.name }))} onChange={(v) => set({ organizationId: v ?? '' })} testID="wiz-organization"
+            <OrgIdField
+              label={t('sanFlow.review.organization')} value={s.organizationId ? Number(s.organizationId) : null} noneLabel={t('sanFlow.review.noOrganization')}
+              onChange={(v) => set({ organizationId: v ? String(v) : '' })} testID="wiz-organization"
             />
           )}
         </>
@@ -184,7 +183,7 @@ function PersonCard({
               label={t('sanFlow.who.gender')} value={m.gender || null} noneLabel="—" testID={`person-gender-${i}`}
               options={[{ value: 'm' as const, label: t('sanFlow.who.male') }, { value: 'f' as const, label: t('sanFlow.who.female') }]} onChange={(v) => onPatch({ gender: v ?? '' })}
             />
-            <FormInput label={t('sanFlow.who.organization')} value={m.organization_name} maxLength={255} onChangeText={(v) => onPatch({ organization_name: clip(v, 255) })} testID={`person-org-${i}`} />
+            <OrgNameField label={t('sanFlow.who.organization')} value={m.organization_name} onChange={(v) => onPatch({ organization_name: clip(v, 255) })} testID={`person-org-${i}`} />
           </MoreBlock>
         </>
       )}

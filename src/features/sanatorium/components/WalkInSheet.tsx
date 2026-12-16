@@ -13,6 +13,7 @@ import { DocTypeField } from './DocTypeField';
 import { parseDmy, sanErrorInfo, sanErrorMessage, todayIso, roomLabel } from '../utils/sanatorium';
 import { RoomPickerField } from './RoomPickerField';
 import { ChoiceField, DateField, ErrorLine } from './forms';
+import { OrgNameField } from './OrgFields';
 import dayjs from 'dayjs';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import { roomPrices } from '../utils/treatmentPrice';
@@ -95,7 +96,7 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
       <DocTypeField value={docType} onChange={(d) => { setDocType(d); setPassport(maskPassportInput(passport, d)); }} testID="wi-doctype" />
       <FormInput label={t('sanatorium.passport')} value={passport} onChangeText={(v) => setPassport(maskPassportInput(v, docType))} placeholder={docPlaceholder(docType)} error={msg(fieldErr.passport)} testID="wi-passport" />
       <FormInput label={t('sanatorium.phone')} value={phone} onChangeText={(v) => setPhone(clip(v, 20))} placeholder="+998901234567" keyboardType="phone-pad" error={msg(fieldErr.phone)} testID="wi-phone" />
-      <FormInput label={t('sanatorium.organization')} value={org} onChangeText={(v) => setOrg(clip(v, LIMITS.short))} testID="wi-org" />
+      <OrgNameField label={t('sanatorium.organization')} value={org} onChange={(v) => setOrg(clip(v, LIMITS.short))} testID="wi-org" />
       <DateField label={t('sanatorium.dateFrom')} value={from} onChange={(v) => { setFrom(v); setRoomId(null); }} />
       <DateField label={t('sanatorium.dateTo')} value={to} onChange={(v) => { setTo(v); setRoomId(null); }} />
       <ChoiceField

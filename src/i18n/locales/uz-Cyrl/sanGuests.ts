@@ -53,4 +53,15 @@ export default {
   copied: "Нусхаланди",
   closedNote: "Парол ёпилди: қайта кўрсатиб бўлмайди",
   noMeals: "Овқатсиз",
+  // Organization fields: pick from the directory or add to it.
+  orgPick: {
+    placeholder: "Ташкилотни танланг",
+    add: "«{{name}}» ташкилотини қўшиш",
+    notInList: "Ташкилотлар рўйхатида йўқ",
+    remember: "Рўйхатга қўшиш",
+    added: "Ташкилотлар рўйхатига қўшилди",
+    existed: "Бу ташкилот рўйхатда бор эди, ўшани танладик",
+    revived: "Бу ташкилот ўчирилган эди, қайта ёқилди",
+    short: "Ташкилот номи камида 2 та ҳарф бўлсин",
+  },
 };

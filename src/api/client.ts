@@ -7,6 +7,7 @@ import {
   setRefreshToken,
   clearTokens,
 } from './authToken';
+import { withoutUnknownFields } from './olderServer';
 
 // Web bilan bir xil (`hr` so'rov qatlami — 30s). 15s edi va HUJJAT
 // yaratadigan amallar (kelishuv/rad etish, ro'yxatga olish, muhr) serverda
@@ -131,6 +132,15 @@ apiClient.interceptors.response.use(
       if (outcome.kind === 'failed') return Promise.reject(outcome.error);
       // The server refused the refresh token → it is no longer usable.
       await clearTokens();
+    }
+    // The app may be newer than the server (api/olderServer.ts): once more, without what it does not know.
+    if (error.response?.status === 422 && original && !original._trimmed) {
+      const data = withoutUnknownFields(original.url, original.data, error.response.data);
+      if (data) {
+        original._trimmed = true;
+        original.data = data;
+        return apiClient(original);
+      }
     }
     // Password rotation (2026-09-15): the server refuses EVERY route with this
     // code once the password is past its window. Raise the flag on the cached

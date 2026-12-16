@@ -10,7 +10,7 @@ export type DupCandidate = {
 /** `index` = position in the body's `members` array, null = the requester of an accept / the guest of `POST /guests`. */
 export type DupInfo = { name: string; index: number | null; candidates: DupCandidate[] };
 export type IdentityInfo = { name: string; guestId: number | null; index: number | null; canConfirm: boolean };
-export type OrgDupInfo = { name: string; id: number | null; by: 'tin' | 'name' };
+export type OrgDupInfo = { name: string; id: number | null; active?: boolean; by: 'tin' | 'name' };
 
 type Params = Record<string, unknown>;
 const idx = (v: unknown): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null);
@@ -41,7 +41,7 @@ export const parseIdentity = (params: Params): IdentityInfo => ({
 
 export function parseOrgDuplicate(params: Params): OrgDupInfo {
   const o = (params.organization ?? {}) as Params;
-  return { name: typeof o.name === 'string' ? o.name : '', id: typeof o.id === 'number' ? o.id : null, by: params.by === 'tin' ? 'tin' : 'name' };
+  return { name: typeof o.name === 'string' ? o.name : '', id: typeof o.id === 'number' ? o.id : null, active: o.is_active !== false, by: params.by === 'tin' ? 'tin' : 'name' };
 }
 
 export type Resolution = { type: 'pick'; id: number } | { type: 'new' } | { type: 'confirm' };

@@ -20,6 +20,7 @@ import { DuplicateSheet } from './GuestResolve';
 import { EmployeeLinkField, type EmployeeLink } from './EmployeeLinkField';
 import { parseDmy, sanErrorInfo, sanErrorMessage } from '../utils/sanatorium';
 import { ChoiceField, ErrorLine, optNull } from './forms';
+import { OrgNameField } from './OrgFields';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
 export type GuestSavedInfo = { id: number; guestName: string; credentials: Credentials | null };
@@ -118,7 +119,7 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
       <DocTypeField value={docType} onChange={(d) => { setDocType(d); setPassport(maskPassportInput(passport, d)); }} testID="guest-doctype" />
       <FormInput label={t('sanatorium.passport')} value={passport} onChangeText={(v) => setPassport(maskPassportInput(v, docType))} placeholder={guest ? t('sanatorium.passportKeep') : docPlaceholder(docType)} error={msg(fieldErr.passport)} testID="guest-passport" />
       <FormInput label={t('sanatorium.phone')} value={phone} onChangeText={(v) => setPhone(clip(v, 20))} placeholder="+998901234567" keyboardType="phone-pad" error={msg(fieldErr.phone)} testID="guest-phone" />
-      <FormInput label={t('sanatorium.organization')} value={org} onChangeText={(v) => setOrg(clip(v, LIMITS.short))} testID="guest-org" />
+      <OrgNameField label={t('sanatorium.organization')} value={org} onChange={(v) => setOrg(clip(v, LIMITS.short))} testID="guest-org" />
       <FormInput label={t('sanatorium.address')} value={address} onChangeText={(v) => setAddress(clip(v, LIMITS.short))} testID="guest-address" />
       <MicInput speech={sp} field="note" label={t('sanatorium.notes')} value={note} onChangeText={(v) => setNote(clip(v, LIMITS.note))} multiline testID="guest-note" />
       <EmployeeLinkField value={employee} onChange={setEmployee} testID="guest-employee" />

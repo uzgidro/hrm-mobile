@@ -68,11 +68,17 @@ interface Props {
   /** Bosh harfli avatar (odamlar ro'yxati). Soat / daqiqa / holat kabi ro'yxatlarda
    *  `false` — aks holda har qatorda ma'nosiz «0», «1» doirasi chiziladi. */
   avatars?: boolean;
+  /** Adds what was typed when no option carries that name (an extendable list). The caller closes
+   *  the picker on success; on failure it passes the reason back in `createError`. */
+  onCreate?: (text: string) => void;
+  creating?: boolean;
+  createLabel?: (text: string) => string;
+  createError?: string | null;
 }
 
 export function PickerModal({
   visible, title, options, loading, multiple, selected, onClose, onSelect, onToggle,
-  disabledValues, onSearchChange, avatars = true, onEndReached, loadingMore,
+  disabledValues, onSearchChange, avatars = true, onEndReached, loadingMore, onCreate, creating, createLabel, createError,
 }: Props) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -94,6 +100,17 @@ export function PickerModal({
       (o) => foldText(o.label).includes(q) || foldText((o.subLabel ?? '')).includes(q)
     );
   }, [options, search, onSearchChange]);
+
+  // Folded: a Cyrillic or apostrophe variant of an existing name does not offer a twin.
+  const typed = search.trim();
+  const canCreate = !!onCreate && !loading && !!typed && !options.some((o) => foldText(o.label) === foldText(typed));
+
+  const createRow = canCreate ? (
+    <TouchableOpacity testID="picker-create" accessibilityRole="button" style={styles.createRow} disabled={creating} onPress={() => onCreate?.(typed)} activeOpacity={0.8}>
+      {creating ? <ActivityIndicator size="small" color={colors.primary} /> : <Icon name="plus" size={18} color={colors.primary} />}
+      <Text style={styles.createText} numberOfLines={2}>{createLabel ? createLabel(typed) : typed}</Text>
+    </TouchableOpacity>
+  ) : null;
 
   const isSelected = (v: number) =>
     multiple ? Array.isArray(selected) && selected.includes(v) : selected === v;
@@ -130,6 +147,11 @@ export function PickerModal({
             />
           </View>
 
+          {/* Nothing found: right under the box, the keyboard is open. Otherwise after the matches,
+              so that half a name is not added by mistake next to the company it belongs to. */}
+          {filtered.length === 0 && createRow}
+          {!!createError && <Text testID="picker-create-error" style={styles.createError}>{createError}</Text>}
+
           {loading ? (
             <ActivityIndicator style={{ marginTop: 36 }} color={colors.primaryLight} />
           ) : (
@@ -140,7 +162,7 @@ export function PickerModal({
               testID="picker-list"
               onEndReached={onEndReached}
               onEndReachedThreshold={0.5}
-              ListFooterComponent={loadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} color={colors.primaryLight} /> : null}
+              ListFooterComponent={loadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} color={colors.primaryLight} /> : filtered.length > 0 ? createRow : null}
               initialNumToRender={20}
               windowSize={9}
               renderItem={({ item }) => {
@@ -227,6 +249,9 @@ const makeStyles = (c: ThemeColors) =>
     labelActive: { color: c.primary },
     subLabel: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
     check: { fontSize: 18, color: c.primary, ...ff('900') },
+    createRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginVertical: 8, paddingHorizontal: 14, paddingVertical: 12, minHeight: 48, borderRadius: 12, backgroundColor: c.primarySoft },
+    createText: { flex: 1, fontSize: 14, color: c.primary, ...ff('800') },
+    createError: { marginHorizontal: 18, marginBottom: 10, fontSize: 13, color: c.danger, ...ff('700') },
     empty: { alignItems: 'center', paddingTop: 36 },
     emptyText: { color: c.textMuted, fontSize: 14, ...ff('700') },
     doneBtn: { marginHorizontal: 16, marginTop: 10, backgroundColor: c.primary, borderRadius: 12, paddingVertical: 14, alignItems: 'center', borderBottomWidth: 4, borderBottomColor: c.primaryShadow },

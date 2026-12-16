@@ -224,8 +224,9 @@ export const servicesQuery = (all: boolean, enabled = true) =>
   queryOptions({ queryKey: s2Keys.services(all), queryFn: () => list<SanService>(SANATORIUM_SERVICES, { include_inactive: all }), enabled });
 export const slotsQuery = (id: number, day: string, enabled = true) =>
   queryOptions({ queryKey: s2Keys.slots(id, day), queryFn: () => list<Slot>(SANATORIUM_SERVICE_SLOTS(id), { day }), enabled: enabled && id > 0, staleTime: 0 });
+export const fetchOrganizations = (q: string, all: boolean) => list<Organization>(SANATORIUM_ORGANIZATIONS, { ...(q.trim() ? { q: q.trim() } : {}), include_inactive: all });
 export const orgsQuery = (q: string, all: boolean, enabled = true) =>
-  queryOptions({ queryKey: s2Keys.orgs(q.trim(), all), queryFn: () => list<Organization>(SANATORIUM_ORGANIZATIONS, { ...(q.trim() ? { q: q.trim() } : {}), include_inactive: all }), enabled });
+  queryOptions({ queryKey: s2Keys.orgs(q.trim(), all), queryFn: () => fetchOrganizations(q, all), enabled });
 export const invoiceQuery = (id: number, start: string, end: string, enabled = true) =>
   queryOptions({ queryKey: s2Keys.invoice(id, start, end), queryFn: () => get<OrgInvoice>(SANATORIUM_ORG_INVOICE(id), { start, end }), enabled: enabled && id > 0 && end >= start, staleTime: 0 });
 export const templatesQuery = (enabled = true) => queryOptions({ queryKey: s2Keys.templates(), queryFn: () => list<DocTemplate>(SANATORIUM_DOC_TEMPLATES), enabled });

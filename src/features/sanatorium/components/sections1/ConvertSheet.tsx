@@ -18,6 +18,7 @@ import { normalizeDocument } from '../../utils/guests';
 import { fmtDate, sanErrorMessage, todayIso } from '../../utils/sanatorium';
 import { BirthField } from '../BirthField';
 import { ChoiceField, ErrorLine, opt } from '../forms';
+import { OrgNameField } from '../OrgFields';
 
 /** After a conversion: the arrival wizard when the simplified flow exists, otherwise the requests list. */
 export function useAfterConvert(): (requestId: number) => void {
@@ -87,7 +88,7 @@ function ConvertForm({ item, onClose, onConverted }: { item: WaitlistItem; onClo
       />
       <FormInput label={t('san1.waitlist.passport')} value={passport} onChangeText={(v) => setPassport(v.toUpperCase())} maxLength={9} testID="conv-passport" />
       <BirthField label={t('san1.waitlist.birth')} value={birth ?? ''} onChange={(v, complete) => { setBirth(v || null); setBirthOk(complete); setError(null); }} testID="conv-birth" />
-      <FormInput label={t('san1.waitlist.organization')} value={org} onChangeText={setOrg} maxLength={200} testID="conv-org" />
+      <OrgNameField label={t('san1.waitlist.organization')} value={org} onChange={setOrg} testID="conv-org" />
       <ErrorLine message={error} testID="conv-error" />
       <Button testID="conv-save" label={t('san1.waitlist.convert')} full loading={conv.isPending} onPress={() => void flight.run(submit)} />
     </View>
