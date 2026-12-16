@@ -19,6 +19,25 @@ function Stepper({ label, value, onStep, testID }: { label: string; value: strin
   );
 }
 
+/** The sheet with the steppers; mounted per opening, so it starts from the current value. */
+export function TimeSheet({ label, value, onChange, onClose, optional, testID }: { label: string; value: string; onChange: (hm: string) => void; onClose: () => void; optional?: boolean; testID: string }) {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState(HM.test(value) ? value : '09:00');
+  return (
+    <Sheet visible onClose={onClose} title={label}>
+      <View style={styles.body} testID={`${testID}-sheet`}>
+        <View style={styles.steppers}>
+          <Stepper label={t('sanStaff.time.hour')} value={draft.slice(0, 2)} onStep={(d) => setDraft((x) => stepTime(x, 'h', d))} testID={`${testID}-h`} />
+          <Text variant="number">:</Text>
+          <Stepper label={t('sanStaff.time.minute')} value={draft.slice(3)} onStep={(d) => setDraft((x) => stepTime(x, 'm', d))} testID={`${testID}-m`} />
+        </View>
+        <Button testID={`${testID}-done`} label={t('common.done')} full onPress={() => { onChange(draft); onClose(); }} />
+        {optional && !!value && <Button testID={`${testID}-clear`} label={t('sanStaff.time.clear')} variant="ghost" full onPress={() => { onChange(''); onClose(); }} />}
+      </View>
+    </Sheet>
+  );
+}
+
 export function TimeField({
   label, value, onChange, optional, testID,
 }: {
@@ -30,25 +49,10 @@ export function TimeField({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState('09:00');
-  const show = () => {
-    setDraft(HM.test(value) ? value : '09:00');
-    setOpen(true);
-  };
   return (
     <>
-      <SelectField label={label} value={value || undefined} placeholder={optional ? t('sanStaff.time.default') : '—'} icon="clock" onPress={show} testID={testID} />
-      <Sheet visible={open} onClose={() => setOpen(false)} title={label}>
-        <View style={styles.body} testID={`${testID}-sheet`}>
-          <View style={styles.steppers}>
-            <Stepper label={t('sanStaff.time.hour')} value={draft.slice(0, 2)} onStep={(d) => setDraft((x) => stepTime(x, 'h', d))} testID={`${testID}-h`} />
-            <Text variant="number">:</Text>
-            <Stepper label={t('sanStaff.time.minute')} value={draft.slice(3)} onStep={(d) => setDraft((x) => stepTime(x, 'm', d))} testID={`${testID}-m`} />
-          </View>
-          <Button testID={`${testID}-done`} label={t('common.done')} full onPress={() => { onChange(draft); setOpen(false); }} />
-          {optional && !!value && <Button testID={`${testID}-clear`} label={t('sanStaff.time.clear')} variant="ghost" full onPress={() => { onChange(''); setOpen(false); }} />}
-        </View>
-      </Sheet>
+      <SelectField label={label} value={value || undefined} placeholder={optional ? t('sanStaff.time.default') : '—'} icon="clock" onPress={() => setOpen(true)} testID={testID} />
+      {open && <TimeSheet label={label} value={value} onChange={onChange} onClose={() => setOpen(false)} optional={optional} testID={testID} />}
     </>
   );
 }

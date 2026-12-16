@@ -8,11 +8,12 @@ import { toast } from '@/lib/toast';
 import { Button, Sheet, Text } from '@/ui';
 import { useSanWrite } from '../components/common';
 import { sanErrorMessage } from '../utils/sanatorium';
-import { BulkEditSheet } from './BulkEditSheet';
 import { BulkRoomsSheet } from './BulkRoomsSheet';
+import { GridEditor } from './GridEditor';
 import { ImportSheet } from './ImportSheet';
-import { downloadExport, downloadTemplate, useExcelSupport, type ExportParams } from './api';
+import { MAX_GRID_ROWS, bulkErrorText, downloadExport, downloadTemplate, loadGrid, useExcelSupport, type ExportParams } from './api';
 import { EXPORT_ONLY, canBulkEdit } from './fields';
+import type { GridRows } from './grid';
 import type { Selection } from './useSelection';
 import type { BulkEntity } from './types';
 
@@ -28,8 +29,6 @@ type Props = {
   enabled?: boolean;
   /** Ids left by a filter the screen applies itself (null = no such filter): the export is narrowed to them. */
   exportIds?: number[] | null;
-  /** Why «edit selected» is off although rows are picked (e.g. seasons of two kinds). */
-  blockReason?: string | null;
   /** An extra button when the screen has its own selection action (e.g. the bookings check-in). */
   extra?: React.ReactNode;
 };
@@ -40,16 +39,30 @@ export function useBulkAvailable(enabled = true): boolean {
   return useExcelSupport(enabled && write) && enabled && write;
 }
 
-export function BulkToolbar({ entity, sel, allIds = [], filter = {}, enabled = true, extra, exportIds = null, blockReason = null }: Props) {
+export function BulkToolbar({ entity, sel, allIds = [], filter = {}, enabled = true, extra, exportIds = null }: Props) {
   const { t } = useTranslation();
   const write = useSanWrite('registrar');
   const supported = useExcelSupport(enabled && write);
   const [menu, setMenu] = useState(false);
   const [importing, setImporting] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [grid, setGrid] = useState<GridRows | null>(null);
+  const [loading, setLoading] = useState(false);
   const [many, setMany] = useState(false);
   if (!enabled || !write || !supported) return null;
   const editable = !!sel && canBulkEdit(entity);
+  const edit = async (ids: number[]) => {
+    if (ids.length > MAX_GRID_ROWS) return toast.info(t('sanBulk.grid.tooMany', { count: MAX_GRID_ROWS }));
+    setLoading(true);
+    try {
+      const data = await loadGrid(entity, ids);
+      if (data.rows.length > 0) setGrid(data);
+      else toast.info(t('sanBulk.grid.gone'));
+    } catch (e) {
+      toast.error(bulkErrorText(e, t('errors.generic')));
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <View style={styles.wrap} testID="bulk-toolbar">
       <View style={styles.row}>
@@ -64,8 +77,8 @@ export function BulkToolbar({ entity, sel, allIds = [], filter = {}, enabled = t
             <Button testID="bulk-all" label={t('sanBulk.selectAll')} variant="link" size="sm" onPress={() => sel.setAll(allIds)} />
             <Button testID="bulk-cancel" label={t('common.cancel')} variant="link" size="sm" onPress={sel.stop} />
           </View>
-          <Button testID="bulk-edit" label={t('sanBulk.editSelected', { count: sel.count })} icon="edit" full disabled={sel.count === 0 || !!blockReason} onPress={() => setEditing(true)} />
-          {(sel.count === 0 || !!blockReason) && <Text variant="caption" tone="muted" testID="bulk-edit-reason">{sel.count === 0 ? t('sanBulk.pickRows') : blockReason}</Text>}
+          <Button testID="bulk-edit" label={t('sanBulk.editSelected', { count: sel.count })} icon="edit" full disabled={sel.count === 0} loading={loading} onPress={() => void edit(sel.ids)} />
+          {sel.count === 0 && <Text variant="caption" tone="muted" testID="bulk-edit-reason">{t('sanBulk.pickRows')}</Text>}
           {extra}
         </View>
       )}
@@ -83,7 +96,7 @@ export function BulkToolbar({ entity, sel, allIds = [], filter = {}, enabled = t
         />
       )}
       {importing && <ImportSheet entity={entity} filter={filter} onClose={() => setImporting(false)} />}
-      {editing && sel && <BulkEditSheet entity={entity} ids={sel.ids} onClose={() => setEditing(false)} onDone={(failed) => (failed.length === 0 ? sel.stop() : sel.setAll(failed))} />}
+      {grid && sel && <GridEditor entity={entity} data={grid} onClose={() => setGrid(null)} onSaved={() => { setGrid(null); sel.stop(); }} />}
       {many && <BulkRoomsSheet onClose={() => setMany(false)} />}
     </View>
   );

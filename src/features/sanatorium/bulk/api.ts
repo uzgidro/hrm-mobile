@@ -8,7 +8,8 @@ import i18n from '@/i18n';
 import { downloadAndSave, type SaveResult } from '@/lib/saveFile';
 import { sanKeys } from '../api/queries';
 import { sanErrorMessage } from '../utils/sanatorium';
-import type { BulkBody, BulkEntity, BulkResult, ImportPreview, ImportResult, RoomsCreateBody } from './types';
+import type { GridRows } from './grid';
+import type { BulkEntity, BulkResult, ImportPreview, ImportResult, RoomsCreateBody } from './types';
 
 export const excelUrl = (entity: BulkEntity, part: 'template' | 'export' | 'preview' | 'commit') => `sanatorium/excel/${entity}/${part}`;
 export const bulkUrl = (entity: BulkEntity) => `sanatorium/bulk/${entity}`;
@@ -61,7 +62,6 @@ export const isLostAnswer = (e: unknown): boolean => {
 export const isStillRunning = (e: unknown): boolean =>
   (e as { response?: { status?: number; data?: { detail?: { code?: unknown } } } } | undefined)?.response?.data?.detail?.code === 'op_running';
 
-export const BULK_PART = 500;
 const LONG = 300_000;
 
 async function upload<T>(entity: BulkEntity, part: 'preview' | 'commit', file: UploadFile, fileHash?: string, opId?: string): Promise<T> {
@@ -76,27 +76,18 @@ async function upload<T>(entity: BulkEntity, part: 'preview' | 'commit', file: U
 export const previewImport = (entity: BulkEntity, file: UploadFile) => upload<ImportPreview>(entity, 'preview', file);
 export const commitImport = (entity: BulkEntity, file: UploadFile, fileHash: string, opId: string) => upload<ImportResult>(entity, 'commit', file, fileHash, opId);
 
-export const runBulk = async (entity: BulkEntity, body: BulkBody): Promise<BulkResult> =>
-  (await apiClient.post<BulkResult>(bulkUrl(entity), body, { params: { lang: fileLang() }, timeout: LONG })).data;
 export const createRooms = async (body: RoomsCreateBody): Promise<BulkResult> =>
   (await apiClient.post<BulkResult>(BULK_ROOMS_CREATE, body, { params: { lang: fileLang() }, timeout: LONG })).data;
 
-/**
- * More than 500 ids are sent in parts of 500; part i carries `opIds[i]` on a real write, so repeating the
- * whole call after a lost answer applies each part once. A part that fails is reported as failed rows.
- */
-export async function runBulkParts(entity: BulkEntity, body: Omit<BulkBody, 'ids' | 'op_id'>, ids: number[], opIds: string[]): Promise<BulkResult> {
-  const out: BulkResult = { total: 0, succeeded: 0, failed: 0, results: [] };
-  for (let i = 0; i * BULK_PART < ids.length; i++) {
-    const part = ids.slice(i * BULK_PART, (i + 1) * BULK_PART);
-    const r = await runBulk(entity, { ...body, ids: part, ...(body.dry_run ? {} : { op_id: opIds[i] }) });
-    out.total += r.total;
-    out.succeeded += r.succeeded;
-    out.failed += r.failed;
-    out.results.push(...r.results);
-  }
-  return out;
-}
+/** The server takes at most this many rows at once. */
+export const MAX_GRID_ROWS = 500;
+
+export const loadGrid = async (entity: BulkEntity, ids: number[]): Promise<GridRows> =>
+  (await apiClient.get<GridRows>(`${bulkUrl(entity)}/rows`, { params: { ids: ids.join(','), lang: fileLang() }, timeout: LONG })).data;
+
+/** The cells hold final values, so after a lost answer the same call is simply made again. */
+export const saveGrid = async (entity: BulkEntity, patches: Record<number, Record<string, unknown>>): Promise<BulkResult> =>
+  (await apiClient.post<BulkResult>(`${bulkUrl(entity)}/rows`, { rows: Object.entries(patches).map(([id, changes]) => ({ id: Number(id), changes })) }, { params: { lang: fileLang() }, timeout: LONG })).data;
 
 /**
  * True once the server knows the Excel endpoints. Asked once per session with a route that answers 200

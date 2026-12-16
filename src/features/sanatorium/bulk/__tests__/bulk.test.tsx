@@ -9,14 +9,15 @@ import i18n from '@/i18n';
 import { SANATORIUM_GUESTS } from '@/api/urls';
 import { downloadAndSave } from '@/lib/saveFile';
 import GuestsScreen from '../../screens/GuestsScreen';
-import { BulkEditSheet } from '../BulkEditSheet';
 import { BulkToolbar } from '../BulkToolbar';
 import { ImportSheet } from '../ImportSheet';
-import { isLostAnswer, isStillRunning, runBulkParts } from '../api';
+import { isLostAnswer, isStillRunning } from '../api';
 import { sanKeys } from '../../api/queries';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSelection } from '../useSelection';
-import { buildChanges, BULK_FIELDS } from '../fields';
+import { GridEditor } from '../GridEditor';
+import { buildPatches, fillDown, maskNumber, type GridField, type GridRow } from '../grid';
+import { answerConfirm, getConfirm } from '@/lib/confirm';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ router: { push: (...a: unknown[]) => mockPush(...a), back: jest.fn(), canGoBack: () => true } }));
@@ -36,50 +37,117 @@ beforeEach(async () => {
 });
 afterEach(() => mock.reset());
 
-describe('buildChanges', () => {
-  it('sends only the ticked fields and turns money / int into the wire format', () => {
-    const r = buildChanges(BULK_FIELDS.rooms!, { capacity: { on: true, value: '3' }, price_per_day: { on: true, value: '150000,5' }, floor: { on: false, value: '9' }, building: { on: true, value: '  ' } });
-    expect(r.error).toBeNull();
-    expect(r.changes).toEqual({ capacity: 3, price_per_day: '150000.50', building: null });
+const FIELDS: GridField[] = [
+  { key: 'number', label: 'N', type: 'text', width: 100 },
+  { key: 'capacity', label: 'C', type: 'number', width: 100, fillable: true, mask: maskNumber },
+  { key: 'type', label: 'T', type: 'select', width: 100, options: [], also: (v) => ({ flag: v === 'a' ? '1' : '0' }) },
+  { key: 'flag', label: 'F', type: 'bool', width: 100 },
+  { key: 'doctor_id', label: 'D', type: 'select', width: 100, numeric: true },
+];
+const R1: GridRow = { id: 1, title: 'A-1', number: '101', capacity: 2, type: 'a', flag: true, doctor_id: 7 };
+const R2: GridRow = { id: 2, title: 'A-2', number: '102', capacity: 3, type: 'b', flag: false, doctor_id: null };
+
+describe('grid logic', () => {
+  it('sends only the changed cells, in the wire format', () => {
+    const { patches, bad } = buildPatches([R1, R2], FIELDS, { 1: { number: ' 103 ', capacity: '2', doctor_id: '' }, 2: { capacity: '4', doctor_id: '9', flag: '1' } });
+    // a cell set back to what it was is not sent
+    expect(patches).toEqual({ 1: { number: '103', doctor_id: null }, 2: { capacity: 4, doctor_id: 9, flag: true } });
+    expect(bad).toEqual([]);
   });
-  it('names the field with a bad value', () => {
-    expect(buildChanges(BULK_FIELDS.rooms!, { capacity: { on: true, value: 'x' } }).error).toBe('capacity');
+  it('the first row goes to all; a row that has the value keeps the cell that follows it', () => {
+    const type = FIELDS[2]!;
+    const same: GridRow = { ...R2, id: 3, type: 'a', flag: false };
+    expect(fillDown({}, [R1, R2, same], type)).toEqual({ 2: { type: 'a', flag: '1' } });
+  });
+  it('a number takes a comma, one point and a leading minus; an unfinished one is named', () => {
+    expect(['150000,5', '1.2.3', '-5', '5-', 'a12'].map(maskNumber)).toEqual(['150000.5', '1.23', '-5', '5', '12']);
+    expect(buildPatches([R1], FIELDS, { 1: { capacity: '-' } }).bad).toEqual([{ id: 1, key: 'capacity' }]);
   });
 });
 
-describe('BulkEditSheet', () => {
-  it('shows why save is off, checks with dry_run, then saves', async () => {
-    mock.onPost('sanatorium/bulk/diets').reply((cfg) => {
-      const body = JSON.parse(cfg.data);
-      return [200, { total: 2, succeeded: 2, failed: 0, results: [1, 2].map((id) => ({ id, title: `D${id}`, ok: true, message: null, changes: [{ key: 'is_active', label: 'Faol', old: 'ha', new: 'yo\'q' }] })), _dry: body.dry_run }];
-    });
-    const onDone = jest.fn();
-    await renderWithProviders(<BulkEditSheet entity="diets" ids={[1, 2]} onClose={jest.fn()} onDone={onDone} />);
-    // nothing ticked: both buttons off and the reason is on screen
-    expect(screen.getByTestId('bulk-reason')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('bulk-check'));
-    expect(mock.history.post).toHaveLength(0);
+const ROOM = (id: number, number: string, price: string) => ({
+  id, title: `A, ${number}`, number, building: 'A', floor: 1, room_type: null, capacity: 2, price_per_day: price, price_per_day_treatment: null,
+  price_mode: 'per_bed', is_active: true, out_of_service: false, out_of_service_note: null, description: null,
+});
 
-    await fireEvent(screen.getByTestId('bulk-on-is_active'), 'valueChange', true);
-    await fireEvent.press(screen.getByTestId('bulk-check'));
-    await waitFor(() => expect(mock.history.post).toHaveLength(1));
-    const first = mock.history.post[0]!;
-    expect(JSON.parse(first.data)).toEqual({ ids: [1, 2], changes: { is_active: false }, dry_run: true });
-    expect(first.params).toEqual({ lang: 'uz' });
-    expect(await screen.findByTestId('bulk-result')).toBeTruthy();
-
-    await fireEvent.press(screen.getByTestId('bulk-save'));
-    await waitFor(() => expect(mock.history.post).toHaveLength(2));
-    expect(JSON.parse(mock.history.post[1]!.data).dry_run).toBe(false);
-    await waitFor(() => expect(onDone).toHaveBeenCalledWith([]));
+describe('GridEditor', () => {
+  const rooms = { rows: [ROOM(1, '101', '100000'), ROOM(2, '102', '90000')], names: {} };
+  beforeEach(() => {
+    mock.onGet('sanatorium/me').reply(200, { features: {} });
+    mock.onGet().reply(200, []);
   });
 
-  it('refuses to save before the check ran', async () => {
-    await renderWithProviders(<BulkEditSheet entity="diets" ids={[1]} onClose={jest.fn()} onDone={jest.fn()} />);
-    await fireEvent(screen.getByTestId('bulk-on-is_active'), 'valueChange', true);
-    await fireEvent.press(screen.getByTestId('bulk-save'));
+  it('a cell is edited in place, the arrow copies it to all rows, only changed cells are saved', async () => {
+    mock.onPost('sanatorium/bulk/rooms/rows').reply(200, { total: 2, succeeded: 2, failed: 0, results: [1, 2].map((id) => ({ id, title: '', ok: true, message: null, changes: [] })) });
+    const onSaved = jest.fn();
+    await renderWithProviders(<GridEditor entity="rooms" data={rooms} onClose={jest.fn()} onSaved={onSaved} />);
+    await fireEvent.press(screen.getByTestId('grid-save'));
     expect(mock.history.post).toHaveLength(0);
-    expect(screen.getByTestId('bulk-reason')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('cell-1-price_per_day'));
+    await fireEvent.changeText(screen.getByTestId('cell-1-price_per_day-input'), '120000');
+    await fireEvent.press(screen.getByTestId('grid-fill-price_per_day'));
+    await fireEvent.press(screen.getByTestId('cell-2-out_of_service'));
+    expect(screen.getByTestId('grid-status')).toHaveTextContent(/2/);
+    // what belongs to one row has no «to all» button
+    expect(screen.queryByTestId('grid-fill-number')).toBeNull();
+    await fireEvent.press(screen.getByTestId('grid-save'));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(JSON.parse(mock.history.post[0]!.data)).toEqual({ rows: [{ id: 1, changes: { price_per_day: 120000 } }, { id: 2, changes: { price_per_day: 120000, out_of_service: true } }] });
+    expect(mock.history.post[0]!.params).toEqual({ lang: 'uz' });
+  });
+
+  it('a refused row shows its reason and keeps what was typed', async () => {
+    mock.onPost('sanatorium/bulk/rooms/rows').reply(200, { total: 1, succeeded: 0, failed: 1, results: [{ id: 2, title: '', ok: false, message: 'Bu raqam band', changes: [] }] });
+    const onSaved = jest.fn();
+    await renderWithProviders(<GridEditor entity="rooms" data={rooms} onClose={jest.fn()} onSaved={onSaved} />);
+    await fireEvent.press(screen.getByTestId('cell-2-number'));
+    await fireEvent.changeText(screen.getByTestId('cell-2-number-input'), '101');
+    await fireEvent(screen.getByTestId('cell-2-number-input'), 'blur');
+    await fireEvent.press(screen.getByTestId('grid-save'));
+    expect(await screen.findByTestId('grid-error-2')).toHaveTextContent('Bu raqam band');
+    expect(screen.getByTestId('cell-2-number')).toHaveTextContent('101');
+    expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('the guest type brings «with treatment», which can be set back', async () => {
+    const data = { rows: [{ id: 5, title: 'X', guest: 'Aliyev', room: '101', planned_from: '2027-02-01', planned_to: '2027-02-08', guest_type: 'rest', with_treatment: false, doctor_staff_id: 3, nurse_staff_id: null, organization_id: null, package_id: null, diet_id: null, note: null }], names: { doctor_staff_id: { '3': 'Ketgan Shifokor' } } };
+    mock.onPost('sanatorium/bulk/bookings/rows').reply(200, OK([5]));
+    await renderWithProviders(<GridEditor entity="bookings" data={data} onClose={jest.fn()} onSaved={jest.fn()} />);
+    // a doctor who is in no list any more keeps the name
+    expect(await screen.findByText('Ketgan Shifokor')).toBeTruthy();
+    expect(screen.getByTestId('cell-5-planned_from')).toHaveTextContent('01.02.2027');
+    await fireEvent.press(screen.getByTestId('cell-5-guest_type'));
+    await fireEvent.press(await screen.findByText(i18n.t('sanatorium.guestType.treatment')));
+    await fireEvent.press(screen.getByTestId('grid-save'));
+    await waitFor(() => expect(mock.history.post).toHaveLength(1));
+    expect(JSON.parse(mock.history.post[0]!.data)).toEqual({ rows: [{ id: 5, changes: { guest_type: 'treatment', with_treatment: true } }] });
+  });
+
+  it('an unfinished birth date keeps Save off and is named', async () => {
+    const data = { rows: [{ id: 8, title: 'X', full_name: 'Aliyev', birth_date: '1985-03-14', gender: 'm', document_type: 'passport_uz', passport: null, phone: null, organization_name: null, address: null, note: null }], names: {} };
+    mock.onPost('sanatorium/bulk/guests/rows').reply(200, OK([8]));
+    await renderWithProviders(<GridEditor entity="guests" data={data} onClose={jest.fn()} onSaved={jest.fn()} />);
+    expect(screen.getByTestId('cell-8-birth_date')).toHaveTextContent('14.03.1985');
+    await fireEvent.press(screen.getByTestId('cell-8-birth_date'));
+    await fireEvent.changeText(screen.getByTestId('cell-8-birth_date-input'), '15.03');
+    await fireEvent.press(screen.getByTestId('grid-save'));
+    expect(mock.history.post).toHaveLength(0);
+    expect(screen.getByTestId('grid-status')).toHaveTextContent(new RegExp(i18n.t('sanatorium.birthDate')));
+    await fireEvent.changeText(screen.getByTestId('cell-8-birth_date-input'), '15.03.1985');
+    await fireEvent.press(screen.getByTestId('grid-save'));
+    await waitFor(() => expect(mock.history.post).toHaveLength(1));
+    expect(JSON.parse(mock.history.post[0]!.data).rows[0].changes).toEqual({ birth_date: '1985-03-15' });
+  });
+
+  it('closing with unsaved cells asks first', async () => {
+    const onClose = jest.fn();
+    await renderWithProviders(<GridEditor entity="rooms" data={rooms} onClose={onClose} onSaved={jest.fn()} />);
+    await fireEvent.press(screen.getByTestId('cell-1-is_active'));
+    await fireEvent.press(screen.getByTestId('grid-close'));
+    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => answerConfirm(true, getConfirm()?.id));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 });
 
@@ -198,56 +266,10 @@ describe('export of a client-filtered list', () => {
 const OK = (ids: number[]) => ({ total: ids.length, succeeded: ids.length, failed: 0, results: ids.map((id) => ({ id, title: `D${id}`, ok: true, message: null, changes: [] })) });
 
 describe('fix round', () => {
-  it('op_id: absent on the check, present on the write, the same one on a repeat after a lost answer', async () => {
-    let n = 0;
-    mock.onPost('sanatorium/bulk/diets').reply((cfg) => {
-      const b = JSON.parse(cfg.data);
-      if (b.dry_run) return [200, OK([1])];
-      n += 1;
-      return n === 1 ? Promise.reject(Object.assign(new Error('Network Error'), { isAxiosError: true })) : [200, OK([1])];
-    });
-    await renderWithProviders(<BulkEditSheet entity="diets" ids={[1]} onClose={jest.fn()} onDone={jest.fn()} />);
-    await fireEvent(screen.getByTestId('bulk-on-is_active'), 'valueChange', true);
-    await fireEvent.press(screen.getByTestId('bulk-check'));
-    await screen.findByTestId('bulk-result');
-    await fireEvent.press(screen.getByTestId('bulk-save'));
-    expect(await screen.findByTestId('bulk-lost')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('bulk-repeat'));
-    await waitFor(() => expect(mock.history.post).toHaveLength(3));
-    const [dry, w1, w2] = mock.history.post.map((r) => JSON.parse(r.data));
-    expect(dry.op_id).toBeUndefined();
-    expect(w1.op_id).toBeTruthy();
-    expect(w2.op_id).toBe(w1.op_id);
-    expect(mock.history.post[1]!.timeout).toBe(300000);
-  });
-
-  it('any change of the form drops the check, so Save is off again', async () => {
-    mock.onPost('sanatorium/bulk/rooms').reply(200, OK([1]));
-    await renderWithProviders(<BulkEditSheet entity="rooms" ids={[1]} onClose={jest.fn()} onDone={jest.fn()} />);
-    await fireEvent(screen.getByTestId('bulk-on-is_active'), 'valueChange', true);
-    await fireEvent(screen.getByTestId('bulk-price-on'), 'valueChange', true);
-    await fireEvent.changeText(screen.getByTestId('bulk-price-value'), '10');
-    await fireEvent.press(screen.getByTestId('bulk-check'));
-    await screen.findByTestId('bulk-result');
-    await fireEvent.changeText(screen.getByTestId('bulk-price-round'), '1000');
-    expect(screen.queryByTestId('bulk-result')).toBeNull();
-    expect(screen.getByTestId('bulk-reason')).toBeTruthy();
-  });
-
-  it('more than 500 ids go in parts, one op_id each', async () => {
-    mock.onPost('sanatorium/bulk/guests').reply((cfg) => [200, OK(JSON.parse(cfg.data).ids)]);
-    const ids = Array.from({ length: 1200 }, (_, i) => i + 1);
-    const out = await runBulkParts('guests', { changes: { address: 'x' } }, ids, ['a', 'b', 'c']);
-    const bodies = mock.history.post.map((r) => JSON.parse(r.data));
-    expect(bodies.map((b) => b.ids.length)).toEqual([500, 500, 200]);
-    expect(bodies.map((b) => b.op_id)).toEqual(['a', 'b', 'c']);
-    expect(out.succeeded).toBe(1200);
-  });
-
   it('the picked rows are dropped when the filter key changes', async () => {
     const Probe = ({ k }: { k: string }) => {
       const sel = useSelection(k);
-      return <BulkToolbar entity="seasons" sel={sel} allIds={[1, 2]} blockReason={sel.count > 0 ? 'mixed' : null} />;
+      return <BulkToolbar entity="seasons" sel={sel} allIds={[1, 2]} />;
     };
     mock.onGet('sanatorium/excel').reply(200, { entities: [] });
     setUser(['registrar']);
@@ -255,8 +277,6 @@ describe('fix round', () => {
     await fireEvent.press(await screen.findByTestId('bulk-select'));
     await fireEvent.press(screen.getByTestId('bulk-all'));
     expect(screen.getByTestId('bulk-count')).toHaveTextContent(/2/);
-    // a picked row with a block reason: the edit button is off and says why
-    expect(screen.getByTestId('bulk-edit-reason')).toHaveTextContent('mixed');
     r.rerender(<Probe k="b" />);
     await waitFor(() => expect(screen.getByTestId('bulk-count')).toHaveTextContent(/0/));
   });

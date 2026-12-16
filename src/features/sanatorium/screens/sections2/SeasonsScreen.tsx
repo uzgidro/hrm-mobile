@@ -41,7 +41,7 @@ export default function SeasonsScreen() {
     <SectionScreen title={t('sanatorium.s2.seasons')} feature="seasonal_pricing" roles={['registrar']} testID="san-seasons-screen" refreshing={q.isRefetching} onRefresh={() => void q.refetch()} onAdd={() => setEdit('new')} addLabel={t('sanatorium.s2.addSeason')}>
       <Text variant="caption" tone="muted">{t('sanatorium.s2.seasonsHint')}</Text>
       <ChoiceField label={t('sanatorium.s2.scopeLabel')} value={scope} noneLabel={t('sanCatalog.season.anyScope')} options={SEASON_SCOPES.map((x) => ({ value: x as string, label: t(`sanatorium.s2.scope.${x}`) }))} onChange={setScope} testID="season-scope-filter" />
-      <BulkToolbar entity="seasons" sel={sel} allIds={filterSeasons(q.data ?? [], scope).map((r) => r.id)} filter={{}} blockReason={new Set((q.data ?? []).filter((r) => sel.has(r.id)).map((r) => r.mode)).size > 1 ? t('sanBulk.seasonsMixed') : null} exportIds={scope ? filterSeasons(q.data ?? [], scope).map((r) => r.id) : null} />
+      <BulkToolbar entity="seasons" sel={sel} allIds={filterSeasons(q.data ?? [], scope).map((r) => r.id)} filter={{}} exportIds={scope ? filterSeasons(q.data ?? [], scope).map((r) => r.id) : null} />
       <QueryBlock query={q}>
         {(all) => {
           const list = filterSeasons(all, scope);
@@ -111,8 +111,8 @@ function SeasonForm({ rule, onClose }: { rule: SeasonRule | null; onClose: () =>
   return (
     <View testID="season-form">
       <FormInput label={t('sanatorium.s2.name')} value={d.name} onChangeText={(v) => set({ name: v })} required testID="ss-name" />
-      <DateField label={t('sanatorium.dateFrom')} value={d.from} onChange={(v) => set({ from: v })} testID="ss-from" />
-      <DateField label={t('sanatorium.dateTo')} value={d.to} onChange={(v) => set({ to: v })} testID="ss-to" />
+      <DateField label={t('sanBulk.grid.seasonFrom')} value={d.from} onChange={(v) => set({ from: v })} testID="ss-from" />
+      <DateField label={t('sanBulk.grid.seasonTo')} value={d.to} onChange={(v) => set({ to: v })} testID="ss-to" />
       <ChoiceField label={t('sanatorium.s2.scopeLabel')} value={d.scope} options={SEASON_SCOPES.map((s) => ({ value: s, label: t(`sanatorium.s2.scope.${s}`) }))} onChange={(v) => v && set({ scope: v, values: [], mode: v === 'packages' ? 'percent' : d.mode })} testID="ss-scope" />
       {d.scope !== 'all' && (
         <>

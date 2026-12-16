@@ -46,17 +46,6 @@ export type ImportResult = {
   failed: { row: number; title: string; message: string }[];
 };
 
-export type PriceChange = { field: string; mode: 'percent' | 'amount'; value: number; round_to?: number };
-
-export type BulkBody = {
-  ids: number[];
-  changes: Record<string, unknown>;
-  price_change?: PriceChange;
-  dry_run?: boolean;
-  /** Made once per opened preview; the same id applies the write once. */
-  op_id?: string;
-};
-
 export type BulkResult = {
   total: number;
   succeeded: number;
