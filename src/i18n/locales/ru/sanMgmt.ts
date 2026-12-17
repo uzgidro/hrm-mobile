@@ -6,7 +6,7 @@ export default {
   updated: "Обновлено: {{time}}",
   now: {
     title: "Сегодня",
-    beds: "Занятые места",
+    beds: "Сейчас занято мест",
     bedsSub: "занято {{percent}}%, свободно: {{free}}",
     inHouse: "Сейчас в санатории",
     arrivals: "Приехали сегодня",
@@ -37,9 +37,11 @@ export default {
     title: "За период",
     vsPrev: "С предыдущим периодом: {{from}} – {{to}}",
     noCompare: "нет данных для сравнения",
+    was: "за прошлые {{n}} дн. было {{v}}",
+    noBase: "За предыдущие {{n}} дн. данных нет, поэтому сравнение не показано",
   },
   num: {
-    occupancy_percent: "Средняя загрузка",
+    occupancy_percent: "Средняя загрузка за {{n}} дн.",
     arrivals: "Заезды",
     departures: "Выезды",
     average_stay: "Средний срок, ночей",

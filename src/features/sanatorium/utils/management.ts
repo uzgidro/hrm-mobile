@@ -34,12 +34,18 @@ export const knownAttention = (rows: MgmtAttention[]): MgmtAttention[] => rows.f
 
 /** Arrow + signed value; growth of every compared figure is good, so up is good. */
 const ARROW: Record<Trend, string> = { up: '▲ ', down: '▼ ', flat: '= ', none: '' };
+/** Compared by the value they had: «+5,3 points» had to be explained. */
 export const POINT_KEYS: (keyof MgmtNumbers)[] = ['occupancy_percent', 'rating', 'average_stay'];
-export function changeText(change: MgmtChange, key: keyof MgmtNumbers, pointsLabel: string): string {
+/** `was`: the sentence with the former value, for POINT_KEYS. */
+export function changeText(change: MgmtChange, key: keyof MgmtNumbers, was: string): string {
   const v = change[key];
-  const txt = fmtChange(v, POINT_KEYS.includes(key) ? 'pt' : '%', pointsLabel);
+  const txt = POINT_KEYS.includes(key) ? (v == null ? '' : was) : fmtChange(v, '%', '');
   return txt ? `${ARROW[trendOf(v)]}${txt}` : '';
 }
+/** Nothing was recorded in the period before: no comparison at all. */
+export const nothingToCompare = (change: MgmtChange): boolean => Object.values(change).every((v) => v == null);
+/** Length of a period in days, both ends included. */
+export const daysOf = (p: { from: string; to: string }): number => dayjs(p.to).diff(dayjs(p.from), 'day') + 1;
 export const changeTrend = (change: MgmtChange, key: keyof MgmtNumbers): Trend => trendOf(change[key]);
 
 const num = (v: string | number | null | undefined) => {

@@ -1,5 +1,5 @@
 import {
-  attentionRoute, ISSUE_KINDS, canSeeManagement, changeText, knownAttention, managementIsHome, monthLabel, percentOf, splitRows, sumMoney, toMillions,
+  attentionRoute, ISSUE_KINDS, canSeeManagement, changeText, daysOf, nothingToCompare, knownAttention, managementIsHome, monthLabel, percentOf, splitRows, sumMoney, toMillions,
 } from '../management';
 import type { MgmtChange } from '../../api/management';
 
@@ -36,12 +36,15 @@ describe('change text', () => {
   const ch = { occupancy_percent: -3.3, arrivals: 12.5, departures: 0, average_stay: null } as unknown as MgmtChange;
   it('shows an arrow and the sign, points for occupancy', () => {
     expect(changeText(ch, 'arrivals', 'pt')).toBe('▲ +12,5%');
-    expect(changeText(ch, 'occupancy_percent', 'b.p.')).toBe('▼ −3,3 b.p.');
+    expect(changeText(ch, 'occupancy_percent', 'oldingi 30 kunda 18% edi')).toBe('▼ oldingi 30 kunda 18% edi');
     expect(changeText(ch, 'departures', 'pt')).toBe('= 0%');
   });
   it('is empty when there is nothing to compare', () => {
     expect(changeText(ch, 'average_stay', 'pt')).toBe('');
     expect(changeText(ch, 'revenue', 'pt')).toBe('');
+    expect(nothingToCompare(ch)).toBe(false);
+    expect(nothingToCompare(Object.fromEntries(Object.keys(ch).map((k) => [k, null])) as MgmtChange)).toBe(true);
+    expect(daysOf({ from: '2026-10-19', to: '2026-11-17' })).toBe(30);
   });
 });
 

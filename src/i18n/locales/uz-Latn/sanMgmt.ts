@@ -6,7 +6,7 @@ export default {
   updated: "Yangilangan: {{time}}",
   now: {
     title: "Bugun",
-    beds: "Band o‘rinlar",
+    beds: "Hozir band o‘rinlar",
     bedsSub: "{{percent}}% band, bo‘sh: {{free}}",
     inHouse: "Hozir sihatgohda",
     arrivals: "Bugun keldi",
@@ -37,9 +37,11 @@ export default {
     title: "Davr bo‘yicha",
     vsPrev: "Oldingi davr bilan: {{from}} – {{to}}",
     noCompare: "solishtirish yo‘q",
+    was: "oldingi {{n}} kunda {{v}} edi",
+    noBase: "Oldingi {{n}} kun uchun ma’lumot yo‘q, shuning uchun taqqoslash ko‘rsatilmaydi",
   },
   num: {
-    occupancy_percent: "O‘rtacha bandlik",
+    occupancy_percent: "{{n}} kunlik o‘rtacha bandlik",
     arrivals: "Kelganlar",
     departures: "Ketganlar",
     average_stay: "O‘rtacha yashash, kecha",

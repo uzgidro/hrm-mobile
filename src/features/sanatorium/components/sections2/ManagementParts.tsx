@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Badge, Card, ListRow, StatTile, Text } from '@/ui';
 import type { Management, MgmtGuests, MgmtNow, MgmtRoomSplit } from '../../api/management';
-import { attentionRoute, changeText, knownAttention, monthLabel, percentOf, splitRows, sumMoney, toMillions } from '../../utils/management';
+import { attentionRoute, changeText, daysOf, knownAttention, nothingToCompare, monthLabel, percentOf, splitRows, sumMoney, toMillions } from '../../utils/management';
 import { bucketSeries } from '../../utils/sections2';
 import { buildingName, fmtDate, fmtMoney as fmtFull } from '../../utils/sanatorium';
 import { fmtMoney } from '../../utils/weekly';
@@ -91,21 +91,25 @@ export function PeriodTiles({ m }: { m: Management }) {
   const { t } = useTranslation();
   const tile = useTileStyle();
   const n = m.numbers;
-  const pt = t('sanDay.week.points');
+  const days = daysOf(m.previous);
+  const empty = nothingToCompare(m.change);
   const mln = t('sanDay.week.mln');
-  const sub = (k: keyof typeof n) => changeText(m.change, k, pt) || t('sanMgmt.period.noCompare');
+  const dec = (v: number | null) => String(Math.round((v ?? 0) * 10) / 10).replace('.', ',');
+  const was = (k: keyof typeof n) => (k === 'occupancy_percent' || k === 'average_stay' || k === 'rating'
+    ? t('sanMgmt.period.was', { n: days, v: `${dec(m.previous[k])}${k === 'occupancy_percent' ? '%' : ''}` }) : '');
+  const sub = (k: keyof typeof n) => (empty ? undefined : changeText(m.change, k, was(k)) || t('sanMgmt.period.noCompare'));
   return (
     <View style={styles.stack}>
-      <Text variant="caption" tone="muted" testID="mgmt-prev">{t('sanMgmt.period.vsPrev', { from: fmtDate(m.previous.from), to: fmtDate(m.previous.to) })}</Text>
+      <Text variant="caption" tone="muted" testID="mgmt-prev">{empty ? t('sanMgmt.period.noBase', { n: days }) : t('sanMgmt.period.vsPrev', { from: fmtDate(m.previous.from), to: fmtDate(m.previous.to) })}</Text>
       <View style={styles.tiles}>
-        <StatTile label={t('sanMgmt.num.occupancy_percent')} value={`${Math.round(n.occupancy_percent)}%`} sub={sub('occupancy_percent')} icon="building" tint="cyan" progress={n.occupancy_percent / 100} labelLines={2} style={tile} testID="num-occupancy_percent" />
+        <StatTile label={t('sanMgmt.num.occupancy_percent', { n: days })} value={`${Math.round(n.occupancy_percent)}%`} sub={sub('occupancy_percent')} subLines={2} icon="building" tint="cyan" progress={n.occupancy_percent / 100} labelLines={2} style={tile} testID="num-occupancy_percent" />
         <StatTile label={t('sanMgmt.num.arrivals')} value={n.arrivals} sub={sub('arrivals')} icon="arrowDown" tint="drop" labelLines={2} style={tile} testID="num-arrivals" />
         <StatTile label={t('sanMgmt.num.departures')} value={n.departures} sub={sub('departures')} icon="arrowUp" tint="amber" labelLines={2} style={tile} testID="num-departures" />
-        <StatTile label={t('sanMgmt.num.average_stay')} value={n.average_stay != null ? n.average_stay.toFixed(1) : '—'} sub={sub('average_stay')} icon="clock" tint="violet" labelLines={2} style={tile} testID="num-average_stay" />
+        <StatTile label={t('sanMgmt.num.average_stay')} value={n.average_stay != null ? n.average_stay.toFixed(1) : '—'} sub={sub('average_stay')} subLines={2} icon="clock" tint="violet" labelLines={2} style={tile} testID="num-average_stay" />
         <StatTile label={t('sanMgmt.num.revenue')} value={fmtMoney(n.revenue, mln)} sub={sub('revenue')} icon="wallet" tint="green" labelLines={2} style={tile} testID="num-revenue" />
         <StatTile label={t('sanMgmt.num.collected')} value={fmtMoney(n.collected, mln)} sub={sub('collected')} icon="wallet" tint="green" labelLines={2} style={tile} testID="num-collected" />
         <StatTile label={t('sanMgmt.num.visits_done')} value={n.visits_done} sub={sub('visits_done')} icon="user" tint="violet" labelLines={2} style={tile} testID="num-visits_done" />
-        {n.rating != null && <StatTile label={t('sanMgmt.num.rating')} value={String(Math.round(n.rating * 10) / 10).replace('.', ',')} sub={sub('rating')} icon="target" tint="pink" labelLines={2} style={tile} testID="num-rating" />}
+        {n.rating != null && <StatTile label={t('sanMgmt.num.rating')} value={String(Math.round(n.rating * 10) / 10).replace('.', ',')} sub={sub('rating')} subLines={2} icon="target" tint="pink" labelLines={2} style={tile} testID="num-rating" />}
       </View>
     </View>
   );

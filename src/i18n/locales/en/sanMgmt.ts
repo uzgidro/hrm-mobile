@@ -6,7 +6,7 @@ export default {
   updated: "Updated: {{time}}",
   now: {
     title: "Today",
-    beds: "Beds taken",
+    beds: "Beds taken now",
     bedsSub: "{{percent}}% full, free: {{free}}",
     inHouse: "In the sanatorium now",
     arrivals: "Arrived today",
@@ -37,9 +37,11 @@ export default {
     title: "For the period",
     vsPrev: "Against the period before: {{from}} – {{to}}",
     noCompare: "nothing to compare",
+    was: "{{v}} in the previous {{n}} days",
+    noBase: "No records for the previous {{n}} days, so nothing is compared",
   },
   num: {
-    occupancy_percent: "Average occupancy",
+    occupancy_percent: "Average occupancy over {{n}} days",
     arrivals: "Arrivals",
     departures: "Departures",
     average_stay: "Average stay, nights",
