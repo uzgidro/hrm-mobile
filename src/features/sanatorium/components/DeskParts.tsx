@@ -9,8 +9,10 @@ import { Badge, Button, Card, EmptyState, ErrorState, LoadingView, ProgressBar, 
 import { guestQuery } from '../api/queries';
 import { medicalHistoryQuery } from '../api/care2';
 import { FullHistory } from './HistoryParts';
+import { MoreText } from './MoreText';
 import type { Appointment, Procedure, QrResolveResult } from '../types';
 import { apptDateTime } from '../utils/apptWhen';
+import { procLine } from '../utils/procWhen';
 import { apptTone, fmtDate, procTone, stayTone, roomLabel } from '../utils/sanatorium';
 
 // ── History ──
@@ -19,12 +21,12 @@ function ProcLine({ p }: { p: Procedure }) {
   return (
     <Card testID={`hist-proc-${p.id}`}>
       <View style={styles.row}>
-        <Text variant="heading" style={styles.flex}>{p.name}</Text>
+        <View style={styles.flex}><MoreText text={p.name} variant="heading" /></View>
         <Badge label={t(`sanatorium.procStatus.${p.status}`)} tone={procTone(p.status)} />
       </View>
       <ProgressBar value={p.sessions_total ? p.sessions_done / p.sessions_total : 0} />
       <Text variant="caption" tone="muted">
-        {[`${p.sessions_done}/${p.sessions_total} ${t('sanatorium.sessions')}`, p.time_text, p.place, p.start_date ? `${fmtDate(p.start_date)}${p.end_date ? ` – ${fmtDate(p.end_date)}` : ''}` : null].filter(Boolean).join(' · ')}
+        {[`${p.sessions_done}/${p.sessions_total} ${t('sanatorium.sessions')}`, procLine(p, t), p.start_date ? `${fmtDate(p.start_date)}${p.end_date ? ` – ${fmtDate(p.end_date)}` : ''}` : null].filter(Boolean).join(' · ')}
       </Text>
     </Card>
   );
@@ -44,10 +46,10 @@ export function MedicalHistory({ appointments, procedures }: { appointments: App
             <Text variant="label" tone="brand" style={styles.flex}>{`${apptDateTime(a, t)}${a.specialty ? ` · ${a.specialty}` : ''}${a.doctor?.full_name ? ` · ${a.doctor.full_name}` : ''}`}</Text>
             <Badge label={t(`sanatorium.apptStatus.${a.status}`)} tone={apptTone(a.status)} />
           </View>
-          {!!a.referral_note && <Text variant="body" tone="muted">{t('sanatorium.referralNote')}: {a.referral_note}</Text>}
-          {!!a.complaint && <Text variant="body">{t('sanatorium.complaint')}: {a.complaint}</Text>}
-          {!!a.diagnosis && <Text variant="body">{t('sanatorium.diagnosis')}: {a.diagnosis}</Text>}
-          {!!a.recommendation && <Text variant="body">{t('sanatorium.recommendation')}: {a.recommendation}</Text>}
+          {!!a.referral_note && <MoreText label={t('sanatorium.referralNote')} text={a.referral_note} variant="body" tone="muted" />}
+          {!!a.complaint && <MoreText label={t('sanatorium.complaint')} text={a.complaint} variant="body" />}
+          {!!a.diagnosis && <MoreText label={t('sanatorium.diagnosis')} text={a.diagnosis} variant="body" />}
+          {!!a.recommendation && <MoreText label={t('sanatorium.recommendation')} text={a.recommendation} variant="body" />}
         </Card>
       ))}
       <Text variant="heading" style={styles.gap}>{t('sanatorium.procedures')}</Text>

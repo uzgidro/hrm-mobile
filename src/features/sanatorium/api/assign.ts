@@ -3,6 +3,7 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { apiClient } from '@/api/client';
 import { SANATORIUM_PROCEDURES_ASSIGN, SANATORIUM_PROCEDURES_ASSIGN_CHECK, SANATORIUM_PROCEDURES_DOCTOR_DAY } from '@/api/urls';
 import { isMissingEndpoint } from '../simple/utils';
+import { todayIso } from '../utils/sanatorium';
 import type { AssignBody, AssignCheck, AssignResult, DoctorDay } from '../types2';
 import { sanKeys } from './queries';
 
@@ -30,7 +31,11 @@ export const fetchDoctorDay = async (day: string, doctorId?: number): Promise<Do
   }
 };
 export const doctorDayQuery = (day: string, enabled = true, doctorId?: number) =>
-  queryOptions({ queryKey: assignKeys.doctorDay(day, doctorId), queryFn: () => fetchDoctorDay(day, doctorId), enabled, retry: false, meta: quiet });
+  queryOptions({
+    queryKey: assignKeys.doctorDay(day, doctorId), queryFn: () => fetchDoctorDay(day, doctorId), enabled, retry: false, meta: quiet,
+    // Other doctors send guests during the day: today is read again as often as the visit queue, unless the server has no such route.
+    refetchInterval: (q) => (day === todayIso() && q.state.data !== null ? 20_000 : false),
+  });
 
 export function useAssignSpecialist() {
   const qc = useQueryClient();

@@ -10,6 +10,8 @@ import { Badge, Card, EmptyState, PageHeader, ProgressBar, Screen, SectionHeader
 import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
 import { carePathQuery } from '../simple/api';
 import { RouteStepper } from '../simple/components/RouteSheetView';
+import { MoreText } from '../components/MoreText';
+import { procTime, procWho } from '../utils/procWhen';
 import { stepText, stepTitle, textLang } from '../simple/utils';
 import type { CarePath, CareProcedure, CareVisit } from '../types';
 import { apptDateTime } from '../utils/apptWhen';
@@ -50,8 +52,8 @@ function VisitRow({ a }: { a: CareVisit }) {
       {!!from && <Text variant="body">{t('sanCare.care.from', { name: from })}</Text>}
       {!!to && <Text variant="body" weight="600">{from ? t('sanCare.care.to', { name: to }) : to}</Text>}
       {!!place && <Text variant="caption" tone="muted">{t('sanCare.care.place', { place })}</Text>}
-      {!!a.referral_note && <Text variant="caption" tone="muted">{t('sanCare.care.note', { text: a.referral_note })}</Text>}
-      {!!a.diagnosis && <Text variant="caption">{a.diagnosis}</Text>}
+      {!!a.referral_note && <MoreText text={t('sanCare.care.note', { text: a.referral_note })} variant="caption" tone="muted" />}
+      {!!a.diagnosis && <MoreText text={a.diagnosis} variant="caption" />}
     </View>
   );
 }
@@ -61,12 +63,12 @@ function ProcRow({ p }: { p: CareProcedure }) {
   return (
     <View style={styles.item} testID={`care-proc-${p.id}`}>
       <View style={styles.head}>
-        <Text variant="heading" style={styles.flex}>{p.name}</Text>
+        <View style={styles.flex}><MoreText text={p.name} variant="heading" /></View>
         <Badge label={t(`sanatorium.procStatus.${p.status}`)} tone={procTone(p.status)} />
       </View>
       <ProgressBar value={p.sessions_total ? p.sessions_done / p.sessions_total : 0} />
-      <Text variant="caption" tone="muted">{[t('sanCare.care.sessions', { done: p.sessions_done, total: p.sessions_total }), p.time_text, p.place ? t('sanCare.care.place', { place: p.place }) : null].filter(Boolean).join(' · ')}</Text>
-      {!!p.notes && <Text variant="caption" tone="muted">{t('sanCare.care.note', { text: p.notes })}</Text>}
+      <Text variant="caption" tone="muted">{[t('sanCare.care.sessions', { done: p.sessions_done, total: p.sessions_total }), procTime(p, t), p.place ? t('sanCare.care.place', { place: p.place }) : null, procWho(p)].filter(Boolean).join(' · ')}</Text>
+      {!!p.notes && <MoreText text={t('sanCare.care.note', { text: p.notes })} variant="caption" tone="muted" />}
       {(p.sessions ?? []).map((s, i) => (
         <Text key={`${s.starts_at}-${i}`} variant="caption" testID={`care-session-${p.id}-${i}`}>
           {[dayjs(s.starts_at).format('DD.MM HH:mm'), sessionPlace(s), s.status].filter(Boolean).join(' · ')}

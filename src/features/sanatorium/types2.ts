@@ -8,8 +8,8 @@ export const PHRASE_FIELDS: PhraseField[] = ['complaint', 'diagnosis', 'recommen
 /** `POST /appointments/{id}/call` answer: the visit plus who was told. */
 export type CallResult = Appointment & { guest_reached?: boolean; nurse_told?: boolean };
 
-export type MyProcedure = { id: number; name: string; sessions_total: number; time_text: string | null; place: string | null; notes: string | null; used_count: number };
-export type MyProcedureBody = { name: string; sessions_total: number; time_text?: string | null; place?: string | null; notes?: string | null };
+export type MyProcedure = { id: number; name: string; sessions_total: number; time_text: string | null; place: string | null; notes: string | null; /** Who carries it out; missing on an older server. */ specialty_id?: number | null; used_count: number };
+export type MyProcedureBody = { name: string; sessions_total: number; time_text?: string | null; place?: string | null; notes?: string | null; specialty_id?: number | null };
 export type MyPhrase = { id: number; field: PhraseField; text: string; used_count: number };
 
 export type BulkItem = {
@@ -22,6 +22,11 @@ export type BulkItem = {
   place?: string;
   notes?: string;
   remember?: boolean;
+  /** Who carries it out: the specialty (its whole queue) and, when one is named, the specialist. */
+  specialty_id?: number;
+  doctor_staff_id?: number;
+  /** A cabinet is chosen right after: the guest is not told «in the queue» first. */
+  time_later?: boolean;
 };
 
 export type ScanSession = { id: number; starts_at: string; ends_at?: string; status: string; room?: { name?: string | null; label?: string | null } | null };
@@ -113,8 +118,18 @@ export type AssignCheck = {
 export type AssignResult = { procedure: import('./types').Procedure; sessions: import('./api/sections2').ProcSession[] };
 /** One row of the doctor's day: a timed session of a guest written to this doctor. */
 export type DoctorDaySession = import('./api/sections2').ProcSession & { guest: { id: number; full_name: string; phone?: string | null }; procedure_notes: string | null };
+/** A treatment without dated sessions. `done_today`, `in_house`, `room_number` are missing on an older server. */
+export type DoctorDayCourse = import('./types').Procedure & { guest: import('./types').GuestLite; done_today?: boolean; in_house?: boolean; room_number?: string | null };
 export type DoctorDay = {
   date: string;
   sessions: DoctorDaySession[];
-  courses: (import('./types').Procedure & { guest: import('./types').GuestLite })[];
+  courses: DoctorDayCourse[];
+  /** In the house and not served yet; `finished` = courses whose last session was given that day. */
+  waiting?: number;
+  finished?: number;
 };
+
+// ── Unfinished visits (2026-12-17) ──
+export type VisitDraftText = { complaint: string | null; diagnosis: string | null; recommendation: string | null };
+export type VisitDraft = { draft: VisitDraftText | null; at: string | null };
+export type VisitDraftRow = Appointment & { draft_at?: string | null };

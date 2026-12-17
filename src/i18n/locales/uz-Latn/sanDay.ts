@@ -4,8 +4,6 @@ export default {
     kept: 'Aloqa yo‘q. Yozuv shu qurilmada saqlandi, aloqa tiklanganda o‘zi yuboriladi',
     sent: '{{name}}: qabul yozuvi yuborildi',
     waiting: 'Aloqa kutilmoqda',
-    draft: 'Tugallanmagan yozuv',
-    clear: 'Tiklangan yozuvni o‘chirish',
     history: 'Aloqa yo‘q. Mehmon tarixi aloqa tiklanganda ko‘rinadi',
     list: 'Aloqa yo‘q. Ro‘yxat soat {{time}} dagi holatda',
   },
@@ -208,6 +206,8 @@ export default {
     managerHint: "Hammasini ko‘radi, hech narsani o‘zgartirmaydi, yakuniy xulosa yozadi",
   },
   errors: {
+    specialty_no_staff: "Bu mutaxassislikda hozircha xodim yo‘q. Boshqasini tanlang yoki registraturaga ayting.",
+    doctor_not_in_specialty: "Bu mutaxassis tanlangan mutaxassislikda ishlamaydi.",
     conclusion_changed: "Xulosani shu orada boshqa rahbar yozdi. Oynani yopib, uning matnini o‘qing.",
     manager_only_watches: "Rahbariyat faqat kuzatadi. Bu rolni faqat registrator bilan birga berish mumkin.",
     not_in_house: "Mehmon hozir sihatgohda emas",

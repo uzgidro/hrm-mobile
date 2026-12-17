@@ -31,6 +31,8 @@ import { useSanFeatures } from '../utils/features';
 import { arriveTarget } from '../utils/guests';
 import { CarePathButton } from '../components/CarePathButton';
 import { ApptRow } from '../components/ApptRow';
+import { MoreText } from '../components/MoreText';
+import { procLine } from '../utils/procWhen';
 import { Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
 import type { GuestProfile, Procedure } from '../types';
 import { fmtDate, canSanWrite, fmtDateTime, hasSanRole, maskPassport, procTone, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
@@ -190,11 +192,12 @@ function Profile({ p }: { p: GuestProfile }) {
             {p.procedures.map((pr) => (
               <Pressable key={pr.id} style={styles.proc} testID={`proc-row-${pr.id}`} disabled={!canEditProc} onPress={() => setProc(pr)}>
                 <View style={styles.row}>
-                  <Text variant="body" weight="600" style={styles.flex}>{pr.name}</Text>
+                  <View style={styles.flex}><MoreText text={pr.name} variant="body" weight="600" /></View>
                   <Badge label={t(`sanatorium.procStatus.${pr.status}`)} tone={procTone(pr.status)} />
                 </View>
                 <ProgressBar value={pr.sessions_total ? pr.sessions_done / pr.sessions_total : 0} />
-                <Text variant="caption" tone="muted">{pr.sessions_done}/{pr.sessions_total} {t('sanatorium.sessions')}</Text>
+                <Text variant="caption" tone="muted">{[`${pr.sessions_done}/${pr.sessions_total} ${t('sanatorium.sessions')}`, procLine(pr, t)].filter(Boolean).join(' · ')}</Text>
+                {!!pr.notes && <MoreText text={pr.notes} variant="caption" tone="muted" testID={`proc-note-${pr.id}`} />}
                 {scheduleOn && canEditProc && pr.status === 'active' && <Button testID={`proc-schedule-${pr.id}`} label={t('sanatorium.s2.schedule')} icon="calendar" size="sm" variant="soft" onPress={() => setSchedProc(pr)} />}
               </Pressable>
             ))}

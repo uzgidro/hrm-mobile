@@ -3,6 +3,7 @@
 // `code` lives only in the arguments of these calls: never stored, never logged.
 import { infiniteQueryOptions, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
+import { refusesSpecialist, withoutSpecialist } from '@/api/olderServer';
 import { unwrapList } from '@/api/response';
 import {
   SANATORIUM_APPOINTMENT_CALL, SANATORIUM_APPOINTMENT_POSTPONE, SANATORIUM_GUEST_LAST_STAY, SANATORIUM_MENU_COPY, SANATORIUM_MY_PHRASE, SANATORIUM_MY_PHRASES,
@@ -57,8 +58,16 @@ export const weeklyQuery = (day: string, enabled = true) =>
 // ── Writes ──
 export const callGuest = (id: number) => apiClient.post<CallResult>(SANATORIUM_APPOINTMENT_CALL(id)).then((r) => r.data);
 export const postponeGuest = (id: number) => apiClient.post<CallResult>(SANATORIUM_APPOINTMENT_POSTPONE(id)).then((r) => r.data);
-export const saveMyProcedure = ({ id, body }: { id?: number; body: MyProcedureBody }) =>
-  (id ? apiClient.put<MyProcedure>(SANATORIUM_MY_PROCEDURE(id), body) : apiClient.post<MyProcedure>(SANATORIUM_MY_PROCEDURES, body)).then((r) => r.data);
+/** `who` = the specialty in words, for a server that does not know the field (see `withoutSpecialist`). */
+export const saveMyProcedure = async ({ id, body, who }: { id?: number; body: MyProcedureBody; who?: string | null }): Promise<MyProcedure> => {
+  const send = (b: MyProcedureBody) => (id ? apiClient.put<MyProcedure>(SANATORIUM_MY_PROCEDURE(id), b) : apiClient.post<MyProcedure>(SANATORIUM_MY_PROCEDURES, b)).then((r) => r.data);
+  try {
+    return await send(body);
+  } catch (e) {
+    if (!refusesSpecialist(e)) throw e;
+    return send(withoutSpecialist(body, who));
+  }
+};
 export const deleteMyProcedure = (id: number) => apiClient.delete(SANATORIUM_MY_PROCEDURE(id)).then((r) => r.data);
 export const saveMyPhrase = ({ id, body }: { id?: number; body: { field: PhraseField; text: string } }) =>
   (id ? apiClient.put<MyPhrase>(SANATORIUM_MY_PHRASE(id), body) : apiClient.post<MyPhrase>(SANATORIUM_MY_PHRASES, body)).then((r) => r.data);
@@ -67,15 +76,24 @@ export const markPhraseUsed = (id: number) => apiClient.post(SANATORIUM_MY_PHRAS
 
 /**
  * Several procedures in one call (all or nothing). An older server answers 404/405: the items are then created
- * one by one with the classic route (not atomic there, but the old single form behaved the same).
+ * one by one with the classic route (not atomic there, but the old single form behaved the same). A server that
+ * knows no specialties gets them in words: `who` is aligned with `items`.
  */
-export async function prescribeBulk(body: { stay_id: number; appointment_id?: number; items: BulkItem[] }): Promise<Procedure[]> {
+export type BulkBody = { stay_id: number; appointment_id?: number; items: BulkItem[]; who?: (string | null)[] };
+export async function prescribeBulk({ who, ...body }: BulkBody): Promise<Procedure[]> {
+  const send = (items: BulkItem[]) => apiClient.post(SANATORIUM_PROCEDURES_BULK, { ...body, items }).then((r) => unwrapList<Procedure>(r.data));
+  const plain = () => body.items.map((it, i) => withoutSpecialist(it, who?.[i]));
   try {
-    return unwrapList<Procedure>((await apiClient.post(SANATORIUM_PROCEDURES_BULK, body)).data);
+    try {
+      return await send(body.items);
+    } catch (e) {
+      if (!refusesSpecialist(e)) throw e;
+      return await send(plain());
+    }
   } catch (e) {
     if (!isMissingEndpoint(e)) throw e;
     const out: Procedure[] = [];
-    for (const it of body.items) {
+    for (const it of plain()) {
       const { preset_id: _p, remember: _r, ...rest } = it;
       out.push(await createProcedure({ stay_id: body.stay_id, ...(body.appointment_id ? { appointment_id: body.appointment_id } : {}), ...rest }));
     }

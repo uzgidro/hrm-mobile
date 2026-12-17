@@ -12,6 +12,8 @@ import { sanErrorMessage } from '../utils/sanatorium';
 import { endBeforeStart } from '../utils/staffParity';
 import { ChoiceField, DateField, ErrorLine, optNull } from './forms';
 import { useSingleFlight } from '../simple/useSingleFlight';
+import { planEmpty, planOf, planTime } from '../utils/ownLists';
+import { WhenField } from './WhenField';
 
 export function ProcedureEditSheet({ proc, onClose }: { proc: Procedure | null; onClose: () => void }) {
   const { t } = useTranslation();
@@ -32,7 +34,7 @@ function ProcForm({ proc, onClose }: { proc: Procedure; onClose: () => void }) {
   const [done, setDone] = useState(String(proc.sessions_done));
   const [start, setStart] = useState<string | null>(proc.start_date);
   const [end, setEnd] = useState<string | null>(proc.end_date);
-  const [timeText, setTimeText] = useState(proc.time_text ?? '');
+  const [plan, setPlan] = useState(() => planOf(proc));
   const [place, setPlace] = useState(proc.place ?? '');
   const [notes, setNotes] = useState(proc.notes ?? '');
   const [status, setStatus] = useState<ProcStatus>(proc.status);
@@ -43,11 +45,12 @@ function ProcForm({ proc, onClose }: { proc: Procedure; onClose: () => void }) {
     if (name.trim().length < 2) return setError(t('sanatorium.nameShort'));
     if (!Number.isFinite(tt) || tt < 1 || tt > 100) return setError(t('sanatorium.sessionsRange'));
     if (!Number.isFinite(dd) || dd < 0 || dd > tt) return setError(t('sanatorium.errors.sessions_exceed'));
+    if (planEmpty(plan)) return setError(t('sanVisit.timeEmpty'));
     if (endBeforeStart(start, end)) return setError(t('sanStaff.desk.endBeforeStart'));
     try {
       await save.mutateAsync({
         id: proc.id,
-        body: { name: name.trim(), sessions_total: tt, sessions_done: dd, start_date: start, end_date: end, time_text: optNull(timeText), place: optNull(place), notes: optNull(notes), status },
+        body: { name: name.trim(), sessions_total: tt, sessions_done: dd, start_date: start, end_date: end, time_text: planTime(plan), place: optNull(place), notes: optNull(notes), status },
       });
       toast.success(t('sanatorium.saved'));
       onClose();
@@ -62,7 +65,7 @@ function ProcForm({ proc, onClose }: { proc: Procedure; onClose: () => void }) {
       <FormInput label={t('sanatorium.sessionsDone')} value={done} onChangeText={setDone} keyboardType="number-pad" testID="pe-done" />
       <DateField label={t('sanatorium.startDate')} value={start} onChange={setStart} />
       <DateField label={t('sanatorium.endDate')} value={end} onChange={setEnd} />
-      <FormInput label={t('sanatorium.timeText')} value={timeText} onChangeText={setTimeText} maxLength={50} />
+      <WhenField value={plan} onChange={(x) => setPlan((v) => ({ ...v, ...x }))} testID="pe-when" />
       <FormInput label={t('sanatorium.place')} value={place} onChangeText={setPlace} maxLength={100} />
       <MicInput speech={sp} field="notes" label={t('sanatorium.notes')} value={notes} onChangeText={setNotes} multiline maxLength={2000} />
       <ChoiceField label={t('sanatorium.statusLabel')} value={status} options={(['active', 'done', 'cancelled'] as ProcStatus[]).map((s) => ({ value: s, label: t(`sanatorium.procStatus.${s}`) }))} onChange={(v) => v && setStatus(v)} />

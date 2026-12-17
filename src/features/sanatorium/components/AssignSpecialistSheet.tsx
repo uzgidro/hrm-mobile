@@ -195,7 +195,7 @@ function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayI
           {daysOpen && data.days.map((d) => (
             <View key={d.date} style={styles.dayRow} testID={`assign-day-${d.date}`}>
               <Text variant="body" weight="600" style={styles.flex}>{dayName(d.date)}</Text>
-              {d.time == null && !dayTimes[d.date] ? <Text variant="caption" tone="muted">{t('sanatorium.assign.noTime')}</Text> : null}
+              {d.time == null && !dayTimes[d.date] ? <Text variant="caption" tone="muted">{t('sanCare.queue')}</Text> : null}
               {timeOn && <View style={styles.dayTime}><TimeField label={t('sanatorium.assign.otherTime')} value={dayTimes[d.date] ?? d.time ?? ''} onChange={(v) => setDayTime(d.date, v)} optional testID={`assign-day-time-${d.date}`} /></View>}
             </View>
           ))}

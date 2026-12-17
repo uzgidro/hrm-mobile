@@ -4,8 +4,6 @@ export default {
     kept: 'No connection. The record is kept on this device and will be sent when the connection returns',
     sent: '{{name}}: visit record sent',
     waiting: 'Waiting for connection',
-    draft: 'Unfinished record',
-    clear: 'Delete the restored text',
     history: 'No connection. The guest’s history will appear when it returns',
     list: 'No connection. The list is as of {{time}}',
   },
@@ -208,6 +206,8 @@ export default {
     managerHint: "Sees everything, changes nothing, writes final conclusions",
   },
   errors: {
+    specialty_no_staff: "Nobody works in this specialty yet. Choose another one or tell the reception.",
+    doctor_not_in_specialty: "This specialist does not work in the chosen specialty.",
     conclusion_changed: "Another manager wrote the conclusion meanwhile. Close the window and read their text.",
     manager_only_watches: "Management only watches. This role can be combined only with the registrar role.",
     not_in_house: "The guest is not in the sanatorium now",

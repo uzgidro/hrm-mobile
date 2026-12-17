@@ -9,6 +9,7 @@ import { toneColors } from '@/ui/Chip';
 import type { Appointment, GuestEvent, GuestType, PaymentStatus } from '../types';
 import { fmtDateTime, fmtMoney } from '../utils/sanatorium';
 import { timelineKind } from '../utils/guests';
+import { MoreText } from './MoreText';
 
 export const PAY_TONE = { unpaid: 'danger', partial: 'warning', paid: 'success' } as const;
 export const TYPE_TONE: Record<GuestType, 'brand' | 'info' | 'success' | 'neutral'> = { treatment: 'brand', rest: 'success', hotel: 'neutral', contract: 'info' };
@@ -56,7 +57,7 @@ export function ApptNotes({ appt }: { appt: Appointment }) {
       {shown.map(([label, value]) => (
         <View key={label}>
           <Text variant="caption" tone="muted">{label}</Text>
-          <Text variant="label">{value}</Text>
+          <MoreText text={value!} lines={3} variant="label" />
         </View>
       ))}
     </View>

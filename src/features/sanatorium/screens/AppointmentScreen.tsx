@@ -8,8 +8,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { DictatedInput } from '@/features/medicalExam/dictation/DictatedInput';
 import { toast } from '@/lib/toast';
-import { dropUnsent, isTemporary } from '@/lib/unsent';
-import { useKeptDraft } from '@/lib/useKeptDraft';
+import { isTemporary } from '@/lib/unsent';
 import { useAuthStore } from '@/store/authStore';
 import { Badge, Button, Card, EmptyState, PageHeader, Screen, SectionHeader, Text } from '@/ui';
 import { confirm } from '@/lib/confirm';
@@ -21,12 +20,16 @@ import { ProcedureSheet } from '../components/ProcedureSheet';
 import { RescheduleSheet } from '../components/RescheduleSheet';
 import { ReferSheet } from '../components/ReferSheet';
 import { PhraseChips } from '../components/PhraseChips';
-import { VISIT_DRAFT, type VisitText } from '../components/VisitOutbox';
+import type { VisitText } from '../components/VisitOutbox';
+import { MoreText } from '../components/MoreText';
+import { RestoredNote } from '../components/RestoredNote';
 import { HistorySheet } from '../components/DeskParts';
 import { GuestHistoryBlock } from '../components/HistoryParts';
 import type { Appointment, GuestProfile } from '../types';
 import { apptTone, canSanWrite, fmtDateTime, hasSanRole, sanErrorMessage } from '../utils/sanatorium';
 import { apptDateTime } from '../utils/apptWhen';
+import { procLine } from '../utils/procWhen';
+import { useVisitDraft } from '../utils/visitDrafts';
 import { FINISH_MAX, finishBody, finishError } from '../utils/staffParity';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
@@ -87,8 +90,8 @@ export function VisitBlocks({ appt, onRefer, onProcedure }: { appt: Appointment;
         {procs.length === 0 && <Text variant="caption" tone="muted">{t('sanCare.visit.noTreatments')}</Text>}
         {procs.map((p) => (
           <View key={p.id} style={styles.hist} testID={`visit-proc-${p.id}`}>
-            <Text variant="label">{p.name}</Text>
-            <Text variant="caption" tone="muted">{`${p.sessions_done}/${p.sessions_total} ${t('sanatorium.sessions')}`}</Text>
+            <MoreText text={p.name} variant="label" />
+            <Text variant="caption" tone="muted">{[`${p.sessions_done}/${p.sessions_total} ${t('sanatorium.sessions')}`, procLine(p, t)].filter(Boolean).join(' · ')}</Text>
           </View>
         ))}
         <Button testID="appt-procedure" label={t('sanCare.visit.addTreatment')} variant="soft" icon="plus" onPress={onProcedure} />
@@ -113,8 +116,8 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
   const [form, setForm] = useState(first);
   const set = (patch: Partial<VisitText>) => setForm((f) => ({ ...f, ...patch }));
   const key = `sanatorium|visit:${appt.id}` as const;
-  // What is written stays on the device until the server has it, so leaving the screen loses nothing.
-  const kept = useKeptDraft({ key: `${VISIT_DRAFT}${appt.id}`, title: appt.guest?.full_name, value: form, initial: first, restore: setForm });
+  // What is written stays on the device until the server has it: leaving the screen makes it a draft.
+  const kept = useVisitDraft({ appt, enabled: isDoctor && appt.status !== 'cancelled', value: form, initial: first, setValue: setForm });
   /** Recordings whose text has not arrived yet: finishing now would lose it. */
   const [speaking, setSpeaking] = useState(0);
   const onBusy = (delta: 1 | -1) => setSpeaking((n) => n + delta);
@@ -128,7 +131,7 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
     if (bad) return setError(t(bad === 'empty' ? 'sanStaff.desk.finishEmpty' : 'sanStaff.desk.tooLong', { max: FINISH_MAX }));
     try {
       await finish.mutateAsync({ id: appt.id, ...finishBody(form) });
-      await kept.drop();
+      await kept.finish();
       setError(null);
       toast.success(t('sanatorium.appointmentFinished'));
       // Back to the desk: the visit moves to «Ko'rilganlar».
@@ -141,9 +144,8 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
     }
   };
   const clear = async () => {
-    await kept.drop();
-    await dropUnsent('clip', `${key}|`);
-    setForm(first);
+    const ok = await confirm({ title: t('sanVisit.draft.removeTitle'), message: t('sanVisit.draft.removeText'), confirmLabel: t('common.delete'), cancelLabel: t('common.cancel'), destructive: true });
+    if (ok) await kept.remove();
   };
   const open = appt.status !== 'cancelled';
   // Reschedule / cancel / missed are allowed only while the appointment is still scheduled.
@@ -175,7 +177,7 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
         <Text variant="body">{apptDateTime(appt, t)} · {appt.duration_min} {t('sanatorium.min')}</Text>
         {!!appt.specialty && <Text variant="caption" tone="muted">{appt.specialty}</Text>}
         {!!appt.referred_by && <Text variant="label" tone="brand" testID="appt-sender">{t('sanCare.desk.sentBy', { name: [appt.referred_by.doctor, appt.referred_by.specialty].filter(Boolean).join(' · ') })}</Text>}
-        {!!appt.referral_note && <Text variant="body" tone="muted" testID="appt-note">{appt.referral_note}</Text>}
+        {!!appt.referral_note && <MoreText text={appt.referral_note} lines={3} variant="body" tone="muted" testID="appt-note" />}
         {isNurse && !isDoctor && open && !appt.nurse_notified_at && (
           <Button
             testID="appt-notified"
@@ -202,10 +204,12 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
           <SectionHeader title={t('sanatorium.conclusion')} />
           <Card>
             {kept.restored && (
-              <View style={styles.restored} testID="appt-restored">
-                <Text variant="label" tone="muted">{t(kept.ready ? 'sanDay.offline.kept' : 'medicalExam.dictation.restored')}</Text>
-                {!kept.ready && <Button testID="appt-restored-clear" label={t('sanDay.offline.clear')} variant="link" size="sm" onPress={() => void clear()} />}
-              </View>
+              <RestoredNote
+                text={t(kept.ready ? 'sanDay.offline.kept' : 'sanVisit.draft.restored')}
+                action={kept.ready ? undefined : t('sanVisit.draft.remove')}
+                onClear={() => void clear()}
+                testID="appt-restored"
+              />
             )}
             <DictatedInput clip={`${key}|complaint`} limit={FINISH_MAX} onBusy={onBusy} label={t('sanatorium.complaint')} value={form.complaint} onChangeText={(v) => set({ complaint: v })} multiline maxLength={FINISH_MAX} testID="appt-complaint" />
             <PhraseChips field="complaint" value={form.complaint} onChange={(v) => set({ complaint: v })} max={FINISH_MAX} testID="appt-complaint-phrases" />
@@ -223,8 +227,8 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
       )}
       {!isDoctor && appt.status === 'done' && (
         <Card title={t('sanatorium.conclusion')}>
-          {!!appt.diagnosis && <Text variant="body">{appt.diagnosis}</Text>}
-          {!!appt.recommendation && <Text variant="body" tone="muted">{appt.recommendation}</Text>}
+          {!!appt.diagnosis && <MoreText text={appt.diagnosis} lines={3} variant="body" />}
+          {!!appt.recommendation && <MoreText text={appt.recommendation} lines={3} variant="body" tone="muted" />}
         </Card>
       )}
 
@@ -235,9 +239,9 @@ function Detail({ appt, history }: { appt: Appointment; history: Appointment[] }
             {history.map((h) => (
               <View key={h.id} style={styles.hist}>
                 <Text variant="label" tone="brand">{apptDateTime(h, t)}{h.specialty ? ` · ${h.specialty}` : ''}</Text>
-                {!!h.complaint && <Text variant="body">{t('sanatorium.complaint')}: {h.complaint}</Text>}
-                {!!h.diagnosis && <Text variant="body">{t('sanatorium.diagnosis')}: {h.diagnosis}</Text>}
-                {!!h.recommendation && <Text variant="body" tone="muted">{t('sanatorium.recommendation')}: {h.recommendation}</Text>}
+                {!!h.complaint && <MoreText label={t('sanatorium.complaint')} text={h.complaint} variant="body" />}
+                {!!h.diagnosis && <MoreText label={t('sanatorium.diagnosis')} text={h.diagnosis} variant="body" />}
+                {!!h.recommendation && <MoreText label={t('sanatorium.recommendation')} text={h.recommendation} variant="body" tone="muted" />}
               </View>
             ))}
           </Card>
@@ -256,6 +260,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 6 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
-  restored: { gap: 4, marginBottom: 10, alignItems: 'flex-start' },
   hist: { paddingVertical: 8, gap: 2 },
 });

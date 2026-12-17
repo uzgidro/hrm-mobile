@@ -9,7 +9,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { SelectField, Text, Toggle } from '@/ui';
 import { fmtDate } from '../utils/sanatorium';
 
-export type Choice<T extends string | number> = { value: T; label: string; sub?: string };
+export type Choice<T extends string | number> = { value: T; label: string; sub?: string; disabled?: boolean };
 
 /** Picks one of `options` (or none when `noneLabel` is given). Values may be strings or ids. */
 export function ChoiceField<T extends string | number>({
@@ -49,6 +49,7 @@ export function ChoiceField<T extends string | number>({
         loading={loading}
         selected={idx >= 0 ? idx + 1 : noneLabel ? 0 : null}
         avatars={false}
+        disabledValues={options.flatMap((o, i) => (o.disabled ? [i + 1] : []))}
         onClose={() => setOpen(false)}
         onSelect={(n) => {
           onChange(n === 0 ? null : options[n - 1]!.value);

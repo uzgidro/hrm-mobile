@@ -34,6 +34,8 @@ export function Chip({
   tone = 'neutral',
   count,
   tintSelected = false,
+  onLongPress,
+  oneLine = false,
   testID,
 }: {
   label: string;
@@ -43,6 +45,9 @@ export function Chip({
   count?: number;
   /** Tanlangan holat brand emas, o'z toni bilan (status tanlovi: sog'lom — yashil, kasal — qizil). */
   tintSelected?: boolean;
+  onLongPress?: () => void;
+  /** A long label is cut to one line of limited width; a screen reader still reads it whole. */
+  oneLine?: boolean;
   testID?: string;
 }) {
   const { colors: c } = useTheme();
@@ -57,6 +62,7 @@ export function Chip({
     <View
       style={[
         styles.chip,
+        oneLine && styles.oneLine,
         { backgroundColor: bg },
         // Tonli tanlov: qalinroq chegara; tanlanganda — ton belgisi rangida. Chegara qalinligi
         // holatga bog'liq emas — tanlanganda o'lcham sakramaydi.
@@ -66,7 +72,7 @@ export function Chip({
       ]}
     >
       {tone !== 'neutral' && (!selected || tinted) && <View style={[styles.dot, { backgroundColor: t.mark }]} />}
-      <Text variant="label" style={[{ color: fg }, tinted && selected && styles.strong]}>
+      <Text variant="label" numberOfLines={oneLine ? 1 : undefined} style={[{ color: fg }, oneLine && styles.shrink, tinted && selected && styles.strong]}>
         {label}
       </Text>
       {count !== undefined && (
@@ -80,8 +86,10 @@ export function Chip({
   return (
     <Pressable
       onPress={onPress}
+      onLongPress={onLongPress}
       testID={testID}
       accessibilityRole="button"
+      accessibilityLabel={oneLine ? label : undefined}
       accessibilityState={{ selected }}
       style={({ pressed }) => pressed && { opacity: 0.75 }}
     >
@@ -99,6 +107,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: radii.pill,
   },
+  oneLine: { maxWidth: 240 },
+  shrink: { flexShrink: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   count: { fontWeight: '700', fontVariant: ['tabular-nums'] },
   strong: { fontWeight: '700' },

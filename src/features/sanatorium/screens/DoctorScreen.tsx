@@ -19,6 +19,11 @@ import { StaffBotCard } from '../components/StaffBotCard';
 import { HistorySheet, ResolvedGuestSheet } from '../components/DeskParts';
 import { DoctorDayBlock } from '../components/DoctorDayBlock';
 import { GuestRow, VisitRow, type CallControls } from '../components/DeskRows';
+import { DraftsBlock } from '../components/DraftsBlock';
+import { VISIT_DRAFT } from '../components/VisitOutbox';
+import { useUnsent } from '@/lib/unsent';
+import { useVisitDrafts } from '../api/drafts';
+import { mergeDrafts, useSendDrafts } from '../utils/visitDrafts';
 import { myGuestsQuery, useStartExam } from '../simple/api';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import type { MyGuest } from '../simple/types';
@@ -51,6 +56,10 @@ export default function DoctorScreen() {
   // Asked here, with the list: a visit opened after the connection is lost still has its microphones.
   useDictationEnabled('sanatorium');
   const mineQ = useQuery(myGuestsQuery(allowed));
+  // Unfinished visits of any day: those on the server and those still on this device.
+  const draftsQ = useVisitDrafts(allowed && !readOnly);
+  const localDrafts = useUnsent('draft', VISIT_DRAFT);
+  useSendDrafts(allowed && !readOnly);
   const resolve = useResolveGuestQr();
   const start = useStartExam();
   const flight = useSingleFlight();
@@ -62,9 +71,11 @@ export default function DoctorScreen() {
 
   const today = day === todayIso();
   const lists = splitDesk(q.data ?? [], mineQ.data, text, today);
+  const drafts = readOnly ? [] : mergeDrafts(draftsQ.data, localDrafts, q.data);
+  const hasDraft = (id: number) => drafts.some((x) => x.id === id);
   const external = isExternalDoctorUser(user);
 
-  const openVisit = (a: Appointment) => router.push({ pathname: '/sanatorium-appointment', params: { id: String(a.id), guestId: String(a.guest_id) } });
+  const openVisit = (a: Pick<Appointment, 'id' | 'guest_id'>) => router.push({ pathname: '/sanatorium-appointment', params: { id: String(a.id), guestId: String(a.guest_id) } });
   const openGuest = (g: MyGuest) => router.push({ pathname: '/sanatorium-guest', params: { id: String(g.guest.id) } });
   const begin = (g: MyGuest) =>
     flight.run(async () => {
@@ -123,7 +134,7 @@ export default function DoctorScreen() {
   const codeLike = text.trim().length >= 6;
 
   return (
-    <Screen refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); void mineQ.refetch(); }} testID="sanatorium-doctor-screen">
+    <Screen refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); void mineQ.refetch(); void draftsQ.refetch(); }} testID="sanatorium-doctor-screen">
       <PageHeader title={t('sanCare.desk.title')} right={(
         <View style={styles.bar}>
           <IconButton icon="checklist" tone="soft" accessibilityLabel={t('sanDay.my.title')} onPress={() => router.push('/sanatorium-my-lists')} testID="doctor-my-lists-link" />
@@ -145,6 +156,7 @@ export default function DoctorScreen() {
             <Chip key={k} label={label} selected={seg === k} onPress={() => setSeg(k)} testID={`desk-seg-${k}`} />
           ))}
         </View>
+        {seg === 'queue' && <DraftsBlock rows={drafts} onOpen={openVisit} />}
         {seg !== 'mine' && <DayBar value={day} onChange={setDay} />}
         {seg !== 'mine' && q.isError && !!q.data && <Text variant="label" tone="muted" testID="desk-offline">{t('sanDay.offline.list', { time: dayjs(q.dataUpdatedAt).format('HH:mm') })}</Text>}
         {seg === 'mine' ? (
@@ -156,13 +168,13 @@ export default function DoctorScreen() {
             {() => {
               if (seg === 'seen') {
                 return lists.seen.length === 0 ? <EmptyState title={t('sanCare.desk.emptySeen')} /> : (
-                  <View style={styles.stack}>{lists.seen.map((a) => <VisitRow key={a.id} appt={a} label={t('sanCare.desk.openVisit')} onOpen={() => openVisit(a)} onStart={() => openVisit(a)} />)}</View>
+                  <View style={styles.stack}>{lists.seen.map((a) => <VisitRow key={a.id} appt={a} label={t('sanCare.desk.openVisit')} draft={hasDraft(a.id)} onOpen={() => openVisit(a)} onStart={() => openVisit(a)} />)}</View>
                 );
               }
               return lists.queue.length + lists.first.length === 0 ? <EmptyState title={t('sanCare.desk.emptyQueue')} /> : (
                 <View style={styles.stack}>
                   {!!next && <Button testID="doctor-call-next" label={t('sanDay.call.next')} icon="phone" size="lg" full loading={busy === `c${next.id}`} onPress={() => void ring(next)} />}
-                  {lists.queue.map((a) => <VisitRow key={a.id} appt={a} label={t('sanCare.desk.start')} readOnly={readOnly} call={callControls(a)} onOpen={() => openVisit(a)} onStart={() => openVisit(a)} />)}
+                  {lists.queue.map((a) => <VisitRow key={a.id} appt={a} label={t('sanCare.desk.start')} draft={hasDraft(a.id)} readOnly={readOnly} call={callControls(a)} onOpen={() => openVisit(a)} onStart={() => openVisit(a)} />)}
                   {lists.first.map((g) => <GuestRow key={`f${g.stay_id}`} g={g} first readOnly={readOnly} busy={busy === `g${g.stay_id}`} onOpen={() => openGuest(g)} onStart={() => void begin(g)} />)}
                 </View>
               );

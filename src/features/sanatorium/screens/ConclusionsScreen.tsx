@@ -12,6 +12,7 @@ import { useAuthStore } from '@/store/authStore';
 import { Badge, Button, Card, Chip, EmptyState, PageHeader, Screen, SearchField, Segmented, Sheet, Text } from '@/ui';
 import { conclusionsQuery, useSaveConclusion } from '../api/care2';
 import { Denied, PagedBlock, useSanAccess } from '../components/common';
+import { MoreText } from '../components/MoreText';
 import { CONCLUSION_RESULTS, type ConclusionResult, type ConclusionRow } from '../types2';
 import { fmtDate, isSanManager, sanErrorInfo, sanErrorMessage } from '../utils/sanatorium';
 import { isMissingEndpoint } from '../simple/utils';
@@ -71,10 +72,10 @@ function ConclusionCard({ r, canWrite, onWrite }: { r: ConclusionRow; canWrite: 
     <Card testID={`conc-${r.stay_id}`}>
       <Text variant="heading">{r.full_name}</Text>
       <Text variant="caption" tone="muted">{[fmtDate(r.from) + ' — ' + fmtDate(r.to), r.room_number, r.doctor].filter(Boolean).join(' · ')}</Text>
-      {!!r.complaint && <Text variant="body">{t('sanDay.hist.complaint')}: {r.complaint}</Text>}
-      {!!r.conditions && <Text variant="body">{t('sanDay.hist.conditions')}: {r.conditions}</Text>}
+      {!!r.complaint && <MoreText label={t('sanDay.hist.complaint')} text={r.complaint} variant="body" />}
+      {!!r.conditions && <MoreText label={t('sanDay.hist.conditions')} text={r.conditions} variant="body" />}
       {r.visits.map((v, i) => (
-        <Text key={i} variant="body" tone="muted">{[v.specialty, v.doctor, v.diagnosis, v.recommendation].filter(Boolean).join(' · ')}</Text>
+        <MoreText key={i} text={[v.specialty, v.doctor, v.diagnosis, v.recommendation].filter(Boolean).join(' · ')} variant="body" tone="muted" />
       ))}
       {r.procedures.map((p, i) => (
         <Text key={i} variant="caption" tone="muted">{p.name} · {t('sanDay.hist.sessions', { done: p.sessions_done, total: p.sessions_total })}</Text>
@@ -84,7 +85,7 @@ function ConclusionCard({ r, canWrite, onWrite }: { r: ConclusionRow; canWrite: 
       {!!r.conclusion && (
         <View style={styles.concl} testID={`conc-text-${r.stay_id}`}>
           <Badge label={t(`sanDay.conc.${r.conclusion.result}`)} tone={TONE[r.conclusion.result]} />
-          <Text variant="body">{r.conclusion.text}</Text>
+          <MoreText text={r.conclusion.text} lines={3} variant="body" />
           {!!r.conclusion.author && <Text variant="caption" tone="subtle">{r.conclusion.author}</Text>}
         </View>
       )}

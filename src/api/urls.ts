@@ -660,6 +660,8 @@ export const SANATORIUM_REQUEST_ACCEPT = (id: number) => `sanatorium/requests/${
 export const SANATORIUM_REQUEST_REJECT = (id: number) => `sanatorium/requests/${id}/reject`;
 export const SANATORIUM_APPOINTMENTS = 'sanatorium/appointments';
 export const SANATORIUM_APPOINTMENT_FINISH = (id: number) => `sanatorium/appointments/${id}/finish`;
+export const SANATORIUM_APPOINTMENT_DRAFT = (id: number) => `sanatorium/appointments/${id}/draft`;
+export const SANATORIUM_VISIT_DRAFTS = 'sanatorium/visit-drafts';
 export const SANATORIUM_APPOINTMENT_REFERRALS = (id: number) => `sanatorium/appointments/${id}/referrals`;
 export const SANATORIUM_APPOINTMENT_CALL = (id: number) => `sanatorium/appointments/${id}/call`;
 export const SANATORIUM_APPOINTMENT_POSTPONE = (id: number) => `sanatorium/appointments/${id}/postpone`;

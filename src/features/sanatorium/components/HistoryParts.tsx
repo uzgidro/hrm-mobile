@@ -12,6 +12,8 @@ import { medicalHistoryQuery, useSaveAnamnesis } from '../api/care2';
 import type { HistStay, MedicalHistory } from '../types2';
 import { fmtDate, fmtDateTime, procTone, sanErrorMessage } from '../utils/sanatorium';
 import { useSingleFlight } from '../simple/useSingleFlight';
+import { procLine } from '../utils/procWhen';
+import { MoreText } from './MoreText';
 
 const MAX = 2000;
 
@@ -25,31 +27,31 @@ export function HistoryStay({ s, skipVisit }: { s: HistStay; skipVisit?: number 
         <Text variant="label" tone="brand" style={styles.flex}>{t('sanDay.hist.stay', { from: fmtDate(s.from), to: fmtDate(s.to) })}</Text>
         <Badge label={t(`sanatorium.stayStatus.${s.status}`, { defaultValue: s.status })} tone="neutral" />
       </View>
-      {!!s.complaint && <Text variant="body">{t('sanDay.hist.complaint')}: {s.complaint}</Text>}
+      {!!s.complaint && <MoreText label={t('sanDay.hist.complaint')} text={s.complaint} variant="body" />}
       {visits.length === 0 && s.procedures.length === 0 && <Text variant="caption" tone="muted">{t('sanDay.hist.nothing')}</Text>}
       {visits.map((v) => (
         <View key={v.id} style={styles.item} testID={`hist-visit-${v.id}`}>
           <Text variant="label">{[fmtDateTime(v.scheduled_at), v.specialty, v.doctor].filter(Boolean).join(' · ')}</Text>
-          {!!v.complaint && <Text variant="body">{t('sanatorium.complaint')}: {v.complaint}</Text>}
-          {!!v.diagnosis && <Text variant="body">{t('sanatorium.diagnosis')}: {v.diagnosis}</Text>}
-          {!!v.recommendation && <Text variant="body" tone="muted">{t('sanatorium.recommendation')}: {v.recommendation}</Text>}
+          {!!v.complaint && <MoreText label={t('sanatorium.complaint')} text={v.complaint} variant="body" />}
+          {!!v.diagnosis && <MoreText label={t('sanatorium.diagnosis')} text={v.diagnosis} variant="body" />}
+          {!!v.recommendation && <MoreText label={t('sanatorium.recommendation')} text={v.recommendation} variant="body" tone="muted" />}
         </View>
       ))}
       {s.procedures.map((p) => (
         <View key={p.id} style={styles.item} testID={`hist-proc-${p.id}`}>
           <View style={styles.head}>
-            <Text variant="label" style={styles.flex}>{p.name}</Text>
+            <View style={styles.flex}><MoreText text={p.name} variant="label" /></View>
             {p.status !== 'active' && <Badge label={t(`sanatorium.procStatus.${p.status}`)} tone={procTone(p.status)} />}
           </View>
           <Text variant="caption" tone="muted">
-            {[t('sanDay.hist.sessions', { done: p.sessions_done, total: p.sessions_total }), p.prescribed_by ? t('sanDay.hist.by', { name: p.prescribed_by }) : null].filter(Boolean).join(' · ')}
+            {[t('sanDay.hist.sessions', { done: p.sessions_done, total: p.sessions_total }), procLine(p, t), p.prescribed_by ? t('sanDay.hist.by', { name: p.prescribed_by }) : null].filter(Boolean).join(' · ')}
           </Text>
         </View>
       ))}
       {!!s.conclusion && (
         <View style={styles.item} testID={`hist-conclusion-${s.stay_id}`}>
           <Text variant="label" tone="brand">{t('sanDay.conc.one')}: {t(`sanDay.conc.${s.conclusion.result}`)}</Text>
-          <Text variant="body">{s.conclusion.text}</Text>
+          <MoreText text={s.conclusion.text} lines={3} variant="body" />
         </View>
       )}
     </View>
@@ -88,14 +90,14 @@ export function GuestHistoryBlock({ guestId, stayId, visitId, canEdit, onAll }: 
     <Card testID="hist-block">
       <Text variant="heading">{t('sanDay.hist.title')}</Text>
       <Text variant="caption" tone="muted">{t('sanDay.hist.complaint')}</Text>
-      <Text variant="body" testID="hist-block-complaint">{cur?.complaint?.trim() || t('sanDay.hist.notTold')}</Text>
+      <MoreText text={cur?.complaint?.trim() || t('sanDay.hist.notTold')} lines={3} variant="body" testID="hist-block-complaint" />
       <Text variant="caption" tone="muted">{t('sanDay.hist.conditions')}</Text>
-      <Text variant="body" testID="hist-block-conditions">{h.conditions?.trim() || t('sanDay.hist.noConditions')}</Text>
+      <MoreText text={h.conditions?.trim() || t('sanDay.hist.noConditions')} lines={3} variant="body" testID="hist-block-conditions" />
       {others.visits.length > 0 && (
         <View style={styles.others} testID="hist-block-others">
           <Text variant="caption" tone="muted">{t('sanDay.hist.others')}</Text>
           {others.visits.map((v) => (
-            <Text key={v.id} variant="body">{[v.specialty, v.doctor, v.diagnosis].filter(Boolean).join(' · ')}</Text>
+            <MoreText key={v.id} text={[v.specialty, v.doctor, v.diagnosis].filter(Boolean).join(' · ')} variant="body" />
           ))}
         </View>
       )}

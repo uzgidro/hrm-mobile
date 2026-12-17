@@ -12,9 +12,13 @@ import { Button, Card, Chip, EmptyState, PageHeader, Screen, SearchField, Sheet,
 import { myPhrasesQuery, myProceduresQuery, useDeleteMyPhrase, useDeleteMyProcedure, useSaveMyPhrase, useSaveMyProcedure } from '../api/care2';
 import { Denied, QueryBlock, useSanAccess } from '../components/common';
 import { ErrorLine } from '../components/forms';
+import { MoreText } from '../components/MoreText';
+import { SpecialistFields, useSpecialists } from '../components/SpecialistFields';
+import { WhenField } from '../components/WhenField';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import { PHRASE_FIELDS, type MyPhrase, type MyProcedure, type PhraseField } from '../types2';
-import { filterByText } from '../utils/ownLists';
+import { filterByText, planEmpty, planOf, planTime } from '../utils/ownLists';
+import { procLine } from '../utils/procWhen';
 import { sanErrorMessage } from '../utils/sanatorium';
 
 type Tab = 'procedures' | 'phrases';
@@ -66,6 +70,7 @@ export default function MyListsScreen() {
 function ProcedureList({ rows, total, onEdit }: { rows: MyProcedure[]; total: number; onEdit: (r: MyProcedure | 'new') => void }) {
   const { t } = useTranslation();
   const del = useDeleteMyProcedure();
+  const people = useSpecialists();
   const flight = useSingleFlight();
   const [gone, setGone] = useState<number | null>(null);
   // Ask first (the buttons stay as they are), then delete under single-flight with a spinner on that row only.
@@ -89,9 +94,9 @@ function ProcedureList({ rows, total, onEdit }: { rows: MyProcedure[]; total: nu
       {total > 0 && rows.length === 0 && <EmptyState title={t('sanDay.my.nothingFound')} />}
       {rows.map((r) => (
         <Card key={r.id} testID={`my-proc-${r.id}`}>
-          <Text variant="heading">{r.name}</Text>
-          <Text variant="caption" tone="muted">{[`${r.sessions_total} ${t('sanatorium.sessions')}`, r.time_text, r.place].filter(Boolean).join(' · ')}</Text>
-          {!!r.notes && <Text variant="body" tone="muted">{r.notes}</Text>}
+          <MoreText text={r.name} variant="heading" testID={`my-proc-title-${r.id}`} />
+          <Text variant="caption" tone="muted">{[`${r.sessions_total} ${t('sanatorium.sessions')}`, procLine({ ...r, specialty: r.specialty_id ? people.specialty(r.specialty_id) : null }, t)].join(' · ')}</Text>
+          {!!r.notes && <MoreText text={r.notes} variant="body" tone="muted" testID={`my-proc-note-${r.id}`} />}
           <View style={styles.actions}>
             <Button testID={`my-proc-edit-${r.id}`} label={t('common.edit')} variant="soft" size="sm" onPress={() => onEdit(r)} />
             <Button testID={`my-proc-del-${r.id}`} label={t('common.delete')} variant="dangerGhost" size="sm" loading={gone === r.id} onPress={() => void remove(r)} />
@@ -134,7 +139,7 @@ function PhraseList({ rows, total, onEdit }: { rows: MyPhrase[]; total: number; 
             <Text variant="label" tone="muted" accessibilityRole="header">{t(`sanDay.phrase.field.${f}`)}</Text>
             {part.map((r) => (
               <Card key={r.id} testID={`my-phrase-${r.id}`}>
-                <Text variant="body">{r.text}</Text>
+                <MoreText text={r.text} lines={3} variant="body" />
                 <View style={styles.actions}>
                   <Button testID={`my-phrase-edit-${r.id}`} label={t('common.edit')} variant="soft" size="sm" onPress={() => onEdit(r)} />
                   <Button testID={`my-phrase-del-${r.id}`} label={t('common.delete')} variant="dangerGhost" size="sm" loading={gone === r.id} onPress={() => void remove(r)} />
@@ -155,7 +160,8 @@ function ProcedureForm({ row, onClose }: { row: MyProcedure | null; onClose: () 
   const flight = useSingleFlight();
   const [name, setName] = useState(row?.name ?? '');
   const [sessions, setSessions] = useState(String(row?.sessions_total ?? 5));
-  const [timeText, setTimeText] = useState(row?.time_text ?? '');
+  const people = useSpecialists();
+  const [plan, setPlan] = useState(() => planOf(row));
   const [place, setPlace] = useState(row?.place ?? '');
   const [notes, setNotes] = useState(row?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -163,8 +169,17 @@ function ProcedureForm({ row, onClose }: { row: MyProcedure | null; onClose: () 
     const n = Number.parseInt(sessions, 10);
     if (name.trim().length < 2) return setError(t('sanatorium.nameShort'));
     if (!Number.isFinite(n) || n < 1 || n > 100) return setError(t('sanatorium.sessionsRange'));
+    if (planEmpty(plan)) return setError(t('sanVisit.timeEmpty'));
+    // Untouched = not sent, the server keeps it (also one nobody works in at the moment).
+    const changed = (plan.specialtyId ?? null) !== (row?.specialty_id ?? null);
+    const specialty = people.keep(plan.specialtyId);
+    const who = specialty ? people.specialty(specialty) : null;
     try {
-      await save.mutateAsync({ id: row?.id, body: { name: name.trim(), sessions_total: n, time_text: timeText.trim() || null, place: place.trim() || null, notes: notes.trim() || null } });
+      await save.mutateAsync({
+        id: row?.id,
+        body: { name: name.trim(), sessions_total: n, time_text: planTime(plan), place: place.trim() || null, notes: notes.trim() || null, ...(changed ? { specialty_id: specialty } : {}) },
+        who: who && who.toLocaleLowerCase() !== name.trim().toLocaleLowerCase() ? t('sanVisit.byWhom', { name: who }) : null,
+      });
       onClose();
     } catch (e) {
       setError(sanErrorMessage(e, t('errors.generic')));
@@ -174,7 +189,8 @@ function ProcedureForm({ row, onClose }: { row: MyProcedure | null; onClose: () 
     <View style={styles.form} testID="my-proc-form">
       <FormInput label={t('sanatorium.procedureName')} value={name} onChangeText={setName} required maxLength={255} testID="my-proc-name" />
       <FormInput label={t('sanatorium.sessionsTotal')} value={sessions} onChangeText={setSessions} keyboardType="number-pad" required testID="my-proc-sessions" />
-      <FormInput label={t('sanatorium.timeText')} value={timeText} onChangeText={setTimeText} placeholder="09:00" maxLength={50} testID="my-proc-time" />
+      <WhenField value={plan} onChange={(x) => setPlan((v) => ({ ...v, ...x }))} testID="my-proc-when" />
+      <SpecialistFields value={plan} onChange={(x) => setPlan((v) => ({ ...v, ...x }))} people={people} anyone={false} testID="my-proc-who" />
       <FormInput label={t('sanatorium.place')} value={place} onChangeText={setPlace} maxLength={100} testID="my-proc-place" />
       <MicInput speech={sp} field="notes" label={t('sanatorium.notes')} value={notes} onChangeText={setNotes} multiline maxLength={2000} testID="my-proc-notes" />
       <ErrorLine message={error} testID="my-proc-error" />

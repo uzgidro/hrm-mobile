@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { DictatedInput } from '@/features/medicalExam/dictation/DictatedInput';
 import { Icon } from '@/components/Icon';
 import { toast } from '@/lib/toast';
+import { useKeptDraft } from '@/lib/useKeptDraft';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
 import { Button, Chip, SearchField, Sheet, Text } from '@/ui';
@@ -22,6 +23,7 @@ import { buildTargets, MAX_REFERRAL_TARGETS, outcomeKind, targetKey, type Picked
 import { REFER_NOTE_MAX, referSpecialties } from '../utils/staffParity';
 import { DateField, ErrorLine } from './forms';
 import { PhraseChips } from './PhraseChips';
+import { RestoredNote } from './RestoredNote';
 
 export function ReferSheet({ appt, onClose }: { appt: Appointment | null; onClose: () => void }) {
   const { t } = useTranslation();
@@ -33,8 +35,10 @@ export function ReferSheet({ appt, onClose }: { appt: Appointment | null; onClos
 }
 
 const fold = (s: string) => s.toLocaleLowerCase();
+type Draft = { picked: PickedTarget[]; note: string };
+const BLANK: Draft = { picked: [], note: '' };
 
-// Mounted per opening, so every field starts fresh.
+// Mounted per opening: it starts from what was left unsent for this visit, or empty.
 function ReferForm({ appt, onClose }: { appt: Appointment; onClose: () => void }) {
   const { t } = useTranslation();
   const { colors: c } = useTheme();
@@ -48,6 +52,17 @@ function ReferForm({ appt, onClose }: { appt: Appointment; onClose: () => void }
   const [speaking, setSpeaking] = useState(0);
   const onBusy = (delta: 1 | -1) => setSpeaking((n) => n + delta);
   const [error, setError] = useState<string | null>(null);
+  const fill = (d: Draft) => {
+    // A time that went by meanwhile is not offered again: the guest goes to the queue.
+    setPicked(d.picked.map((x) => (x.at && dayjs(x.at).isBefore(dayjs()) ? { ...x, at: null, day: null } : x)));
+    setNote(d.note);
+  };
+  const kept = useKeptDraft<Draft>({ key: `sanatorium|refer:${appt.id}`, value: { picked, note }, initial: BLANK, restore: fill });
+  const clear = async () => {
+    await kept.reset();
+    fill(BLANK);
+    setError(null);
+  };
   const q = fold(search.trim());
 
   const rows = useMemo(() => {
@@ -78,6 +93,7 @@ function ReferForm({ appt, onClose }: { appt: Appointment; onClose: () => void }
       const out = await refer.mutateAsync({ id: appt.id, targets: buildTargets(picked), ...(note.trim() ? { referral_note: note.trim() } : {}) });
       const kind = outcomeKind(out);
       if (kind === 'none') return setError(t('sanCare.refer.oldServerNone'));
+      await kept.drop();
       if (kind === 'partial') toast.info(t('sanCare.refer.oldServerPartial', { n: out.sent }));
       else toast.success(t('sanCare.refer.sentN', { n: out.sent }));
       onClose();
@@ -88,6 +104,7 @@ function ReferForm({ appt, onClose }: { appt: Appointment; onClose: () => void }
 
   return (
     <View style={styles.body} testID="refer-sheet">
+      {kept.restored && <RestoredNote text={t('sanVisit.draft.formKept')} action={t('sanVisit.draft.clear')} onClear={() => void clear()} testID="refer-restored" />}
       <SearchField value={search} onChangeText={setSearch} placeholder={t('sanCare.refer.searchDoctor')} testID="refer-search" />
       <ScrollView style={styles.pickList} nestedScrollEnabled testID="refer-list">
         {(['doctor', 'specialty'] as const).map((kind) => {

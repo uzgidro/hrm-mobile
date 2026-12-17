@@ -22,6 +22,8 @@ export interface Unsent {
   /** A draft the person has already submitted: to be sent without asking again. */
   ready?: boolean;
   title?: string;
+  /** What a list needs to show the draft and to open it (never the text itself). */
+  about?: unknown;
   audio?: StoredAudio;
 }
 interface StoredAudio {

@@ -30,8 +30,19 @@ export function canSavePhrase(text: string, all: MyPhrase[] | null | undefined, 
 }
 
 export type Wish = { room?: number | null; time?: string; perDay?: number };
-export type Ticked = { sessions: string } & Wish;
-export type TypedItem = { name: string; sessions: string; remember: boolean; time_text?: string; place?: string; notes?: string } & Wish;
+/** When and by whom: `timed` false = in the queue; a missing flag follows the text. */
+export type Plan = { timed?: boolean; time_text?: string; specialtyId?: number | null; doctorId?: number | null };
+export type Ticked = { sessions: string } & Wish & Plan;
+export type TypedItem = { name: string; sessions: string; remember: boolean; place?: string; notes?: string } & Wish & Plan;
+/** A saved treatment with a time starts with it, one without a time starts in the queue. */
+export const planOf = (p: Pick<MyProcedure, 'time_text' | 'specialty_id'> | null): Plan =>
+  ({ timed: !!p?.time_text?.trim(), time_text: p?.time_text?.trim() ?? '', specialtyId: p?.specialty_id ?? null, doctorId: null });
+export const isTimed = (x: Plan): boolean => x.timed ?? !!x.time_text?.trim();
+/** The time to send; null = in the queue. */
+export const planTime = (x: Plan): string | null => (isTimed(x) ? x.time_text?.trim() || null : null);
+/** «Vaqt belgilash» is chosen and no time is given. */
+export const planEmpty = (x: Plan): boolean => isTimed(x) && !planTime(x);
+export type People = { specialty: (id: number) => string | undefined; doctor: (id: number) => string | undefined };
 /** Sessions text -> 1..100 or null. */
 export function sessionsOf(v: string): number | null {
   const n = Number.parseInt(v, 10);
@@ -50,14 +61,25 @@ const wishOf = (w: Wish): ScheduleWish | null =>
 /**
  * Items of the bulk request: every ticked row (with its own session count) and the typed one. `wishes` is aligned with
  * `items` (a cabinet chosen = a place in the schedule). The reception sends neither `preset_id` nor `remember`.
- * `error` names the first problem; an empty selection is an error too.
+ * `error` names the first problem; an empty selection is an error too. `who` says in words who carries the item out where
+ * its name does not (for a server that knows no specialties).
  */
 export function buildBulk(
-  presets: MyProcedure[], ticked: Record<number, Ticked>, typed: TypedItem | null, start: string, reception = false,
-): { items: BulkItem[]; wishes: (ScheduleWish | null)[]; error: 'none' | 'sessions' | 'name' | 'tooMany' | 'time' | null } {
+  presets: MyProcedure[], ticked: Record<number, Ticked>, typed: TypedItem | null, start: string, reception = false, people?: People,
+): { items: BulkItem[]; wishes: (ScheduleWish | null)[]; who: (string | null)[]; error: 'none' | 'sessions' | 'name' | 'tooMany' | 'time' | 'when' | null } {
   const items: BulkItem[] = [];
   const wishes: (ScheduleWish | null)[] = [];
-  const bad = (error: 'sessions' | 'name' | 'time') => ({ items: [] as BulkItem[], wishes: [] as (ScheduleWish | null)[], error });
+  const who: (string | null)[] = [];
+  const bad = (error: 'sessions' | 'name' | 'time' | 'when' | 'tooMany' | 'none') => ({ items: [] as BulkItem[], wishes: [] as (ScheduleWish | null)[], who: [] as (string | null)[], error });
+  /** The cabinet is planned after: say nothing about the queue yet. Otherwise the time, if there is one. */
+  const when = (x: Plan & Wish): Partial<BulkItem> => (x.room ? { time_later: true } : planTime(x) ? { time_text: planTime(x)! } : {});
+  const by = (x: Plan): Partial<BulkItem> =>
+    reception || !x.specialtyId ? {} : { specialty_id: x.specialtyId, ...(x.doctorId ? { doctor_staff_id: x.doctorId } : {}) };
+  const words = (x: Plan, name: string): string | null => {
+    if (reception || !x.specialtyId) return null;
+    const specialty = people?.specialty(x.specialtyId);
+    return [specialty && fold(specialty) !== fold(name) ? specialty : null, x.doctorId ? people?.doctor(x.doctorId) : null].filter(Boolean).join(' · ') || null;
+  };
   const timeBad = (w: Wish) => !!w.room && !!(w.time ?? '').trim() && timeOf(w.time) === null;
   for (const p of presets) {
     const t = ticked[p.id];
@@ -65,26 +87,33 @@ export function buildBulk(
     const n = sessionsOf(t.sessions);
     if (n === null) return bad('sessions');
     if (timeBad(t)) return bad('time');
+    const plan = t.timed === undefined ? { ...planOf(p), ...t } : t;
+    if (!t.room && planEmpty(plan)) return bad('when');
     items.push({
       ...(reception ? {} : { preset_id: p.id }), name: p.name, sessions_total: n, start_date: start,
       // A chosen cabinet decides the place and the time: the guest must not be told two different ones.
-      ...(p.time_text && !t.room ? { time_text: p.time_text } : {}), ...(p.place && !t.room ? { place: p.place } : {}), ...(p.notes ? { notes: p.notes } : {}),
+      ...when({ ...plan, room: t.room }), ...by(plan), ...(p.place && !t.room ? { place: p.place } : {}), ...(p.notes ? { notes: p.notes } : {}),
     });
     wishes.push(wishOf(t));
+    who.push(words(plan, p.name));
   }
-  if (typed && typed.name.trim()) {
-    if (typed.name.trim().length < 2) return bad('name');
+  // Without a name the treatment is called like its specialty («Massaj»).
+  const name = typed ? typed.name.trim() || (!reception && typed.specialtyId ? people?.specialty(typed.specialtyId) ?? '' : '') : '';
+  if (typed && (name || (!reception && typed.specialtyId))) {
+    if (name.length < 2) return bad('name');
     const n = sessionsOf(typed.sessions);
     if (n === null) return bad('sessions');
     if (timeBad(typed)) return bad('time');
+    if (!typed.room && planEmpty(typed)) return bad('when');
     items.push({
-      name: typed.name.trim(), sessions_total: n, start_date: start,
-      ...(typed.time_text?.trim() && !typed.room ? { time_text: typed.time_text.trim() } : {}), ...(typed.place?.trim() && !typed.room ? { place: typed.place.trim() } : {}), ...(typed.notes?.trim() ? { notes: typed.notes.trim() } : {}),
+      name, sessions_total: n, start_date: start,
+      ...when(typed), ...by(typed), ...(typed.place?.trim() && !typed.room ? { place: typed.place.trim() } : {}), ...(typed.notes?.trim() ? { notes: typed.notes.trim() } : {}),
       ...(!reception && typed.remember ? { remember: true } : {}),
     });
     wishes.push(wishOf(typed));
+    who.push(words(typed, name));
   }
-  if (items.length === 0) return { items, wishes, error: 'none' };
-  if (items.length > MAX_BULK) return { items: [], wishes: [], error: 'tooMany' };
-  return { items, wishes, error: null };
+  if (items.length === 0) return bad('none');
+  if (items.length > MAX_BULK) return bad('tooMany');
+  return { items, wishes, who, error: null };
 }

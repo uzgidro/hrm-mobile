@@ -12,6 +12,8 @@ import { useTickAsk } from '../components/useTickAsk';
 import { appointmentsQuery, proceduresQuery, sanKeys } from '../api/queries';
 import { DayBar, Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
 import { CarePathButton } from '../components/CarePathButton';
+import { MoreText } from '../components/MoreText';
+import { procLine } from '../utils/procWhen';
 import { ScheduleBoard, ScheduleProcedureSheet } from '../components/sections2/Schedule';
 import { useSanFeatures } from '../utils/features';
 import type { Appointment, Procedure } from '../types';
@@ -108,7 +110,7 @@ function NurseAppt({ a }: { a: Appointment }) {
         />
       )}
       {!!a.referred_by && <Text variant="label" tone="brand" testID={`nurse-sender-${a.id}`}>{t('sanCare.desk.sentBy', { name: [a.referred_by.doctor, a.referred_by.specialty].filter(Boolean).join(' · ') })}</Text>}
-      {!!a.referral_note && <Text variant="body" tone="muted" testID={`nurse-note-${a.id}`}>{a.referral_note}</Text>}
+      {!!a.referral_note && <MoreText text={a.referral_note} lines={3} variant="body" tone="muted" testID={`nurse-note-${a.id}`} />}
       <PhoneLink phone={a.guest?.phone} />
       <CarePathButton stayId={a.stay_id} testID={`nurse-care-${a.id}`} />
       <View style={styles.actions}>
@@ -150,13 +152,13 @@ function ProcCard({ p }: { p: Procedure }) {
     });
   return (
     <Card testID={`proc-${p.id}`}>
-      <Text variant="heading">{p.name}</Text>
+      <MoreText text={p.name} variant="heading" />
       <Text variant="body" onPress={() => router.push({ pathname: '/sanatorium-guest', params: { id: String(p.guest_id) } })}>
         {p.guest?.full_name ?? `#${p.guest_id}`}
       </Text>
       <PhoneLink phone={p.guest?.phone} />
       <Text variant="caption" tone="muted">
-        {[p.time_text, p.place, p.start_date ? fmtDate(p.start_date) : null].filter(Boolean).join(' · ')}
+        {[procLine(p, t), p.start_date ? fmtDate(p.start_date) : null].filter(Boolean).join(' · ')}
       </Text>
       <View style={styles.progress}>
         <ProgressBar value={p.sessions_total ? p.sessions_done / p.sessions_total : 0} />

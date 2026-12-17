@@ -9,6 +9,8 @@ import { toast } from '@/lib/toast';
 import { Badge, Button, Card, EmptyState, PageHeader, ProgressBar, Screen, SearchField, Text } from '@/ui';
 import { useScanCard } from '../api/care2';
 import { useTickAsk } from '../components/useTickAsk';
+import { MoreText } from '../components/MoreText';
+import { procLine } from '../utils/procWhen';
 import { Denied, useSanAccess, useSanReadOnly } from '../components/common';
 import { isMissingEndpoint } from '../simple/utils';
 import { useSingleFlight } from '../simple/useSingleFlight';
@@ -123,8 +125,9 @@ function CardView({ card, readOnly, busyId, anyBusy, onDone, onNext }: { card: C
         const finished = p.status === 'done';
         return (
           <Card key={p.id} testID={`card-item-${p.id}`}>
-            <Text variant="heading">{p.name}</Text>
-            <Text variant="caption" tone="muted">{[times, p.time_text, p.place].filter(Boolean).join(' · ')}</Text>
+            <MoreText text={p.name} variant="heading" />
+            <Text variant="caption" tone="muted">{[times, procLine(p, t)].filter(Boolean).join(' · ')}</Text>
+            {!!p.notes && <MoreText text={p.notes} variant="caption" tone="subtle" />}
             <View style={styles.progress}>
               <ProgressBar value={p.sessions_total ? p.sessions_done / p.sessions_total : 0} />
               <Text variant="caption" tone="muted">{`${p.sessions_done}/${p.sessions_total} ${t('sanatorium.sessions')}`}</Text>
