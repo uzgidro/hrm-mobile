@@ -3,7 +3,7 @@
 // bulk check-in of booked rows (registrar + room keeper).
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
@@ -24,6 +24,7 @@ import { warningText } from '../simple/warnings';
 import { warningsOf } from '../simple/utils';
 import { useSimpleAvailable } from '../simple/useSimpleAvailable';
 import { GUEST_TYPES, type StayFull } from '../types';
+import { canSeeManagement, ISSUE_KINDS } from '../utils/management';
 import { runBulkWithChoice } from '../utils/stayChoice';
 import { useStayChoice } from '../components/StayChoiceSheet';
 import { canSanWrite, fmtDate, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
@@ -41,12 +42,15 @@ export default function BookingsScreen() {
   const canBulk = canSanWrite(user, 'registrar', 'room_keeper');
   const simple = useSimpleAvailable(allowed && registrar);
   const [f, setF] = useState<F>('all');
+  // Opened from a number on the management's dashboard: the list holds exactly those stays until the chip is closed.
+  const params = useLocalSearchParams<{ issue?: string }>();
+  const [issue, setIssue] = useState<string | null>(() => (canSeeManagement(user) && ISSUE_KINDS.includes(params.issue ?? '') ? params.issue! : null));
   const [term, setTerm] = useState('');
   const [type, setType] = useState<string | null>(null);
   const [roomId, setRoomId] = useState<number | null>(null);
   const [date, setDate] = useState<string | null>(null);
   const [booking, setBooking] = useState(false);
-  const sel = useSelection(`${term}|${f}|${type}|${roomId}|${date}`);
+  const sel = useSelection(`${term}|${f}|${type}|${roomId}|${date}|${issue}`);
   const selecting = sel.on;
   const picked = sel.ids;
   // With the Excel tools (registrar, server knows them) every row can be picked for bulk edit; otherwise
@@ -63,10 +67,11 @@ export default function BookingsScreen() {
     ...(type ? { guest_type: type } : {}),
     ...(roomId ? { room_id: roomId } : {}),
     ...(date ? { on_date: date } : {}),
+    ...(issue ? { issue } : {}),
   };
   const list = useInfiniteQuery(staysInfinite(filter, allowed));
   if (!allowed) return <Denied />;
-  const filtered = !!(type || roomId || date);
+  const filtered = !!(type || roomId || date || issue);
   const rows: StayFull[] = list.data?.pages.flatMap((p) => p.items) ?? [];
   const bookedIds = rows.filter((r) => r.status === 'booked').map((r) => r.id);
 
@@ -108,6 +113,11 @@ export default function BookingsScreen() {
         }
       />
       <SearchField testID="bookings-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.guestSearch')} />
+      {issue && (
+        <View style={styles.chips}>
+          <Chip testID="bf-issue" label={`${t(`sanMgmt.attention.${issue}`)} ✕`} selected onPress={() => setIssue(null)} />
+        </View>
+      )}
       <View style={styles.chips}>
         {FILTERS.map((x) => (
           <Chip key={x} testID={`bf-${x}`} label={t(`sanatorium.filter.${x}`)} selected={f === x} onPress={() => setF(x)} />
@@ -132,14 +142,14 @@ export default function BookingsScreen() {
       />
       <DateField label={t('sanatorium.onDate')} value={date} onChange={setDate} testID="bf-date" />
       {filtered && (
-        <Button testID="bf-clear" label={t('sanatorium.clearFilters')} variant="link" size="sm" onPress={() => { setType(null); setRoomId(null); setDate(null); }} />
+        <Button testID="bf-clear" label={t('sanatorium.clearFilters')} variant="link" size="sm" onPress={() => { setType(null); setRoomId(null); setDate(null); setIssue(null); }} />
       )}
       {tools && (
         <BulkToolbar
           entity="bookings"
           sel={sel}
           allIds={rows.map((r) => r.id)}
-          filter={{ ...(q.trim() ? { q: q.trim() } : {}), ...(early ? { left_early: true } : f !== 'all' ? { status: f } : {}), ...(type ? { guest_type: type } : {}), ...(roomId ? { room_id: roomId } : {}), ...(date ? { on_date: date } : {}) }}
+          filter={filter}
           extra={
             <View style={styles.bulk} testID="bulk-bar">
               {progress && <Text variant="label" testID="bulk-progress">{t('sanGuests.bulkProgress', { done: progress.done, total: progress.total })}</Text>}

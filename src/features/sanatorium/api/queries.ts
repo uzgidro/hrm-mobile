@@ -124,6 +124,8 @@ export type StayFilter = {
   status?: string;
   q?: string;
   left_early?: boolean;
+  /** overstay / left_in_debt / late_arrival / no_doctor: only from the management's dashboard (a newer server). */
+  issue?: string;
   guest_type?: string;
   room_id?: number;
   on_date?: string;

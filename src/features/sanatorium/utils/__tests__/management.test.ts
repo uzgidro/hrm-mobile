@@ -1,5 +1,5 @@
 import {
-  attentionRoute, canSeeManagement, changeText, knownAttention, managementIsHome, monthLabel, percentOf, splitRows, sumMoney, toMillions,
+  attentionRoute, ISSUE_KINDS, canSeeManagement, changeText, knownAttention, managementIsHome, monthLabel, percentOf, splitRows, sumMoney, toMillions,
 } from '../management';
 import type { MgmtChange } from '../../api/management';
 
@@ -21,6 +21,7 @@ describe('management access', () => {
 
 describe('attention', () => {
   it('maps a kind to an existing screen, or none', () => {
+    for (const kind of ISSUE_KINDS) expect(attentionRoute(kind)).toBe(`/sanatorium-bookings?issue=${kind}`);
     expect(attentionRoute('old_requests')).toBe('/sanatorium-requests');
     expect(attentionRoute('conclusions')).toBe('/sanatorium-conclusions');
     expect(attentionRoute('something_new')).toBeNull();

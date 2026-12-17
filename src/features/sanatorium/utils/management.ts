@@ -13,16 +13,19 @@ export const managementIsHome = (user: User | null | undefined): boolean => canS
 /** The existing screen that lists the records of an attention item; null where there is none. */
 export function attentionRoute(kind: string): string | null {
   switch (kind) {
-    case 'overstay': return '/sanatorium-stays';
-    case 'left_in_debt': return '/sanatorium-stays';
-    case 'late_arrival': return '/sanatorium-stays';
+    case 'overstay':
+    case 'left_in_debt':
+    case 'late_arrival':
+    case 'no_doctor': return `/sanatorium-bookings?issue=${kind}`;
     case 'old_requests': return '/sanatorium-requests';
-    case 'no_doctor': return '/sanatorium-guests';
     case 'rooms_out': return '/sanatorium-rooms';
     case 'conclusions': return '/sanatorium-conclusions';
     default: return null;
   }
 }
+
+/** Attention kinds the booking list can be narrowed to. */
+export const ISSUE_KINDS = ['overstay', 'left_in_debt', 'late_arrival', 'no_doctor'];
 
 export const ATTENTION_KINDS: AttentionKind[] = ['overstay', 'left_in_debt', 'late_arrival', 'old_requests', 'no_doctor', 'rooms_out', 'conclusions'];
 
