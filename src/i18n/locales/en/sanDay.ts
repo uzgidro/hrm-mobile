@@ -167,6 +167,8 @@ export default {
     worse: "Worse",
     text: "Conclusion text",
     textHint: "The guest does not see this",
+    guestReads: "The guest reads this too: in the cabinet and in Telegram",
+    hiddenHint: "This conclusion was written earlier. Save it again so that the guest can read it.",
     rating: "Guest rating {{n}}",
     roleHint: "Sees everything, changes nothing and writes final conclusions about guests. Can be combined only with the registrar role.",
     roleHintRegistrar: "Works as a registrar and writes final conclusions about guests.",

@@ -86,6 +86,7 @@ function ConclusionCard({ r, canWrite, onWrite }: { r: ConclusionRow; canWrite: 
         <View style={styles.concl} testID={`conc-text-${r.stay_id}`}>
           <Badge label={t(`sanDay.conc.${r.conclusion.result}`)} tone={TONE[r.conclusion.result]} />
           <MoreText text={r.conclusion.text} lines={3} variant="body" />
+          {r.conclusion.guest_visible === false && <Text variant="caption" tone="muted">{t('sanDay.conc.textHint')}</Text>}
           {!!r.conclusion.author && <Text variant="caption" tone="subtle">{r.conclusion.author}</Text>}
         </View>
       )}
@@ -127,7 +128,8 @@ function ConclusionForm({ row, onClose }: { row: ConclusionRow; onClose: () => v
         ))}
       </View>
       <MicInput speech={sp} field="text" label={t('sanDay.conc.text')} value={text} onChangeText={(v) => { setText(v); setError(null); }} multiline maxLength={CONC_MAX} testID="conc-text" />
-      <Text variant="caption" tone="muted">{t('sanDay.conc.textHint')}</Text>
+      <Text variant="caption" tone="muted" testID="conc-hint">{t(row.guest_reads ? 'sanDay.conc.guestReads' : 'sanDay.conc.textHint')}</Text>
+      {row.conclusion?.guest_visible === false && <Text variant="caption" tone="muted">{t('sanDay.conc.hiddenHint')}</Text>}
       {!!error && <Text variant="label" tone="danger" testID="conc-error">{error}</Text>}
       <Button testID="conc-save" label={t('sanDay.conc.save')} full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void flight.run(submit)} />
     </View>

@@ -167,6 +167,8 @@ export default {
     worse: "Yomonlashdi",
     text: "Xulosa matni",
     textHint: "Mehmonga ko‘rinmaydi",
+    guestReads: "Buni mehmon ham o‘qiydi: kabinetida va Telegram’da",
+    hiddenHint: "Bu xulosa avval yozilgan. Mehmon o‘qishi uchun uni qayta saqlang.",
     rating: "Mehmon bahosi {{n}}",
     roleHint: "Hammasini ko‘radi, hech narsani o‘zgartirmaydi, mehmonlar haqida yakuniy xulosa yozadi. Boshqa ish bilan faqat registrator sifatida birga bo‘la oladi.",
     roleHintRegistrar: "Registrator ishlarini qiladi va mehmonlar haqida yakuniy xulosa yozadi.",

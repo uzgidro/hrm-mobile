@@ -75,7 +75,7 @@ export type WeeklySummary = {
 // ── Medical history, conclusions (2026-12-11, part 2) ──
 export type ConclusionResult = 'better' | 'same' | 'worse';
 export const CONCLUSION_RESULTS: ConclusionResult[] = ['better', 'same', 'worse'];
-export type Conclusion = { result: ConclusionResult; text: string; author?: string | null; at?: string | null };
+export type Conclusion = { result: ConclusionResult; text: string; author?: string | null; at?: string | null; guest_visible?: boolean };
 export type HistVisit = {
   id: number; specialty: string | null; doctor: string | null; scheduled_at: string; has_time?: boolean; status: string;
   complaint?: string | null; diagnosis?: string | null; recommendation?: string | null; referral_note?: string | null;
@@ -93,6 +93,8 @@ export type ConclusionRow = {
   visits: { specialty: string | null; doctor: string | null; diagnosis: string | null; recommendation: string | null }[];
   procedures: { name: string; sessions_done: number; sessions_total: number }[];
   rating: number | null; early_leave_reason: string | null; conclusion: Conclusion | null;
+  /** Servers since 2026-12-17 open the conclusion to the guest; older ones do not send this. */
+  guest_reads?: boolean;
 };
 export type ConclusionPage = { items: ConclusionRow[]; total: number; page: number; size: number };
 
