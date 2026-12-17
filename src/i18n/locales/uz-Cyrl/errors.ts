@@ -220,4 +220,6 @@ export default {
   mobile_checkin_already_cancelled: "Белги аллақачон бекор қилинган",
   mobile_checkin_not_found: "Белги топилмади",
   destination_only_for_trip: "Манзил фақат хизмат сафари учун кўрсатилади",
+  login_name_invalid: "Фойдаланувчи номи 4–32 та белги бўлсин: фақат лотин ҳарфлари ва рақамлар, камида битта ҳарф",
+  login_name_taken: "Бу фойдаланувчи номи банд, бошқасини танланг",
 } as const;

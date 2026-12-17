@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
+import { usePrefsStore } from '@/store/prefsStore';
 
 /**
  * Sessiya tugaganda (chiqish) yoki boshqa foydalanuvchi kirganda React Query
@@ -21,6 +22,7 @@ export function wireSessionCleanup(queryClient: QueryClient): () => void {
     queryClient.cancelQueries();
     queryClient.clear();
     void clearImageCaches();
+    if (usePrefsStore.getState().loginNameLater) usePrefsStore.getState().setLoginNameLater(false);
   });
 }
 

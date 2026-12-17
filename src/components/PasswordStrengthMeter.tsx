@@ -12,11 +12,11 @@ import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
 import { Icon } from '@/components/Icon';
 
-export function PasswordStrengthMeter({ value, username }: { value: string; username?: string | null }) {
+export function PasswordStrengthMeter({ value, username, loginName }: { value: string; username?: string | null; loginName?: string | null }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const check = useMemo(() => checkPassword(value, username), [value, username]);
+  const check = useMemo(() => checkPassword(value, username, loginName), [value, username, loginName]);
   if (!value) return null;
 
   const tone = check.level === 'strong' ? colors.success : check.level === 'medium' ? colors.warning : colors.error;

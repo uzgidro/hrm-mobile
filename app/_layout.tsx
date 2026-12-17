@@ -22,6 +22,7 @@ import { RootErrorBoundary } from '../src/components/RootErrorBoundary';
 import { ToastHost } from '../src/components/ToastHost';
 import { PageHeaderAccessory } from '../src/ui/PageHeader';
 import { SanGuideHost } from '../src/features/sanatorium/guide/SanGuideHost';
+import { LoginNameHost } from '../src/features/loginName/LoginNameHost';
 import { VisitOutbox } from '../src/features/sanatorium/components/VisitOutbox';
 import { hasSanRole } from '../src/features/sanatorium/utils/sanatorium';
 import { SanPageHelpButton } from '../src/features/sanatorium/guide/PageHelp';
@@ -307,6 +308,8 @@ function ThemedNavigation() {
       </PageHeaderAccessory.Provider>
       {/* Sanatorium introduction: the offer and the walk (draws nothing for anyone without a sanatorium role). */}
       {isAuthenticated && <SanGuideHost />}
+      {/* Reminder to add a username (draws nothing once there is one). */}
+      {isAuthenticated && <LoginNameHost locked={lockVisible || otaGatePhase !== 'idle'} />}
       {/* Visits that a sanatorium doctor finished without a connection (draws nothing). */}
       {isAuthenticated && sanDoctor && <VisitOutbox />}
       <ToastHost />

@@ -220,4 +220,6 @@ export default {
   mobile_checkin_already_cancelled: "Отметка уже отменена",
   mobile_checkin_not_found: "Отметка не найдена",
   destination_only_for_trip: "Место назначения указывается только для командировки",
+  login_name_invalid: "Имя пользователя: 4–32 символа, только латинские буквы и цифры, хотя бы одна буква",
+  login_name_taken: "Это имя пользователя занято, выберите другое",
 } as const;

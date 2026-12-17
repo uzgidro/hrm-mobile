@@ -106,6 +106,15 @@ describe('ProfileScreen', () => {
       useAuthStore.setState({ user: u as never, isAuthenticated: true } as never);
     afterEach(() => useAuthStore.setState({ user: null } as never));
 
+    it('username row: shown with the name, absent while the server does not know the field', async () => {
+      setUser({ id: 2, username: 'ali@uz.uz', type: 'admin', login_name: 'ali2026' });
+      const known = await renderWithProviders(<ProfileScreen />);
+      expect(known.getByText('ali2026')).toBeTruthy();
+      setUser({ id: 2, username: 'ali@uz.uz', type: 'admin' });
+      const old = await renderWithProviders(<ProfileScreen />);
+      expect(old.queryByTestId('profile-login-name')).toBeNull();
+    });
+
     it("master-admin (xodim kartasi yo'q): ism — login, «Ma'lumotnoma»/«O'zgartirish» yo'q, izoh bor (v2 MyProfilePage)", async () => {
       setUser({ id: 1, username: 'master', type: 'master-admin', employee: null, master_admin: { id: 1, email: 'm@x.uz' } });
       const { getByText, queryByText } = await renderWithProviders(<ProfileScreen />);

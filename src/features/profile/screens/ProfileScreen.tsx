@@ -29,6 +29,7 @@ import { getRunningOtaInfo } from '@/services/otaUpdates';
 import { toast } from '@/lib/toast';
 import { getApiErrorMessage } from '@/api/errors';
 import { hasSanRole } from '@/features/sanatorium/utils/sanatorium';
+import { LoginNameSheet } from '@/features/loginName/LoginNameSheet';
 import { getMyFaceLogin, setMyFaceLogin, type MyFaceLogin } from '@/features/faceLogin/api';
 
 // `labelKey` is a profile.* catalog key; the label is resolved via t() at render
@@ -116,6 +117,8 @@ export default function ProfileScreen() {
       toast.error(getApiErrorMessage(e, t('errors.actionFailed')));
     }
   }, [faceState, t]);
+
+  const [loginNameOpen, setLoginNameOpen] = useState(false);
 
   const handleLogout = async () => {
     const unsent = await countUnsent();
@@ -304,6 +307,29 @@ export default function ProfileScreen() {
             </TouchableOpacity>
           )}
 
+          {/* The username signing in also accepts. A server that does not know the
+              field yet leaves it out of `/auth/me`: no row then. */}
+          {user?.login_name !== undefined && user.type !== 'external-doctor' && (
+          <TouchableOpacity
+            style={[styles.menuItem, styles.menuItemBorder]}
+            onPress={() => setLoginNameOpen(true)}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            testID="profile-login-name"
+          >
+            <View style={styles.menuItemLeft}>
+              <View style={styles.menuIcon}><Icon name="user" size={18} color={colors.textSecondary} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.menuLabel}>{t('loginName.label')}</Text>
+                <Text style={styles.menuHint}>{user?.login_name || t('loginName.notSet')}</Text>
+              </View>
+            </View>
+            <View style={styles.menuChevron}>
+              <Icon name="chevronRight" size={18} color={colors.textMuted} />
+            </View>
+          </TouchableOpacity>
+          )}
+
           {/* Push diagnostics: permission / device token / server registration /
               self-test — so a "notification did not arrive" report can be
               checked on the phone instead of guessed at. */}
@@ -396,6 +422,7 @@ export default function ProfileScreen() {
           return <Text style={styles.otaBuild}>{label}</Text>;
         })()}
       </ScrollView>
+      <LoginNameSheet visible={loginNameOpen} onClose={() => setLoginNameOpen(false)} />
     </Screen>
   );
 }

@@ -220,4 +220,6 @@ export default {
   mobile_checkin_already_cancelled: "The check-in is already cancelled",
   mobile_checkin_not_found: "Check-in not found",
   destination_only_for_trip: "A destination can only be set for a business trip",
+  login_name_invalid: "A username is 4–32 Latin letters and digits with at least one letter",
+  login_name_taken: "This username is already taken, choose another one",
 } as const;

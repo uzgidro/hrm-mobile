@@ -63,6 +63,9 @@ export interface User {
   deputy_branch_ids?: number[];
   /** Login the person types (e-mail). Used to keep it out of a new password. */
   username?: string;
+  /** The short username signing in also accepts, and whether to remind about adding one. */
+  login_name?: string | null;
+  login_name_missing?: boolean;
   /**
    * Password rotation (`/auth/me`, 2026-09-15). `password_must_change` = the
    * server refuses every route but the change-password ones (403

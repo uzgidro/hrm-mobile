@@ -48,7 +48,7 @@ export default function PasswordGateOverlay() {
   const submit = async () => {
     setError(null);
     if (!current.trim()) return setError(t('password.currentRequired'));
-    if (checkPassword(next, user?.username).failed.length) return setError(t('password.notStrongEnough'));
+    if (checkPassword(next, user?.username, user?.login_name).failed.length) return setError(t('password.notStrongEnough'));
     if (next !== confirm) return setError(t('password.mismatch'));
     setBusy(true);
     try {
@@ -112,7 +112,7 @@ export default function PasswordGateOverlay() {
                   <Icon name={show ? 'eyeOff' : 'eye'} size={20} color={colors.textMuted} />
                 </TouchableOpacity>
               </View>
-              <PasswordStrengthMeter value={next} username={user?.username} />
+              <PasswordStrengthMeter value={next} username={user?.username} loginName={user?.login_name} />
 
               <Text style={styles.label}>{t('password.confirm')}</Text>
               <TextInput
