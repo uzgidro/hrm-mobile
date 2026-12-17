@@ -816,6 +816,8 @@ export const SANATORIUM_FEEDBACK_SUMMARY = 'sanatorium/feedback/summary';
 export const SANATORIUM_FEEDBACK_MINE = 'sanatorium/feedback/mine';
 export const SANATORIUM_ANALYTICS = 'sanatorium/analytics';
 export const SANATORIUM_ANALYTICS_EXPORT = 'sanatorium/analytics/export';
+export const SANATORIUM_MANAGEMENT = 'sanatorium/management';
+export const SANATORIUM_MANAGEMENT_EXPORT = 'sanatorium/management/export';
 export const SANATORIUM_ME = 'sanatorium/me';
 
 // ── Sanatorium simplification (2026-11-25): work queue, arrival wizard, route sheet, short actions ──

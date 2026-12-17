@@ -64,6 +64,7 @@ import sanStaff from './sanStaff';
 import sanStaffBot from './sanStaffBot';
 import sanPlaces from './sanPlaces';
 import sanCatalog from './sanCatalog';
+import sanMgmt from './sanMgmt';
 import zoom from './zoom';
 import health from './health';
 import inspections from './inspections';
@@ -149,6 +150,7 @@ export default {
   sanStaffBot,
   sanPlaces,
   sanCatalog,
+  sanMgmt,
   zoom,
   health,
   inspections,

@@ -9,6 +9,7 @@ import { useAuthStore } from '@/store/authStore';
 import { ListRow } from '@/ui';
 import type { SanRole } from '../../types';
 import { useSanFeatures, type SanFeatureKey } from '../../utils/features';
+import { canSeeManagement } from '../../utils/management';
 import { hasSanRole, isSanReadOnly } from '../../utils/sanatorium';
 import { externalMayOpen, isExternalDoctorUser } from '../../utils/staffParity';
 
@@ -43,9 +44,11 @@ export function Sections2Links() {
   // An invited (external) doctor is confined to the dashboard, desk and nurse screens.
   const external = isExternalDoctorUser(user);
   const links = visibleSections2Links((...r) => hasSanRole(user, ...r), f.on).filter((l) => !(readOnly && l.route === '/sanatorium-quote') && !(external && !externalMayOpen(l.route)));
-  if (links.length === 0) return null;
+  const management = canSeeManagement(user);
+  if (links.length === 0 && !management) return null;
   return (
     <View style={styles.links} testID="sections2-links">
+      {management && <ListRow pressable testID="link-sanatorium-management" title={t('sanMgmt.open')} chevron onPress={() => router.push('/sanatorium-management' as never)} />}
       {links.map((l) => (
         <ListRow key={l.labelKey} pressable testID={`link-${l.route.slice(1)}`} title={t(l.labelKey)} chevron onPress={() => router.push(l.route as never)} />
       ))}

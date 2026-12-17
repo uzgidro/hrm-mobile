@@ -5,6 +5,7 @@ export default {
     custom: "Boshqa davr",
     flow: "Kelish va ketish",
     guests: "Mehmonlar",
+    missedTreatments: "Muolajaga kelmaganlar",
     revenueHint: "Davr ichida yakunlangan yashashlar bo'yicha",
     roomsUtilization: "Kabinetlar bandligi (bajarilgan/rejada/kelmagan)",
     scheduled: "Rejada",

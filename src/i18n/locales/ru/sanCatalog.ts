@@ -5,6 +5,7 @@ export default {
     custom: "Другой период",
     flow: "Заезды и выезды",
     guests: "Гостей",
+    missedTreatments: "Не пришли на процедуры",
     revenueHint: "По проживаниям, завершённым в периоде",
     roomsUtilization: "Загрузка кабинетов (проведено/план/пропущено)",
     scheduled: "Запланировано",

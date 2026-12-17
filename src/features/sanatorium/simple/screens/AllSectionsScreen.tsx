@@ -7,6 +7,7 @@ import { useAuthStore } from '@/store/authStore';
 import { ListRow, PageHeader, Screen, SectionHeader } from '@/ui';
 import { Denied, useSanAccess } from '../../components/common';
 import { useSanFeatures } from '../../utils/features';
+import { canSeeManagement } from '../../utils/management';
 import { hasSanRole, isSanReadOnly } from '../../utils/sanatorium';
 import { visibleGroups } from '../sectionGroups';
 
@@ -24,6 +25,7 @@ export default function AllSectionsScreen() {
   return (
     <Screen testID="sanatorium-all-screen">
       <PageHeader title={t('sanSimple.today.allSections')} />
+      {canSeeManagement(user) && <ListRow pressable chevron testID="link-sanatorium-management" title={t('sanMgmt.open')} onPress={() => router.push('/sanatorium-management' as never)} />}
       {groups.map((g) => (
         <View key={g.key} style={styles.group} testID={`section-group-${g.key}`}>
           <SectionHeader title={t(`sanSimple.group.${g.key}`)} />

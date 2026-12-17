@@ -19,6 +19,7 @@ import type { GuestActiveStay } from '../../types';
 import { GuideEntry } from '../../guide/GuideEntry';
 import { StaffBotCard } from '../../components/StaffBotCard';
 import { useAuthStore } from '@/store/authStore';
+import { canSeeManagement } from '../../utils/management';
 import { fmtDate, fmtMoney, hasSanRole, sanErrorMessage, stayTone } from '../../utils/sanatorium';
 import { setupStatusQuery } from '../api';
 import { useRoomText, useWhen } from '../components/parts';
@@ -174,6 +175,7 @@ export function TodayHome({ data, refreshing, onRefresh }: { data: TodayData; re
         )}
         {data.total !== undefined && data.total > all.length && <Text variant="caption" tone="muted" testID="today-more">{t('sanFlow.today.more', { n: data.total - all.length })}</Text>}
         {hasSanRole(user, 'registrar', 'manager') && <Button testID="today-conclusions" label={t('sanDay.conc.title')} variant="soft" icon="doc" full onPress={() => router.push('/sanatorium-conclusions')} />}
+        {canSeeManagement(user) && <Button testID="today-management" label={t('sanMgmt.open')} variant="soft" icon="chart" full onPress={() => router.push('/sanatorium-management' as never)} />}
         <GuideEntry />
         <StaffBotCard />
         <Button testID="today-all" label={t('sanSimple.today.allSections')} variant="soft" full onPress={() => router.push('/sanatorium-all')} />

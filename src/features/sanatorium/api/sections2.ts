@@ -185,7 +185,7 @@ export type Analytics = {
   early_leave: { count: number; rate_percent: number; reasons: { reason: string; count: number }[] };
   revenue: { accommodation: string; accommodation_paid: string; accommodation_debt: string; services?: string; total?: string };
   doctors: { staff_id: number; name: string; specialty: string | null; total: number; done: number; scheduled: number; missed: number; cancelled: number; guests: number; per_day: number }[];
-  procedures: { prescribed: { name: string; count: number; sessions_total: number; sessions_done: number }[]; rooms?: unknown[] | null };
+  procedures: { prescribed: { name: string; count: number; sessions_total: number; sessions_done: number }[]; rooms?: unknown[] | null; missed?: number };
   feedback: FeedbackSummary | null;
   waitlist: { waiting_now: number; offered_now: number; joined: number; converted: number } | null;
 };

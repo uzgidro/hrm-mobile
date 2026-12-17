@@ -12,7 +12,7 @@ const ROUTES: Record<string, string> = {
   '/sanatorium-info': 'places', '/sanatorium-broadcasts': 'broadcasts', '/sanatorium-feedback': 'feedback', '/sanatorium-analytics': 'analytics',
   '/sanatorium-overview': 'home', '/sanatorium-settings': 'settings', '/sanatorium-setup': 'setup', '/sanatorium-appointment': 'visit',
   '/sanatorium-card-scan': 'cardScan', '/sanatorium-scan': 'scan', '/sanatorium-my-guests': 'myGuests', '/sanatorium-care-path': 'carePath',
-  '/sanatorium-all': 'all',
+  '/sanatorium-all': 'all', '/sanatorium-management': 'analytics', '/sanatorium-desk': 'home',
 };
 
 export type SanPageKey = string;

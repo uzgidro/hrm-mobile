@@ -5,6 +5,7 @@ export default {
     custom: "Custom",
     flow: "Arrivals and departures",
     guests: "Guests",
+    missedTreatments: "Missed treatments",
     revenueHint: "For stays completed in the period",
     roomsUtilization: "Room utilization (done/planned/missed)",
     scheduled: "Scheduled",

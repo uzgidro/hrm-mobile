@@ -19,6 +19,8 @@ import { todayQuery } from '../simple/api';
 import { ArrivalsStrip } from '../simple/components/ArrivalsStrip';
 import { MyGuestsLink } from '../simple/components/MyGuestsLink';
 import { TodayHome } from '../simple/screens/TodayHome';
+import { ManagementView } from './sections2/ManagementScreen';
+import { managementIsHome } from '../utils/management';
 import { Sections2Links } from '../components/sections2/Sections2Links';
 import type { SanRole } from '../types';
 import { useSanFeatures, type SanFeatureKey } from '../utils/features';
@@ -46,7 +48,13 @@ const LINKS: { route: string; icon: IconName; labelKey: string; roles: SanRole[]
   { route: '/sanatorium-territory', icon: 'board', labelKey: 'san1.nav.territory', roles: ['registrar'], feature: 'territory_map' },
 ];
 
+/** The sanatorium home: the dashboard for the view-only management, the role's classic home for everyone else. */
 export default function SanatoriumHomeScreen() {
+  const user = useAuthStore((s) => s.user);
+  return managementIsHome(user) ? <ManagementView home /> : <ClassicHome />;
+}
+
+export function ClassicHome() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const allowed = useSanAccess();
