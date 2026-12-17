@@ -147,6 +147,7 @@ export default {
       arriving_in_7_days: "7 kun ichida keladiganlar",
       all_linked_guests: "Telegram ulangan barcha mehmonlar",
       new_requests: "Yangi ariza berganlar",
+      bot_started: "Botni ochgan hamma (Start bosganlar)",
     },
     status: {
       queued: "Navbatda",
@@ -163,7 +164,7 @@ export default {
     textRequired: "O'zbekcha matnni kiriting",
     textTooLong: "Matn {{max}} belgidan oshmasin",
     confirmTitle: "Xabar yuborilsinmi?",
-    confirmText: "Xabar {{count}} ta mehmonga yuboriladi",
+    confirmText: "Xabar {{count}} kishiga yuboriladi. Yuborilgan xabarni qaytarib bo‘lmaydi.",
     send: "Yuborish",
     queued: "Xabar navbatga qo'yildi",
   },

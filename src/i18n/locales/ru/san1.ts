@@ -147,6 +147,7 @@ export default {
       arriving_in_7_days: "Приезжающие в ближайшие 7 дней",
       all_linked_guests: "Все гости с Telegram",
       new_requests: "Подавшие новые заявки",
+      bot_started: "Все, кто запустил бота (нажали Start)",
     },
     status: {
       queued: "В очереди",
@@ -163,7 +164,7 @@ export default {
     textRequired: "Введите текст на узбекском",
     textTooLong: "Текст не длиннее {{max}} символов",
     confirmTitle: "Отправить рассылку?",
-    confirmText: "Сообщение получат гостей: {{count}}",
+    confirmText: "Сообщение получат: {{count}} чел. Отправленное вернуть нельзя.",
     send: "Отправить",
     queued: "Рассылка поставлена в очередь",
   },

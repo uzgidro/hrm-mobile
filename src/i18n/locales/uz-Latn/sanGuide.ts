@@ -146,7 +146,7 @@ export default {
     places: "Sihatgoh manzili, hudud rejasi va mehmonlar o‘qiydigan bo‘limlar.",
     placesSteps: "«Joylashuv xaritasi»da sihatgoh joyini belgilab, yo‘l ko‘rsatmani yozing.\n«Hudud rejasi»ga rasmni yuklab, binolarni belgilang.\nBular mehmonning kabinetida va Telegramda ko‘rinadi.",
     broadcastsT: "E’lonlar",
-    broadcasts: "Mehmonlarga Telegram orqali xabar yuborish.",
+    broadcasts: "Telegram bot orqali e’lon yuborish: mehmonlarga yoki botni ochgan hammaga.",
     broadcastsSteps: "Kimga yuborilishini tanlang.\nMatnni yozing, kerak bo‘lsa rasm qo‘shing.\n«Yetkaziladi» soniga qarab, so‘ng «Yuborish»ni bosing. Yuborilgan xabarni qaytarib bo‘lmaydi.",
     feedbackT: "Baholar",
     feedback: "Mehmonlarning baho va fikrlari.",

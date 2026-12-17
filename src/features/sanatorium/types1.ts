@@ -96,7 +96,7 @@ export type InfoSection = {
 };
 
 // ── Broadcasts ──
-export const BROADCAST_AUDIENCES = ['in_house', 'arriving_in_7_days', 'all_linked_guests', 'new_requests'] as const;
+export const BROADCAST_AUDIENCES = ['in_house', 'arriving_in_7_days', 'all_linked_guests', 'new_requests', 'bot_started'] as const;
 export type BroadcastAudience = (typeof BROADCAST_AUDIENCES)[number];
 export type AudienceCount = { total: number; reachable: number; skipped: number };
 export type Broadcast = {
@@ -112,6 +112,8 @@ export type Broadcast = {
   queued_count: number;
   sent_count: number;
   failed_count: number;
+  /** A part of `failed_count`: people who have stopped the bot (absent on an older server). */
+  blocked_count?: number;
   created_at: string | null;
   started_at: string | null;
   finished_at: string | null;

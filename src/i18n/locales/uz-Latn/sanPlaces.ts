@@ -31,6 +31,8 @@ export default {
     birthFuture: "Tug'ilgan sana kelajakda bo'lishi mumkin emas",
   },
   bc: {
+    blockedN: "Botni bloklagan: {{n}}",
+    startedHint: "Sihatgohga kelmaganlar ham kiradi. Botni bloklagan odamga xabar yetmaydi.",
     createdBy: "Yuboruvchi",
     noReachable: "Telegram ulangan mehmon yo'q: yuborib bo'lmaydi",
     skippedHint: "Telegram ulanmagan mehmonlar o'tkazib yuboriladi",

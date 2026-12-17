@@ -147,6 +147,7 @@ export default {
       arriving_in_7_days: "Arriving within 7 days",
       all_linked_guests: "All guests linked to Telegram",
       new_requests: "New request senders",
+      bot_started: "Everyone who started the bot",
     },
     status: {
       queued: "Queued",
@@ -163,7 +164,7 @@ export default {
     textRequired: "Enter the Uzbek text",
     textTooLong: "The text must be at most {{max}} characters",
     confirmTitle: "Send the broadcast?",
-    confirmText: "The message goes to {{count}} guests",
+    confirmText: "The message goes to {{count}} people. It cannot be taken back.",
     send: "Send",
     queued: "Broadcast queued",
   },

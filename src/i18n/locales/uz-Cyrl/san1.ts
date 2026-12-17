@@ -147,6 +147,7 @@ export default {
       arriving_in_7_days: "7 кун ичида келадиганлар",
       all_linked_guests: "Telegram уланган барча меҳмонлар",
       new_requests: "Янги ариза берганлар",
+      bot_started: "Ботни очган ҳамма (Start босганлар)",
     },
     status: {
       queued: "Навбатда",
@@ -163,7 +164,7 @@ export default {
     textRequired: "Ўзбекча матнни киритинг",
     textTooLong: "Матн {{max}} белгидан ошмасин",
     confirmTitle: "Хабар юборилсинми?",
-    confirmText: "Хабар {{count}} та меҳмонга юборилади",
+    confirmText: "Хабар {{count}} кишига юборилади. Юборилган хабарни қайтариб бўлмайди.",
     send: "Юбориш",
     queued: "Хабар навбатга қўйилди",
   },

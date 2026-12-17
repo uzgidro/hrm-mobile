@@ -146,7 +146,7 @@ export default {
     places: "The sanatorium address, the territory plan and sections guests read.",
     placesSteps: "Mark the sanatorium on the map and describe how to get there.\nUpload the territory plan and mark the buildings.\nGuests see this in their cabinet and in Telegram.",
     broadcastsT: "Announcements",
-    broadcasts: "Sending messages to guests in Telegram.",
+    broadcasts: "Announcements through the Telegram bot: to guests or to everyone who started it.",
     broadcastsSteps: "Choose who gets it.\nWrite the text and add a photo if needed.\nCheck the number of recipients and send. A sent message cannot be taken back.",
     feedbackT: "Ratings",
     feedback: "Guest ratings and comments.",

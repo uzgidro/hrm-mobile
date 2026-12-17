@@ -31,6 +31,8 @@ export default {
     birthFuture: "Birth date cannot be in the future",
   },
   bc: {
+    blockedN: "Blocked the bot: {{n}}",
+    startedHint: "Includes people who never stayed here. Those who blocked the bot will not get it.",
     createdBy: "Sent by",
     noReachable: "No guests with Telegram: nothing to send",
     skippedHint: "Guests without Telegram are skipped",

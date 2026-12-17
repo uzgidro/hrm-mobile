@@ -56,6 +56,9 @@ const statusTone = (s: Broadcast['status']) => (s === 'done' ? 'success' : s ===
 
 function BroadcastCard({ b }: { b: Broadcast }) {
   const { t } = useTranslation();
+  const blocked = b.blocked_count ?? 0;
+  const errors = b.failed_count - blocked;
+  const everybody = b.audience === 'bot_started';
   return (
     <Card testID={`bc-${b.id}`}>
       <View style={styles.row}>
@@ -68,8 +71,9 @@ function BroadcastCard({ b }: { b: Broadcast }) {
       <Text variant="caption" tone="muted" testID={`bc-${b.id}-stats`}>
         {[
           t('sanPlaces.bc.sentOf', { n: b.sent_count, total: b.queued_count }),
-          b.failed_count > 0 ? t('sanPlaces.bc.failedN', { n: b.failed_count }) : null,
-          t('sanPlaces.bc.skippedN', { n: b.skipped_count }),
+          blocked > 0 ? t('sanPlaces.bc.blockedN', { n: blocked }) : null,
+          errors > 0 ? t('sanPlaces.bc.failedN', { n: errors }) : null,
+          everybody ? null : t('sanPlaces.bc.skippedN', { n: b.skipped_count }),
           `${t('san1.broadcast.total')}: ${b.total_count}`,
         ].filter(Boolean).join(' · ')}
       </Text>
@@ -134,7 +138,7 @@ function ComposeForm({ onClose }: { onClose: () => void }) {
       <ChoiceField
         label={t('san1.broadcast.audienceLabel')}
         value={audience}
-        options={BROADCAST_AUDIENCES.map((a) => ({
+        options={BROADCAST_AUDIENCES.filter((a) => a !== 'bot_started' || !!counts.data?.bot_started).map((a) => ({
           value: a as BroadcastAudience,
           label: t(`san1.broadcast.audience.${a}`),
           sub: counts.data?.[a] ? `${t('san1.broadcast.reachable')}: ${counts.data[a].reachable} / ${counts.data[a].total}` : undefined,
@@ -145,7 +149,9 @@ function ComposeForm({ onClose }: { onClose: () => void }) {
       />
       {c && (
         <Text variant="caption" tone="muted" testID="bc-counts">
-          {`${t('san1.broadcast.reachable')}: ${c.reachable} · ${t('san1.broadcast.skipped')}: ${c.skipped} · ${t('san1.broadcast.total')}: ${c.total}`}
+          {audience === 'bot_started'
+            ? `${t('san1.broadcast.reachable')}: ${c.reachable}. ${t('sanPlaces.bc.startedHint')}`
+            : `${t('san1.broadcast.reachable')}: ${c.reachable} · ${t('san1.broadcast.skipped')}: ${c.skipped} · ${t('san1.broadcast.total')}: ${c.total}`}
         </Text>
       )}
       {c && c.skipped > 0 && <Text variant="caption" tone="subtle">{t('sanPlaces.bc.skippedHint')}</Text>}

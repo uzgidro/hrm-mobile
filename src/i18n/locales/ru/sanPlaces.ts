@@ -31,6 +31,8 @@ export default {
     birthFuture: "Дата рождения не может быть в будущем",
   },
   bc: {
+    blockedN: "Заблокировали бота: {{n}}",
+    startedHint: "Включая тех, кто не приезжал. Заблокировавшим бота сообщение не дойдёт.",
     createdBy: "Отправил",
     noReachable: "Нет гостей с Telegram: отправить нельзя",
     skippedHint: "Гости без Telegram пропускаются",
