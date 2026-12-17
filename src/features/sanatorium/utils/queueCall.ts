@@ -2,7 +2,7 @@
 import dayjs from 'dayjs';
 import type { TFunction } from 'i18next';
 import type { Appointment } from '../types';
-import type { CallResult, LateGuest } from '../types2';
+import type { CallResult } from '../types2';
 import { hasTime } from './apptWhen';
 import { fmtTime } from './sanatorium';
 
@@ -50,21 +50,18 @@ export function canPostpone(a: Appointment, now: Date = new Date()): boolean {
 }
 
 /** Where a guest who did not come is now; `was` = the visit before: called ahead of the agreed time, it keeps the time. */
-export function movedText(m: Pick<LateGuest, 'name' | 'has_time' | 'scheduled_at'>, t: TFunction, was?: Pick<Appointment, 'scheduled_at' | 'has_time'>): string {
-  if (!m.has_time) return t('sanTurn.visit.movedEnd', { name: m.name });
+export function movedText(m: { name: string; has_time: boolean; scheduled_at: string | null }, t: TFunction, was?: Pick<Appointment, 'scheduled_at' | 'has_time'>): string {
+  if (!m.has_time || !m.scheduled_at) return t('sanTurn.visit.movedEnd', { name: m.name });
   const time = fmtTime(m.scheduled_at);
   return was && hasTime(was) && was.scheduled_at.slice(0, 16) === m.scheduled_at.slice(0, 16) ? t('sanTurn.visit.kept', { name: m.name, time }) : t('sanTurn.visit.moved', { name: m.name, time });
 }
 
 /**
- * Today's visits to be marked «did not come»: open, in house, past their time (or in the line) and not begun.
- * Empty while anybody else is still expected or is inside: the day is not over then. `begun` = the text of the visit
- * waits on this device (written without a connection), so the guest was there.
+ * Today's visits that may be marked «did not come»: open, in house, past their time (or in the line) and not begun.
+ * `begun` = the visit has an unfinished text, so the guest was there.
  */
 export function notCome(list: Appointment[], begun: (id: number) => boolean = () => false, now: Date = new Date()): Appointment[] {
-  const left = list.filter((a) => open(a) && inHouse(a));
-  const late = left.filter((a) => knowsLate(a) && !a.started_at && !begun(a.id) && a.scheduled_at.slice(0, 19) <= iso(now));
-  return late.length === left.length ? late : [];
+  return list.filter((a) => open(a) && inHouse(a) && knowsLate(a) && !a.started_at && !begun(a.id) && a.scheduled_at.slice(0, 19) <= iso(now));
 }
 
 /** Calling is offered on open visits: queued ones, and timed ones of today (the server allows both). */

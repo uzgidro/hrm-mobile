@@ -92,6 +92,7 @@ export function VisitBlocks({ appt, onRefer, onProcedure }: { appt: Appointment;
           <View key={p.id} style={styles.hist} testID={`visit-proc-${p.id}`}>
             <MoreText text={p.name} variant="label" />
             <Text variant="caption" tone="muted">{[`${p.sessions_done}/${p.sessions_total} ${t('sanatorium.sessions')}`, procLine(p, t)].filter(Boolean).join(' · ')}</Text>
+            {!!p.notes && <MoreText text={p.notes} variant="caption" tone="subtle" testID={`visit-proc-note-${p.id}`} />}
           </View>
         ))}
         <Button testID="appt-procedure" label={t('sanCare.visit.addTreatment')} variant="soft" icon="plus" onPress={onProcedure} />

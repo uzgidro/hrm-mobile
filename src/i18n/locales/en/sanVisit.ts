@@ -13,7 +13,6 @@ export default {
   noStaff: "Nobody works in this specialty",
   specialist: "Specialist",
   anyone: "Any specialist (queue)",
-  details: "Place and note",
   byWhom: "Carried out by: {{name}}",
   day: {
     waiting: "In the queue: {{n}}",

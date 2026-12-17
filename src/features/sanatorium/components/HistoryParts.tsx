@@ -46,6 +46,7 @@ export function HistoryStay({ s, skipVisit }: { s: HistStay; skipVisit?: number 
           <Text variant="caption" tone="muted">
             {[t('sanDay.hist.sessions', { done: p.sessions_done, total: p.sessions_total }), procLine(p, t), p.prescribed_by ? t('sanDay.hist.by', { name: p.prescribed_by }) : null].filter(Boolean).join(' · ')}
           </Text>
+          {!!p.notes && <MoreText text={p.notes} variant="caption" tone="subtle" testID={`hist-proc-note-${p.id}`} />}
         </View>
       ))}
       {!!s.conclusion && (

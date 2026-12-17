@@ -106,9 +106,8 @@ function webPage(path: string): string {
   }
 }
 export const guestCabinetUrl = (): string => webPage('/sihatgoh-kabinet');
-/** The queue screen of the corridor: every doctor, or only the chosen ones; Uzbek unless told otherwise. */
-export const queueBoardUrl = (key: string, doctors: number[] = [], lang: 'uz' | 'ru' = 'uz'): string =>
-  webPage(`/sihatgoh-navbat?key=${encodeURIComponent(key)}${doctors.length ? `&doctors=${doctors.join(',')}` : ''}${lang === 'uz' ? '' : `&lang=${lang}`}`);
+/** The one-time link a TV in the corridor is paired with. */
+export const queueBoardUrl = (code: string): string => webPage(`/sihatgoh-navbat?pair=${encodeURIComponent(code)}`);
 
 export type CardShare = {
   name: string;

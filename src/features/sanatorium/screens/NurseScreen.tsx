@@ -162,6 +162,7 @@ function ProcCard({ p }: { p: Procedure }) {
       <Text variant="caption" tone="muted">
         {[procLine(p, t), p.start_date ? fmtDate(p.start_date) : null].filter(Boolean).join(' · ')}
       </Text>
+      {!!p.notes && <MoreText text={p.notes} variant="body" tone="muted" testID={`nurse-proc-note-${p.id}`} />}
       <View style={styles.progress}>
         <ProgressBar value={p.sessions_total ? p.sessions_done / p.sessions_total : 0} />
         <Text variant="caption" tone="muted">{p.sessions_done}/{p.sessions_total} {t('sanatorium.sessions')}</Text>

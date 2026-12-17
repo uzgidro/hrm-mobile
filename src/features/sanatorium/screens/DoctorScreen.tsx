@@ -18,6 +18,7 @@ import { DayBar, Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../com
 import { GuideEntry } from '../guide/GuideEntry';
 import { StaffBotCard } from '../components/StaffBotCard';
 import { HistorySheet, ResolvedGuestSheet } from '../components/DeskParts';
+import { doctorDayQuery } from '../api/assign';
 import { DoctorDayBlock } from '../components/DoctorDayBlock';
 import { GuestRow, VisitRow, type CallControls } from '../components/DeskRows';
 import { MissedSheet } from '../components/MissedSheet';
@@ -33,6 +34,7 @@ import type { Appointment, QrResolveResult } from '../types';
 import { splitDesk } from '../utils/doctorDesk';
 import { useDeskCache } from '../utils/useDeskCache';
 import { calledAhead, callToast, inHouse, knowsLate, movedText, nextToCall, notCome } from '../utils/queueCall';
+import { treatsNotCome, treatsOf } from '../utils/treatLine';
 import type { CallResult } from '../types2';
 import { sortVisits } from '../utils/apptWhen';
 import { isMissingEndpoint } from '../simple/utils';
@@ -59,6 +61,8 @@ export default function DoctorScreen() {
   useDeskCache(todayIso(), day === todayIso() ? q.data : undefined, q.dataUpdatedAt);
   // Asked here, with the list: a visit opened after the connection is lost still has its microphones.
   useDictationEnabled('sanatorium');
+  // The same read as in the block of treatments: a masseur's guests stand there, not in the queue of visits.
+  const workQ = useQuery(doctorDayQuery(day, allowed && seg !== 'mine'));
   const mineQ = useQuery(myGuestsQuery(allowed));
   // Unfinished visits of any day: those on the server and those still on this device.
   const draftsQ = useVisitDrafts(allowed && !readOnly);
@@ -163,6 +167,9 @@ export default function DoctorScreen() {
   const next = today && !callOff && !readOnly ? nextToCall(open) : null;
   const ahead = next ? calledAhead(next) : null;
   const absent = today && !readOnly ? notCome(open, hasDraft) : [];
+  const treats = treatsOf(workQ.data);
+  const absentTreats = today && !readOnly ? treatsNotCome(treats) : [];
+  const anyAbsent = absent.length + absentTreats.length > 0;
   const find = async () => {
     try {
       const r = await resolve.mutateAsync(text);
@@ -176,7 +183,7 @@ export default function DoctorScreen() {
   const codeLike = text.trim().length >= 6;
 
   return (
-    <Screen refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); void mineQ.refetch(); void draftsQ.refetch(); }} testID="sanatorium-doctor-screen">
+    <Screen refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); void mineQ.refetch(); void draftsQ.refetch(); if (seg !== 'mine') void workQ.refetch(); }} testID="sanatorium-doctor-screen">
       <PageHeader title={t('sanCare.desk.title')} right={(
         <View style={styles.bar}>
           <IconButton icon="checklist" tone="soft" accessibilityLabel={t('sanDay.my.title')} onPress={() => router.push('/sanatorium-my-lists')} testID="doctor-my-lists-link" />
@@ -217,20 +224,21 @@ export default function DoctorScreen() {
                   })}</View>
                 );
               }
-              return lists.queue.length + lists.first.length === 0 ? <EmptyState title={t('sanCare.desk.emptyQueue')} /> : (
+              if (lists.queue.length + lists.first.length === 0) return treats.length > 0 ? null : <EmptyState title={t('sanCare.desk.emptyQueue')} />;
+              return (
                 <View style={styles.stack}>
                   {!!next && <Button testID="doctor-call-next" label={ahead ? t('sanTurn.visit.nextAhead', { time: ahead }) : t('sanDay.call.next')} icon="phone" size="lg" full loading={busy === `c${next.id}`} onPress={() => void ring(next)} />}
                   {lists.queue.map((a) => <VisitRow key={a.id} appt={a} label={t('sanCare.desk.start')} draft={hasDraft(a.id)} readOnly={readOnly} call={callControls(a)} onOpen={() => openVisit(a)} onStart={() => enter(a)} />)}
                   {lists.first.map((g) => <GuestRow key={`f${g.stay_id}`} g={g} first readOnly={readOnly} busy={busy === `g${g.stay_id}`} onOpen={() => openGuest(g)} onStart={() => void begin(g)} />)}
-                  {absent.length > 0 && <Button testID="doctor-mark-missed" label={t('sanTurn.visit.mark', { n: absent.length })} variant="soft" full onPress={() => setMissing(true)} />}
                 </View>
               );
             }}
           </QueryBlock>
         )}
         {seg !== 'mine' && <DoctorDayBlock day={day} enabled={allowed} readOnly={readOnly} />}
+        {seg === 'queue' && anyAbsent && <Button testID="doctor-mark-missed" label={t('sanTurn.visit.mark')} variant="soft" full onPress={() => setMissing(true)} />}
       </View>
-      {missing && absent.length > 0 && <MissedSheet rows={absent} onClose={() => setMissing(false)} />}
+      {missing && anyAbsent && <MissedSheet visits={absent} treats={absentTreats} onClose={() => setMissing(false)} />}
       <GuideEntry />
       <StaffBotCard />
       <HistorySheet guest={history} onClose={() => setHistory(null)} />

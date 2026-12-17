@@ -10,6 +10,9 @@ export const PHRASE_FIELDS: PhraseField[] = ['complaint', 'diagnosis', 'recommen
 export type LateGuest = { id: number; name: string; has_time: boolean; scheduled_at: string; late_from: string | null };
 /** `absent`: called or expected earlier and not seen (a newer server). */
 export type CallResult = Appointment & { guest_reached?: boolean; nurse_told?: boolean; absent?: LateGuest[] };
+/** A guest of the treatment line who was sent further, and the answer of a call there. */
+export type LateTreat = Omit<LateGuest, 'scheduled_at'> & { kind: 'course' | 'session'; scheduled_at: string | null };
+export type TreatCall = { guest_reached?: boolean; nurse_told?: boolean; absent?: LateTreat[] };
 /** The visit has begun; `moved` = those who should have been here before and are not. */
 export type StartResult = Appointment & { moved?: LateGuest[] };
 
@@ -122,9 +125,11 @@ export type AssignCheck = {
 };
 export type AssignResult = { procedure: import('./types').Procedure; sessions: import('./api/sections2').ProcSession[] };
 /** One row of the doctor's day: a timed session of a guest written to this doctor. */
-export type DoctorDaySession = import('./api/sections2').ProcSession & { guest: { id: number; full_name: string; phone?: string | null }; procedure_notes: string | null };
+/** Today's place in the line of treatments; the fields are missing on an older server. */
+type InLine = { called_at?: string | null; late_from?: string | null; expected_at?: string | null; in_house?: boolean };
+export type DoctorDaySession = import('./api/sections2').ProcSession & InLine & { guest: { id: number; full_name: string; phone?: string | null } };
 /** A treatment without dated sessions. `done_today`, `in_house`, `room_number` are missing on an older server. */
-export type DoctorDayCourse = import('./types').Procedure & { guest: import('./types').GuestLite; done_today?: boolean; in_house?: boolean; room_number?: string | null };
+export type DoctorDayCourse = import('./types').Procedure & { guest: import('./types').GuestLite; done_today?: boolean; room_number?: string | null; missed_today?: boolean; /** No hour today: in the queue. */ queued?: boolean } & InLine;
 export type DoctorDay = {
   date: string;
   sessions: DoctorDaySession[];

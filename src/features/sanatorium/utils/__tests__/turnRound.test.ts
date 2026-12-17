@@ -111,11 +111,9 @@ describe('late guests', () => {
     expect(movedText({ ...m, has_time: false }, t)).toBe('Aliyev V vaqtida kelmadi: navbat oxiriga o‘tkazildi');
     expect(movedText(m, t, a(1, at('10:00')))).toBe('Aliyev V: vaqti o‘zgarmadi, 10:00');
   });
-  it('who did not come: only when everybody left is late, and never on an older server', () => {
-    expect(notCome([a(1), a(2, at('09:00')), a(3, { status: 'done' }), a(4, at('11:00', { in_house: false }))], undefined, now).map((x) => x.id)).toEqual([1, 2]);
-    expect(notCome([a(1), a(2, at('11:00'))], undefined, now)).toEqual([]);
-    expect(notCome([a(1), a(2, { started_at: '2026-12-17T09:00:00' })], undefined, now)).toEqual([]);
-    expect(notCome([a(1), a(2)], (id) => id === 2, now)).toEqual([]);
+  it('who may be marked as missed: in the house, past the time, not begun; never on an older server', () => {
+    expect(notCome([a(1), a(2, at('09:00')), a(3, { status: 'done' }), a(4, at('08:00', { in_house: false })), a(5, at('11:00')), a(6, { started_at: '2026-12-17T09:00:00' })], undefined, now).map((x) => x.id)).toEqual([1, 2]);
+    expect(notCome([a(1), a(2)], (id) => id === 2, now).map((x) => x.id)).toEqual([1]);
     expect(notCome([a(1, { late_from: undefined })], undefined, now)).toEqual([]);
   });
   it('a missed visit is in the «seen» list', () => {
@@ -123,9 +121,8 @@ describe('late guests', () => {
   });
 });
 
-it('the link of the corridor screen: chosen doctors and the language only when they differ', () => {
-  expect(queueBoardUrl('k_1')).toMatch(/^https?:\/\/[^/]+\/sihatgoh-navbat\?key=k_1$/);
-  expect(queueBoardUrl('k_1', [3, 5], 'ru')).toMatch(/\?key=k_1&doctors=3,5&lang=ru$/);
+it('the one-time link of a corridor screen', () => {
+  expect(queueBoardUrl('k_1-a')).toMatch(/^https?:\/\/[^/]+\/sihatgoh-navbat\?pair=k_1-a$/);
 });
 
 describe('clearing the debt at the check-out', () => {

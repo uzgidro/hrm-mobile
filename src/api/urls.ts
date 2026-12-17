@@ -669,7 +669,11 @@ export const SANATORIUM_APPOINTMENT_START = (id: number) => `sanatorium/appointm
 export const SANATORIUM_APPOINTMENT_RESTORE = (id: number) => `sanatorium/appointments/${id}/restore`;
 export const SANATORIUM_APPOINTMENTS_MISSED = 'sanatorium/appointments/missed';
 export const SANATORIUM_QUEUE_BOARD = 'sanatorium/queue-board';
-export const SANATORIUM_QUEUE_BOARD_KEY = 'sanatorium/queue-board/key';
+export const SANATORIUM_QUEUE_SCREENS = 'sanatorium/queue-board/screens';
+export const SANATORIUM_QUEUE_SCREEN = (id: number) => `sanatorium/queue-board/screens/${id}`;
+export const SANATORIUM_QUEUE_SCREEN_LINK = (id: number) => `sanatorium/queue-board/screens/${id}/link`;
+export const SANATORIUM_TREATMENT_LINE = (kind: 'course' | 'session', id: number, action: 'call' | 'postpone' | 'restore') => `sanatorium/treatments/${kind}/${id}/${action}`;
+export const SANATORIUM_TREATMENTS_MISSED = 'sanatorium/treatments/missed';
 export const SANATORIUM_MY_PROCEDURES = 'sanatorium/my-procedures';
 export const SANATORIUM_MY_PROCEDURE = (id: number) => `sanatorium/my-procedures/${id}`;
 export const SANATORIUM_MY_PHRASES = 'sanatorium/my-phrases';

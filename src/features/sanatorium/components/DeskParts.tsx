@@ -28,6 +28,7 @@ function ProcLine({ p }: { p: Procedure }) {
       <Text variant="caption" tone="muted">
         {[`${p.sessions_done}/${p.sessions_total} ${t('sanatorium.sessions')}`, procLine(p, t), p.start_date ? `${fmtDate(p.start_date)}${p.end_date ? ` – ${fmtDate(p.end_date)}` : ''}` : null].filter(Boolean).join(' · ')}
       </Text>
+      {!!p.notes && <MoreText text={p.notes} variant="caption" tone="subtle" testID={`hist-proc-note-${p.id}`} />}
     </Card>
   );
 }

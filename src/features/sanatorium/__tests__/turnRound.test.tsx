@@ -1,7 +1,6 @@
 // Second part of round 2026-12-17 on screen: the check-out with a debt, rooms by type and sex, late guests on the
-// doctor's desk, the link of the corridor screen; nothing of it may break an older server or a view-only account.
+// doctor's desk; nothing of it may break an older server or a view-only account.
 import React from 'react';
-import { Linking } from 'react-native';
 import dayjs from 'dayjs';
 import MockAdapter from 'axios-mock-adapter';
 import { act } from '@testing-library/react-native';
@@ -11,7 +10,6 @@ import { useAuthStore } from '@/store/authStore';
 import { fireEvent, renderWithProviders, waitFor } from '@/test/renderWithProviders';
 import { EarlyLeaveSheet } from '../components/EarlyLeaveSheet';
 import { GuestSheet } from '../components/GuestSheet';
-import { QueueBoardCard } from '../components/QueueBoardCard';
 import { RoomPickerField } from '../components/RoomPickerField';
 import DoctorScreen from '../screens/DoctorScreen';
 import NurseScreen from '../screens/NurseScreen';
@@ -211,15 +209,17 @@ describe('round 2026-12-17, part two', () => {
       const n = await renderWithProviders(<NurseScreen />);
       expect(await n.findByTestId('appt-about-1')).toBeTruthy();
     });
-    it('the end of the day: everybody is ticked, one is let off, the rest are marked', async () => {
-      desk([appt(1, 'Birinchi B'), appt(2, 'Ikkinchi I')]);
-      mock.onPost('sanatorium/appointments/missed').reply(200, { missed: [2] });
+    it('the end of the day: only those about whom something says so are ticked, then the rest by hand', async () => {
+      desk([appt(1, 'Birinchi B'), appt(2, 'Ikkinchi I', { late_from: past }), appt(4, 'Uchinchi U', { late_from: past })]);
+      mock.onPost('sanatorium/appointments/missed').reply(200, { missed: [1, 2] });
       const r = await renderWithProviders(<DoctorScreen />);
-      expect(await r.findByTestId('doctor-mark-missed')).toHaveTextContent('Kelmaganlarni belgilash (2)');
-      await fireEvent.press(r.getByTestId('doctor-mark-missed'));
-      await fireEvent.press(await r.findByTestId('missed-check-1'));
+      await fireEvent.press(await r.findByTestId('doctor-mark-missed'));
+      expect(await r.findByTestId('missed-ok')).toHaveTextContent(/\(2\)/);
+      await fireEvent.press(r.getByTestId('missed-check-1'));
+      await fireEvent.press(r.getByTestId('missed-check-4'));
       await fireEvent.press(r.getByTestId('missed-ok'));
-      await waitFor(() => expect(bodies('sanatorium/appointments/missed')).toEqual([{ ids: [2] }]));
+      await waitFor(() => expect(bodies('sanatorium/appointments/missed')).toEqual([{ ids: [1, 2] }]));
+      expect(bodies('sanatorium/treatments/missed')).toEqual([]);
     });
     it('a missed guest who came after all goes back to the line', async () => {
       desk([appt(3, 'Kech K', { status: 'missed' })]);
@@ -248,49 +248,6 @@ describe('round 2026-12-17, part two', () => {
       await fireEvent.press(v.getByTestId('desk-seg-seen'));
       expect(await v.findByTestId('appt-3')).toBeTruthy();
       expect(v.queryByText('Keldi, navbatga qaytarish')).toBeNull();
-    });
-  });
-
-  describe('the screen in the corridor', () => {
-    const URL = 'sanatorium/queue-board';
-    const board = { key: 'k_1', names: 'short', eta: true, doctors: [{ id: 3, full_name: 'Dr T', cabinet: '12', specialty: 'Terapevt' }] };
-    it('a link for the chosen doctors, the names, and switching off after a question', async () => {
-      mock.onGet(URL).reply(200, board);
-      mock.onPut(URL).reply(200, { ...board, names: 'full' });
-      mock.onDelete(`${URL}/key`).reply(200, { ...board, key: null });
-      const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true as never);
-      const r = await renderWithProviders(<QueueBoardCard />);
-      await fireEvent.press(await r.findByTestId('board-doctor-3'));
-      expect(r.getByTestId('board-url')).toHaveTextContent(/\/sihatgoh-navbat\?key=k_1&doctors=3$/);
-      await fireEvent.press(r.getByTestId('board-open'));
-      expect(open).toHaveBeenCalledWith(expect.stringContaining('doctors=3'));
-      await fireEvent.press(r.getByText('To‘liq ism'));
-      await waitFor(() => expect(mock.history.put.map((x) => JSON.parse(x.data as string))).toEqual([{ names: 'full' }]));
-      await fireEvent.press(r.getByTestId('board-off'));
-      expect(await r.findByTestId('board-make')).toBeTruthy();
-      expect(mockAsk).toHaveBeenCalledWith(expect.objectContaining({ title: 'Navbat ekrani o‘chirilsinmi?' }));
-      open.mockRestore();
-    });
-    it('hidden on an older server and when the section is off; a view-only account changes nothing', async () => {
-      mock.onGet(URL).reply(404, { detail: 'Not Found' });
-      const r = await renderWithProviders(<QueueBoardCard />);
-      await waitFor(() => expect(mock.history.get.some((x) => x.url === URL)).toBe(true));
-      await act(async () => { await Promise.resolve(); });
-      expect(r.queryByTestId('queue-board')).toBeNull();
-      await r.unmount();
-      mock.resetHandlers();
-      mock.onGet(URL).reply(200, board);
-      mock.onGet('sanatorium/me').reply(200, { features: { queue_board: false } });
-      const off = await renderWithProviders(<QueueBoardCard />);
-      await waitFor(() => expect(off.queryByTestId('queue-board')).toBeNull());
-      await off.unmount();
-      mock.onGet('sanatorium/me').reply(200, { features: {} });
-      roles(['registrar'], { sanatorium_read_only: true });
-      const v = await renderWithProviders(<QueueBoardCard />);
-      expect(await v.findByTestId('board-url')).toBeTruthy();
-      expect(v.queryByTestId('board-off')).toBeNull();
-      expect(v.queryByTestId('board-replace')).toBeNull();
-      expect(v.queryByTestId('board-names')).toBeNull();
     });
   });
 });

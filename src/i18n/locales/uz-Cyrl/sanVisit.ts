@@ -13,7 +13,6 @@ export default {
   noStaff: "Бу мутахассисликда ходим йўқ",
   specialist: "Мутахассис",
   anyone: "Исталган мутахассис (навбат)",
-  details: "Жойи ва изоҳи",
   byWhom: "Ким бажаради: {{name}}",
   day: {
     waiting: "Навбатда: {{n}}",

@@ -191,7 +191,7 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
     setStart(d.start < todayIso() ? todayIso() : d.start);
     const own = JSON.stringify(d.typed) !== JSON.stringify(BLANK);
     setTypedOpen(presets.length === 0 || own);
-    setMore(!!(d.typed.place || d.typed.notes || d.typed.time_text));
+    setMore(!!(d.typed.place || d.typed.time_text));
   };
   const kept = useKeptDraft<Draft>({ key: `sanatorium|rx:${target.appointmentId ? `v${target.appointmentId}` : `s${target.stayId}`}`, value: { ticked, typed, start }, initial: first, restore: fill });
   const clear = async () => {
@@ -292,12 +292,13 @@ function BulkForm({ target, presets, reception, listFailed, rooms, onClose }: {
               </>
             )}
             {rooms && <WishFields wish={typed} rooms={rooms} onChange={(w) => setTyped((x) => ({ ...x, ...w }))} testID="bulk-typed-wish" />}
-            <Button testID="bulk-more" label={t(reception ? 'sanDay.bulk.details' : 'sanVisit.details')} variant="link" size="sm" onPress={() => setMore((v) => !v)} />
-            {more && (
+            {/* Read by whoever carries the treatment out, so it is never hidden. */}
+            <MicInput speech={sp} field="notes" label={t('sanatorium.notes')} value={typed.notes ?? ""} onChangeText={(v) => setTyped((x) => ({ ...x, notes: v }))} multiline maxLength={2000} testID="bulk-notes" />
+            {reception && <Button testID="bulk-more" label={t('sanDay.bulk.details')} variant="link" size="sm" onPress={() => setMore((v) => !v)} />}
+            {(more || !reception) && (
               <>
                 {reception && !typed.room && <WhenField value={typed} onChange={(x) => setTyped((v) => ({ ...v, ...x }))} testID="bulk-typed-when" />}
                 <FormInput label={t('sanatorium.place')} value={typed.place ?? ""} onChangeText={(v) => setTyped((x) => ({ ...x, place: v }))} maxLength={100} testID="bulk-place" />
-                <MicInput speech={sp} field="notes" label={t('sanatorium.notes')} value={typed.notes ?? ""} onChangeText={(v) => setTyped((x) => ({ ...x, notes: v }))} multiline maxLength={2000} testID="bulk-notes" />
               </>
             )}
             {!reception && <SwitchRow label={t('sanDay.bulk.remember')} value={typed.remember} onChange={(v) => setTyped((x) => ({ ...x, remember: v }))} testID="bulk-remember" />}

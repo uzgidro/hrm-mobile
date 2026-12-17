@@ -9,11 +9,11 @@ import {
   SANATORIUM_APPOINTMENT_CALL, SANATORIUM_APPOINTMENT_POSTPONE, SANATORIUM_APPOINTMENT_RESTORE, SANATORIUM_APPOINTMENT_START, SANATORIUM_APPOINTMENTS_MISSED, SANATORIUM_GUEST_LAST_STAY, SANATORIUM_MENU_COPY, SANATORIUM_MY_PHRASE, SANATORIUM_MY_PHRASES,
   SANATORIUM_MY_PHRASE_USE, SANATORIUM_MY_PROCEDURE, SANATORIUM_MY_PROCEDURES, SANATORIUM_PROCEDURES_BULK, SANATORIUM_PROCEDURES_SCAN, SANATORIUM_PROCEDURE_TICK,
   SANATORIUM_WEEKLY_SUMMARY, SANATORIUM_GUEST_MEDICAL_HISTORY, SANATORIUM_STAY_ANAMNESIS, SANATORIUM_STAY_CONCLUSION, SANATORIUM_CONCLUSIONS, SANATORIUM_PROCEDURE_NAMES,
-  SANATORIUM_PROCEDURE_SCHEDULE,
+  SANATORIUM_PROCEDURE_SCHEDULE, SANATORIUM_TREATMENT_LINE, SANATORIUM_TREATMENTS_MISSED,
 } from '@/api/urls';
 import { isMissingEndpoint } from '../simple/utils';
 import type { Appointment, MenuDay, Procedure } from '../types';
-import type { ConclusionPage, ConclusionResult, MedicalHistory, ScheduleWish, BulkItem, CallResult, StartResult, CardScanResult, LastStayResult, MyPhrase, MyProcedure, MyProcedureBody, PhraseField, WeeklySummary } from '../types2';
+import type { ConclusionPage, ConclusionResult, LateTreat, TreatCall, MedicalHistory, ScheduleWish, BulkItem, CallResult, StartResult, CardScanResult, LastStayResult, MyPhrase, MyProcedure, MyProcedureBody, PhraseField, WeeklySummary } from '../types2';
 import { createProcedure } from './mutations';
 import { sanKeys } from './queries';
 
@@ -62,6 +62,12 @@ export const startVisit = (id: number) => apiClient.post<StartResult>(SANATORIUM
 export const restoreVisit = (id: number) => apiClient.post<Appointment>(SANATORIUM_APPOINTMENT_RESTORE(id)).then((r) => r.data);
 /** Only those still open and past their time are marked: the answer says who was. */
 export const markMissed = (ids: number[]) => apiClient.post<{ missed?: number[] }>(SANATORIUM_APPOINTMENTS_MISSED, { ids }).then((r) => r.data?.missed ?? []);
+// The same steps for a treatment: a course without a time, or a session at a specialist.
+export type TreatRef = { kind: LateTreat['kind']; id: number };
+export const callTreat = (x: TreatRef) => apiClient.post<TreatCall>(SANATORIUM_TREATMENT_LINE(x.kind, x.id, 'call')).then((r) => r.data);
+export const postponeTreat = (x: TreatRef) => apiClient.post<LateTreat>(SANATORIUM_TREATMENT_LINE(x.kind, x.id, 'postpone')).then((r) => r.data);
+export const restoreTreat = (x: TreatRef) => apiClient.post(SANATORIUM_TREATMENT_LINE(x.kind, x.id, 'restore')).then((r) => r.data);
+export const markTreatsMissed = (body: { courses: number[]; sessions: number[] }) => apiClient.post<{ missed?: number }>(SANATORIUM_TREATMENTS_MISSED, body).then((r) => r.data?.missed ?? 0);
 /** `who` = the specialty in words, for a server that does not know the field (see `withoutSpecialist`). */
 export const saveMyProcedure = async ({ id, body, who }: { id?: number; body: MyProcedureBody; who?: string | null }): Promise<MyProcedure> => {
   const send = (b: MyProcedureBody) => (id ? apiClient.put<MyProcedure>(SANATORIUM_MY_PROCEDURE(id), b) : apiClient.post<MyProcedure>(SANATORIUM_MY_PROCEDURES, b)).then((r) => r.data);
@@ -127,6 +133,10 @@ export const useCallGuest = hook(callGuest);
 export const usePostponeGuest = hook(postponeGuest);
 export const useRestoreVisit = hook(restoreVisit);
 export const useMarkMissed = hook(markMissed);
+export const useCallTreat = hook(callTreat);
+export const usePostponeTreat = hook(postponeTreat);
+export const useRestoreTreat = hook(restoreTreat);
+export const useMarkTreatsMissed = hook(markTreatsMissed);
 export const useSaveMyProcedure = hook(saveMyProcedure);
 export const useDeleteMyProcedure = hook(deleteMyProcedure);
 export const useSaveMyPhrase = hook(saveMyPhrase);

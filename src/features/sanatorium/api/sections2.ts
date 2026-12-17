@@ -142,6 +142,8 @@ export type ProcSession = {
   room: { id: number; name: string; building?: string | null; label?: string } | null; starts_at: string; ends_at: string; duration_min: number; status: SessionStatus;
   note: string | null; done_at: string | null; guest?: { id: number; full_name: string; phone?: string | null } | null;
   staff_id?: number | null; doctor?: { id: number; full_name: string | null; specialty: string | null } | null;
+  /** The note of its treatment; missing on an older server. */
+  procedure_notes?: string | null;
 };
 export type SessionBoard = {
   date: string;

@@ -18,6 +18,7 @@ import {
   type ProcSession, type SessionStatus,
 } from '../../api/sections2';
 import { DayBar, QueryBlock } from '../common';
+import { MoreText } from '../MoreText';
 import { ChoiceField, DateField, ErrorLine } from '../forms';
 import { fmtDateTime, fmtTime, sanErrorInfo, sanErrorMessage, toLocalIso, todayIso } from '../../utils/sanatorium';
 import { sessionPlace } from '../../utils/assign';
@@ -120,6 +121,7 @@ function SessionRow({ s, canAct, onMove }: { s: ProcSession; canAct: boolean; on
         </View>
         <Badge label={t(`sanatorium.s2.sessionStatus.${s.status}`)} tone={TONE[s.status]} />
       </View>
+      {!!s.procedure_notes && <MoreText text={s.procedure_notes} variant="caption" tone="muted" testID={`session-${s.id}-proc-note`} />}
       {!!s.note && <Text variant="caption" tone="subtle" testID={`session-${s.id}-note`}>{s.note}</Text>}
       {canAct && s.status !== 'cancelled' && (
         <View style={styles.actions}>
