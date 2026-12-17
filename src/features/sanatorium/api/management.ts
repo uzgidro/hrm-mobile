@@ -15,7 +15,7 @@ export type MgmtNow = {
   leaving_tomorrow: number; meals: number;
   visits: { total: number; done: number; missed: number };
   treatments: { active: number; done: number };
-  collected: string; debt: string; new_requests: number;
+  collected: string; debt: string; debt_booked: string; new_requests: number;
 };
 export type MgmtAttention = { kind: AttentionKind | string; level: 'danger' | 'warning' | 'info' | string; count: number; amount?: string };
 export type MgmtForecast = { date: string; occupied: number; percent: number; arrivals: number; departures: number };

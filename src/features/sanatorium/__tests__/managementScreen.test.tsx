@@ -23,7 +23,7 @@ const FIXTURE = {
   now: {
     beds_total: 200, beds_taken: 120, beds_free: 80, occupancy_percent: 60, in_house: 118, in_house_by_type: { treatment: 100, hotel: 18 },
     arrivals: { expected: 9, done: 4 }, departures: { expected: 7, done: 3 }, leaving_tomorrow: 5,
-    visits: { total: 80, done: 50, missed: 2 }, treatments: { active: 90, done: 61 }, meals: 130, collected: '4500000.00', debt: '12000000.00', new_requests: 6,
+    visits: { total: 80, done: 50, missed: 2 }, treatments: { active: 90, done: 61 }, meals: 130, collected: '4500000.00', debt: '12000000.00', debt_booked: '2000000.00', new_requests: 6,
   },
   attention: [
     { kind: 'overstay', level: 'danger', count: 2 },

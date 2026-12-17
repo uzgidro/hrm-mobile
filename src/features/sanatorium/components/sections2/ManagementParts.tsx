@@ -30,19 +30,21 @@ export function NowBlock({ now }: { now: MgmtNow }) {
   const tile = useTileStyle();
   const mln = t('sanDay.week.mln');
   const types = splitRows(now.in_house_by_type, TYPES);
+  // `expected` is who has not come (or left) yet, not the total of the day.
+  const expected = (n: number) => (n ? t('sanMgmt.now.moreExpected', { n }) : t('sanMgmt.now.noneExpected'));
   return (
     <View style={styles.stack} testID="mgmt-now">
       <View style={styles.tiles}>
         <StatTile label={t('sanMgmt.now.beds')} value={`${now.beds_taken} / ${now.beds_total}`} sub={t('sanMgmt.now.bedsSub', { percent: Math.round(now.occupancy_percent), free: now.beds_free })} icon="building" tint="cyan" progress={now.occupancy_percent / 100} labelLines={2} style={tile} testID="mgmt-beds" />
         <StatTile label={t('sanMgmt.now.inHouse')} value={now.in_house} icon="users" tint="green" labelLines={2} style={tile} testID="mgmt-in-house" />
-        <StatTile label={t('sanMgmt.now.arrivals')} value={`${now.arrivals.done} / ${now.arrivals.expected}`} icon="arrowDown" tint="drop" labelLines={2} style={tile} testID="mgmt-arrivals" />
-        <StatTile label={t('sanMgmt.now.departures')} value={`${now.departures.done} / ${now.departures.expected}`} icon="arrowUp" tint="amber" labelLines={2} style={tile} testID="mgmt-departures" />
+        <StatTile label={t('sanMgmt.now.arrivals')} value={now.arrivals.done} sub={expected(now.arrivals.expected)} icon="arrowDown" tint="drop" labelLines={2} style={tile} testID="mgmt-arrivals" />
+        <StatTile label={t('sanMgmt.now.departures')} value={now.departures.done} sub={expected(now.departures.expected)} icon="arrowUp" tint="amber" labelLines={2} style={tile} testID="mgmt-departures" />
         <StatTile label={t('sanMgmt.now.leavingTomorrow')} value={now.leaving_tomorrow} icon="clock" tint="amber" labelLines={2} style={tile} testID="mgmt-tomorrow" />
         <StatTile label={t('sanMgmt.now.visits')} value={`${now.visits.done} / ${now.visits.total}`} icon="user" tint="violet" labelLines={2} style={tile} testID="mgmt-visits" />
         <StatTile label={t('sanMgmt.now.treatments')} value={`${now.treatments.done} / ${now.treatments.active}`} icon="checklist" tint="drop" labelLines={2} style={tile} testID="mgmt-treatments" />
         <StatTile label={t('sanMgmt.now.meals')} value={now.meals} icon="gift" tint="pink" labelLines={2} style={tile} testID="mgmt-meals" />
         <StatTile label={t('sanMgmt.now.collected')} value={fmtMoney(now.collected, mln)} icon="wallet" tint="green" labelLines={2} style={tile} testID="mgmt-collected" />
-        <StatTile label={t('sanMgmt.now.debt')} value={fmtMoney(now.debt, mln)} icon="wallet" tint="amber" labelLines={2} style={tile} testID="mgmt-debt" />
+        <StatTile label={t('sanMgmt.now.debt')} value={fmtMoney(now.debt, mln)} sub={Number(now.debt_booked) > 0 ? t('sanMgmt.now.debtBooked', { sum: fmtMoney(now.debt_booked, mln) }) : undefined} icon="wallet" tint="amber" labelLines={2} style={tile} testID="mgmt-debt" />
         <StatTile label={t('sanMgmt.now.newRequests')} value={now.new_requests} icon="inbox" tint="pink" labelLines={2} style={tile} testID="mgmt-requests" />
       </View>
       {types.length > 0 && (
