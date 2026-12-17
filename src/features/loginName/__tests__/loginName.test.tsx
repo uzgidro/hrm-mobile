@@ -8,8 +8,9 @@ import i18n from '@/i18n';
 import type { User } from '@/types';
 import { LoginNameHost, REMINDER_QUIET_MS } from '../LoginNameHost';
 
-jest.mock('@/api/client', () => ({ apiClient: { put: jest.fn() } }));
+jest.mock('@/api/client', () => ({ apiClient: { put: jest.fn(), post: jest.fn() } }));
 const put = apiClient.put as jest.Mock;
+const post = apiClient.post as jest.Mock;
 
 const person = { id: 1, username: 'ali@uz.uz', login_name_missing: true } as User;
 
@@ -24,6 +25,7 @@ describe('username reminder', () => {
     jest.useFakeTimers();
     await i18n.changeLanguage('uz-Latn');
     put.mockReset();
+    post.mockReset().mockResolvedValue({ data: '' });
     useAuthStore.setState({ user: person, isAuthenticated: true });
     usePrefsStore.setState({ hydrated: true, loginNameLater: false });
   });
@@ -56,11 +58,25 @@ describe('username reminder', () => {
   it('«Keyinroq» hides it, and it never opens over the PIN screen', async () => {
     const view = await openReminder();
     await fireEvent.press(view.getByTestId('login-name-later'));
-    expect(usePrefsStore.getState().loginNameLater).toBe(true);
+    expect(post).toHaveBeenCalledWith('auth/me/asked', { prompt: 'login_name' });
+    await waitFor(() => expect(useAuthStore.getState().user?.login_name_missing).toBe(false));
     await act(async () => { jest.advanceTimersByTime(REMINDER_QUIET_MS * 2); });
     expect(view.queryByTestId('login-name-form')).toBeNull();
 
+    useAuthStore.setState({ user: person });
     usePrefsStore.setState({ loginNameLater: false });
     expect((await openReminder(true)).queryByTestId('login-name-form')).toBeNull();
+  });
+
+  it('an answer the server has not heard is sent again, without asking the person', async () => {
+    usePrefsStore.setState({ loginNameLater: true });
+    post.mockRejectedValueOnce(new Error('offline'));
+    const first = await openReminder();
+    expect(first.queryByTestId('login-name-form')).toBeNull();
+    expect(useAuthStore.getState().user?.login_name_missing).toBe(true);
+    await first.unmount();
+    await openReminder();
+    expect(post).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(useAuthStore.getState().user?.login_name_missing).toBe(false));
   });
 });

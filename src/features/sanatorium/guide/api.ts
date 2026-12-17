@@ -1,5 +1,5 @@
-// The introduction's offer state, shared with the web: the server counts the day in Tashkent time and remembers
-// «Boshlash» for good. An older server (404/405) simply never offers; the menu entry keeps working.
+// The introduction's offer state, shared with the web: the server remembers either answer
+// for good. An older server (404/405) simply never offers; the menu entry keeps working.
 import { queryOptions, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 import { SANATORIUM_GUIDE } from '@/api/urls';

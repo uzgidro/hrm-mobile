@@ -1,6 +1,6 @@
 // The introduction to the sanatorium: the offer (a bottom sheet) and the walk (one card per step).
-// The server remembers the answer: «Boshlash» is never offered again, «Keyinroq» (or closing the sheet) once more the
-// next day. The host lives at the root so it sees every sanatorium screen, and it never opens over another sheet.
+// The server remembers the answer, and either one settles it: «Keyinroq» (or closing the sheet) does not bring the
+// offer back. The host lives at the root so it sees every sanatorium screen, and it never opens over another sheet.
 import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, usePathname } from 'expo-router';

@@ -12,6 +12,7 @@ export const AUTH_LOGOUT = 'auth/logout';
 export const AUTH_ME_PASSWORD = 'auth/me/password';
 /** Own username: add or change it (PUT). */
 export const AUTH_ME_LOGIN_NAME = 'auth/me/login-name';
+export const AUTH_ME_ASKED = 'auth/me/asked';
 
 // OneID (YaIT) SSO — mobile flow. SSO_LOGIN is opened in the system browser
 // (not called via apiClient); SSO_EXCHANGE trades the one-time code for tokens.

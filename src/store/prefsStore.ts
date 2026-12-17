@@ -6,7 +6,7 @@ const LOGIN_NAME_LATER_KEY = 'login_name_later';
 
 interface PrefsState {
   onlySubordinates: boolean;
-  /** «Keyinroq» on the username reminder: holds until the next sign-in. */
+  /** «Keyinroq» on the username reminder, until the server has it (`LoginNameHost`). */
   loginNameLater: boolean;
   hydrated: boolean;
   setOnlySubordinates: (v: boolean) => void;
