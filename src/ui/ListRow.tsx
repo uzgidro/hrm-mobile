@@ -18,6 +18,7 @@ export function ListRow({
   chevron,
   below,
   titleAddon,
+  titleLines = 1,
   testID,
 }: {
   title: string;
@@ -32,6 +33,8 @@ export function ListRow({
   below?: React.ReactNode;
   /** Sarlavha yonidagi kichik belgi (masalan, majburiy «*») — sarlavha qisqarganda ham ko'rinib turadi. */
   titleAddon?: React.ReactNode;
+  /** Lines the title may take; more than one for sentences, where a cut title loses its meaning. */
+  titleLines?: number;
   testID?: string;
 }) {
   const { colors: c } = useTheme();
@@ -61,7 +64,7 @@ export function ListRow({
             {titleAddon}
           </View>
         ) : (
-          <Text variant="heading" numberOfLines={1} grow style={styles.title}>
+          <Text variant="heading" numberOfLines={titleLines} grow style={styles.title}>
             {title}
           </Text>
         )}

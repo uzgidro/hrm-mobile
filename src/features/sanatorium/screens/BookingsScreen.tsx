@@ -212,7 +212,7 @@ export default function BookingsScreen() {
                             {t('sanGuests.earlyDate')}: {fmtDate(s.early_leave_date)}{s.early_leave_reason ? ` · ${s.early_leave_reason}` : ''}
                           </Text>
                         )}
-                        {registrar && <StayMoneyLine id={s.id} total={s.total_amount} debt={s.debt} status={s.payment_status} />}
+                        {(registrar || canSeeManagement(user)) && <StayMoneyLine id={s.id} total={s.total_amount} debt={s.debt} status={s.payment_status} />}
                       </View>
                     }
                     right={<Badge label={t(`sanatorium.stayStatus.${s.status}`)} tone={stayTone(s.status)} />}

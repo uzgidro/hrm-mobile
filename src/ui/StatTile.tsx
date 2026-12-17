@@ -21,6 +21,7 @@ export function StatTile({
   onPress,
   selected,
   labelLines = 1,
+  subLines = 1,
   style,
   testID,
 }: {
@@ -34,6 +35,7 @@ export function StatTile({
   selected?: boolean;
   /** Yorliq qatorlari (standart 1). Tor plitkada uzun tarjima («Свободны сегодня») — 2. */
   labelLines?: number;
+  subLines?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
@@ -67,7 +69,7 @@ export function StatTile({
         {String(value)}
       </Text>
       {sub ? (
-        <Text variant="caption" tone="subtle" numberOfLines={1}>
+        <Text variant="caption" tone="subtle" numberOfLines={subLines}>
           {sub}
         </Text>
       ) : null}

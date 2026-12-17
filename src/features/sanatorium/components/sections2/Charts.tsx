@@ -29,7 +29,8 @@ function Legend({ items, testID }: { items: { key: string; label: string; color:
 function Plot({ top, unit, height, children }: { top: number; unit: string; height: number; children: React.ReactNode }) {
   const { colors: c } = useTheme();
   const ticks = [top, top / 2, 0];
-  const fmt = (v: number) => `${Number.isInteger(v) ? v : v.toFixed(1)}${unit}`;
+  // Half of an odd top is left without a label: «2.5» guests mean nothing.
+  const fmt = (v: number) => (Number.isInteger(v) ? `${v}${unit}` : Number.isInteger(top) ? '' : `${v.toFixed(1)}${unit}`);
   return (
     <View style={styles.plotRow}>
       <View style={[styles.axis, { height }]}>

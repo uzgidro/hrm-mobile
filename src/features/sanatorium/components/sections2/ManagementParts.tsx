@@ -44,7 +44,7 @@ export function NowBlock({ now }: { now: MgmtNow }) {
         <StatTile label={t('sanMgmt.now.treatments')} value={`${now.treatments.done} / ${now.treatments.active}`} icon="checklist" tint="drop" labelLines={2} style={tile} testID="mgmt-treatments" />
         <StatTile label={t('sanMgmt.now.meals')} value={now.meals} icon="gift" tint="pink" labelLines={2} style={tile} testID="mgmt-meals" />
         <StatTile label={t('sanMgmt.now.collected')} value={fmtMoney(now.collected, mln)} icon="wallet" tint="green" labelLines={2} style={tile} testID="mgmt-collected" />
-        <StatTile label={t('sanMgmt.now.debt')} value={fmtMoney(now.debt, mln)} sub={Number(now.debt_booked) > 0 ? t('sanMgmt.now.debtBooked', { sum: fmtMoney(now.debt_booked, mln) }) : undefined} icon="wallet" tint="amber" labelLines={2} style={tile} testID="mgmt-debt" />
+        <StatTile label={t('sanMgmt.now.debt')} value={fmtMoney(now.debt, mln)} sub={Number(now.debt_booked) > 0 ? t('sanMgmt.now.debtBooked', { sum: fmtMoney(now.debt_booked, mln) }) : undefined} icon="wallet" tint="amber" labelLines={2} subLines={3} style={tile} testID="mgmt-debt" />
         <StatTile label={t('sanMgmt.now.newRequests')} value={now.new_requests} icon="inbox" tint="pink" labelLines={2} style={tile} testID="mgmt-requests" />
       </View>
       {types.length > 0 && (
@@ -73,6 +73,7 @@ export function AttentionBlock({ rows }: { rows: Management['attention'] }) {
                 key={r.kind}
                 testID={`attention-${r.kind}`}
                 title={t(`sanMgmt.attention.${r.kind}`)}
+                titleLines={3}
                 right={<Badge label={label} tone={r.level === 'danger' ? 'danger' : r.level === 'warning' ? 'warning' : 'info'} />}
                 pressable={!!route}
                 chevron={!!route}
@@ -154,8 +155,7 @@ export function TimeCharts({ m }: { m: Management }) {
 
 function CountBars({ rows, label }: { rows: { key: string; count: number }[]; label: (k: string) => string }) {
   const total = rows.reduce((s, r) => s + r.count, 0);
-  const max = Math.max(1, ...rows.map((r) => r.count));
-  return <>{rows.map((r) => <HBar key={r.key} label={label(r.key)} value={r.count} max={max} right={`${r.count} · ${percentOf(r.count, total)}%`} />)}</>;
+  return <>{rows.map((r) => <HBar key={r.key} label={label(r.key)} value={r.count} max={Math.max(1, total)} right={`${r.count} · ${percentOf(r.count, total)}%`} />)}</>;
 }
 
 export function GuestsCard({ g }: { g: MgmtGuests }) {
