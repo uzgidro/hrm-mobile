@@ -307,8 +307,9 @@ export default function ProfileScreen() {
             </TouchableOpacity>
           )}
 
-          {/* The username signing in also accepts. */}
-          {user?.type !== 'external-doctor' && (
+          {/* The username signing in also accepts. A server that does not know the
+              field yet leaves it out of `/auth/me`: no row then. */}
+          {user?.login_name !== undefined && user.type !== 'external-doctor' && (
           <TouchableOpacity
             style={[styles.menuItem, styles.menuItemBorder]}
             onPress={() => setLoginNameOpen(true)}
