@@ -102,10 +102,10 @@ export function PeriodTiles({ m }: { m: Management }) {
     <View style={styles.stack}>
       <Text variant="caption" tone="muted" testID="mgmt-prev">{empty ? t('sanMgmt.period.noBase', { n: days }) : t('sanMgmt.period.vsPrev', { from: fmtDate(m.previous.from), to: fmtDate(m.previous.to) })}</Text>
       <View style={styles.tiles}>
-        <StatTile label={t('sanMgmt.num.occupancy_percent', { n: days })} value={`${Math.round(n.occupancy_percent)}%`} sub={sub('occupancy_percent')} subLines={2} icon="building" tint="cyan" progress={n.occupancy_percent / 100} labelLines={2} style={tile} testID="num-occupancy_percent" />
+        <StatTile label={t('sanMgmt.num.occupancy_percent', { n: days })} value={`${dec(n.occupancy_percent)}%`} sub={sub('occupancy_percent')} subLines={2} icon="building" tint="cyan" progress={n.occupancy_percent / 100} labelLines={2} style={tile} testID="num-occupancy_percent" />
         <StatTile label={t('sanMgmt.num.arrivals')} value={n.arrivals} sub={sub('arrivals')} icon="arrowDown" tint="drop" labelLines={2} style={tile} testID="num-arrivals" />
         <StatTile label={t('sanMgmt.num.departures')} value={n.departures} sub={sub('departures')} icon="arrowUp" tint="amber" labelLines={2} style={tile} testID="num-departures" />
-        <StatTile label={t('sanMgmt.num.average_stay')} value={n.average_stay != null ? n.average_stay.toFixed(1) : '—'} sub={sub('average_stay')} subLines={2} icon="clock" tint="violet" labelLines={2} style={tile} testID="num-average_stay" />
+        <StatTile label={t('sanMgmt.num.average_stay')} value={n.average_stay != null ? dec(n.average_stay) : '—'} sub={sub('average_stay')} subLines={2} icon="clock" tint="violet" labelLines={2} style={tile} testID="num-average_stay" />
         <StatTile label={t('sanMgmt.num.revenue')} value={fmtMoney(n.revenue, mln)} sub={sub('revenue')} icon="wallet" tint="green" labelLines={2} style={tile} testID="num-revenue" />
         <StatTile label={t('sanMgmt.num.collected')} value={fmtMoney(n.collected, mln)} sub={sub('collected')} icon="wallet" tint="green" labelLines={2} style={tile} testID="num-collected" />
         <StatTile label={t('sanMgmt.num.visits_done')} value={n.visits_done} sub={sub('visits_done')} icon="user" tint="violet" labelLines={2} style={tile} testID="num-visits_done" />
