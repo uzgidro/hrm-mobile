@@ -10,6 +10,8 @@ export const AUTH_CAPTCHA = 'auth/captcha';
 export const AUTH_LOGOUT = 'auth/logout';
 /** Own password change — works for every account type (no employee row needed). */
 export const AUTH_ME_PASSWORD = 'auth/me/password';
+/** Own username: add or change it (PUT). */
+export const AUTH_ME_LOGIN_NAME = 'auth/me/login-name';
 
 // OneID (YaIT) SSO — mobile flow. SSO_LOGIN is opened in the system browser
 // (not called via apiClient); SSO_EXCHANGE trades the one-time code for tokens.

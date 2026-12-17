@@ -37,7 +37,7 @@ export interface PasswordCheck {
   failed: PasswordRuleKey[];
 }
 
-export function checkPassword(password: string, username?: string | null): PasswordCheck {
+export function checkPassword(password: string, username?: string | null, loginName?: string | null): PasswordCheck {
   const pw = password || '';
   const rules = {
     length: pw.length >= PASSWORD_MIN_LENGTH,
@@ -48,16 +48,9 @@ export function checkPassword(password: string, username?: string | null): Passw
   const failed: PasswordRuleKey[] = (Object.keys(rules) as (keyof typeof rules)[]).filter((k) => !rules[k]);
 
   const low = pw.toLowerCase();
-  if (username) {
-    const u = username.trim().toLowerCase();
-    const local = u.split('@')[0];
-    for (const piece of new Set([u, local])) {
-      if (piece.length >= 4 && low.includes(piece)) {
-        failed.push('contains_username');
-        break;
-      }
-    }
-  }
+  const login = (username ?? '').trim().toLowerCase();
+  const pieces = [login, login.split('@')[0], (loginName ?? '').trim().toLowerCase()];
+  if (pieces.some((piece) => piece.length >= 4 && low.includes(piece))) failed.push('contains_username');
   const stripped = low.replace(TRAILING_JUNK, '');
   if (pw && (COMMON.has(low) || (stripped && COMMON.has(stripped)))) failed.push('common');
 

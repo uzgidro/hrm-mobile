@@ -32,6 +32,7 @@ import chairman from './chairman';
 import directory from './directory';
 import qrLogin from './qrLogin';
 import password from './password';
+import loginName from './loginName';
 import tabs from './tabs';
 import kpp from './kpp';
 import monitoring from './monitoring';
@@ -116,6 +117,7 @@ export default {
   directory,
   qrLogin,
   password,
+  loginName,
   tabs,
   kpp,
   monitoring,

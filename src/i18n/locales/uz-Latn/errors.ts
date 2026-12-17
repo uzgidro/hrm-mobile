@@ -232,4 +232,6 @@ export default {
   mobile_checkin_already_cancelled: "Belgi allaqachon bekor qilingan",
   mobile_checkin_not_found: "Belgi topilmadi",
   destination_only_for_trip: "Manzil faqat xizmat safari uchun ko'rsatiladi",
+  login_name_invalid: "Foydalanuvchi nomi 4–32 ta belgi bo'lsin: faqat lotin harflari va raqamlar, kamida bitta harf",
+  login_name_taken: "Bu foydalanuvchi nomi band, boshqasini tanlang",
 } as const;
