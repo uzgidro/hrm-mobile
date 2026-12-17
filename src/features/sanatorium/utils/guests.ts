@@ -97,14 +97,18 @@ export function packageFitsType(p: { id: number; guest_types?: string[] | null }
   return types.length === 0 || types.includes(type) || p.id === pickedId;
 }
 
-/** Public cabinet page of the web app (the same host that serves the map viewer). */
-export function guestCabinetUrl(): string {
+/** A public page of the web app (the same host that serves the map viewer). */
+function webPage(path: string): string {
   try {
-    return `${new URL(Env.mapViewerUrl).origin}/sihatgoh-kabinet`;
+    return `${new URL(Env.mapViewerUrl).origin}${path}`;
   } catch {
-    return 'https://hr.uzgidro.uz/sihatgoh-kabinet';
+    return `https://hr.uzgidro.uz${path}`;
   }
 }
+export const guestCabinetUrl = (): string => webPage('/sihatgoh-kabinet');
+/** The queue screen of the corridor: every doctor, or only the chosen ones; Uzbek unless told otherwise. */
+export const queueBoardUrl = (key: string, doctors: number[] = [], lang: 'uz' | 'ru' = 'uz'): string =>
+  webPage(`/sihatgoh-navbat?key=${encodeURIComponent(key)}${doctors.length ? `&doctors=${doctors.join(',')}` : ''}${lang === 'uz' ? '' : `&lang=${lang}`}`);
 
 export type CardShare = {
   name: string;

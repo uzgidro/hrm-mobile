@@ -31,9 +31,10 @@ import { StepReview } from '../wizard/StepReview';
 import { StepRoom } from '../wizard/StepRoom';
 import { StepWho } from '../wizard/StepWho';
 import {
-  applyResolution, bedsOf, buildBody, clearedHealth, derive, emptyState, memberErrors, memberFromGuest, newMember, nightsOf, plusDays, prefillFromRequest, prefillFromStays, startStep, stateFromPrefill, stepForError,
+  applyResolution, bedsOf, buildBody, clearedHealth, derive, emptyState, memberErrors, memberFromGuest, newMember, nightsOf, partyParams, plusDays, prefillFromRequest, prefillFromStays, startStep, stateFromPrefill, stepForError,
   stepWarnings, typedPerson, wizardSteps, type StepKey, type WizState,
 } from '../wizard/state';
+import { sexOfName } from '../../utils/sexOfName';
 
 type Params = { request?: string; stay?: string; guest?: string; name?: string };
 
@@ -93,7 +94,8 @@ function Entry({ p }: { p: Params }) {
     const g: GuestLite = { ...guest.data.guest, id: guestId };
     return <Wizard initial={{ ...emptyState(todayIso()), members: [memberFromGuest(g)] }} />;
   }
-  return <Wizard initial={{ ...emptyState(todayIso()), members: [newMember(typedPerson(p.name ?? ''))] }} />;
+  const typed = typedPerson(p.name ?? '');
+  return <Wizard initial={{ ...emptyState(todayIso()), members: [newMember({ ...typed, gender: sexOfName(typed.full_name) })] }} />;
 }
 
 const goHome = () => (router.canGoBack() ? router.back() : router.replace('/sanatorium'));
@@ -125,9 +127,10 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
     setS((x) => ({ ...x, ...p }));
   };
 
+  const childLimit = settings.data?.child_age_limit ?? first?.child_age_limit ?? 14;
   const opts = useQuery(
     optionsQuery(
-      { start: s.start, end: s.end, people: bedsOf(s.members, s.start, infant), guest_type: s.guestType, ...(requestId ? { request_id: requestId } : {}), ...(stayId ? { stay_id: stayId } : {}) },
+      { start: s.start, end: s.end, people: bedsOf(s.members, s.start, infant), guest_type: s.guestType, ...(requestId ? { request_id: requestId } : {}), ...(stayId ? { stay_id: stayId } : {}), ...partyParams(s, childLimit) },
       !result && s.end > s.start,
     ),
   );
@@ -306,7 +309,7 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
         {current === 'who' && <StepWho s={s} set={set} limit={limit} percent={percent} infant={infant} showErrors={showErrors} party={known?.party_size ?? o?.prefill?.party_size} />}
         {current === 'room' && (
           <StepRoom
-            s={s} set={set} o={o} d={d} loading={opts.isPending} failed={opts.isError && !opts.data} onRetry={() => void opts.refetch()}
+            s={s} set={set} o={o} d={d} loading={opts.isPending} failed={opts.isError && !opts.data} onRetry={() => void opts.refetch()} childLimit={limit}
             preferredId={known?.source === 'request' ? known.room_id ?? undefined : undefined}
           />
         )}

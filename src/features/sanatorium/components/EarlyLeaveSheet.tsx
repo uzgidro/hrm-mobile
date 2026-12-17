@@ -1,9 +1,9 @@
 // Early departure: a date and a reason, for one guest or the whole family. Saving notifies the kitchen, the room
 // keeper and the doctors (the server does it) — the sheet says so before the user confirms. The money line comes
 // from the server's preview for the chosen day; a server without it shows no money at all.
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { DatePickerModal } from '@/components/DatePicker';
 import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
@@ -11,10 +11,12 @@ import { toast } from '@/lib/toast';
 import { Button, SelectField, Sheet, Text } from '@/ui';
 import { useAuthStore } from '@/store/authStore';
 import { useEarlyLeave } from '../api/mutations';
+import { sanKeys } from '../api/queries';
 import { debtFromWarnings, earlyPreviewQuery, groupStaysQuery } from '../simple/api';
 import { Note } from '../simple/components/parts';
-import { RefundSheet } from '../simple/components/StayActions';
+import { PaymentSheet, RefundSheet } from '../simple/components/StayActions';
 import { flowErrorText } from '../simple/errors';
+import { settleEarlyLeave, type PayRefs } from '../simple/settle';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import { moneyLine, partyOfStays, refundOf, type Party } from '../simple/utils';
 import { toastWarnings } from '../simple/warnings';
@@ -48,19 +50,26 @@ export function EarlyLeaveForm({ stay, group, onDone, onClose }: { stay: Stay; g
   const [pickDate, setPickDate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refund, setRefund] = useState(0);
+  const [pay, setPay] = useState(false);
+  const payRefs = useRef<PayRefs>(new Map());
+  const qc = useQueryClient();
   const all = size > 1 && whole;
   // Money is the registrar's business; the preview already knows the nights that will not be paid.
   const preview = useQuery(earlyPreviewQuery(stay.id, date, all, registrar && !save.isPending && !save.isSuccess));
   const money = moneyLine(preview.data);
 
-  const submit = () => flight.run(async () => {
+  const owes = money?.kind === 'debt';
+
+  const submit = (settle: boolean) => flight.run(async () => {
     if (reason.trim().length < 3) return setError(t('sanatorium.reasonShort'));
+    const body = { id: stay.id, leave_date: date, reason: reason.trim(), whole_group: all };
     try {
-      const res = await save.mutateAsync({ id: stay.id, leave_date: date, reason: reason.trim(), whole_group: all });
+      const res = settle ? await settleEarlyLeave({ ...body, refs: payRefs.current }) : await save.mutateAsync(body);
+      if (settle) void qc.invalidateQueries({ queryKey: sanKeys.all });
       toast.success(t('sanatorium.earlyLeaveSaved'));
       toastWarnings(res, ['prepaid', 'refund']);
       const left = debtFromWarnings(res);
-      if (left > 0) toast.info(t('sanSimple.debtLeft', { amount: fmtMoney(left) }), 8000);
+      if (left > 0) toast.info(settle ? t('sanTurn.debt.leftEarly', { sum: fmtMoney(left) }) : t('sanSimple.debtLeft', { amount: fmtMoney(left) }), 8000);
       const back = refundOf(res);
       if (back > 0 && registrar) setRefund(back);
       else {
@@ -85,6 +94,7 @@ export function EarlyLeaveForm({ stay, group, onDone, onClose }: { stay: Stay; g
           <Note tone={money.kind === 'debt' ? 'danger' : money.kind === 'refund' ? 'warning' : 'success'} testID={`early-${money.kind}`}>
             {[
               money.kind === 'none' ? t('sanFlow.review.noDebt') : t(money.kind === 'debt' ? 'sanFlow.early.debt' : 'sanFlow.early.refund', { sum: fmtMoney(money.amount) }),
+              ...(owes ? [t('sanTurn.debt.confirm')] : []),
               ...((preview.data?.members?.length ?? 0) > 1 ? preview.data!.members!.map((m) => `${m.full_name}: ${fmtMoney(money.kind === 'refund' ? m.refund : m.debt)}`) : []),
             ].join('\n')}
           </Note>
@@ -106,8 +116,11 @@ export function EarlyLeaveForm({ stay, group, onDone, onClose }: { stay: Stay; g
             {error}
           </Text>
         )}
-        <Button testID="early-save" label={t('sanatorium.confirm')} full disabled={sp.speaking > 0} loading={save.isPending || flight.pending} onPress={() => void submit()} />
+        {owes && <Button testID="early-settle" label={t('sanTurn.debt.settle')} icon="check" full disabled={sp.speaking > 0} loading={flight.pending} onPress={() => void submit(true)} />}
+        {owes && <Button testID="early-pay" label={t('sanFlow.act.payFirst')} icon="wallet" variant="soft" full disabled={flight.pending} onPress={() => setPay(true)} />}
+        <Button testID="early-save" label={t(owes ? 'sanFlow.act.outWithDebt' : 'sanatorium.confirm')} variant={owes ? 'ghost' : 'primary'} full disabled={sp.speaking > 0 || (owes && flight.pending)} loading={!owes && (save.isPending || flight.pending)} onPress={() => void submit(false)} />
       </View>
+      {pay && owes && <PaymentSheet party={all ? group! : partyOfStays(stay, [])} debt={String(money.amount)} onClose={() => setPay(false)} />}
       {pickDate && <DatePickerModal
         visible value={date} title={t('sanatorium.leaveDate')} onClose={() => setPickDate(false)}
         onConfirm={(v) => {

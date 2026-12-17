@@ -6,8 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
 import { Button, EmptyState, LoadingView, SelectField, Sheet, Text } from '@/ui';
+import { ofType } from '../simple/rooms';
 import type { RoomPhoto } from '../types';
 import { RoomCover } from './RoomCover';
+import { RoomTypeChips } from './RoomTypeChips';
 import { RoomGallery, type GalleryState } from './RoomGallery';
 
 export type RoomOption = {
@@ -15,6 +17,8 @@ export type RoomOption = {
   title: string;
   /** «free beds 2/3 · 250 000 / bed» — whatever the caller wants under the title. */
   sub?: string;
+  /** Room type: with two or more of them the list gets the type filter. */
+  type?: string | null;
   photos?: RoomPhoto[];
 };
 
@@ -42,6 +46,9 @@ export function RoomPickerField({
   const { colors: c } = useTheme();
   const [open, setOpen] = useState(false);
   const [gallery, setGallery] = useState<GalleryState>(null);
+  const [type, setType] = useState<string | undefined>();
+  const typed = options.map((o) => ({ room_type: o.type }));
+  const list = options.filter((o) => ofType({ room_type: o.type }, type));
   const picked = options.find((o) => o.id === value);
   return (
     <>
@@ -51,7 +58,9 @@ export function RoomPickerField({
           {noneLabel && <Button label={noneLabel} variant="soft" full onPress={() => { onChange(null); setOpen(false); }} testID="room-none" />}
           {loading && <LoadingView rows={2} />}
           {!loading && options.length === 0 && <EmptyState title={t('sanatorium.noFreeRooms')} />}
-          {options.map((o) => (
+          {!loading && <RoomTypeChips rooms={typed} value={type} onChange={setType} />}
+          {!loading && options.length > 0 && list.length === 0 && <Text variant="body" tone="danger" testID="room-none-type">{t('sanTurn.room.noneOfType')}</Text>}
+          {list.map((o) => (
             <Pressable
               key={o.id}
               onPress={() => { onChange(o.id); setOpen(false); }}

@@ -14,7 +14,7 @@ export const FEATURE_GROUPS: { id: string; keys: SanFeatureKey[] }[] = [
   { id: 'existing', keys: ['telegram_bot', 'telegram_staff', 'public_form', 'room_choice', 'kitchen_menu', 'guest_cabinet'] },
   { id: 'content', keys: ['journey', 'location_map', 'territory_map', 'info_sections', 'broadcasts'] },
   { id: 'catalog', keys: ['packages', 'seasonal_pricing', 'paid_services', 'documents'] },
-  { id: 'ops', keys: ['waitlist', 'procedure_schedule', 'housekeeping', 'transfer', 'diet', 'feedback', 'analytics'] },
+  { id: 'ops', keys: ['waitlist', 'procedure_schedule', 'housekeeping', 'transfer', 'diet', 'feedback', 'analytics', 'queue_board'] },
 ];
 
 export function groupFeatures(rows: FeatureRow[]): { id: string; rows: FeatureRow[] }[] {

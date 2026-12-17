@@ -10,6 +10,7 @@ import { MicInput, type Speech } from '@/features/sanatorium/spoken/MicField';
 import { Text } from '@/ui';
 import { availabilityQuery, staffRoleQuery } from '../api/queries';
 import { GUEST_TYPES, type GuestType } from '../types';
+import { SEX_LABEL, sexOfGridRoom, type RoomSex } from '../simple/rooms';
 import { roomHasFree } from '../utils/guests';
 import { minFreeBeds, todayIso, roomLabel } from '../utils/sanatorium';
 import { ChoiceField, DateField, SwitchRow } from './forms';
@@ -81,6 +82,7 @@ export function BookingFields({
   const doctors = useQuery(staffRoleQuery('doctor'));
   const nurses = useQuery(staffRoleQuery('nurse'));
   const rooms = useMemo<RoomOption[]>(() => {
+    const whoLives = (sex: RoomSex | null) => (sex ? t(SEX_LABEL[sex]) : null);
     const list: RoomOption[] = (avail.data?.rooms ?? [])
       .filter((r) => !r.out_of_service)
       .map((r) => ({ r, free: minFreeBeds(r.capacity, r.occupancy) }))
@@ -88,12 +90,13 @@ export function BookingFields({
       .map(({ r, free }) => ({
         id: r.id,
         title: roomLabel(r),
-        sub: `${t('sanatorium.freeBeds')}: ${free}/${r.capacity}`,
+        type: r.room_type,
+        sub: [r.room_type, `${t('sanatorium.freeBeds')}: ${free}/${r.capacity}`, whoLives(sexOfGridRoom(r, draft.from, draft.to))].filter(Boolean).join(' · '),
         photos: r.photos,
       }));
     if (keepRoom && !list.some((x) => x.id === keepRoom.id)) list.unshift({ id: keepRoom.id, title: keepRoom.label });
     return list;
-  }, [avail.data, keepRoom, need, t]);
+  }, [avail.data, keepRoom, need, t, draft.from, draft.to]);
 
   return (
     <View testID="booking-fields">

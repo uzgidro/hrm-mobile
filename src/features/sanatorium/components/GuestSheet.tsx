@@ -1,6 +1,6 @@
 // Create / edit a guest. A new guest comes back with a one-time password: it goes straight to
 // `onCreated` (shown once by the caller) and is never kept here.
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
@@ -18,6 +18,7 @@ import { router } from 'expo-router';
 import { DocTypeField } from './DocTypeField';
 import { DuplicateSheet } from './GuestResolve';
 import { EmployeeLinkField, type EmployeeLink } from './EmployeeLinkField';
+import { sexOfName } from '../utils/sexOfName';
 import { parseDmy, sanErrorInfo, sanErrorMessage } from '../utils/sanatorium';
 import { ChoiceField, ErrorLine, optNull } from './forms';
 import { OrgNameField } from './OrgFields';
@@ -52,6 +53,8 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
   const [name, setName] = useState(guest?.full_name ?? '');
   const [birth, setBirth] = useState(guest?.birth_date ? dayjs(guest.birth_date).format('DD.MM.YYYY') : '');
   const [gender, setGender] = useState<'m' | 'f' | null>((guest?.gender as 'm' | 'f' | null) ?? null);
+  // The sex follows the typed name until somebody chooses it; what the card already says is never overwritten.
+  const genderByHand = useRef(guest != null);
   // The full passport is only entered, never prefilled from the masked server value.
   const [passport, setPassport] = useState('');
   const [docType, setDocType] = useState<DocType>((guest?.document_type as DocType | null | undefined) ?? DEFAULT_DOC_TYPE);
@@ -106,14 +109,14 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
 
   return (
     <View style={styles.form} testID="guest-sheet">
-      <FormInput label={t('sanatorium.fullName')} value={name} onChangeText={(v) => setName(clip(v, LIMITS.name))} required error={msg(fieldErr.name)} testID="guest-name" />
+      <FormInput label={t('sanatorium.fullName')} value={name} onChangeText={(v) => { setName(clip(v, LIMITS.name)); if (!genderByHand.current) setGender(sexOfName(v) || null); }} required error={msg(fieldErr.name)} testID="guest-name" />
       <FormInput label={t('sanatorium.birthDateInput')} value={birth} onChangeText={setBirth} placeholder="14.03.1985" keyboardType="numbers-and-punctuation" testID="guest-birth" />
       <ChoiceField
         label={t('sanatorium.genderLabel')}
         value={gender}
         noneLabel="—"
         options={[{ value: 'm' as const, label: t('sanatorium.gender.m') }, { value: 'f' as const, label: t('sanatorium.gender.f') }]}
-        onChange={setGender}
+        onChange={(v) => { genderByHand.current = true; setGender(v); }}
         testID="guest-gender"
       />
       <DocTypeField value={docType} onChange={(d) => { setDocType(d); setPassport(maskPassportInput(passport, d)); }} testID="guest-doctype" />

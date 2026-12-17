@@ -186,6 +186,8 @@ export async function addPayment({ id, amount, note, paid_before, whole_group, c
     return updatePayment({ id, body: { paid_amount: total } });
   }
 }
+/** Exactly this sum, only through the endpoint that ADDS: the «set the total» of very old servers is not safe here. */
+export const payExactly = (stayId: number, amount: string, client_ref: string) => postWithRef<ShortResult>(SANATORIUM_STAY_PAYMENTS(stayId), { amount, client_ref });
 export const markNoShow = ({ id, reason, whole_group }: { id: number; reason?: string; whole_group?: boolean }) =>
   apiClient.post<ShortResult>(SANATORIUM_STAY_NO_SHOW(id), { ...(reason ? { reason } : {}), ...(whole_group ? { whole_group: true } : {}) }).then((r) => r.data);
 type GroupWarning = { code: string; room_number?: string; hk_status?: string };

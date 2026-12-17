@@ -6,7 +6,12 @@ export type PhraseField = 'complaint' | 'diagnosis' | 'recommendation' | 'referr
 export const PHRASE_FIELDS: PhraseField[] = ['complaint', 'diagnosis', 'recommendation', 'referral_note'];
 
 /** `POST /appointments/{id}/call` answer: the visit plus who was told. */
-export type CallResult = Appointment & { guest_reached?: boolean; nurse_told?: boolean };
+/** A guest who was not there in time: moved to a free time (`has_time`) or to the end of the line, or still to be asked about. */
+export type LateGuest = { id: number; name: string; has_time: boolean; scheduled_at: string; late_from: string | null };
+/** `absent`: called or expected earlier and not seen (a newer server). */
+export type CallResult = Appointment & { guest_reached?: boolean; nurse_told?: boolean; absent?: LateGuest[] };
+/** The visit has begun; `moved` = those who should have been here before and are not. */
+export type StartResult = Appointment & { moved?: LateGuest[] };
 
 export type MyProcedure = { id: number; name: string; sessions_total: number; time_text: string | null; place: string | null; notes: string | null; /** Who carries it out; missing on an older server. */ specialty_id?: number | null; used_count: number };
 export type MyProcedureBody = { name: string; sessions_total: number; time_text?: string | null; place?: string | null; notes?: string | null; specialty_id?: number | null };

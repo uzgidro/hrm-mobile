@@ -21,8 +21,8 @@ import { StayDietSheet } from '../components/sections2/DietParts';
 import { StayDocumentsCard, StayServicesCard } from '../components/sections2/StayDocuments';
 import { StayNext } from '../simple/components/StayNext';
 import { useSingleFlight } from '../simple/useSingleFlight';
-import { RefundSheet } from '../simple/components/StayActions';
-import { refundOf } from '../simple/utils';
+import { RefundSheet, StayActionSheet } from '../simple/components/StayActions';
+import { hasDebt, partyOfStays, refundOf } from '../simple/utils';
 import { toastWarnings } from '../simple/warnings';
 import { useSanFeatures } from '../utils/features';
 import { StaySheets, type StaySheetKind } from '../components/StaySheets';
@@ -68,6 +68,8 @@ function Detail({ stay }: { stay: StayFull }) {
   const [appt, setAppt] = useState(false);
   const [dietOpen, setDietOpen] = useState(false);
   const [refund, setRefund] = useState(0);
+  // A debt is settled (or knowingly left) in the check-out sheet, never passed over in silence.
+  const [owing, setOwing] = useState(false);
   const leaveCard = () => (router.canGoBack() ? router.back() : router.replace('/sanatorium-stays'));
   const [more, setMore] = useState(false);
   const features = useSanFeatures();
@@ -149,7 +151,7 @@ function Detail({ stay }: { stay: StayFull }) {
         {stay.status === 'booked' && <Button testID="stay-checkin" label={t('sanatorium.checkIn')} icon="check" loading={checkIn.isPending} onPress={() => void run('in')} />}
         {stay.status === 'checked_in' && (
           <>
-            <Button testID="stay-checkout" label={t('sanatorium.checkOut')} icon="logout" loading={checkOut.isPending} onPress={() => void run('out')} />
+            <Button testID="stay-checkout" label={t('sanatorium.checkOut')} icon="logout" loading={checkOut.isPending} onPress={() => (registrar && hasDebt(stay.debt) ? setOwing(true) : void run('out'))} />
             <Button testID="stay-early" label={t('sanatorium.earlyLeave')} variant="soft" onPress={() => setEarly(true)} />
           </>
         )}
@@ -159,6 +161,7 @@ function Detail({ stay }: { stay: StayFull }) {
       </View>}
 
       {choice.sheet}
+      <StayActionSheet action={owing ? { kind: 'out', party: partyOfStays(stay, []), stay, debt: stay.debt } : null} onClose={() => setOwing(false)} />
       <StaySheets stay={stay} kind={sheet} onClose={() => setSheet(null)} />
       {/* The card stays open after an early leave: today it still offers «Qaytarish». */}
       <EarlyLeaveSheet stay={early ? stay : null} onClose={() => setEarly(false)} />

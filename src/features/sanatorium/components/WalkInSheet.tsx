@@ -116,6 +116,7 @@ function WalkInForm({ onClose }: { onClose: () => void }) {
         options={(rooms.data ?? []).map((r) => ({
           id: r.id,
           title: roomLabel(r),
+          type: r.room_type,
           sub: `${t('sanatorium.freeBeds')}: ${r.free_beds}/${r.capacity} · ${roomPrices(t, r)} / ${t(r.price_mode === 'per_room' ? 'sanatorium.perRoom' : 'sanatorium.perBed')}`,
           photos: r.photos,
         }))}

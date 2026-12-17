@@ -13,6 +13,7 @@ import { BulkToolbar, SelectBox, useSelection } from '../bulk';
 import { allSpecialtiesQuery, settingsQuery, staffQuery } from '../api/queries';
 import { ChoiceField, ErrorLine, optNull, SwitchRow } from '../components/forms';
 import { Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
+import { QueueBoardCard } from '../components/QueueBoardCard';
 import { StaffSheet } from '../components/StaffSheet';
 import { ChipWrap } from '../components/sections2/kit';
 import { hasVisitSettings, VisitSettings } from '../simple/components/VisitSettings';
@@ -143,7 +144,12 @@ export default function SettingsScreen() {
           </QueryBlock>
         )}
         {seg === 'sections' && <FeaturesPanel />}
-        {seg === 'visit' && settings.data && <VisitSettings key={JSON.stringify(settings.data)} s={settings.data} />}
+        {seg === 'visit' && settings.data && (
+          <View style={styles.stack}>
+            <VisitSettings key={JSON.stringify(settings.data)} s={settings.data} />
+            <QueueBoardCard />
+          </View>
+        )}
         {seg === 'texts' && <QueryBlock query={settings}>{(s) => <TextsForm key={JSON.stringify(s)} s={s} />}</QueryBlock>}
       </View>
       <StaffSheet staff={editStaff} onClose={() => setEditStaff(null)} />

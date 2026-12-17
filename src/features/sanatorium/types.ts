@@ -110,6 +110,12 @@ export type Appointment = {
   in_house?: boolean;
   /** Guests before this one in the live queue; null / missing = not in a line (or an older server). */
   queue_ahead?: number | null;
+  /** Today only: about when the guest will go in (null = unknown, or the agreed time holds); missing on an older server. */
+  expected_at?: string | null;
+  /** The time the guest did not come at; the key is there on every server that knows late guests. */
+  late_from?: string | null;
+  /** The doctor has opened the visit today: the guest is inside. */
+  started_at?: string | null;
   /** Who sent the guest to this visit (null for a first visit). */
   referred_by?: { appointment_id: number; doctor?: string | null; specialty?: string | null } | null;
   duration_min: number;

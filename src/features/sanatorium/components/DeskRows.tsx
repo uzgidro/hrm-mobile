@@ -9,7 +9,8 @@ import type { MyGuest } from '../simple/types';
 import type { Appointment } from '../types';
 import { apptTime, hasTime } from '../utils/apptWhen';
 import { roomLabel } from '../utils/sanatorium';
-import { calledTime, callLabelKey, canCallRow, canPostpone } from '../utils/queueCall';
+import { calledTime, callLabelKey, canCallRow, canPostpone, knowsLate } from '../utils/queueCall';
+import { VisitTimes } from './VisitTimes';
 import { PhoneLink } from './common';
 import { MoreText } from './MoreText';
 import { VISIT_DRAFT } from './VisitOutbox';
@@ -40,6 +41,8 @@ export function VisitRow({ appt, label, draft, readOnly, busy, call, onOpen, onS
       {!!appt.referral_note && <MoreText text={appt.referral_note} lines={3} variant="body" tone="muted" testID={`appt-note-${appt.id}`} />}
       {!!al && <Badge label={`${t('sanStaff.my.allergy')}: ${al}`} tone="danger" testID={`appt-allergy-${appt.id}`} />}
       {!!calledAt && appt.status === 'scheduled' && <Badge label={t('sanDay.call.calledAt', { time: calledAt })} tone="warning" testID={`appt-called-${appt.id}`} />}
+      <VisitTimes a={appt} />
+      {appt.status === 'missed' && <Badge label={t('sanatorium.apptStatus.missed')} tone="warning" testID={`appt-missed-${appt.id}`} />}
       {(!!unsent || draft) && <Badge label={t(unsent?.ready ? 'sanDay.offline.waiting' : 'sanVisit.draft.badge')} tone="warning" testID={`appt-unsent-${appt.id}`} />}
       {appt.status === 'done' && (!!appt.diagnosis || !!appt.recommendation) && (
         <View style={styles.findings} testID={`appt-findings-${appt.id}`}>
@@ -51,7 +54,7 @@ export function VisitRow({ appt, label, draft, readOnly, busy, call, onOpen, onS
       {!readOnly && !!call && (canCallRow(appt) || canPostpone(appt)) && (
         <View style={styles.quiet}>
           {canCallRow(appt) && <Button testID={`appt-call-${appt.id}`} label={t(callLabelKey(appt))} variant="soft" size="sm" icon="phone" loading={call.busy} onPress={call.onCall} />}
-          {canPostpone(appt) && <Button testID={`appt-postpone-${appt.id}`} label={t('sanDay.call.postpone')} variant="ghost" size="sm" disabled={call.busy} onPress={call.onPostpone} />}
+          {canPostpone(appt) && <Button testID={`appt-postpone-${appt.id}`} label={t(knowsLate(appt) ? 'sanTurn.visit.postpone' : 'sanDay.call.postpone')} variant="ghost" size="sm" disabled={call.busy} onPress={call.onPostpone} />}
         </View>
       )}
     </Card>

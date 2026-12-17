@@ -80,6 +80,9 @@ export function sanErrorMessage(e: unknown, fallback?: string): string {
     const detail = `sanSimple.errors.${code}_detail`;
     const who = Array.isArray(params.guests) ? params.guests.join(', ') : '';
     if (who && params.room_number != null && i18n.exists(detail)) return i18n.t(detail, { ...params, guests: who } as Record<string, string>);
+    // Who may share a room: the text depends on who lives there (`sex` of the params).
+    const turn = [`sanTurn.errors.${code}_${who ? String(params.sex ?? '') : ''}`, `sanTurn.errors.${code}`].find((k) => i18n.exists(k));
+    if (turn) return i18n.t(turn, { ...params, guests: who } as Record<string, string>);
     const key = `sanatorium.errors.${code}`;
     const text = i18n.t(key, params as Record<string, string>);
     if (text && text !== key) return text;

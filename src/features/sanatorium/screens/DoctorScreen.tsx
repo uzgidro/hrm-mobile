@@ -1,24 +1,26 @@
 // Doctor's desk, one screen: a search / card scan line, a switch «Navbat | Ko'rilganlar | Mehmonlarim» and ONE
 // primary button per guest that opens the visit window. For a doctor with no other role it is the module's home.
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { useDictationEnabled } from '@/features/medicalExam/dictation/api';
+import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/store/authStore';
 import { Button, Chip, EmptyState, IconButton, PageHeader, Screen, SearchField, Text } from '@/ui';
 import { appointmentsQuery } from '../api/queries';
 import { useResolveGuestQr } from '../api/mutations';
-import { useCallGuest, usePostponeGuest } from '../api/care2';
+import { startVisit, useCallGuest, usePostponeGuest, useRestoreVisit } from '../api/care2';
 import { DayBar, Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
 import { GuideEntry } from '../guide/GuideEntry';
 import { StaffBotCard } from '../components/StaffBotCard';
 import { HistorySheet, ResolvedGuestSheet } from '../components/DeskParts';
 import { DoctorDayBlock } from '../components/DoctorDayBlock';
 import { GuestRow, VisitRow, type CallControls } from '../components/DeskRows';
+import { MissedSheet } from '../components/MissedSheet';
 import { DraftsBlock } from '../components/DraftsBlock';
 import { VISIT_DRAFT } from '../components/VisitOutbox';
 import { useUnsent } from '@/lib/unsent';
@@ -30,7 +32,9 @@ import type { MyGuest } from '../simple/types';
 import type { Appointment, QrResolveResult } from '../types';
 import { splitDesk } from '../utils/doctorDesk';
 import { useDeskCache } from '../utils/useDeskCache';
-import { callToast, nextToCall } from '../utils/queueCall';
+import { calledAhead, callToast, inHouse, knowsLate, movedText, nextToCall, notCome } from '../utils/queueCall';
+import type { CallResult } from '../types2';
+import { sortVisits } from '../utils/apptWhen';
 import { isMissingEndpoint } from '../simple/utils';
 import { sanErrorMessage, todayIso } from '../utils/sanatorium';
 import { isExternalDoctorUser } from '../utils/staffParity';
@@ -67,6 +71,9 @@ export default function DoctorScreen() {
   const postponer = usePostponeGuest();
   // An older server has no call routes: the controls disappear after the first 404/405 (quietly, no error).
   const [callOff, setCallOff] = useState(false);
+  const restorer = useRestoreVisit();
+  const startOff = useRef(false);
+  const [missing, setMissing] = useState(false);
   if (!allowed) return <Denied />;
 
   const today = day === todayIso();
@@ -76,6 +83,23 @@ export default function DoctorScreen() {
   const external = isExternalDoctorUser(user);
 
   const openVisit = (a: Pick<Appointment, 'id' | 'guest_id'>) => router.push({ pathname: '/sanatorium-appointment', params: { id: String(a.id), guestId: String(a.guest_id) } });
+  /**
+   * «Qabul qilish» / «Davom ettirish»: the visit opens at once; the server only hears that the guest is inside, and
+   * answers who should have been here before and was moved. Without a connection, or on an older server, nothing is lost.
+   */
+  const enter = (a: Pick<Appointment, 'id' | 'guest_id'>) => {
+    openVisit(a);
+    const row = q.data?.find((x) => x.id === a.id);
+    if (readOnly || !today || startOff.current || !row || row.status !== 'scheduled' || !inHouse(row)) return;
+    startVisit(a.id).then(
+      (r) => {
+        (r?.moved ?? []).forEach((m) => toast.info(movedText(m, t), 6000));
+        // Only the list: the visit being written must not be read again under the doctor's hands.
+        void q.refetch();
+      },
+      (e) => { if (isMissingEndpoint(e)) startOff.current = true; },
+    );
+  };
   const openGuest = (g: MyGuest) => router.push({ pathname: '/sanatorium-guest', params: { id: String(g.guest.id) } });
   const begin = (g: MyGuest) =>
     flight.run(async () => {
@@ -108,19 +132,37 @@ export default function DoctorScreen() {
         setBusy(null);
       }
     });
-  const ring = (a: Appointment) =>
-    guarded(a.id, async () => {
-      const r = await ringer.mutateAsync(a.id);
-      toast.info(t(`sanDay.call.toast.${callToast(r)}`));
+  const ring = async (a: Appointment) => {
+    const got: { r?: CallResult } = {};
+    await guarded(a.id, async () => {
+      got.r = await ringer.mutateAsync(a.id);
+      toast.info(t(`sanDay.call.toast.${callToast(got.r)}`));
     });
-  const sendBack = (a: Appointment) =>
+    // Called or expected before this one and not seen: one short question per guest.
+    for (const x of got.r?.absent ?? []) {
+      const away = await confirm({ title: t('sanTurn.visit.absentTitle', { name: x.name }), message: t('sanTurn.visit.absentText'), confirmLabel: t('sanTurn.visit.postpone'), cancelLabel: t('sanTurn.visit.came') });
+      if (away) await sendBack(x.id, x.name);
+    }
+  };
+  const sendBack = (id: number, name: string) =>
+    guarded(id, async () => {
+      const was = q.data?.find((x) => x.id === id);
+      const r = await postponer.mutateAsync(id);
+      // An older server only knows the end of the line and says nothing about the time.
+      toast.info(r && knowsLate(r) ? movedText({ name, has_time: r.has_time !== false, scheduled_at: r.scheduled_at }, t, was) : t('sanDay.call.postponed'), 6000);
+    });
+  const bringBack = (a: Appointment) =>
     guarded(a.id, async () => {
-      await postponer.mutateAsync(a.id);
-      toast.info(t('sanDay.call.postponed'));
+      await restorer.mutateAsync(a.id);
+      toast.success(t('sanTurn.visit.restored'));
     });
   const callControls = (a: Appointment): CallControls | undefined =>
-    callOff || readOnly ? undefined : { busy: busy === `c${a.id}`, onCall: () => void ring(a), onPostpone: () => void sendBack(a) };
-  const next = today && !callOff && !readOnly ? nextToCall(lists.queue) : null;
+    callOff || readOnly ? undefined : { busy: busy === `c${a.id}`, onCall: () => void ring(a), onPostpone: () => void sendBack(a.id, a.guest?.full_name ?? '') };
+  // Both look at the whole day: a search text must not change who is next or who is still expected.
+  const open = sortVisits((q.data ?? []).filter((a) => a.status === 'scheduled'));
+  const next = today && !callOff && !readOnly ? nextToCall(open) : null;
+  const ahead = next ? calledAhead(next) : null;
+  const absent = today && !readOnly ? notCome(open, hasDraft) : [];
   const find = async () => {
     try {
       const r = await resolve.mutateAsync(text);
@@ -156,7 +198,7 @@ export default function DoctorScreen() {
             <Chip key={k} label={label} selected={seg === k} onPress={() => setSeg(k)} testID={`desk-seg-${k}`} />
           ))}
         </View>
-        {seg === 'queue' && <DraftsBlock rows={drafts} onOpen={openVisit} />}
+        {seg === 'queue' && <DraftsBlock rows={drafts} onOpen={enter} />}
         {seg !== 'mine' && <DayBar value={day} onChange={setDay} />}
         {seg !== 'mine' && q.isError && !!q.data && <Text variant="label" tone="muted" testID="desk-offline">{t('sanDay.offline.list', { time: dayjs(q.dataUpdatedAt).format('HH:mm') })}</Text>}
         {seg === 'mine' ? (
@@ -168,14 +210,19 @@ export default function DoctorScreen() {
             {() => {
               if (seg === 'seen') {
                 return lists.seen.length === 0 ? <EmptyState title={t('sanCare.desk.emptySeen')} /> : (
-                  <View style={styles.stack}>{lists.seen.map((a) => <VisitRow key={a.id} appt={a} label={t('sanCare.desk.openVisit')} draft={hasDraft(a.id)} onOpen={() => openVisit(a)} onStart={() => openVisit(a)} />)}</View>
+                  <View style={styles.stack}>{lists.seen.map((a) => {
+                    // Marked as missed, but here after all: back to today's line.
+                    const back = a.status === 'missed' && knowsLate(a) && inHouse(a) && !readOnly;
+                    return <VisitRow key={a.id} appt={a} label={t(back ? 'sanTurn.visit.restore' : 'sanCare.desk.openVisit')} draft={hasDraft(a.id)} busy={back && busy === `c${a.id}`} onOpen={() => openVisit(a)} onStart={() => (back ? void bringBack(a) : openVisit(a))} />;
+                  })}</View>
                 );
               }
               return lists.queue.length + lists.first.length === 0 ? <EmptyState title={t('sanCare.desk.emptyQueue')} /> : (
                 <View style={styles.stack}>
-                  {!!next && <Button testID="doctor-call-next" label={t('sanDay.call.next')} icon="phone" size="lg" full loading={busy === `c${next.id}`} onPress={() => void ring(next)} />}
-                  {lists.queue.map((a) => <VisitRow key={a.id} appt={a} label={t('sanCare.desk.start')} draft={hasDraft(a.id)} readOnly={readOnly} call={callControls(a)} onOpen={() => openVisit(a)} onStart={() => openVisit(a)} />)}
+                  {!!next && <Button testID="doctor-call-next" label={ahead ? t('sanTurn.visit.nextAhead', { time: ahead }) : t('sanDay.call.next')} icon="phone" size="lg" full loading={busy === `c${next.id}`} onPress={() => void ring(next)} />}
+                  {lists.queue.map((a) => <VisitRow key={a.id} appt={a} label={t('sanCare.desk.start')} draft={hasDraft(a.id)} readOnly={readOnly} call={callControls(a)} onOpen={() => openVisit(a)} onStart={() => enter(a)} />)}
                   {lists.first.map((g) => <GuestRow key={`f${g.stay_id}`} g={g} first readOnly={readOnly} busy={busy === `g${g.stay_id}`} onOpen={() => openGuest(g)} onStart={() => void begin(g)} />)}
+                  {absent.length > 0 && <Button testID="doctor-mark-missed" label={t('sanTurn.visit.mark', { n: absent.length })} variant="soft" full onPress={() => setMissing(true)} />}
                 </View>
               );
             }}
@@ -183,6 +230,7 @@ export default function DoctorScreen() {
         )}
         {seg !== 'mine' && <DoctorDayBlock day={day} enabled={allowed} readOnly={readOnly} />}
       </View>
+      {missing && absent.length > 0 && <MissedSheet rows={absent} onClose={() => setMissing(false)} />}
       <GuideEntry />
       <StaffBotCard />
       <HistorySheet guest={history} onClose={() => setHistory(null)} />

@@ -16,11 +16,12 @@ import { useSanFeatures } from '../../utils/features';
 import { clip, docMaxLength, docPlaceholder, LIMITS, maskPassportInput } from '../../utils/guests';
 import { DocTypeField } from '../../components/DocTypeField';
 import { BirthField } from '../../components/BirthField';
+import { sexOf } from '../../utils/sexOfName';
 import { fmtDate } from '../../utils/sanatorium';
 import { lastStayQuery, medicalHistoryQuery } from '../../api/care2';
 import { familyGuestsQuery, guestMatchesQuery } from '../api';
 import { ChoiceCard, MoreBlock, Note } from '../components/parts';
-import { applyLastStay, withMembers, ageOf, isChild, memberErrors, needsBed, memberFromGuest, newMember, relationOf, relationValue, wizTreatment, type WizMember, type WizState } from './state';
+import { applyLastStay, withMembers, ageOf, isChild, memberErrors, needsBed, memberFromGuest, newMember, relationOf, renamed, relationValue, wizTreatment, type WizMember, type WizState } from './state';
 
 const TYPE_ICON = { treatment: 'target', rest: 'sun', hotel: 'building', contract: 'doc' } as const;
 /** Most common first. */
@@ -164,25 +165,26 @@ function PersonCard({
             {[m.birth_date ? fmtDate(m.birth_date) : null, age !== null ? t('sanFlow.who.ageYears', { n: age }) : null, m.phone, m.passport, m.organization_name, m.room_number ? t('sanFlow.common.roomN', { n: m.room_number }) : null].filter(Boolean).join(' · ')}
           </Text>
           {!fixed && (requester
-            ? <Button label={t('sanFlow.who.fix')} variant="link" size="sm" testID="fix-requester" onPress={() => onPatch({ locked: false })} />
+            ? <Button label={t('sanFlow.who.fix')} variant="link" size="sm" testID="fix-requester" onPress={() => onPatch({ locked: false, gender: sexOf(m) })} />
             : <Button label={t('sanFlow.who.otherPerson')} variant="link" size="sm" testID={`other-person-${i}`} onPress={() => onReplace(newMember())} />)}
         </View>
       ) : (
         <>
-          <FormInput label={t('sanatorium.fullName')} required value={m.full_name} maxLength={LIMITS.name} error={err('full_name')} onChangeText={(v) => onPatch({ full_name: v })} testID={`person-name-${i}`} />
+          <FormInput label={t('sanatorium.fullName')} required value={m.full_name} maxLength={LIMITS.name} error={err('full_name')} onChangeText={(v) => onPatch(renamed(m, v))} testID={`person-name-${i}`} />
           {i === 0 && !m.full_name && <Text variant="caption" tone="muted" style={styles.hint}>{t('sanFlow.who.nameHint')}</Text>}
           {!requester && <Matches q={m.full_name} exclude={s.members.map((x) => x.guest_id ?? 0)} onPick={onReplace} />}
           <BirthField value={m.birth_date} onChange={(v) => onPatch({ birth_date: v })} error={err('birth_date')} testID={`person-birth-${i}`} />
+          {/* Filled from the name; it decides who may share a room, so it is in sight and not under «more». */}
+          <ChoiceField
+            label={t('sanFlow.who.gender')} value={m.gender || null} noneLabel="—" testID={`person-gender-${i}`}
+            options={[{ value: 'm' as const, label: t('sanFlow.who.male') }, { value: 'f' as const, label: t('sanFlow.who.female') }]} onChange={(v) => onPatch({ gender: v ?? '', genderByHand: true })}
+          />
           <PhoneField label={t('sanatorium.phone')} value={m.phone} onChange={(v) => onPatch({ phone: v })} testID={`person-phone-${i}`} />
           {!!err('phone') && <Text variant="caption" tone="danger" style={styles.hint} testID={`person-phone-error-${i}`}>{err('phone')}</Text>}
           <DocTypeField value={m.document_type} onChange={(d) => onPatch({ document_type: d, passport: maskPassportInput(m.passport, d) })} testID={`person-doctype-${i}`} />
           <FormInput label={t('sanatorium.passport')} value={m.passport} placeholder={docPlaceholder(m.document_type)} maxLength={docMaxLength(m.document_type)} error={err('passport')} onChangeText={(v) => onPatch({ passport: maskPassportInput(v, m.document_type) })} testID={`person-passport-${i}`} />
           {child && <Text variant="caption" tone="muted" style={styles.hint}>{t('sanFlow.who.passportChild')}</Text>}
           <MoreBlock title={t('sanFlow.common.more')} testID={`person-more-${i}`}>
-            <ChoiceField
-              label={t('sanFlow.who.gender')} value={m.gender || null} noneLabel="—" testID={`person-gender-${i}`}
-              options={[{ value: 'm' as const, label: t('sanFlow.who.male') }, { value: 'f' as const, label: t('sanFlow.who.female') }]} onChange={(v) => onPatch({ gender: v ?? '' })}
-            />
             <OrgNameField label={t('sanFlow.who.organization')} value={m.organization_name} onChange={(v) => onPatch({ organization_name: clip(v, 255) })} testID={`person-org-${i}`} />
           </MoreBlock>
         </>

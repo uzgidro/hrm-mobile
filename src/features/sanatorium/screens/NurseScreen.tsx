@@ -13,6 +13,7 @@ import { appointmentsQuery, proceduresQuery, sanKeys } from '../api/queries';
 import { DayBar, Denied, PhoneLink, QueryBlock, useSanAccess } from '../components/common';
 import { CarePathButton } from '../components/CarePathButton';
 import { MoreText } from '../components/MoreText';
+import { VisitTimes } from '../components/VisitTimes';
 import { procLine } from '../utils/procWhen';
 import { ScheduleBoard, ScheduleProcedureSheet } from '../components/sections2/Schedule';
 import { useSanFeatures } from '../utils/features';
@@ -109,6 +110,7 @@ function NurseAppt({ a }: { a: Appointment }) {
           label={line.kind === 'called' ? (line.time ? t('sanDay.call.calledAt', { time: line.time }) : t('sanDay.call.called')) : line.kind === 'first' ? t('sanDay.call.first') : t('sanDay.call.ahead', { count: line.n })}
         />
       )}
+      <VisitTimes a={a} />
       {!!a.referred_by && <Text variant="label" tone="brand" testID={`nurse-sender-${a.id}`}>{t('sanCare.desk.sentBy', { name: [a.referred_by.doctor, a.referred_by.specialty].filter(Boolean).join(' · ') })}</Text>}
       {!!a.referral_note && <MoreText text={a.referral_note} lines={3} variant="body" tone="muted" testID={`nurse-note-${a.id}`} />}
       <PhoneLink phone={a.guest?.phone} />

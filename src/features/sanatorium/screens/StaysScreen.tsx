@@ -3,21 +3,23 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/lib/toast';
 import { Badge, Card, EmptyState, PageHeader, Screen, Segmented, Text } from '@/ui';
-import { availabilityQuery, dashboardQuery } from '../api/queries';
+import { availabilityQuery, dashboardQuery, stayQuery } from '../api/queries';
 import { useCheckIn, useCheckOut } from '../api/mutations';
 import { useStayChoice } from '../components/StayChoiceSheet';
 import { callWithChoice } from '../utils/stayChoice';
+import { StayActionSheet } from '../simple/components/StayActions';
+import { hasDebt, partyOfStays } from '../simple/utils';
 import { toastWarnings } from '../simple/warnings';
 import { Denied, PhoneLink, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
 import { RoomCover } from '../components/RoomCover';
 import { RoomGallery, type GalleryState } from '../components/RoomGallery';
 import { EarlyLeaveSheet } from '../components/EarlyLeaveSheet';
 import { StayCard } from '../components/StayCard';
-import type { AvailabilityRoom, Stay } from '../types';
+import type { AvailabilityRoom, Stay, StayFull } from '../types';
 import { ReceptionPrescribeSheet } from '../components/ProcedureSheet';
 import { useAuthStore } from '@/store/authStore';
 import { canSanWrite, fmtDate, sanErrorInfo, sanErrorMessage, todayIso, buildingName } from '../utils/sanatorium';
@@ -28,11 +30,14 @@ export default function StaysScreen() {
   const { t } = useTranslation();
   const allowed = useSanAccess('room_keeper', 'registrar');
   const readOnly = useSanReadOnly();
+  const qc = useQueryClient();
   const [seg, setSeg] = useState<Seg>('arrivals');
   const [early, setEarly] = useState<Stay | null>(null);
+  // A debt is settled (or knowingly left) in the check-out sheet, never passed over in silence.
+  const [owing, setOwing] = useState<StayFull | null>(null);
   const [prescribe, setPrescribe] = useState<Stay | null>(null);
   const user = useAuthStore((u) => u.user);
-  const canPrescribe = canSanWrite(user, 'registrar');
+  const registrar = canSanWrite(user, 'registrar');
   const [gallery, setGallery] = useState<GalleryState>(null);
   const dash = useQuery(dashboardQuery(allowed));
   const rooms = useQuery(availabilityQuery(todayIso(), 1, allowed && seg === 'rooms'));
@@ -58,6 +63,17 @@ export default function StaysScreen() {
     }
   };
 
+  /** The list carries no money: the registrar's check-out looks at the stay first. No answer = the plain check-out, as before. */
+  const leave = async (s: Stay) => {
+    if (registrar) {
+      setBusyId(s.id);
+      const full = await qc.fetchQuery({ ...stayQuery(s.id), retry: false }).catch(() => null);
+      setBusyId(null);
+      if (full && hasDebt(full.debt)) return setOwing(full);
+    }
+    await run(s, 'out');
+  };
+
   const options = useMemo(
     () => [
       { value: 'arrivals' as const, label: t('sanatorium.arrivals'), count: dash.data?.arrivals?.length },
@@ -81,10 +97,10 @@ export default function StaysScreen() {
             canAct={!readOnly}
             busy={busyId === s.id}
             onCheckIn={() => void run(s, 'in')}
-            onCheckOut={() => void run(s, 'out')}
+            onCheckOut={() => void leave(s)}
             onEarlyLeave={() => setEarly(s)}
             onOpen={() => openGuest(s)}
-            onPrescribe={canPrescribe ? () => setPrescribe(s) : undefined}
+            onPrescribe={registrar ? () => setPrescribe(s) : undefined}
           />
         ))}
       </View>
@@ -118,6 +134,7 @@ export default function StaysScreen() {
         )}
       </View>
       {choice.sheet}
+      <StayActionSheet action={owing ? { kind: 'out', party: partyOfStays(owing, []), stay: owing, debt: owing.debt } : null} onClose={() => setOwing(null)} />
       <EarlyLeaveSheet stay={early} onClose={() => setEarly(null)} />
       <ReceptionPrescribeSheet stayId={prescribe?.id ?? null} guestName={prescribe?.guest?.full_name} visible={!!prescribe} onClose={() => setPrescribe(null)} />
       <RoomGallery state={gallery} onClose={() => setGallery(null)} />

@@ -4,12 +4,14 @@ import dayjs from 'dayjs';
 import type { FamilyRelation, GuestLite, GuestType, SanRequest, StayFull } from '../../types';
 import { DEFAULT_DOC_TYPE, DOC_TYPES, PHONE_RE, isDocumentValid, normalizeDocument, normalizePhoneInput, type DocType } from '../../utils/guests';
 import type { Resolution } from '../../utils/guestsAudit';
-import type { ArrivalBody, ArrivalMember, ArrivalOptions, OptionDoctor, Prefill } from '../types';
+import type { ArrivalBody, ArrivalMember, ArrivalOptions, OptionDoctor, OptionsParams, Prefill } from '../types';
 import { newClientRef } from '../utils';
 import { QUEUE } from '../../utils/apptWhen';
 import { buildingName } from '../../utils/sanatorium';
 import type { LastStay } from '../../types2';
 import { defaultWithTreatment } from '../../utils/treatmentPrice';
+import { sexOf, sexOfName } from '../../utils/sexOfName';
+import { ofType, suggestRoom } from '../rooms';
 
 export type StepKey = 'who' | 'room' | 'doctor' | 'meals' | 'review';
 
@@ -23,6 +25,8 @@ export interface WizMember {
   birth_date: string;
   age?: number | null;
   gender: '' | 'm' | 'f';
+  /** The sex was chosen by hand: the name never changes it again. */
+  genderByHand?: boolean;
   passport: string;
   document_type: DocType;
   phone: string;
@@ -60,6 +64,8 @@ export interface WizState {
   end: string;
   /** undefined = take the suggestion, null = decide the room later. */
   roomId: number | null | undefined;
+  /** Only rooms of this type are listed and suggested. */
+  roomType?: string;
   /** undefined = follow the rule of the guest type. */
   wantDoctor: boolean | undefined;
   doctorId: number | undefined;
@@ -121,6 +127,9 @@ export const newMember = (patch: Partial<WizMember> = {}): WizMember => ({
   locked: false,
   ...patch,
 });
+
+/** The name typed by the receptionist; the sex follows it until somebody chooses it by hand. */
+export const renamed = (m: WizMember, full_name: string): Partial<WizMember> => ({ full_name, ...(m.genderByHand ? {} : { gender: sexOfName(full_name) }) });
 
 export function memberFromGuest(g: GuestLite, patch: Partial<WizMember> = {}): WizMember {
   return newMember({
@@ -278,6 +287,26 @@ export function needsBed(m: WizMember, on: string, infant: number): boolean {
 /** People who need a bed (at least one: a party of babies still asks for a room). */
 export const bedsOf = (members: WizMember[], on: string, infant: number) => Math.max(1, members.filter((m) => needsBed(m, on, infant)).length);
 
+/** «Erkak va ayol»: grown-up people of both sexes who are not one family cannot share a room at all. */
+export function partyParams(s: WizState, limit: number): Pick<OptionsParams, 'sexes' | 'guest_ids' | 'family'> {
+  // A booking is known to the server with its people and their family.
+  if (s.source === 'stay') return {};
+  const grown = s.members.filter((m) => !isChild(m, s.start, limit));
+  const card = (m: WizMember, i: number) => !!m.guest_id && !(s.source === 'request' && i === 0);
+  const ids = s.members.flatMap((m, i) => (card(m, i) ? [m.guest_id!] : []));
+  const sexes = grown.filter((m) => !card(m, s.members.indexOf(m))).map(sexOf).join('');
+  return {
+    ...(sexes ? { sexes: sexes.slice(0, 20) } : {}),
+    ...(ids.length ? { guest_ids: ids.slice(0, 20).join(',') } : {}),
+    ...(s.members.length > 1 && s.kind === 'group' ? { family: false as const } : {}),
+  };
+}
+/** The party itself is the reason why no room suits it. */
+export function mixedGroup(s: WizState, limit: number): boolean {
+  if (s.source === 'stay' || s.kind !== 'group' || s.members.length < 2) return false;
+  return new Set(s.members.filter((m) => !isChild(m, s.start, limit)).map(sexOf).filter(Boolean)).size > 1;
+}
+
 /** Relation shown until the receptionist picks one: first person = head, then by age. */
 export function relationOf(m: WizMember, i: number, all: WizMember[], on: string, limit: number): FamilyRelation {
   if (m.relation) return m.relation;
@@ -328,14 +357,17 @@ export function derive(s: WizState, o: ArrivalOptions | undefined, limit: number
       null)
     : null;
   let roomId: number | null = null;
-  const booked = !!s.base && (s.roomId === undefined || (s.roomId !== null && s.roomId === s.base.roomId));
+  const offer = suggestRoom(o, s.roomType, s.members.length);
+  // Another type than the booked room was asked for and there is one: the booking moves there.
+  const otherType = !!s.roomType && s.roomId === undefined && offer !== null && !(o?.rooms ?? []).some((r) => (r.own || r.id === s.base?.roomId) && ofType(r, s.roomType));
+  const booked = !!s.base && !otherType && (s.roomId === undefined || (s.roomId !== null && s.roomId === s.base.roomId));
   const keepsRooms = booked && (o ? !!o.rooms_assigned : s.base!.roomId !== null);
   const lostRoom = booked && !!o && !keepsRooms && (s.base!.roomId !== null || s.members.some((m) => m.room_number));
   if (keepsRooms) roomId = s.base!.roomId;
   else if (s.roomId !== null) {
     const wanted = s.roomId === undefined ? undefined : o?.rooms.find((r) => r.id === s.roomId);
     if (s.roomId !== undefined && (!o || wanted?.fits)) roomId = s.roomId;
-    else roomId = s.roomId === undefined ? (o?.suggested_room_id ?? null) : null;
+    else roomId = s.roomId === undefined ? offer : null;
   }
   const exams: Record<string, string> = {};
   if (doctor && !o?.has_exam) {

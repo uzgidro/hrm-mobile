@@ -23,13 +23,13 @@ export function matchesGuest(g: { full_name?: string | null; phone?: string | nu
 }
 
 export type DeskLists = { queue: Appointment[]; seen: Appointment[]; mine: MyGuest[]; first: MyGuest[] };
-/** Queue = open visits (timed by time, then the queued ones); seen = done visits; first = guests who need the first exam. */
+/** Queue = open visits (timed by time, then the queued ones); seen = done visits and those who did not come; first = guests who need the first exam. */
 export function splitDesk(appts: Appointment[], mine: MyGuest[] | null | undefined, text: string, showFirst: boolean): DeskLists {
   const ok = (a: Appointment) => matchesGuest(a.guest, a.room_number, text);
   const myList = (mine ?? []).filter((g) => matchesGuest(g.guest, g.room?.number, text));
   return {
     queue: sortVisits(appts.filter((a) => a.status === 'scheduled' && ok(a))),
-    seen: [...appts.filter((a) => a.status === 'done' && ok(a))].sort((a, b) => (b.finished_at ?? '').localeCompare(a.finished_at ?? '') || b.id - a.id),
+    seen: appts.filter((a) => (a.status === 'done' || a.status === 'missed') && ok(a)).sort((a, b) => (b.finished_at ?? b.scheduled_at).localeCompare(a.finished_at ?? a.scheduled_at) || b.id - a.id),
     mine: myList,
     first: showFirst ? myList.filter(needsFirstExam) : [],
   };

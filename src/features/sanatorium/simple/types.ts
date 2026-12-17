@@ -50,6 +50,8 @@ export type OptionRoom = {
   id: number; number: string; building?: string | null; floor?: number | null; room_type?: string | null;
   capacity: number; free_beds: number; price_per_day?: string; price_per_day_treatment?: string | null; price_mode?: 'per_bed' | 'per_room';
   hk_status?: string | null; ready?: boolean; fits?: boolean; photo_thumb?: string | null; place?: string | null;
+  /** Who sleeps there on those nights, and whether this party may (`fits` already counts it). Missing on an older server. */
+  sex?: 'm' | 'f' | 'mf' | null; sex_ok?: boolean;
 };
 export type OptionDoctor = {
   staff_id: number; full_name: string; specialty_id?: number | null; specialty?: string | null;
@@ -81,7 +83,9 @@ export type ArrivalOptions = {
   prefill?: Prefill | null;
 };
 /** start / end / people / guest_type may be left out when request_id or stay_id is given. */
-export type OptionsParams = { start?: string; end?: string; people?: number; guest_type?: GuestType; request_id?: number; stay_id?: number; whole_group?: boolean };
+export type OptionsParams = { start?: string; end?: string; people?: number; guest_type?: GuestType; request_id?: number; stay_id?: number; whole_group?: boolean;
+  /** Who is being placed: a letter per new adult whose sex is known, the cards of known guests, `false` = no family. An older server ignores them. */
+  sexes?: string; guest_ids?: string; family?: false };
 export type PrefillMember = {
   stay_id: number | null; guest_id: number | null; full_name: string; birth_date?: string | null; phone?: string | null; passport?: string | null; document_type?: string | null;
   gender?: string | null; organization_name?: string | null; relation?: string | null; is_child?: boolean; child_discount?: boolean | null; needs_bed?: boolean;
