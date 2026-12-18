@@ -443,7 +443,7 @@ export type PageKey =
   | 'registrationStatus' | 'orderTypes' | 'tempOrders' | 'staffPositions' | 'structure'
   | 'responsibles' | 'hrQuality' | 'trainings' | 'learning' | 'inspections' | 'reports'
   | 'dictionaries' | 'tabelSettings' | 'monitoring' | 'kpp' | 'videoGuide' | 'users'
-  | 'registrations' | 'auditLog' | 'branches' | 'turnstiles' | 'customFields' | 'sysHealth' | 'lms'
+  | 'registrations' | 'auditLog' | 'speechSamples' | 'branches' | 'turnstiles' | 'customFields' | 'sysHealth' | 'lms'
   // 2026-10-06: telefondan «Keldim» belgilari (kadr ro'yxati). v2 bilan bir xil modul kaliti.
   | 'mobileCheckins';
 
@@ -644,6 +644,7 @@ const MODULE_FOR_PAGE: Partial<Record<PageKey, ModuleDef>> = {
   users: { key: 'users', defaultRoles: ADMIN_ONLY },
   registrations: { key: 'registrations', defaultRoles: ADMIN_ONLY, systemAdmin: true },
   auditLog: { key: 'auditLog', defaultRoles: ADMIN_ONLY },
+  speechSamples: { key: 'speechSamples', defaultRoles: ADMIN_ONLY },
   branches: { key: 'branches', defaultRoles: ADMIN_ONLY, systemAdmin: true },
   turnstiles: { key: 'turnstiles', defaultRoles: ADMIN_ONLY, systemAdmin: true },
   customFields: { key: 'customFields', defaultRoles: ADMIN_ONLY, systemAdmin: true },

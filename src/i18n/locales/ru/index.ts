@@ -43,6 +43,7 @@ import branches from './branches';
 import registrations from './registrations';
 import users from './users';
 import auditLog from './auditLog';
+import speechSamples from './speechSamples';
 import lms from './lms';
 import sysHealth from './sysHealth';
 import vehicles from './vehicles';
@@ -131,6 +132,7 @@ export default {
   registrations,
   users,
   auditLog,
+  speechSamples,
   lms,
   sysHealth,
   vehicles,

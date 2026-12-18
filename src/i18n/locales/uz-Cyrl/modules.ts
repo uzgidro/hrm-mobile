@@ -74,6 +74,7 @@ export default {
     users: 'Фойдаланувчилар',
     registrations: 'Рўйхатдан ўтиш',
     auditLog: 'Аудит лог',
+    speechSamples: 'Нутқ намуналари',
     branches: 'Филиаллар',
     turnstiles: 'Турникетлар',
     customFields: 'Қўшимча майдонлар',

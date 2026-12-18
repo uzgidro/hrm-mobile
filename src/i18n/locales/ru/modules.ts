@@ -74,6 +74,7 @@ export default {
     users: 'Пользователи',
     registrations: 'Регистрации',
     auditLog: 'Журнал аудита',
+    speechSamples: 'Речевые образцы',
     branches: 'Филиалы',
     turnstiles: 'Турникеты',
     customFields: 'Дополнительные поля',

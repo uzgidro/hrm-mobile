@@ -171,6 +171,11 @@ describe('modul katalogi — v2 paritet', () => {
     expect(canAccessPage(u({ id: 5, type: 'admin' }), 'auditLog')).toBe(false);
     expect(canAccessPage(monAcc, 'auditLog')).toBe(false);
     expect(CATALOG.find((e) => e.page === 'auditLog')?.route).toBe('/audit-log');
+    // Speech samples: master-admin only, same gate as the audit log.
+    expect(canAccessPage(master, 'speechSamples')).toBe(true);
+    expect(canAccessPage(hr, 'speechSamples')).toBe(false);
+    expect(canAccessPage(emp(), 'speechSamples')).toBe(false);
+    expect(CATALOG.find((e) => e.page === 'speechSamples')?.route).toBe('/nutq-namunalari');
   });
 
   it("foydalanuvchilar — v2 ADMIN_ONLY, SYSTEM_ADMIN_KEYS da yo'q: faqat bosh admin; admin hisobi/AKT, kadr yo'q; route /foydalanuvchilar", () => {

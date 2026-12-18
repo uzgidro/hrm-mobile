@@ -74,6 +74,7 @@ export default {
     users: 'Users',
     registrations: 'Registrations',
     auditLog: 'Audit log',
+    speechSamples: 'Speech samples',
     branches: 'Branches',
     turnstiles: 'Turnstiles',
     customFields: 'Custom fields',

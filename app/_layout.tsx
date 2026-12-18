@@ -280,6 +280,7 @@ function ThemedNavigation() {
                 <Stack.Screen name="tizim-holati" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="lms" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="audit-log" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="nutq-namunalari" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="foydalanuvchilar" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="registratsiyalar" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="filiallar" options={{ animation: 'slide_from_right' }} />

@@ -80,6 +80,7 @@ export default {
     users: 'Foydalanuvchilar',
     registrations: "Ro'yxatdan o'tish",
     auditLog: 'Audit log',
+    speechSamples: 'Nutq namunalari',
     branches: 'Filiallar',
     turnstiles: 'Turniketlar',
     customFields: "Qo'shimcha maydonlar",
