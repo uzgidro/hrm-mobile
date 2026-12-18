@@ -121,6 +121,7 @@ export default {
     logoutLoses: 'Bu qurilmada serverga yetib bormagan {{n}} ta yozuv bor. Chiqsangiz, ular o‘chadi.',
     checkNumbers: 'Raqamlarni tekshiring: {{numbers}}',
     note_hold: 'Tugmani bosib turing, gapirib bo‘lgach qo‘yib yuboring',
+    kept: 'Ovoz modelni o‘qitish uchun saqlanadi',
     note_allowed: 'Mikrofon tayyor. Endi tugmani bosib turib gapiring',
     note_blocked: 'Mikrofonga ruxsat berilmagan. Telefon sozlamalarida ruxsat bering',
     note_missing: 'Mikrofonni yoqib bo‘lmadi. Uni boshqa ilova band qilgan bo‘lishi mumkin',

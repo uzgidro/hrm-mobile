@@ -8,7 +8,7 @@ import { Icon } from '@/components/Icon';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
 import { Button, Text } from '@/ui';
-import { useDictationEnabled } from './api';
+import { useDictationStatus, type DictationStatus } from './api';
 import { asName, insertSpoken, spokenNumbers } from './insertText';
 import { sourceOf, useDictation, type ClipKey } from './useDictation';
 
@@ -25,7 +25,8 @@ type Props = FieldProps & {
 };
 
 export function DictatedInput({ name, limit, clip, onBusy, ...field }: Props) {
-  const enabled = useDictationEnabled(sourceOf(clip));
+  const status = useDictationStatus(sourceOf(clip));
+  const enabled = status.enabled;
   const caretRef = useRef<{ start: number; end: number } | null>(null);
   // One tree for both cases: the answer comes while the doctor may already be typing, and a field that
   // is mounted anew would lose the keyboard.
@@ -33,6 +34,8 @@ export function DictatedInput({ name, limit, clip, onBusy, ...field }: Props) {
     <View>
       <FormInput
         {...field}
+        // A spoken text is long: a one-line field with a microphone wraps and grows instead of hiding it.
+        grow={enabled && !field.multiline ? true : field.grow}
         onSelectionChange={(e: NativeSyntheticEvent<TextInputSelectionChangeEventData>) => {
           caretRef.current = e.nativeEvent.selection;
         }}
@@ -40,7 +43,7 @@ export function DictatedInput({ name, limit, clip, onBusy, ...field }: Props) {
           caretRef.current = null;
         }}
       />
-      {enabled && <Microphone key={clip} clip={clip} field={field} name={name} limit={limit} onBusy={onBusy} caretRef={caretRef} />}
+      {enabled && <Microphone key={clip} clip={clip} field={field} name={name} limit={limit} onBusy={onBusy} caretRef={caretRef} status={status} />}
     </View>
   );
 }
@@ -54,7 +57,12 @@ function Microphone({
   limit,
   onBusy,
   caretRef,
-}: Pick<Props, 'name' | 'limit' | 'clip' | 'onBusy'> & { field: FieldProps; caretRef: React.RefObject<{ start: number; end: number } | null> }) {
+  status,
+}: Pick<Props, 'name' | 'limit' | 'clip' | 'onBusy'> & {
+  field: FieldProps;
+  caretRef: React.RefObject<{ start: number; end: number } | null>;
+  status: DictationStatus;
+}) {
   const { t } = useTranslation();
   const { colors: c } = useTheme();
   const [numbers, setNumbers] = useState<string[]>([]);
@@ -64,15 +72,45 @@ function Microphone({
     latest.current = field;
   });
 
-  const { state, note, seconds, waiting, press, release, retry, dropWaiting } = useDictation(clip, (raw, late) => {
-    const { value, onChangeText } = latest.current;
-    const spoken = name ? asName(raw) : raw;
-    const at = (late ? null : caretRef.current) ?? { start: value.length, end: value.length };
-    const next = insertSpoken(value, at.start, at.end, spoken, limit);
-    onChangeText(next.value);
-    if (caretRef.current && !late) caretRef.current = { start: next.caret, end: next.caret };
-    setNumbers(spokenNumbers(spoken));
-  });
+  /** Writes into the field and remembers it at once: the next answer may come before the next render. */
+  const put = (v: string) => {
+    latest.current = { ...latest.current, value: v };
+    latest.current.onChangeText(v);
+  };
+  /** The field as it was before the live words went in: they are replaced, never added up. */
+  const liveBase = useRef<{ value: string; start: number; end: number } | null>(null);
+
+  const { state, note, seconds, waiting, press, release, retry, dropWaiting } = useDictation(
+    clip,
+    (raw, late) => {
+      const spoken = name ? asName(raw) : raw;
+      const base = late ? null : liveBase.current;
+      liveBase.current = null;
+      const value = base ? base.value : latest.current.value;
+      const at = base ?? (late ? null : caretRef.current) ?? { start: value.length, end: value.length };
+      const next = insertSpoken(value, at.start, at.end, spoken, limit);
+      put(next.value);
+      if (caretRef.current && !late) caretRef.current = { start: next.caret, end: next.caret };
+      setNumbers(spokenNumbers(spoken));
+    },
+    {
+      on: status.live,
+      onWords: (words) => {
+        const { value } = latest.current;
+        if (words === null) {
+          if (liveBase.current) put(liveBase.current.value);
+          liveBase.current = null;
+          return;
+        }
+        if (!liveBase.current) {
+          const at = caretRef.current ?? { start: value.length, end: value.length };
+          liveBase.current = { value, ...at };
+        }
+        const b = liveBase.current;
+        put(insertSpoken(b.value, b.start, b.end, name ? asName(words) : words, limit).value);
+      },
+    },
+  );
 
   const busy = state !== 'idle' || waiting > 0;
   const onBusyRef = useRef(onBusy);
@@ -136,6 +174,11 @@ function Microphone({
       )}
       {note === 'blocked' && Platform.OS !== 'web' && (
         <Button label={t('checkin.openSettings')} variant="link" size="sm" onPress={() => void Linking.openSettings()} />
+      )}
+      {!note && recording && status.keeps && (
+        <Text variant="label" tone="muted" testID="dictation-kept">
+          {t('medicalExam.dictation.kept')}
+        </Text>
       )}
       {!note && numbers.length > 0 && (
         <Text variant="label" weight="600" style={{ color: c.warning }} accessibilityLiveRegion="polite" testID="dictation-numbers">

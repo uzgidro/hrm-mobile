@@ -120,6 +120,7 @@ export default {
     logoutLoses: 'Records on this device that have not reached the server: {{n}}. Signing out deletes them.',
     checkNumbers: 'Check the numbers: {{numbers}}',
     note_hold: 'Hold the button while you speak, then let go',
+    kept: 'The audio is kept to train the speech model',
     note_allowed: 'The microphone is ready. Now hold the button and speak',
     note_blocked: 'The microphone is not allowed. Allow it in the phone settings',
     note_missing: 'The microphone could not be turned on. Another app may be using it',
