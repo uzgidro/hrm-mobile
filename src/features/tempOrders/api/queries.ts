@@ -1,7 +1,8 @@
 // Vaqtinchalik buyruqlar ro'yxati — v2 `useTempOrders` (work-leaves/hr-list).
 import { queryOptions, keepPreviousData } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
-import { WORK_LEAVES_HR_LIST } from '@/api/urls';
+import { WORK_LEAVES_HR_LIST, WORK_LEAVES_PART_TIME_EMPLOYEES } from '@/api/urls';
+import type { PartTimeEmployee, ScheduleChange } from '../utils/fullTime';
 
 export type TempOrder = {
   id: number;
@@ -14,6 +15,11 @@ export type TempOrder = {
   destination_branch?: { id: number; name?: string | null } | null;
   description?: string | null;
   status?: string | null;
+  /** Orders that change the card: scheduled → applied / rejected. */
+  transfer_status?: string | null;
+  rejection_reason?: string | null;
+  /** Full-time order only; `to` is null until an automatic one takes effect. */
+  schedule_change?: ScheduleChange | null;
 };
 
 export type TempOrderPage = { items: TempOrder[]; total: number; pages: number };
@@ -47,3 +53,16 @@ export function tempOrdersQuery(p: { search: string; type: string | null; page: 
   });
 }
 
+
+/** Employees below the full rate, with their schedule now and the full day they would get. */
+export function partTimeEmployeesQuery(branchId: number | undefined) {
+  return queryOptions({
+    queryKey: [...tempOrderKeys.all, 'part-time', branchId ?? null] as const,
+    queryFn: async (): Promise<PartTimeEmployee[]> => {
+      const r = await apiClient.get(WORK_LEAVES_PART_TIME_EMPLOYEES, {
+        params: branchId ? { organization_branch_id: branchId } : {},
+      });
+      return Array.isArray(r.data) ? r.data : [];
+    },
+  });
+}

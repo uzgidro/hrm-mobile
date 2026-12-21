@@ -234,4 +234,9 @@ export default {
   destination_only_for_trip: "Manzil faqat xizmat safari uchun ko'rsatiladi",
   login_name_invalid: "Foydalanuvchi nomi 4–32 ta belgi bo'lsin: faqat lotin harflari va raqamlar, kamida bitta harf",
   login_name_taken: "Bu foydalanuvchi nomi band, boshqasini tanlang",
+  already_full_time: "Xodim allaqachon to'liq (1) stavkada ishlaydi",
+  full_time_already_scheduled: "Bu xodimda hali kuchga kirmagan shunday buyruq bor",
+  full_time_before_last_change: "Xodimning ish grafigi bundan keyingi sanada ham buyruq bilan o'zgargan — keyingi sanani tanlang",
+  full_time_changed_since: "Buyruqdan keyin xodimning stavkasi yoki ish vaqti qayta o'zgartirilgan — kerakli qiymatni xodim kartochkasida kiriting",
+  transfer_type_locked: "Bu buyruqning turini o'zgartirib bo'lmaydi — o'chirib qayta kiriting",
 } as const;

@@ -29,12 +29,14 @@ import {
   Text,
 } from '@/ui';
 import { tempOrdersQuery, type TempOrder } from '../api/queries';
-import { TEMP_ORDER_TYPES, tempOrderRange } from '../utils/tempOrder';
+import { TEMP_ORDER_TYPES, isFullTime, tempOrderRange } from '../utils/tempOrder';
 import { TempOrderSheet } from '../components/TempOrderSheet';
+import { useFullTimeLine } from '../components/FullTimeSection';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
 
 export default function TempOrdersScreen() {
   const { t } = useTranslation();
+  const fullTimeLine = useFullTimeLine();
   const user = useAuthStore((s) => s.user);
   const activeBranchId = useActiveBranchId();
   const allowed = isHR(user) || isMasterAdmin(user);
@@ -115,7 +117,9 @@ export default function TempOrdersScreen() {
                     testID={`temp-order-${r.id}`}
                     title={name}
                     subtitle={
-                      range.days
+                      isFullTime(r.type)
+                        ? fullTimeLine(r)
+                        : range.days
                         ? `${range.text} · ${t('tempOrders.daysCount', { count: range.days })}`
                         : range.open
                           ? `${range.text} – ${t('tempOrders.openEnded')}`

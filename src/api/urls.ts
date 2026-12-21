@@ -397,6 +397,7 @@ export const DASHBOARD_LATE_EMPLOYEES_FREQUENT = 'dashboard/late-employees/frequ
 // Vaqtinchalik buyruqlar (kadr kiritadigan ta'til/kasallik… — v2 TempOrdersPage).
 export const WORK_LEAVES_HR_LIST = 'work-leaves/hr-list';
 export const WORK_LEAVES_HR_CREATE = 'work-leaves/hr-create';
+export const WORK_LEAVES_PART_TIME_EMPLOYEES = 'work-leaves/part-time-employees';
 // Ijro intizomi — topshiriqlar va muddatlar (web v2 IjroPage).
 export const TASKS_OVERDUE = 'tasks-overdue';
 // Topshiriqlar xronologiyasi — a main job with a tree of jobs (web v2 /topshiriqlar-xronologiyasi).

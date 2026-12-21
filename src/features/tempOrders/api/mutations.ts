@@ -24,6 +24,8 @@ function useInvalidate() {
     void qc.invalidateQueries({ queryKey: tempOrderKeys.all });
     void qc.invalidateQueries({ queryKey: ['attendance'] });
     void qc.invalidateQueries({ queryKey: ['timesheet'] });
+    // A full-time order writes the employee's rate and hours (and deleting it puts them back).
+    void qc.invalidateQueries({ queryKey: ['employees'] });
   };
 }
 

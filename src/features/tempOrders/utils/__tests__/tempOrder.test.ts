@@ -11,8 +11,8 @@ import {
 const base: TempOrderForm = { employeeId: 7, type: 'kasal', start: '2026-10-01', end: '2026-10-05', startTime: '09:00', endTime: '13:00', note: '  isitma ' };
 
 describe('TEMP_ORDER_TYPES — v2 ro\u2019yxati', () => {
-  it('23 tur, v2 tartibida', () => {
-    expect(TEMP_ORDER_TYPES).toHaveLength(23);
+  it('24 tur, v2 tartibida', () => {
+    expect(TEMP_ORDER_TYPES).toHaveLength(24);
     expect(TEMP_ORDER_TYPES[0]).toBe('kasal');
     expect(TEMP_ORDER_TYPES).toContain('ruxsat');
   });

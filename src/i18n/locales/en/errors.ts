@@ -222,4 +222,9 @@ export default {
   destination_only_for_trip: "A destination can only be set for a business trip",
   login_name_invalid: "A username is 4–32 Latin letters and digits with at least one letter",
   login_name_taken: "This username is already taken, choose another one",
+  already_full_time: "The employee is already on the full rate (1)",
+  full_time_already_scheduled: "This employee already has such an order that is not yet in effect",
+  full_time_before_last_change: "An order also changes this employee's schedule on a later date — choose a date after it",
+  full_time_changed_since: "The employee's rate or hours were changed again after the order — enter the right values in the employee card",
+  transfer_type_locked: "The type of this order cannot be changed — delete it and enter it again",
 } as const;

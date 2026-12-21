@@ -4,6 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
+import { useQuery } from '@tanstack/react-query';
 
 import { useEmployeeListPicker } from '@/lib/useInfinitePicker';
 import { useTranslation } from 'react-i18next';
@@ -18,14 +19,18 @@ import { FormInput } from '@/components/FormInput';
 import { Badge, Button, SelectField, Sheet, Text } from '@/ui';
 
 import { useBulkTrip, useDeleteTempOrder, useSaveTempOrder, type BulkTripResult } from '../api/mutations';
-import type { TempOrder } from '../api/queries';
+import { partTimeEmployeesQuery, type TempOrder } from '../api/queries';
+import { EMPTY_HOURS, hoursOf, type PartTimeEmployee } from '../utils/fullTime';
+import { FullTimeSection } from './FullTimeSection';
 import {
+  FULL_TIME_TYPE,
   TEMP_ORDER_TYPES,
   TRIP_TYPE,
   buildBulkTripBody,
   buildCreateBody,
   buildUpdateBody,
   isArchiving,
+  isFullTime,
   isHourly,
   validateTempOrder,
   type TempOrderForm,
@@ -43,6 +48,8 @@ function initialForm(row: TempOrder | null): TempOrderForm {
     startTime: row?.start_date ? dayjs(row.start_date).format('HH:mm') : '09:00',
     endTime: row?.end_date ? dayjs(row.end_date).format('HH:mm') : '13:00',
     note: row?.description ?? '',
+    fullTimeHours: row?.schedule_change && !row.schedule_change.auto ? hoursOf(row.schedule_change.to) : null,
+    locked: isFullTime(row?.type) && row?.transfer_status !== 'scheduled',
   };
 }
 
@@ -80,7 +87,7 @@ export function TempOrderSheet({
   const employees = useEmployeeListPicker({
     key: 'temp-orders',
     search: empSearch,
-    enabled: picker === 'employee',
+    enabled: picker === 'employee' && !isFullTime(form.type),
     params: branchId ? { organization_branch_id: branchId } : undefined,
   });
 
@@ -94,13 +101,38 @@ export function TempOrderSheet({
     );
   };
 
+  // Only a part-timer can be moved to the full rate — the picker lists nobody else.
+  const fullTime = isFullTime(form.type);
+  const partTime = useQuery({ ...partTimeEmployeesQuery(branchId), enabled: fullTime && !form.locked });
+  const partTimer = fullTime ? partTime.data?.find((p) => p.id === form.employeeId) : undefined;
+  const partTimeOptions = useMemo(() => {
+    const q = empSearch.trim().toLowerCase();
+    return (partTime.data ?? [])
+      .filter((p) => !q || (p.legal_name ?? '').toLowerCase().includes(q))
+      .map((p) => ({
+        value: p.id,
+        label: p.legal_name ?? `#${p.id}`,
+        subLabel: [t('tempOrders.rate', { rate: p.current.stavka }), p.job_position_name, p.department_name]
+          .filter(Boolean)
+          .join(' · '),
+      }));
+  }, [partTime.data, empSearch, t]);
+  const pickPartTimer = (p?: PartTimeEmployee) => {
+    set({
+      employeeId: p?.id ?? null,
+      // Typed hours start from this person's automatic ones, not from an empty form.
+      ...(form.fullTimeHours && p ? { fullTimeHours: hoursOf(p.automatic) } : {}),
+    });
+    setEmployeeName(p?.legal_name ?? '');
+  };
+
   const typeOptions = useMemo(
     () =>
       TEMP_ORDER_TYPES.map((code, i) => ({
         value: i,
         label: t(`tempOrders.type_${code}`),
-      })),
-    [t],
+      })).filter((o) => !isEdit || TEMP_ORDER_TYPES[o.value] !== FULL_TIME_TYPE), // a saved order cannot turn into one
+    [t, isEdit],
   );
 
   const set = (patch: Partial<TempOrderForm>) => {
@@ -139,6 +171,8 @@ export function TempOrderSheet({
     if (isTrip) return submitTrip();
     const err = validateTempOrder(form, isEdit);
     if (err) return setError(t(`tempOrders.${err}`));
+    // The employee came from another type's picker and is not a part-timer.
+    if (fullTime && !isEdit && !partTimer) return setError(t('tempOrders.employeeRequired'));
     try {
       await save.mutateAsync({
         id: row?.id ?? null,
@@ -156,7 +190,10 @@ export function TempOrderSheet({
     if (!row) return;
     const ok = await confirm({
       title: t('tempOrders.remove'),
-      message: t('tempOrders.removeConfirm', { name: row.employee?.legal_name ?? '' }),
+      message: t(
+        isFullTime(row.type) && row.transfer_status === 'applied' ? 'tempOrders.removeConfirmFullTime' : 'tempOrders.removeConfirm',
+        { name: row.employee?.legal_name ?? '' },
+      ),
       confirmLabel: t('tempOrders.remove'),
       cancelLabel: t('common.cancel'),
       destructive: true,
@@ -192,7 +229,7 @@ export function TempOrderSheet({
           <SelectField
             testID="temp-order-employee"
             label={t('tempOrders.employee')}
-            value={employeeName}
+            value={fullTime && !isEdit ? (partTimer?.legal_name ?? '') : employeeName}
             placeholder={t('tempOrders.pickEmployee')}
             onPress={() => setPicker('employee')}
             disabled={isEdit}
@@ -202,7 +239,24 @@ export function TempOrderSheet({
           label={t('tempOrders.type')}
           value={t(`tempOrders.type_${form.type}`)}
           onPress={() => setPicker('type')}
+          disabled={isEdit && fullTime}
         />
+        {fullTime && !isEdit && (
+          <Text variant="caption" tone={partTimer?.scheduled_from || partTime.isError ? 'danger' : 'muted'}>
+            {partTimer?.scheduled_from
+              ? t('tempOrders.fullTimeWaiting', { date: fmt(partTimer.scheduled_from) })
+              : partTime.isError
+                ? t('errors.generic')
+                : t(partTime.data?.length === 0 ? 'tempOrders.nonePartTime' : 'tempOrders.partTimeOnly')}
+          </Text>
+        )}
+        {form.locked && (
+          <Text variant="caption" tone="muted">
+            {row?.transfer_status === 'rejected'
+              ? [t('tempOrders.fullTime_rejected'), row.rejection_reason].filter(Boolean).join(' — ')
+              : t('tempOrders.fullTimeLocked')}
+          </Text>
+        )}
         {archiving && (
           <Text variant="caption" tone="danger">
             {t('tempOrders.archiveWarning')}
@@ -216,13 +270,14 @@ export function TempOrderSheet({
         <View style={styles.row}>
           <View style={styles.flex}>
             <SelectField
-              label={t('tempOrders.dateFrom')}
+              label={t(fullTime ? 'tempOrders.effectiveDate' : 'tempOrders.dateFrom')}
               value={fmt(form.start)}
               icon="calendar"
+              disabled={form.locked}
               onPress={() => setPicker('start')}
             />
           </View>
-          {!archiving && !hourly && (
+          {!archiving && !hourly && !fullTime && (
             <View style={styles.flex}>
               <SelectField
                 label={t('tempOrders.dateTo')}
@@ -252,6 +307,17 @@ export function TempOrderSheet({
               />
             </View>
           </View>
+        )}
+        {fullTime && (
+          <FullTimeSection
+            current={partTimer?.current ?? row?.schedule_change?.from}
+            automatic={partTimer?.automatic}
+            start={form.start}
+            typed={form.fullTimeHours ?? null}
+            onManual={(manual) => set({ fullTimeHours: manual ? (partTimer ? hoursOf(partTimer.automatic) : EMPTY_HOURS) : null })}
+            onHours={(fullTimeHours) => set({ fullTimeHours })}
+            lockedTo={form.locked ? (row?.schedule_change?.to ?? {}) : null}
+          />
         )}
         {isTrip && (
           <>
@@ -308,7 +374,7 @@ export function TempOrderSheet({
         loadingMore={employees.loadingMore}
         visible={picker === 'employee'}
         title={t('tempOrders.pickEmployee')}
-        options={[
+        options={fullTime ? partTimeOptions : [
           ...(isTrip ? tripPicked.filter((p) => !(employees.data ?? []).some((e) => e.id === p.value)) : []),
           ...(employees.data ?? []).map((e) => ({
             value: e.id,
@@ -317,7 +383,7 @@ export function TempOrderSheet({
             photoThumb: e.photo_thumb_path,
           })),
         ]}
-        loading={employees.isFetching}
+        loading={fullTime ? partTime.isPending : employees.isFetching}
         multiple={isTrip}
         selected={isTrip ? tripPicked.map((p) => p.value) : form.employeeId}
         onToggle={toggleTrip}
@@ -325,6 +391,10 @@ export function TempOrderSheet({
         onSearchChange={setEmpSearch}
         onSelect={(id) => {
           if (isTrip) return toggleTrip(id);
+          if (fullTime) {
+            pickPartTimer(partTime.data?.find((p) => p.id === id));
+            return setPicker(null);
+          }
           const emp = employees.data?.find((e) => e.id === id);
           set({ employeeId: id });
           setEmployeeName(emp?.legal_name ?? '');
@@ -354,7 +424,7 @@ export function TempOrderSheet({
         <DatePickerModal
           visible
           value={form.start}
-          title={t('tempOrders.dateFrom')}
+          title={t(fullTime ? 'tempOrders.effectiveDate' : 'tempOrders.dateFrom')}
           onConfirm={(d) => set({ start: d })}
           onClose={() => setPicker(null)}
         />
