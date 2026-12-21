@@ -167,7 +167,8 @@ describe('TempOrdersScreen', () => {
     });
     mock.onPatch(WORK_LEAVE_DETAIL(31)).reply(200, {});
     await renderWithProviders(<TempOrdersScreen />);
-    expect(await screen.findByText(/01\.12\.2026 · 0\.5 → 1 stavka · 09:00–18:00 .* Kuchga kirdi/)).toBeTruthy();
+    expect(await screen.findByText(/01\.12\.2026 · 0\.5 → 1 stavka · 09:00–18:00/)).toBeTruthy();
+    expect(screen.getByText('Kuchga kirdi')).toBeTruthy();
     await fireEvent.press(screen.getByText('Yarimov Yusuf'));
     expect(screen.getByText(i18n.t('tempOrders.fullTimeLocked'))).toBeTruthy();
     expect(screen.queryByTestId('full-time-hours-mode')).toBeNull();

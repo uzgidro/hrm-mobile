@@ -31,7 +31,7 @@ import {
 import { tempOrdersQuery, type TempOrder } from '../api/queries';
 import { TEMP_ORDER_TYPES, isFullTime, tempOrderRange } from '../utils/tempOrder';
 import { TempOrderSheet } from '../components/TempOrderSheet';
-import { useFullTimeLine } from '../components/FullTimeSection';
+import { FullTimeBadges, useFullTimeLine } from '../components/FullTimeSection';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
 
 export default function TempOrdersScreen() {
@@ -126,11 +126,14 @@ export default function TempOrdersScreen() {
                           : range.text
                     }
                     left={<Avatar name={name} uri={r.employee?.photo_path} thumb={r.employee?.photo_thumb_path} size={36} />}
+                    below={isFullTime(r.type) ? <FullTimeBadges row={r} /> : undefined}
                     right={
-                      <Badge
-                        label={r.type ? t(`tempOrders.type_${r.type}`, { defaultValue: r.type }) : '—'}
-                        tone="brand"
-                      />
+                      isFullTime(r.type) ? undefined : (
+                        <Badge
+                          label={r.type ? t(`tempOrders.type_${r.type}`, { defaultValue: r.type }) : '—'}
+                          tone="brand"
+                        />
+                      )
                     }
                     onPress={() => setEditing(r)}
                   />

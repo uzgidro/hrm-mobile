@@ -8,7 +8,7 @@ import { FormInput } from '@/components/FormInput';
 import { weekdayNameShort } from '@/i18n/dates';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
-import { Chip, Segmented, Text } from '@/ui';
+import { Badge, Chip, Segmented, Text } from '@/ui';
 import type { TempOrder } from '../api/queries';
 import {
   describeSchedule,
@@ -34,23 +34,32 @@ export function useDescribeSchedule() {
     });
 }
 
-/** «05.01.2027 · 0.5 → 1 stavka · 09:00–18:00 · Du–Ju · Kuchga kirdi» — the list row's second line. */
+/** The list row's second line: «05.01.2027 · 0.5 → 1 stavka · 09:00–18:00 · Du–Ju». */
 export function useFullTimeLine() {
   const { t } = useTranslation();
   const describe = useDescribeSchedule();
-  return (r: TempOrder): string => {
-    const change = r.schedule_change;
-    const date = fmt(r.start_date);
-    return [
-      // «Effective <date>» already names the date.
-      r.transfer_status === 'scheduled' ? '' : date,
-      t('tempOrders.rateChange', { from: change?.from?.stavka ?? '—' }),
-      change?.to ? describe(change.to) : t('tempOrders.hoursAuto'),
-      r.transfer_status ? t(`tempOrders.fullTime_${r.transfer_status}`, { date, defaultValue: '' }) : '',
-    ]
-      .filter(Boolean)
-      .join(' · ');
-  };
+  return (r: TempOrder): string =>
+    [
+      fmt(r.start_date),
+      t('tempOrders.rateChange', { from: r.schedule_change?.from?.stavka ?? '—' }),
+      r.schedule_change?.to ? describe(r.schedule_change.to) : t('tempOrders.hoursAuto'),
+    ].join(' · ');
+}
+
+const STATUS_TONE = { scheduled: 'info', applied: 'success', rejected: 'danger' } as const;
+
+/** Type and status under the name: beside it, the long type name leaves no room for the line above. */
+export function FullTimeBadges({ row }: { row: TempOrder }) {
+  const { t } = useTranslation();
+  const status = row.transfer_status as keyof typeof STATUS_TONE | null | undefined;
+  return (
+    <View style={styles.badges}>
+      <Badge label={t(`tempOrders.type_${row.type}`)} tone="brand" />
+      {!!status && status in STATUS_TONE && (
+        <Badge label={t(`tempOrders.fullTime_${status}`, { date: fmt(row.start_date) })} tone={STATUS_TONE[status]} />
+      )}
+    </View>
+  );
 }
 
 export function FullTimeSection({
@@ -163,5 +172,6 @@ const styles = StyleSheet.create({
   block: { gap: 6 },
   row: { flexDirection: 'row', gap: 10 },
   flex: { flex: 1 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
   days: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });
