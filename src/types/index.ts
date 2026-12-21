@@ -136,6 +136,8 @@ export interface Employee {
   photo_thumb_path?: string | null;
   birth_date?: string;
   email?: string;
+  /** The short username signing in also accepts; the server sends it to HR, the admins and the person themself. */
+  login_name?: string | null;
   phone_number?: string;
   internal_phone_number?: string;
   working_hours_start?: string;

@@ -46,6 +46,7 @@ export interface EmployeeAccountRow {
   id: number;
   legal_name?: string | null;
   email?: string | null;
+  login_name?: string | null;
   photo_thumb_path?: string | null;
   photo_path?: string | null;
   department?: Named;
@@ -91,6 +92,7 @@ export function multiOrgBranchNames(r: MultiOrgRow, nameOf: (id: number) => stri
 export interface AdminRow {
   id: number;
   email?: string | null;
+  login_name?: string | null;
   organization_branch_id?: number | null;
   photo_path?: string | null;
   photo_thumb_path?: string | null;

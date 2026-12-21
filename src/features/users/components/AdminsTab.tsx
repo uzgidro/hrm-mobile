@@ -131,6 +131,7 @@ function AdminSheet({
           <Avatar name={email} uri={row.photo_path} thumb={row.photo_thumb_path} size={48} />
         </View>
         <KeyValue label={t('users.colAdmin')} value={row.email} />
+        {row.login_name !== undefined && <KeyValue label={t('loginName.label')} value={row.login_name || t('loginName.notSet')} />}
         <KeyValue label={t('users.colBranch')} value={branch} />
         <Button testID="admin-edit" label={t('common.edit')} icon="edit" onPress={onEdit} full />
         <Button

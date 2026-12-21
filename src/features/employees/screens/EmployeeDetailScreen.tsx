@@ -127,6 +127,13 @@ export default function EmployeeDetailScreen() {
           <InfoRow styles={styles} label={t('employees.field.internalPhone')} value={employee.internal_phone_number} />
           <Divider styles={styles} />
           <InfoRow styles={styles} label={t('employees.field.email')} value={employee.email} />
+          {/* `undefined` = the server does not know the field yet. */}
+          {(employee.login_name || (canViewSensitive && employee.login_name === null)) && (
+            <>
+              <Divider styles={styles} />
+              <InfoRow styles={styles} label={t('loginName.label')} value={employee.login_name || t('loginName.notSet')} />
+            </>
+          )}
         </Section>
 
         {canViewSensitive && (

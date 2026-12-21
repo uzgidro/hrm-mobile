@@ -52,4 +52,33 @@ describe('EmployeeDetailScreen', () => {
     expect(screen.getByText('08:00 – 20:00')).toBeTruthy();
     expect(screen.getByText('13:00 – 14:00')).toBeTruthy();
   });
+
+  it('the contact section shows the username; an older server or a hidden one shows no row', async () => {
+    const label = i18n.t('loginName.label');
+    const card = (extra: object) => mock.onGet(EMPLOYEE_DETAIL(9)).reply(200, { id: 9, legal_name: 'Karimov Aziz', phone_number: '998901234567', ...extra });
+    mockParams.id = '9';
+    setUser({ id: 1, type: 'master-admin', employee: null });
+    card({ login_name: 'aziz2026' });
+    const first = await renderWithProviders(<EmployeeDetailScreen />);
+    expect(await screen.findByText('aziz2026')).toBeTruthy();
+    expect(screen.getByText(label)).toBeTruthy();
+    await first.unmount();
+
+    card({ login_name: null });
+    const second = await renderWithProviders(<EmployeeDetailScreen />);
+    expect(await screen.findByText(i18n.t('loginName.notSet'))).toBeTruthy();
+    await second.unmount();
+
+    card({});
+    const third = await renderWithProviders(<EmployeeDetailScreen />);
+    await screen.findByText(i18n.t('employees.section.contact'));
+    expect(screen.queryByText(label)).toBeNull();
+    await third.unmount();
+
+    setUser({ id: 3, type: 'employee', employee: { id: 5, legal_name: 'Hamkasb' } });
+    card({ login_name: null });
+    await renderWithProviders(<EmployeeDetailScreen />);
+    await screen.findByText(i18n.t('employees.section.contact'));
+    expect(screen.queryByText(label)).toBeNull();
+  });
 });

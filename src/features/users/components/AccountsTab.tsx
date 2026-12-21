@@ -157,6 +157,7 @@ function AccountSheet({ row, onClose }: { row: EmployeeAccountRow; onClose: () =
           <StateBadge row={row} />
         </View>
         <KeyValue label={t('users.colEmail')} value={row.email} />
+        {row.login_name !== undefined && <KeyValue label={t('loginName.label')} value={row.login_name || t('loginName.notSet')} />}
         <KeyValue label={t('users.colDepartment')} value={row.department?.name} />
         <KeyValue label={t('users.colPosition')} value={row.job_position?.name} />
         {state === 'active' && (
