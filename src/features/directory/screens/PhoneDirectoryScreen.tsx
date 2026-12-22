@@ -275,9 +275,10 @@ function DirectoryRow({
         <Text style={styles.sub} numberOfLines={1} grow>
           {entry.job_position_name || entry.department_name || '—'}
         </Text>
-        {/* Under the name, so a full number does not cut the name off. Selectable for copying. */}
+        {/* Under the name, so a full number does not cut the name off. With two numbers a tap
+            has to open the choice, and `selectable` would swallow it. */}
         {phone ? (
-          <Text style={styles.phoneText} selectable>{nums.map((n) => n.value).join(' · ')}</Text>
+          <Text style={styles.phoneText} selectable={nums.length === 1} onPress={() => onPress(entry)}>{phone}</Text>
         ) : (
           <Text style={styles.noPhone}>{t('directory.noPhone')}</Text>
         )}
