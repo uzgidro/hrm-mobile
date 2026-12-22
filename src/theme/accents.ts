@@ -39,6 +39,10 @@ export function withAccent(c: ThemeColors, a: Accent): ThemeColors {
     primaryLight: tone.strong,
     primarySoft: tone.soft,
     primaryShadow: t.deep,
+    onPill: tone.strong,
+    mark: tone.strong,
+    heroTop: t.brand,
+    heroBottom: t.deep,
   };
 }
 

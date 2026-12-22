@@ -24,6 +24,7 @@ import {
   customOf,
   isHomeBlockAvailable,
   moveBlock,
+  placeByDesign,
   reorderBlocks,
   sameSetup,
   setupOf,
@@ -91,7 +92,7 @@ function HomeEditor({ board }: { board: HomeBoardKind }) {
     say(t('dashboard.customise.removed', { name: name(k) }));
   };
   const add = (k: HomeBlockKey) => {
-    setBlocks([...value, k]);
+    setBlocks(placeByDesign(value, k, home.persona));
     say(t('dashboard.customise.added', { name: name(k) }));
   };
   const toggle = (k: HomeBlockKey) => (value.includes(k) ? remove(k) : add(k));

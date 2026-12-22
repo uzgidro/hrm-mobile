@@ -1,90 +1,154 @@
-// Metrika tile'i (Kann + v2 StatTile): modul rangidagi yumshoq wash, katta raqam
-// Nunito 900 (rangi DOIM fg — kontrast), burchakda xira katta ikonka. Bosiladigan
-// bo'lsa — Tomchi labi (1.5px border + pastki LIP). `selected` — filtr plitkasi tanlangan
-// (to'liq rangli 2px chegara; v2 `filterTile(on)`).
-import React from 'react';
+// Metric tile: label, one big number, a short line, and either an icon, a ring or small bars.
+// `selected` marks a tile that works as a filter. Colour is for meaning only (`tone`).
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useTheme } from '@/theme/ThemeProvider';
-import { LIP, moduleTint, radii, type ModuleTintKey } from '@/theme/tokens';
+import { ThemeColorsOverride, useTheme } from '@/theme/ThemeProvider';
+import { heroColors } from '@/theme/palettes';
+import { heroGlass, radii, type ModuleTintKey } from '@/theme/tokens';
 import { useCardLook } from '@/theme/CardLook';
-import { Icon, type IconName } from '@/components/Icon';
-import { Text } from './Text';
+import type { IconName } from '@/components/Icon';
+import { cardGround } from './Card';
+import { useGround } from './cardContext';
+import { IconCircle, type CircleTone } from './IconCircle';
 import { ProgressBar } from './ProgressBar';
+import { Ring } from './Ring';
+import { Text } from './Text';
+
+export type TileTone = 'neutral' | 'warning' | 'danger';
+export type TileSize = 'md' | 'sm' | 'row';
+
+/** Largest number size at which `text` still fits `width` on one line. */
+export function numberSize(text: string, width: number, max = 34, min = 17): number {
+  // Digits of a bold system face are about 0.6 of the size; spaces and separators are narrower.
+  const units = Array.from(text).reduce((a, ch) => a + (/[\s.,:'’]/.test(ch) ? 0.3 : 0.62), 0);
+  if (!units) return max;
+  return Math.max(min, Math.min(max, Math.floor(width / units)));
+}
 
 export function StatTile({
   label,
   value,
+  unit,
   sub,
   icon,
-  tint,
+  tone = 'neutral',
+  size = 'md',
+  variant = 'glass',
+  ring,
+  bars,
+  barsActive,
   progress,
   onPress,
   selected,
-  labelLines = 1,
-  subLines = 1,
+  labelLines = 2,
+  subLines = 2,
   style,
   testID,
 }: {
   label: string;
   value: string | number;
+  /** Small word after the number: «ta», «kun», «soat». */
+  unit?: string;
   sub?: string;
-  icon: IconName;
-  tint: ModuleTintKey;
+  icon?: IconName;
+  /** Old API: the look has one accent, the key is not drawn. Use `tone` for a meaning. */
+  tint?: ModuleTintKey;
+  tone?: TileTone;
+  /** `sm` — three in a row; `row` — a low tile, icon on the left and value over label. */
+  size?: TileSize;
+  /** `hero` — solid green; at most one on a screen, counting HeroCard. */
+  variant?: 'glass' | 'hero';
+  /** Share from 0 to 1, drawn as a ring with the percentage inside. */
+  ring?: number;
+  /** Small bars (a week); any scale, drawn relative to the largest. */
+  bars?: number[];
+  /** Index of the highlighted bar; the last one by default. */
+  barsActive?: number;
+  /** Share from 0 to 1 as a thin line. */
   progress?: number;
   onPress?: () => void;
   selected?: boolean;
-  /** Yorliq qatorlari (standart 1). Tor plitkada uzun tarjima («Свободны сегодня») — 2. */
   labelLines?: number;
   subLines?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
   const { colors: c } = useTheme();
-  const t = moduleTint(c, tint);
-  const { radius } = useCardLook();
-  const body = (pressed: boolean) => (
-    <View
-      style={[
-        styles.tile,
-        { backgroundColor: t.wash },
-        radius !== undefined && { borderRadius: radius },
-        onPress && {
-          borderColor: selected ? t.fg : `${t.fg}40`,
-          borderWidth: selected ? 2 : 1.5,
-          borderBottomWidth: (pressed ? 0 : LIP) + (selected ? 2 : 1.5),
-          marginTop: pressed ? LIP : 0,
-        },
-      ]}
-    >
-      <View style={styles.corner} pointerEvents="none">
-        <Icon name={icon} size={56} color={t.fg} />
-      </View>
-      <View style={[styles.iconBox, { backgroundColor: t.fg }]}>
-        <Icon name={icon} size={16} color={c.fgOnBrand} />
-      </View>
-      <Text variant="label" tone="muted" numberOfLines={labelLines} style={styles.label}>
-        {label}
+  const on = useGround();
+  const { radius, ground } = useCardLook();
+  const [width, setWidth] = useState(0);
+  const hero = variant === 'hero';
+  const text = String(value);
+  const room = width > 0 ? width - 28 - (ring !== undefined ? 60 : 0) - (unit ? unit.length * 9 + 4 : 0) : 118;
+  const px = numberSize(text, room, size === 'sm' ? 24 : 34);
+  const circle: CircleTone = tone === 'neutral' ? 'solid' : tone;
+  const toneColor = tone === 'warning' ? c.warningMark : tone === 'danger' ? c.dangerMark : undefined;
+
+  const number = (
+    <View style={styles.value}>
+      <Text variant="number" numberOfLines={1} style={size === 'row' ? styles.rowNumber : { fontSize: px, lineHeight: px + 5 }}>
+        {text}
       </Text>
-      <Text variant="number" tone="fg" numberOfLines={1}>
-        {String(value)}
-      </Text>
-      {sub ? (
-        <Text variant="caption" tone="subtle" numberOfLines={subLines}>
-          {sub}
-        </Text>
-      ) : null}
-      {progress !== undefined && (
-        <View style={styles.progress}>
-          <ProgressBar value={progress} color={t.fg} height={4} />
-        </View>
-      )}
+      {!!unit && <Text variant="heading">{unit}</Text>}
     </View>
   );
+  const body =
+    size === 'row' ? (
+      <View style={styles.row}>
+        {icon && <IconCircle icon={icon} tone={circle} />}
+        <View style={styles.flex}>
+          {number}
+          <Text variant="label" weight="400" tone="muted" numberOfLines={labelLines}>
+            {label}
+          </Text>
+        </View>
+      </View>
+    ) : (
+      <>
+        <View style={styles.head}>
+          <Text variant={size === 'sm' ? 'caption' : 'label'} weight="600" tone="muted" numberOfLines={labelLines} style={styles.flex}>
+            {label}
+          </Text>
+          {icon && ring === undefined && size !== 'sm' && <IconCircle icon={icon} tone={circle} size={34} />}
+        </View>
+        <View style={styles.foot}>
+          <View style={styles.flex}>
+            {number}
+            {!!sub && (
+              <Text variant={size === 'sm' ? 'caption' : 'label'} weight="400" tone="muted" numberOfLines={subLines}>
+                {sub}
+              </Text>
+            )}
+          </View>
+          {ring !== undefined && (
+            <Ring value={ring} size={54} stroke={7} color={toneColor}>
+              <Text variant="caption" weight="600" maxFontSizeMultiplier={1} style={styles.ringText}>{`${Math.round(ring * 100)}%`}</Text>
+            </Ring>
+          )}
+        </View>
+        {!!bars?.length && <MiniBars values={bars} active={barsActive ?? bars.length - 1} />}
+        {progress !== undefined && <ProgressBar value={progress} color={toneColor} height={6} />}
+      </>
+    );
+
+  const box: StyleProp<ViewStyle> = [
+    hero ? heroGlass(c) : cardGround(c, on),
+    !hero && ground ? { backgroundColor: ground } : null,
+    styles.tile,
+    size === 'sm' && styles.small,
+    size === 'row' && styles.low,
+    radius !== undefined && { borderRadius: radius },
+    selected && { outlineWidth: 2, outlineColor: c.brandStrong, outlineStyle: 'solid' },
+  ];
+  const inner = hero ? <ThemeColorsOverride colors={heroColors(c)}>{body}</ThemeColorsOverride> : body;
+  const measure = (e: { nativeEvent: { layout: { width: number } } }) => setWidth(Math.round(e.nativeEvent.layout.width));
 
   if (!onPress) {
     return (
       <View testID={testID} style={style}>
-        {body(false)}
+        <View style={box} onLayout={measure}>
+          {inner}
+        </View>
       </View>
     );
   }
@@ -94,19 +158,47 @@ export function StatTile({
       testID={testID}
       accessibilityRole="button"
       accessibilityState={selected === undefined ? undefined : { selected }}
-      accessibilityLabel={`${label}: ${value}`}
+      accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ''}`}
       style={style}
     >
-      {({ pressed }) => body(pressed)}
+      {({ pressed }) => (
+        <View style={[box, pressed && styles.pressed]} onLayout={measure}>
+          {inner}
+        </View>
+      )}
     </Pressable>
   );
 }
 
+/** Decoration next to a number that says the same: hidden from a screen reader. */
+export function MiniBars({ values, active, height = 52 }: { values: number[]; active?: number; height?: number }) {
+  const { colors: c } = useTheme();
+  const max = Math.max(...values, 0) || 1;
+  return (
+    <View style={[styles.bars, { height }]} aria-hidden importantForAccessibility="no-hide-descendants">
+      {values.map((v, i) => (
+        <View
+          key={i}
+          style={[styles.bar, { height: Math.max(4, (Math.max(0, v) / max) * height), backgroundColor: i === active ? c.mark : c.markSoft }]}
+        />
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  // flexGrow — bir qatorda bo'yi cho'zilgan o'rami to'ldiriladi (2 qatorli yorliqli qo'shni bilan teng bo'y).
-  tile: { flexGrow: 1, borderRadius: radii.xl, padding: 14, minHeight: 128, overflow: 'hidden' },
-  corner: { position: 'absolute', right: -6, top: -6, opacity: 0.18 },
-  iconBox: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
-  label: { marginBottom: 2 },
-  progress: { marginTop: 10 },
+  // flexGrow: tiles of one row share the height of the tallest.
+  tile: { flexGrow: 1, justifyContent: 'space-between', gap: 10, paddingVertical: 14, paddingLeft: 16, paddingRight: 14, minHeight: 128 },
+  small: { minHeight: 96, paddingVertical: 12, paddingLeft: 13, paddingRight: 10, borderRadius: radii.lg, gap: 6 },
+  low: { minHeight: 76, justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rowNumber: { fontSize: 20, lineHeight: 25, letterSpacing: -0.5 },
+  flex: { flex: 1, minWidth: 0 },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  foot: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
+  value: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 4 },
+  ringText: { letterSpacing: -0.3 },
+  bars: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 6 },
+  bar: { flex: 1, maxWidth: 20, borderRadius: 7 },
+  pressed: { transform: [{ scale: 0.98 }] },
 });

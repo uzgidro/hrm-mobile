@@ -30,6 +30,8 @@ export default {
   clearFilters: 'Сбросить фильтры',
   clear: 'Очистить',
   close: 'Закрыть',
+  showPassword: 'Показать пароль',
+  hidePassword: 'Скрыть пароль',
   back: 'Назад',
   // Split (master-detail) detail pane before a row is picked.
   selectToView: 'Выберите запись в списке, чтобы открыть её',

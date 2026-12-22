@@ -63,7 +63,7 @@ export function HomeHeader() {
   return (
     <View style={styles.row}>
       <View style={styles.text}>
-        <Text variant="title" numberOfLines={1} testID="home-greeting" accessibilityRole="header">
+        <Text variant="title" numberOfLines={1} grow testID="home-greeting" accessibilityRole="header">
           {t(greetingKey(now.hour()), { name })}
         </Text>
         <Text variant="caption" tone="subtle" numberOfLines={1}>

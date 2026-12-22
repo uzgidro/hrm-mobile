@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { infiniteQueryOptions, queryOptions, useQuery, type QueryClient } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions, useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 import { unwrapList } from '@/api/response';
 import {
@@ -11,26 +11,19 @@ import {
   DASHBOARD_QUIZ_TOP,
   TURNSTILE_DAY_BOARD,
   DASHBOARD_EMPLOYEES_BY_CATEGORY,
-  DASHBOARD_EMPLOYEE_COUNT,
-  DASHBOARD_AGE_STATS,
-  DASHBOARD_NATIONALITY_STATS,
-  DASHBOARD_JOB_POSITION_STATS,
   DASHBOARD_OVERDUE_TASKS,
 } from '@/api/urls';
+import { fetchStaffBoard } from './roleQueries';
 import type { DayBoard, EmployeesByCategory } from '../utils/attendanceBoard';
-import { fetchAllAttendanceEvents, attendanceQueryKey, dayRosterQuery } from '@/utils/attendance';
+import { fetchAllAttendanceEvents, attendanceQueryKey } from '@/utils/attendance';
 import { leaveStatusGroup } from '@/utils/leaveStatus';
 import { menuBadgesQuery } from '@/lib/menuBadges';
 import type { AttendanceEvent, EmployeeAttendance, WorkLeave, Notification, EmployeeBirthday } from '@/types';
 
 // Per-feature queryOptions factories for the home dashboard. The home tab is a
 // COMPOSITE screen — it stitches together attendance, leaves, notifications,
-// employees and birthdays — so this file only owns the four home-specific reads
-// (the self schedule card, the two leave feeds and the notifications badge). The
-// three heavy prefetches (employees roster / today's attendance / birthdays)
-// reuse the SAME shared/feature keys the destination screens (team,
-// attendance-detail, birthdays) read, so the warmed entries are shared instead
-// of forked — see `prefetchHomeData`.
+// employees and birthdays — so this file only owns the home-specific reads. Birthdays
+// reuse the key of their own screen, so the cache is shared instead of forked.
 
 // The signed-in user's own month of turnstile events, powering the "Bugungi
 // jadval" schedule card (the screen filters to today client-side).
@@ -181,7 +174,7 @@ export function useShellBadges(employeeId: number | undefined, isSupervisor: boo
 
 // Today's turnstile events for the WHOLE branch, powering the roster in the
 // Home attendance content block. REUSES the shared `attendanceQueryKey` +
-// `fetchAllAttendanceEvents` helper (same ones `prefetchHomeData` below and
+// `fetchAllAttendanceEvents` helper (same ones
 // the attendance feature's `dayAttendanceQuery` use) so the cache is shared,
 // not forked — this is the identical factory shape as
 // `src/features/attendance/api/queries.ts#dayAttendanceQuery`, just kept here
@@ -192,41 +185,6 @@ export function homeTodayAttendanceQuery(dateKey: string, orgBranchId?: number) 
     queryKey: attendanceQueryKey(dateKey, orgBranchId),
     queryFn: () => fetchAllAttendanceEvents(dateKey, orgBranchId),
     staleTime: 3 * 60 * 1000,
-  });
-}
-
-// Warm the caches the OTHER screens read so navigating to team /
-// attendance-detail / birthdays is instant. Each entry reuses the EXACT shared
-// key + staleTime the destination screen uses (employeesListQuery,
-// attendanceQueryKey, birthdayKeys.list shape) so nothing is forked — the
-// prefetched entry is the one those screens consume.
-export function prefetchHomeData(
-  qc: QueryClient,
-  orgBranchId: number | undefined,
-  today: string,
-  // `birthdays: false` — the person took that card off the home screen.
-  { birthdays = true }: { birthdays?: boolean } = {},
-) {
-  // The roster itself (server statuses) — same key Home/Team/AttendanceDetail read.
-  qc.prefetchQuery(dayRosterQuery(today, orgBranchId, false));
-  qc.prefetchQuery({
-    queryKey: attendanceQueryKey(today, orgBranchId),
-    queryFn: () => fetchAllAttendanceEvents(today, orgBranchId),
-    staleTime: 3 * 60 * 1000,
-  });
-  if (!birthdays) return;
-  qc.prefetchQuery({
-    // Same key shape as the birthdays feature's birthdayKeys.list(orgBranchId)
-    // so the Team screen's birthday card reads this warmed entry instead of
-    // refetching.
-    queryKey: ['birthdays', 'list', orgBranchId ?? null],
-    queryFn: () =>
-      apiClient
-        .get(EMPLOYEES_BIRTHDAYS, {
-          params: orgBranchId ? { organization_branch_id: orgBranchId } : {},
-        })
-        .then((r) => r.data as EmployeeBirthday[]),
-    staleTime: 60 * 60 * 1000,
   });
 }
 
@@ -302,42 +260,31 @@ export type Composition = {
 };
 
 /**
- * «Xodimlar tarkibi» kartasi — v2 DemographicsPanel manbalari. To'rt so'rov
- * parallel; bittasi yiqilsa o'sha bo'lim bo'sh qoladi, karta butunlay emas.
+ * «Xodimlar tarkibi»: one request for the whole board (`dashboard/board`), where a section
+ * that failed on the server is `null`. That part stays empty; all of them missing is an error.
  */
 export function compositionQuery(branchId: number | undefined) {
   return queryOptions({
     queryKey: dashboardKeys.composition(branchId),
     queryFn: async (): Promise<Composition> => {
-      const params = { params: branchParams(branchId) };
-      const [count, age, nat, pos] = await Promise.allSettled([
-        apiClient.get(DASHBOARD_EMPLOYEE_COUNT, params),
-        apiClient.get(DASHBOARD_AGE_STATS, params),
-        apiClient.get(DASHBOARD_NATIONALITY_STATS, params),
-        apiClient.get(DASHBOARD_JOB_POSITION_STATS, params),
-      ]);
-      if ([count, age, nat, pos].every((r) => r.status === 'rejected')) throw (count as PromiseRejectedResult).reason;
-      const val = <T,>(r: PromiseSettledResult<{ data: T }>): T | undefined =>
-        r.status === 'fulfilled' ? r.value.data : undefined;
-      const c = val<{ total_count?: number; gender_stats?: { male?: number; female?: number; unknown?: number } }>(count);
+      const board = await fetchStaffBoard(branchId);
+      const { employee_count: c, age_stats: ages, nationality_stats: nats, job_position_stats: posRows } = board;
+      if (!c && !ages && !nats && !posRows) throw new Error('dashboard/board: no section answered');
       const g = c?.gender_stats ?? {};
       const gender = { male: g.male ?? 0, female: g.female ?? 0, unknown: g.unknown ?? 0 };
-      const ageStats = val<{ stats?: Record<string, number> }>(age)?.stats ?? {};
-      const nats = val<{ nationality?: string | null; count: number }[]>(nat) ?? [];
-      const posRows = val<{ job_position_name?: string | null; count: number }[]>(pos) ?? [];
       return {
         total: c?.total_count ?? gender.male + gender.female + gender.unknown,
         gender,
-        age: Object.entries(ageStats)
+        age: Object.entries(ages?.stats ?? {})
           .map(([key, v]) => ({ key, value: Number(v) }))
           .filter((x) => x.value > 0)
           .sort((a, b) => b.value - a.value),
-        nationality: nats
+        nationality: (nats ?? [])
           .filter((n) => n.count > 0)
           .sort((a, b) => b.count - a.count)
           .slice(0, 6)
           .map((n) => ({ key: n.nationality || null, value: n.count })),
-        positions: posRows
+        positions: (posRows ?? [])
           .filter((p) => p.count > 0)
           .sort((a, b) => b.count - a.count)
           .map((p) => ({ label: p.job_position_name ?? '—', count: p.count })),
@@ -359,7 +306,7 @@ export function overdueSummaryQuery(branchId: number | undefined) {
   });
 }
 
-/** Tug'ilgan kunlar — prefetchHomeData va birthdays feature bilan BIR XIL kalit (umumiy kesh). */
+/** Tug'ilgan kunlar — birthdays feature bilan BIR XIL kalit (umumiy kesh). */
 export function homeBirthdaysQuery(branchId: number | undefined) {
   return queryOptions({
     queryKey: ['birthdays', 'list', branchId ?? null] as const,

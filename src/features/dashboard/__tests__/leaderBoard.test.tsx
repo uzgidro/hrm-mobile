@@ -8,15 +8,11 @@ import i18n from '@/i18n';
 import {
   TURNSTILE_DAY_BOARD,
   DASHBOARD_EMPLOYEES_BY_CATEGORY,
-  DASHBOARD_EMPLOYEE_COUNT,
-  DASHBOARD_AGE_STATS,
-  DASHBOARD_NATIONALITY_STATS,
-  DASHBOARD_JOB_POSITION_STATS,
+  DASHBOARD_BOARD,
   DASHBOARD_OVERDUE_TASKS,
   EMPLOYEES_BIRTHDAYS,
 } from '@/api/urls';
 import { HomeBlocks } from '../components/HomeBlocks';
-import { builtinHome, visibleHome } from '../board/homeBlocks';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
@@ -42,7 +38,7 @@ const DAY_BOARD = {
   turnstiles: [],
 };
 
-const LeaderBoard = () => <HomeBlocks board="leader" blocks={visibleHome(builtinHome('leader'), useAuthStore.getState().user, 'leader')} />;
+const LeaderBoard = () => <HomeBlocks board="leader" blocks={['tiles', 'live', 'status', 'composition', 'discipline']} />;
 
 describe('LeaderBoard', () => {
   const mock = new MockAdapter(apiClient);
@@ -63,15 +59,12 @@ describe('LeaderBoard', () => {
     });
     mock.onGet(DASHBOARD_OVERDUE_TASKS).reply(200, { total: 2, by_department: [{ department_name: 'Kadrlar', count: 2 }] });
     mock.onGet(EMPLOYEES_BIRTHDAYS).reply(200, []);
-    mock.onGet(DASHBOARD_AGE_STATS).reply(200, { stats: { '31-40': 2 } });
-    mock.onGet(DASHBOARD_NATIONALITY_STATS).reply(200, [{ nationality: "O'zbek", count: 4 }]);
-    mock.onGet(DASHBOARD_JOB_POSITION_STATS).reply(200, [{ job_position_name: 'Bosh mutaxassis', count: 3 }]);
+    mock.onGet(DASHBOARD_BOARD).reply(200, { employee_count: { total_count: 4, gender_stats: { male: 3, female: 1, unknown: 0 } } });
   });
 
   afterEach(() => mock.reset());
 
   it("bugungi tile'lar: tabel 4, kelgan 2, kech 1, kelmagan 1", async () => {
-    mock.onGet(DASHBOARD_EMPLOYEE_COUNT).reply(200, { total_count: 4, gender_stats: { male: 3, female: 1, unknown: 0 } });
     await renderWithProviders(<LeaderBoard />);
     await waitFor(() => expect(within(screen.getByTestId('tile-roster')).getByText('4')).toBeTruthy());
     expect(within(screen.getByTestId('tile-arrived')).getByText('2')).toBeTruthy();
@@ -80,7 +73,6 @@ describe('LeaderBoard', () => {
   });
 
   it("kech qoldi tile'i filtrlangan davomatga olib boradi", async () => {
-    mock.onGet(DASHBOARD_EMPLOYEE_COUNT).reply(200, { total_count: 4 });
     await renderWithProviders(<LeaderBoard />);
     await waitFor(() => expect(within(screen.getByTestId('tile-late')).getByText('1')).toBeTruthy());
     await fireEvent.press(screen.getByTestId('tile-late'));
@@ -88,7 +80,6 @@ describe('LeaderBoard', () => {
   });
 
   it('jonli tashrif: kirish/chiqish soni va so\'nggi harakatlar', async () => {
-    mock.onGet(DASHBOARD_EMPLOYEE_COUNT).reply(200, { total_count: 4 });
     await renderWithProviders(<LeaderBoard />);
     const live = await screen.findByTestId('card-live');
     await waitFor(() => expect(within(live).getAllByText('Karimov Vali').length).toBeGreaterThan(0));
@@ -97,7 +88,7 @@ describe('LeaderBoard', () => {
   });
 
   it("tarkib manbalari xato bersa ham qolgan kartalar ishlaydi; muddati o'tgan topshiriqlar ko'rinadi", async () => {
-    mock.onGet(DASHBOARD_EMPLOYEE_COUNT).reply(500);
+    mock.onGet(DASHBOARD_BOARD).reply(500);
     await renderWithProviders(<LeaderBoard />);
     await waitFor(() => expect(within(screen.getByTestId('tile-roster')).getByText('4')).toBeTruthy());
     const disc = await screen.findByTestId('card-discipline');
@@ -106,7 +97,6 @@ describe('LeaderBoard', () => {
 
   it("kategoriyalar xato bersa — noto'g'ri 0 o'rniga qayta urinish", async () => {
     mock.onGet(DASHBOARD_EMPLOYEES_BY_CATEGORY).reply(500);
-    mock.onGet(DASHBOARD_EMPLOYEE_COUNT).reply(200, { total_count: 4 });
     await renderWithProviders(<LeaderBoard />);
     expect(await screen.findByText(i18n.t('common.retry'))).toBeTruthy();
     expect(screen.queryByTestId('tile-absent')).toBeNull();

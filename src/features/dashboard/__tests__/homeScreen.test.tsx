@@ -1,5 +1,4 @@
 import React from 'react';
-import { Text } from 'react-native';
 import MockAdapter from 'axios-mock-adapter';
 import { router } from 'expo-router';
 import { apiClient } from '@/api/client';

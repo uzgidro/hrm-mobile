@@ -14,13 +14,12 @@ import {
   DASHBOARD_QUIZ_TOP,
 } from '@/api/urls';
 import { HomeBlocks } from '../components/HomeBlocks';
-import { builtinHome, visibleHome } from '../board/homeBlocks';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const today = dayjs().format('YYYY-MM-DD');
 
-const EmployeeBoard = () => <HomeBlocks board="employee" blocks={visibleHome(builtinHome('employee'), useAuthStore.getState().user, 'employee')} />;
+const EmployeeBoard = () => <HomeBlocks board="employee" blocks={['hero', 'stats', 'week', 'quiz', 'timeline', 'birthdays']} />;
 
 describe('EmployeeBoard', () => {
   const mock = new MockAdapter(apiClient);
@@ -54,8 +53,7 @@ describe('EmployeeBoard', () => {
   it("Mening kunim: ism, bugungi kelish vaqti, statistik tile'lar", async () => {
     mock.onGet(EMPLOYEES_BIRTHDAYS).reply(200, [{ id: 3, legal_name: 'Urunov Jasur', days_left: 4 }]);
     await renderWithProviders(<EmployeeBoard />);
-    expect(await screen.findByText('Nodirboyev Javoxir Nurmuhammad')).toBeTruthy();
-    expect(await screen.findByText('08:50')).toBeTruthy();
+    expect(await screen.findByTestId('hero-main')).toHaveTextContent(/08:50/);
     expect(await screen.findByText('Urunov Jasur')).toBeTruthy();
     await waitFor(() => expect(screen.getByTestId('stat-docs')).toHaveTextContent(/3/));
   });
@@ -64,7 +62,7 @@ describe('EmployeeBoard', () => {
     mock.onGet(EMPLOYEES_BIRTHDAYS).reply(500);
     await renderWithProviders(<EmployeeBoard />);
     expect(await screen.findByText(i18n.t('common.retry'))).toBeTruthy();
-    expect(screen.getByText('Nodirboyev Javoxir Nurmuhammad')).toBeTruthy();
+    expect(await screen.findByTestId('hero-main')).toHaveTextContent(/08:50/);
   });
 
   // QA 2026-10-05: an approved-leave day read «Bugun — Kelmagan» on Home while the

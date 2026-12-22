@@ -1,4 +1,4 @@
-// Bo'lim sarlavhasi + ixtiyoriy «Barchasi» havolasi (tomchi ko'k — havola roli).
+// Section title with an optional link («Hammasi»).
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
@@ -19,7 +19,7 @@ export function SectionHeader({
       </Text>
       {actionLabel && onAction && (
         <Pressable onPress={onAction} accessibilityRole="link" hitSlop={10}>
-          <Text variant="label" tone="link" style={styles.action}>
+          <Text variant="heading" tone="link">
             {actionLabel}
           </Text>
         </Pressable>
@@ -29,7 +29,6 @@ export function SectionHeader({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', marginTop: 8, marginBottom: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: 10, paddingHorizontal: 6 },
   title: { flex: 1 },
-  action: { fontWeight: '600' },
 });

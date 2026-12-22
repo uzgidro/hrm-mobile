@@ -1,9 +1,9 @@
-// Avatar: rasm yoki bosh harflar. Rang nomdan barqaror tanlanadi (moduleTint).
+// Avatar: a photo, or initials on a light spot.
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useTheme } from '@/theme/ThemeProvider';
-import { moduleTint, type ModuleTintKey } from '@/theme/tokens';
+import { pill } from '@/theme/tokens';
 import { useThumbFallback } from '@/lib/useThumbFallback';
 import { Text } from './Text';
 
@@ -14,14 +14,6 @@ export function initials(name: string): string {
     .slice(0, 2)
     .map((p) => p[0]!.toUpperCase())
     .join('');
-}
-
-const TINTS: ModuleTintKey[] = ['violet', 'green', 'orange', 'drop', 'pink', 'amber', 'cyan'];
-
-function tintFor(name: string): ModuleTintKey {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
-  return TINTS[Math.abs(h) % TINTS.length]!;
 }
 
 /** `thumb` — kichik nusxa (`photo_thumb_path`): bo'lsa shu yuklanadi, xatoda `uri` ga qaytadi. */
@@ -41,10 +33,9 @@ export function Avatar({ name, uri: full, thumb, size = 40 }: { name: string; ur
       />
     );
   }
-  const t = moduleTint(c, tintFor(name));
   return (
-    <View style={[box, styles.center, { backgroundColor: t.wash }]} accessibilityLabel={name}>
-      <Text variant="label" style={{ color: t.fg, fontSize: size * 0.36, fontWeight: '700' }}>
+    <View style={[box, styles.center, pill(c)]} accessibilityLabel={name}>
+      <Text maxFontSizeMultiplier={1} style={{ color: c.onPill, fontSize: size * 0.36, lineHeight: size * 0.46, fontWeight: '600', letterSpacing: 0 }}>
         {initials(name)}
       </Text>
     </View>

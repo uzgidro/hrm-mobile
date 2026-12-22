@@ -2,7 +2,7 @@
   "expo": {
     "name": "HRM Uzgidro",
     "slug": "uzgidro-hrm",
-    "version": "2.1.1",
+    "version": "2.2.0",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -45,9 +45,9 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 176,
-          "backgroundColor": "#F2F3FA",
+          "backgroundColor": "#EFF9F1",
           "dark": {
-            "backgroundColor": "#131430"
+            "backgroundColor": "#0A1712"
           }
         }
       ],
@@ -55,7 +55,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#0085FF",
+          "color": "#0A6440",
           "sounds": []
         }
       ],

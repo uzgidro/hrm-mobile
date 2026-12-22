@@ -1,9 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { useColorScheme } from 'react-native';
 import { storage } from '../api/storage';
-import * as Font from 'expo-font';
 import { ThemeColors, darkColors, lightColors } from './palettes';
-import { FONT_ASSETS, fontsAreReady, markFontsReady } from './typography';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 type ResolvedScheme = 'light' | 'dark';
@@ -16,8 +14,6 @@ interface ThemeContextValue {
   mode: ThemeMode;
   setMode: (mode: ThemeMode) => void;
   isDark: boolean;
-  /** Nunito + Inter loaded — `ff()` now returns the real family (styles rebuild on flip). */
-  fontsReady: boolean;
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
@@ -25,22 +21,6 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme(); // 'light' | 'dark' | null
   const [mode, setModeState] = useState<ThemeMode>('system');
-  const [fontsReady, setFontsReady] = useState(fontsAreReady());
-
-  // Nunito + Inter (v3 «Tomchi × v2»). Best-effort: yuklanmasa ilova tizim shriftida ishlayveradi.
-  useEffect(() => {
-    if (fontsReady) return;
-    let alive = true;
-    Font.loadAsync(FONT_ASSETS)
-      .then(() => {
-        markFontsReady();
-        if (alive) setFontsReady(true);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [fontsReady]);
 
   // Load persisted preference once on mount.
   useEffect(() => {
@@ -64,8 +44,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<ThemeContextValue>(() => {
     const colors = scheme === 'light' ? lightColors : darkColors;
-    return { colors, scheme, mode, setMode, isDark: scheme === 'dark', fontsReady };
-  }, [scheme, mode, setMode, fontsReady]);
+    return { colors, scheme, mode, setMode, isDark: scheme === 'dark' };
+  }, [scheme, mode, setMode]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
@@ -87,7 +67,6 @@ export function useTheme(): ThemeContextValue {
       mode: 'system',
       setMode: () => {},
       isDark: true,
-      fontsReady: fontsAreReady(),
     };
   }
   return ctx;
@@ -97,9 +76,6 @@ export function useTheme(): ThemeContextValue {
 //   const styles = useThemedStyles(makeStyles);
 // where makeStyles = (c: ThemeColors) => StyleSheet.create({...})
 export function useThemedStyles<T>(factory: (c: ThemeColors) => T): T {
-  const { colors, fontsReady } = useTheme();
-  // fontsReady is a dependency on purpose: factories call ff(), whose result
-  // changes when Nunito finishes loading.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => factory(colors), [colors, factory, fontsReady]);
+  const { colors } = useTheme();
+  return useMemo(() => factory(colors), [colors, factory]);
 }

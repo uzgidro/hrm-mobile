@@ -5,10 +5,14 @@ import {
   moveBlock,
   reorderBlocks,
   normaliseHome,
-  standardHome,
+  normaliseSetup,
+  placeByDesign,
+  standardSetup,
   visibleHome,
   type HomeBlockKey,
 } from '../homeBlocks';
+import { homePersona, quickActions, QUICK_MAX, type HomePersona } from '../homePersona';
+import { homeBoardFor } from '@/utils/homeBoard';
 import { readLocalCopy } from '../useHomeBoard';
 
 const employee = { id: 1, type: 'employee', employee: { id: 7 } } as unknown as User;
@@ -33,33 +37,120 @@ describe('normaliseHome', () => {
   });
 });
 
-describe('standardHome', () => {
+describe('standardSetup', () => {
+  const standard = (defaults: unknown, r: string, persona: HomePersona) => standardSetup(defaults, 'leader', r, persona).blocks;
   it("the administrator's mobile:<role> wins over the designed one", () => {
-    const defaults = { 'mobile:hr': { blocks: ['birthdays', 'tiles'] }, 'hr:hr': { main: ['tasks'] } };
-    expect(standardHome(defaults, 'leader', 'hr')).toEqual(['birthdays', 'tiles']);
-    expect(standardHome(defaults, 'leader', 'deputy')).toEqual(builtinHome('leader'));
+    const defaults = { 'mobile:hr': { v: 2, blocks: ['birthdays', 'tiles'] }, 'hr:hr': { main: ['tasks'] } };
+    expect(standard(defaults, 'hr', 'hr')).toEqual(['birthdays', 'tiles']);
+    expect(standard(defaults, 'deputy', 'deputy')).toEqual(builtinHome('deputy'));
   });
   it.each([undefined, null, 'x', [], { 'mobile:hr': { main: [] } }, { 'mobile:hr': { blocks: ['gone'] } }])(
     'invalid → designed: %p',
-    (defaults) => expect(standardHome(defaults, 'leader', 'hr')).toEqual(builtinHome('leader')),
+    (defaults) => expect(standard(defaults, 'hr', 'hr')).toEqual(builtinHome('hr')),
   );
 });
 
-describe("the standard shows exactly today's blocks per role", () => {
-  const LEADER: HomeBlockKey[] = ['tiles', 'live', 'status', 'quiz', 'birthdays', 'composition', 'discipline'];
-  const EMPLOYEE: HomeBlockKey[] = ['trip', 'hero', 'timeline', 'stats', 'week', 'quiz', 'birthdays'];
-  const show = (u: User, board: 'employee' | 'leader') => visibleHome(builtinHome(board), u, board);
+/** What the account opens the home screen with. */
+const opens = (u: User) => {
+  const board = homeBoardFor(u);
+  if (board !== 'employee' && board !== 'leader') return board;
+  return visibleHome(builtinHome(homePersona(u)), u, board);
+};
+const REST: HomeBlockKey[] = ['today', 'birthdays', 'quiz', 'news'];
+const nurse = { ...employee, nurse_branch_ids: [1] } as unknown as User;
+const registrar = { ...employee, sanatorium_home: true, sanatorium_roles: ['registrar'] } as unknown as User;
+const doctor = { ...employee, is_doctor: true, medical_reception: false } as unknown as User;
+const head = { ...employee, is_line_manager: true } as unknown as User;
+const chairman = role('ministr', { chairman_tasks_allowed: true });
 
-  it('employee', () => expect(show(employee, 'employee')).toEqual(EMPLOYEE));
-  it('an employee account without a card still sees its board', () =>
-    expect(show({ id: 9, type: 'employee' } as unknown as User, 'employee')).toEqual(EMPLOYEE.filter((k) => k !== 'trip')));
-  it.each(['hr', 'deputy', 'ministr', 'accounting', 'dashboard', 'nazoratchi'])('%s', (r) =>
-    expect(show(role(r), 'leader')).toEqual(['trip', 'leaves', ...LEADER]));
-  it('master admin — no employee card, no personal cards', () => expect(show(master, 'leader')).toEqual(LEADER));
-  it('nurse and sanatorium staff: their cards are on top', () => {
-    const staff = { ...employee, nurse_branch_ids: [1], sanatorium_home: true, sanatorium_roles: ['registrar'] } as unknown as User;
-    expect(show(staff, 'employee')).toEqual(['sanatorium', 'health', ...EMPLOYEE]);
-    expect(show({ ...employee, sanatorium_home: true } as User, 'employee')).toEqual(EMPLOYEE);
+describe('what each role opens with', () => {
+  it('employee: own day, what waits, shortcuts, own request', () =>
+    expect(opens(employee)).toEqual(['trip', 'hero', 'desk', 'quick', 'request', 'week', 'birthdays', 'today', 'quiz', 'news']));
+  it('nurse: the health check before anything else', () => {
+    expect(homePersona(nurse)).toBe('duty');
+    expect(opens(nurse)).toEqual(['trip', 'health', 'desk', 'myday', 'quick', 'request', ...REST]);
+  });
+  it('doctor: the patient in the room before anything else', () => {
+    expect(homePersona(doctor)).toBe('duty');
+    expect(opens(doctor).slice(0, 3)).toEqual(['trip', 'doctor', 'desk']);
+  });
+  it('department head: own day, then the requests to answer', () => {
+    expect(homePersona(head)).toBe('head');
+    expect(opens(head)).toEqual(['trip', 'hero', 'leaves', 'desk', 'quick', 'week', 'birthdays', 'today', 'quiz', 'news']);
+  });
+  it('sanatorium staff: the day of the sanatorium first', () => {
+    expect(homePersona(registrar)).toBe('duty');
+    expect(opens(registrar)).toEqual(['trip', 'sanatorium', 'desk', 'myday', 'quick', 'request', ...REST]);
+  });
+  it('an employee only linked to a sanatorium, without a role in it, is an employee', () =>
+    expect(homePersona({ ...employee, sanatorium_home: true } as User)).toBe('employee'));
+  it.each<[string, HomePersona, HomeBlockKey[]]>([
+    ['hr', 'hr', ['trip', 'presence', 'desk', 'quick', 'late', 'composition', 'week', 'birthdays', 'quiz', 'news']],
+    ['deputy', 'deputy', ['trip', 'signing', 'presence', 'leaves', 'today', 'birthdays', 'composition', 'discipline', 'quiz', 'news']],
+    ['dashboard', 'viewer', ['trip', 'presence', 'desk', 'quick', 'late', 'live', 'myday', ...REST]],
+    ['nazoratchi', 'viewer', ['trip', 'presence', 'desk', 'quick', 'live', 'myday', ...REST]],
+    ['accounting', 'accounting', ['trip', 'presence', 'desk', 'quick', 'myday', ...REST]],
+  ])('%s', (r, persona, want) => {
+    expect(homePersona(role(r))).toBe(persona);
+    expect(opens(role(r))).toEqual(want);
+  });
+  it('chairman: the next meeting first', () => {
+    expect(homePersona(chairman)).toBe('chairman');
+    expect(opens(chairman).slice(0, 4)).toEqual(['trip', 'agenda', 'pulse', 'leaves']);
+  });
+  it('master admin: the company and the system, nothing personal', () =>
+    expect(opens(master)).toEqual(['presence', 'desk', 'system', 'quick', 'late', 'composition', 'discipline', 'birthdays', 'quiz', 'news']));
+  it.each([['kpp', 'post'], ['guest', 'guest'], ['admin', 'admin']])('%s has no board of its own', (type, where) =>
+    expect(opens({ id: 5, type } as unknown as User)).toBe(where));
+  it('nobody is given the same block twice', () => {
+    for (const p of ['employee', 'duty', 'head', 'chairman', 'deputy', 'viewer', 'accounting', 'hr', 'master'] as const) {
+      expect(new Set(builtinHome(p)).size).toBe(builtinHome(p).length);
+    }
+  });
+});
+
+describe('shortcuts', () => {
+  it.each([['employee', employee], ['nurse', nurse], ['registrar', registrar], ['hr', role('hr')], ['viewer', role('dashboard')], ['master', master]])(
+    '%s: a few, all different',
+    (_n, u) => {
+      const keys = quickActions(u).map((a) => a.key);
+      expect(keys.length).toBeGreaterThan(1);
+      expect(keys.length).toBeLessThanOrEqual(QUICK_MAX);
+      expect(new Set(keys).size).toBe(keys.length);
+    },
+  );
+  it('only pages the account may open', () => {
+    expect(quickActions(employee).map((a) => a.key)).not.toContain('employees');
+    expect(quickActions(registrar)[0]!.key).toBe('sanRequests');
+    expect(quickActions(master).map((a) => a.key)).toContain('users');
+  });
+});
+
+describe('an arrangement saved before the new blocks', () => {
+  const read = (raw: unknown, persona: HomePersona, board: 'employee' | 'leader' = 'leader') =>
+    normaliseSetup(raw, board, persona)?.blocks.filter((k) => k !== 'doctor'); // drawn for a doctor only
+  it('keeps its order and gets only what the role must act on', () => {
+    expect(read({ blocks: ['week', 'hero', 'stats'] }, 'employee', 'employee')).toEqual(['week', 'hero', 'desk', 'stats']);
+    expect(read({ blocks: ['tiles', 'leaves', 'live'] }, 'deputy')).toEqual(['tiles', 'signing', 'leaves', 'live']);
+    expect(read({ blocks: ['tiles', 'leaves'] }, 'chairman')).toEqual(['tiles', 'agenda', 'leaves']);
+  });
+  it('the current version is taken as it is: a removed block does not come back', () =>
+    expect(read({ v: 2, blocks: ['week', 'hero'] }, 'employee', 'employee')).toEqual(['week', 'hero']));
+  it('an empty screen stays empty', () => expect(read({ blocks: [] }, 'employee', 'employee')).toEqual([]));
+  it('blocks a newer app knows are skipped', () =>
+    expect(read({ v: 9, blocks: ['hologram', 'week'] }, 'employee', 'employee')).toEqual(['week']));
+  it('every block of the old boards is still known', () => {
+    const old = ['sanatorium', 'health', 'trip', 'leaves', 'hero', 'timeline', 'stats', 'week', 'quiz', 'birthdays', 'tiles', 'live', 'status', 'composition', 'discipline'];
+    expect(read({ v: 2, blocks: old }, 'hr')).toEqual(old);
+  });
+});
+
+describe('placeByDesign', () => {
+  it('after its nearest neighbour above, else before the first one below, else at the end', () => {
+    expect(placeByDesign(['hero', 'week'], 'request', 'employee')).toEqual(['hero', 'request', 'week']);
+    expect(placeByDesign(['news', 'timeline'], 'hero', 'employee')).toEqual(['hero', 'news', 'timeline']);
+    expect(placeByDesign(['hero'], 'timeline', 'employee')).toEqual(['hero', 'timeline']);
+    expect(placeByDesign(['hero'], 'hero', 'employee')).toEqual(['hero']);
   });
 });
 
@@ -68,7 +159,7 @@ describe('a config never grants access', () => {
     expect(visibleHome([...HOME_BLOCK_KEYS], employee, 'employee')).not.toEqual(
       expect.arrayContaining(['tiles']),
     );
-    for (const k of ['tiles', 'live', 'status', 'composition', 'discipline', 'sanatorium', 'health'] as const) {
+    for (const k of ['tiles', 'live', 'status', 'composition', 'discipline', 'sanatorium', 'health', 'doctor', 'agenda', 'presence', 'pulse', 'late', 'system'] as const) {
       expect(visibleHome([k], employee, 'employee')).toEqual([]);
     }
   });
@@ -110,12 +201,17 @@ describe('reorderBlocks', () => {
 });
 
 describe('readLocalCopy', () => {
-  const copy = { uid: 1, board: 'leader', custom: true, blocks: ['live'] };
-  it('own copy', () => expect(readLocalCopy(copy, 1, 'leader')).toEqual({ blocks: ['live'], custom: true }));
+  const copy = { v: 2, uid: 1, board: 'leader', custom: true, blocks: ['live'] };
+  const read = (raw: unknown, uid: number | undefined, board: 'employee' | 'leader') => readLocalCopy(raw, uid, board, 'hr');
+  it('own copy', () => expect(read(copy, 1, 'leader')).toEqual({ blocks: ['live'], custom: true }));
   it("another account's copy, another board, no account — ignored", () => {
-    expect(readLocalCopy(copy, 2, 'leader')).toBeNull();
-    expect(readLocalCopy(copy, 1, 'employee')).toBeNull();
-    expect(readLocalCopy(copy, undefined, 'leader')).toBeNull();
-    expect(readLocalCopy(null, 1, 'leader')).toBeNull();
+    expect(read(copy, 2, 'leader')).toBeNull();
+    expect(read(copy, 1, 'employee')).toBeNull();
+    expect(read(copy, undefined, 'leader')).toBeNull();
+    expect(read(null, 1, 'leader')).toBeNull();
+  });
+  it('an old copy of the standard would flash the old design — ignored; an own arrangement is not', () => {
+    expect(read({ ...copy, v: undefined, custom: false }, 1, 'leader')).toBeNull();
+    expect(read({ ...copy, v: undefined }, 1, 'leader')?.custom).toBe(true);
   });
 });

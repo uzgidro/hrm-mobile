@@ -32,6 +32,8 @@ export default {
   clearFilters: 'Filtrlarni tozalash',
   clear: 'Tozalash',
   close: 'Yopish',
+  showPassword: 'Parolni ko‘rsatish',
+  hidePassword: 'Parolni yashirish',
   back: 'Orqaga',
   // Split (master-detail) detail pane before a row is picked.
   selectToView: "Ko'rish uchun ro'yxatdan birini tanlang",

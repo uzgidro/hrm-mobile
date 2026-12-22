@@ -439,6 +439,8 @@ export const ONLYOFFICE_SERVER_URL = Env.onlyOfficeUrl;
 // Kunlik taxta: server tomonda xodim bo'yicha yig'ilgan kirish/chiqish + lenta.
 export const TURNSTILE_DAY_BOARD = 'turnstile-attendance-events/day-board';
 export const DASHBOARD_EMPLOYEE_COUNT = 'dashboard/employee-count';
+export const DASHBOARD_TILE_STATS = 'dashboard/tile-stats';
+export const DASHBOARD_BOARD = 'dashboard/board';
 export const DASHBOARD_AGE_STATS = 'dashboard/age-stats';
 export const DASHBOARD_NATIONALITY_STATS = 'dashboard/nationality-stats';
 export const DASHBOARD_JOB_POSITION_STATS = 'dashboard/job-position-stats';

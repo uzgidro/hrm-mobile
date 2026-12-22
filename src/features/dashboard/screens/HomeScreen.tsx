@@ -2,8 +2,8 @@
 // DashboardPage porti): xodim / apparat → HomeBlocks, kiosk akkauntlar → o'z tabiga
 // (post / monitoring). Pull-to-refresh barcha panel so'rovlarini yangilaydi.
 // Blocks and their order are the person's own (2026-11-24, `useHomeBoard`).
-import React, { useCallback, useEffect, useState } from 'react';
-import dayjs from 'dayjs';
+import React, { useCallback, useState } from 'react';
+import { useWindowDimensions } from 'react-native';
 import { Redirect, router, type Href } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
@@ -12,36 +12,36 @@ import { MENU_BADGES_KEY } from '@/lib/menuBadges';
 import { groundTop } from '@/theme/accents';
 import { useTheme } from '@/theme/ThemeProvider';
 import { LoadingView, Screen } from '@/ui';
-import { dashboardKeys, prefetchHomeData } from '../api/queries';
+import { dashboardKeys } from '../api/queries';
 import { HomeHeader } from '../components/HomeHeader';
 import { HomeBlocks } from '../components/HomeBlocks';
 import { homeKeys, useHomeBoard } from '../board/useHomeBoard';
-import { useActiveBranchId } from '@/lib/useActiveBranch';
+
+/** Roots of everything a block may show; only what is mounted is fetched again. */
+const HOME_ROOTS: readonly (readonly string[])[] = [
+  dashboardKeys.all, ['attendance'], ['birthdays'], ['work-leaves'], ['mobile-checkins'], ['order-acts'], ['my-team'],
+  ['kpi'], ['ijro'], ['news'], ['quiz-top-pages'], ['registrations'], ['health-checks'], ['sanatorium'], ['medicalExam'], ['hik-monitoring'],
+];
 
 export default function HomeScreen() {
   const user = useAuthStore((s) => s.user);
   const { colors: c } = useTheme();
-  const activeBranchId = useActiveBranchId();
   const queryClient = useQueryClient();
   const board = homeBoardFor(user);
-  const branchId = activeBranchId ?? undefined;
   const kind = board === 'employee' || board === 'leader' ? board : null;
   const home = useHomeBoard(kind);
-  const ready = !!kind && home.ready;
-  const birthdays = home.visible.includes('birthdays');
   const [refreshing, setRefreshing] = useState(false);
 
-  // Keyingi ekranlar (davomat, jamoa, tug'ilgan kunlar) keshini isitish.
-  useEffect(() => {
-    if (ready) prefetchHomeData(queryClient, branchId, dayjs().format('YYYY-MM-DD'), { birthdays });
-  }, [queryClient, branchId, ready, birthdays]);
+  // Blocks a screen and a half down from the top of the window are fetched; the rest wait.
+  const { height } = useWindowDimensions();
+  const [scrolled, setScrolled] = useState(0);
+  const onScroll = useCallback((y: number) => setScrolled((max) => (y > max + 80 ? y : max)), []);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
       await Promise.all(
-        [dashboardKeys.all, ['attendance'], ['birthdays'], ['work-leaves'], ['mobile-checkins'], MENU_BADGES_KEY, homeKeys.all].map((queryKey) =>
-          queryClient.invalidateQueries({ queryKey: [...queryKey] }),
+        [...HOME_ROOTS, MENU_BADGES_KEY, homeKeys.all].map((queryKey) => queryClient.invalidateQueries({ queryKey: [...queryKey] }),
         ),
       );
     } finally {
@@ -63,7 +63,7 @@ export default function HomeScreen() {
   if (target) return <Redirect href={target as Href} />;
 
   return (
-    <Screen refreshing={refreshing} onRefresh={onRefresh} groundTop={groundTop(home.config.look?.bg, c)} testID="home-screen">
+    <Screen refreshing={refreshing} onRefresh={onRefresh} onScroll={onScroll} groundTop={groundTop(home.config.look?.bg, c)} testID="home-screen">
       <HomeHeader />
       {!kind || !home.localRead ? null : home.ready ? (
         <HomeBlocks
@@ -71,6 +71,7 @@ export default function HomeScreen() {
           blocks={home.visible}
           look={home.config.look}
           items={home.config.items}
+          reach={scrolled + height * 1.2}
           onCustomise={() => router.push('/home-customise' as Href)}
         />
       ) : (

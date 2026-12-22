@@ -1,16 +1,20 @@
-// Sheet: telefonda pastki varaq, planshetda markazlangan modal (max 560).
+// Sheet: a rounded panel 8 px from the edges on a phone, a centred window on a tablet. The
+// title stands in the middle between «close» and the free corner.
 import React, { useEffect } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radii, shadow } from '@/theme/tokens';
+import { radii, sheetSurface } from '@/theme/tokens';
 import { useBreakpoint } from '@/utils/responsive';
+import { GroundContext } from './cardContext';
 import { Text } from './Text';
 import { IconButton } from './IconButton';
 import { ModalToasts } from '@/components/ToastHost';
 import { WEB_BREAK } from './webText';
 import { sheetClosed, sheetOpened } from './sheetStore';
+
+export const SHEET_INSET = 8;
 
 export function Sheet({
   visible,
@@ -41,36 +45,39 @@ export function Sheet({
     return sheetClosed;
   }, [visible]);
   return (
-    <Modal visible={visible} transparent animationType={centered ? 'fade' : 'slide'} onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType={centered ? 'fade' : 'slide'} onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={[styles.backdrop, { backgroundColor: c.overlay }, centered ? styles.center : styles.bottom]}
+        style={[styles.backdrop, { backgroundColor: c.overlay }, centered ? styles.center : [styles.bottom, { paddingTop: insets.top + 12 }]]}
       >
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('common.close')} />
         <View
           style={[
             styles.panel,
-            { backgroundColor: c.elevated },
-            shadow('md', c),
-            centered ? styles.panelCentered : [styles.panelBottom, { paddingBottom: 16 + insets.bottom }],
+            sheetSurface(c),
+            centered ? styles.panelCentered : [styles.panelBottom, { marginBottom: Math.max(SHEET_INSET, insets.bottom - 14) }],
           ]}
         >
-          {!centered && <View style={[styles.grabber, { backgroundColor: c.borderStrong }]} />}
-          {title ? (
-            <View style={styles.header}>
-              <Text variant="title" numberOfLines={2} style={[styles.title, WEB_BREAK]}>
-                {title}
-              </Text>
-              <IconButton icon="close" onPress={onClose} accessibilityLabel={t('common.close')} />
-            </View>
-          ) : null}
-          {scroll ? (
-            <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-              {children}
-            </ScrollView>
-          ) : (
-            children
-          )}
+          <GroundContext.Provider value="sheet">
+            {title ? (
+              <View style={styles.header}>
+                <IconButton icon="close" onPress={onClose} accessibilityLabel={t('common.close')} />
+                <Text variant="heading" numberOfLines={2} accessibilityRole="header" style={[styles.title, WEB_BREAK]}>
+                  {title}
+                </Text>
+                <View style={styles.corner} />
+              </View>
+            ) : (
+              !centered && <View style={[styles.grabber, { backgroundColor: c.borderStrong }]} />
+            )}
+            {scroll ? (
+              <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                {children}
+              </ScrollView>
+            ) : (
+              children
+            )}
+          </GroundContext.Provider>
         </View>
         {/* Toast'lar varaq USTIDA: ildizdagi ToastHost'ni Modal yopib qo'yadi. */}
         <ModalToasts visible={visible} />
@@ -82,13 +89,13 @@ export function Sheet({
 const styles = StyleSheet.create({
   backdrop: { flex: 1 },
   scroll: { flexShrink: 1 },
-  center: { alignItems: 'center', justifyContent: 'center', padding: 24 },
+  center: { alignItems: 'center', justifyContent: 'center', padding: 32 },
   bottom: { justifyContent: 'flex-end' },
-  panel: { padding: 16 },
-  panelCentered: { width: '100%', maxWidth: 560, borderRadius: radii.xl, maxHeight: '85%' },
-  panelBottom: { borderTopLeftRadius: radii.xl, borderTopRightRadius: radii.xl, maxHeight: '90%' },
-  grabber: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, marginBottom: 8 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  // Uzun bo'linmas sarlavha (masalan, e-pochta) ✕ ni chetga surmasin: qisqaradi, 2 qatorgacha o'raladi.
-  title: { flex: 1, flexShrink: 1, minWidth: 0, fontSize: 18 },
+  panel: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 18, borderRadius: radii.sheet },
+  panelCentered: { width: '100%', maxWidth: 560, maxHeight: '88%', paddingHorizontal: 20 },
+  panelBottom: { marginHorizontal: SHEET_INSET, maxHeight: '94%' },
+  grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginBottom: 10 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
+  title: { flex: 1, minWidth: 0, textAlign: 'center' },
+  corner: { width: 44 },
 });
