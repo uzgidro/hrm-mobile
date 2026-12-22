@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
-import { View, StyleSheet, TouchableOpacity, Modal, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, Modal } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { useTranslation } from 'react-i18next';
-import { useTheme, useThemedStyles } from '../theme/ThemeProvider';
+import { useThemedStyles } from '../theme/ThemeProvider';
 import { KeyboardAvoider } from './KeyboardAvoider';
 import { ModalToasts } from './ToastHost';
 import type { ThemeColors } from '../theme/palettes';
 import { ff } from '@/theme/typography';
+import { sheetSurface } from '@/theme/tokens';
+import { Button } from '@/ui/Button';
+import { GroundContext } from '@/ui/cardContext';
 
 /**
  * Ilova bo'ylab YAGONA dialog-oyna: overlay + karta + sarlavha + (ixtiyoriy
@@ -61,9 +64,7 @@ export function ModalCard({
   testID?: string;
 }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const blocked = disabled || busy;
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -76,27 +77,24 @@ export function ModalCard({
         <View style={styles.card}>
           <Text style={styles.title}>{title}</Text>
           {!!hint && <Text style={styles.hint}>{hint}</Text>}
-          {children}
+          <GroundContext.Provider value="sheet">{children}</GroundContext.Provider>
           <View style={styles.btns}>
-            <TouchableOpacity
-              style={styles.cancel}
+            <Button
+              label={cancelLabel ?? t('common.cancel')}
+              variant="soft"
               onPress={onClose}
-              activeOpacity={0.8}
+              style={styles.btn}
               testID={testID ? `${testID}-cancel` : undefined}
-            >
-              <Text style={styles.cancelText}>{cancelLabel ?? t('common.cancel')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.submit, destructive && styles.submitDestructive, blocked && styles.submitDisabled]}
+            />
+            <Button
+              label={confirmLabel}
+              variant={destructive ? 'danger' : 'primary'}
               onPress={onSubmit}
-              disabled={blocked}
-              activeOpacity={0.8}
+              disabled={disabled}
+              loading={busy}
+              style={styles.btn}
               testID={testID}
-            >
-              {busy
-                ? <ActivityIndicator size="small" color={colors.onPrimary} />
-                : <Text style={styles.submitText}>{confirmLabel}</Text>}
-            </TouchableOpacity>
+            />
           </View>
         </View>
         <ModalToasts visible={visible} />
@@ -105,29 +103,12 @@ export function ModalCard({
   );
 }
 
-// Yagona qiymatlar to'plami. Avvalgi 7 nusxadan eng ko'p uchraydigani
-// tanlandi: radius 18 / padding 20 (4 nusxada), gap 10 (3 nusxada),
-// paddingHorizontal 24, tugma radiusi 12.
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    overlay: { flex: 1, backgroundColor: c.overlay, justifyContent: 'center', paddingHorizontal: 24 },
-    card: {
-      backgroundColor: c.card, borderRadius: 18, padding: 20, gap: 10,
-      borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
-    },
-    title: { fontSize: 16, ...ff('800'), color: c.text },
-    hint: { fontSize: 12, color: c.textMuted, ...ff('700') },
-    btns: { flexDirection: 'row', gap: 10, marginTop: 4 },
-    cancel: {
-      flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center',
-      backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder,
-    },
-    cancelText: { color: c.text, fontSize: 14, ...ff('700') },
-    submit: {
-      flex: 1, paddingVertical: 12, borderRadius: 12, alignItems: 'center',
-      justifyContent: 'center', backgroundColor: c.primary,
-    },
-    submitDestructive: { backgroundColor: c.error },
-    submitDisabled: { opacity: 0.5 },
-    submitText: { color: c.onPrimary, fontSize: 14, ...ff('800') },
+    overlay: { flex: 1, backgroundColor: c.overlay, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 20 },
+    card: { ...sheetSurface(c), width: '100%', maxWidth: 480, borderRadius: 34, padding: 22, gap: 12 },
+    title: { fontSize: 20, lineHeight: 26, ...ff('900'), color: c.text },
+    hint: { fontSize: 15, lineHeight: 20, color: c.textSecondary },
+    btns: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 6 },
+    btn: { flexGrow: 1, flexBasis: '40%' },
   });

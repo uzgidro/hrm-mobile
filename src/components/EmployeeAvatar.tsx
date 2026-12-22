@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { Image } from 'expo-image';
+import { pill } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 import { useThumbFallback } from '../lib/useThumbFallback';
 
@@ -49,10 +50,11 @@ export const EmployeeAvatar = React.memo(function EmployeeAvatar({ emp, size = 4
       testID={testID}
       style={[
         styles.fallback,
-        { width: size, height: size, borderRadius: radius, backgroundColor: colors.primarySoft },
+        { width: size, height: size, borderRadius: radius },
+        pill(colors),
       ]}
     >
-      <Text style={[styles.initial, { fontSize: size * 0.38, color: colors.primaryLight }]}>
+      <Text style={[styles.initial, { fontSize: size * 0.38, color: colors.onPill }]}>
         {(emp.legal_name || 'X').charAt(0).toUpperCase()}
       </Text>
     </View>
@@ -61,5 +63,5 @@ export const EmployeeAvatar = React.memo(function EmployeeAvatar({ emp, size = 4
 
 const styles = StyleSheet.create({
   fallback: { alignItems: 'center', justifyContent: 'center' },
-  initial: { fontWeight: '700' },
+  initial: { fontWeight: '600' },
 });

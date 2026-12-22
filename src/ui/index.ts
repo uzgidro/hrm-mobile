@@ -37,3 +37,4 @@ export * from './PasswordInput';
 export * from './Wallpaper';
 export { useBottomInset, useTabBarInset } from './shellStore';
 export { useGround, type Ground } from './cardContext';
+export { SwipeGuard } from './swipeLock';

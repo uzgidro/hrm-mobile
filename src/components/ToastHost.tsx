@@ -8,6 +8,7 @@ import { Text } from '@/ui/scaled';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, useThemedStyles } from '../theme/ThemeProvider';
 import type { ThemeColors } from '../theme/palettes';
+import { sheetSurface } from '@/theme/tokens';
 import { ff } from '@/theme/typography';
 import { Icon, type IconName } from './Icon';
 import {
@@ -53,20 +54,19 @@ function ToastCard({ toast }: { toast: Toast }) {
       style={[
         styles.card,
         {
-          borderLeftColor: accent,
           opacity: anim,
           transform: [{ translateY }],
         },
       ]}
     >
       <View style={[styles.iconWrap, { backgroundColor: accent + '22' }]}>
-        <Icon name={ICON[toast.kind]} size={14} color={accent} />
+        <Icon name={ICON[toast.kind]} size={18} color={accent} />
       </View>
       <Text style={styles.message} numberOfLines={3}>
         {toast.message}
       </Text>
       <Pressable onPress={() => dismissToast(toast.id)} hitSlop={10} style={styles.close}>
-        <Icon name="close" size={14} color={colors.textMuted} />
+        <Icon name="close" size={16} color={colors.textMuted} />
       </Pressable>
     </Animated.View>
   );
@@ -111,33 +111,29 @@ const makeStyles = (c: ThemeColors) =>
       position: 'absolute',
       left: 12,
       right: 12,
+      maxWidth: 520,
+      marginHorizontal: 'auto',
       zIndex: 9999,
       gap: 8,
     },
     card: {
+      ...sheetSurface(c),
       flexDirection: 'row',
       alignItems: 'center',
       gap: 10,
-      backgroundColor: c.cardElevated,
-      borderRadius: 12,
-      borderWidth: 2, borderBottomWidth: 4,
-      borderColor: c.cardBorder,
-      borderLeftWidth: 3,
+      borderRadius: 24,
       paddingVertical: 10,
-      paddingHorizontal: 12,
-      shadowColor: c.shadow,
-      shadowOpacity: 0.18,
-      shadowRadius: 12,
-      shadowOffset: { width: 0, height: 4 },
-      elevation: 4,
+      paddingLeft: 12,
+      paddingRight: 4,
+      minHeight: 54,
     },
     iconWrap: {
-      width: 26,
-      height: 26,
-      borderRadius: 13,
+      width: 34,
+      height: 34,
+      borderRadius: 17,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    message: { flex: 1, fontSize: 13.5, lineHeight: 18, color: c.text, ...ff('700') },
-    close: { padding: 2 },
+    message: { flex: 1, fontSize: 15, lineHeight: 20, color: c.text, ...ff('700') },
+    close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   });

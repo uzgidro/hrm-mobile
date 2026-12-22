@@ -1,9 +1,6 @@
 import { Stack } from 'expo-router';
-import { useTheme } from '../../src/theme/ThemeProvider';
 
+/** The wallpaper is drawn by the root layout, behind the whole group. */
 export default function AuthLayout() {
-  const { colors } = useTheme();
-  return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }} />
-  );
+  return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }} />;
 }

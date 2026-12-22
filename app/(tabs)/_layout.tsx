@@ -1,23 +1,22 @@
-// v3 tab qobig'i («Tomchi × v2», spec §5). Qaysi tablar ko'rinishi — `visibleTabs`
-// (rol + v2 katalogi + nav.modules); telefonda pastki `TabBar`, planshetda (medium/
-// expanded) yon `NavRail` — u root layout'da (har ekran yonida), bu yerda faqat tab
-// bar yashiriladi. Ko'rinmaydigan tablar `href: null` — deep link / push yo'llari
-// ishlashda davom etadi.
+// Shell of the tabs. Which ones are visible is `visibleTabs` (role + web v2 catalogue +
+// nav.modules). Phones get the floating `TabBar`; on tablets the side `NavRail` is in the root
+// layout, beside every screen, and there is no bar here. A swipe moves between neighbours in
+// both (TabPager). Hidden tabs stay as routes: links and pushes to them keep working.
 import { useEffect } from 'react';
-import { Tabs, router, useSegments, type Href } from 'expo-router';
+import { router, useSegments, type Href } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { useTheme } from '@/theme/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
 import { useBreakpoint } from '@/utils/responsive';
 import { menuBadgesQuery } from '@/lib/menuBadges';
 import { useNavSettings } from '@/lib/navSettings';
-import { visibleTabs, ALL_TABS, tabRedirect, startRoute, startTab } from '@/utils/tabs';
+import { visibleTabs, ALL_TABS, type TabKey, tabRedirect, startRoute, startTab } from '@/utils/tabs';
 import { canAccessPage } from '@/utils/roles';
+import { TabBarCovers } from '@/ui/shellStore';
+import { TabPager } from '@/features/shell/components/TabPager';
 import { TabBar } from '@/features/shell/components/TabBar';
 import { useHealthAutoOpen } from '@/features/health/hooks/useHealthAutoOpen';
 
 export default function TabsLayout() {
-  const { colors } = useTheme();
   const { user } = useAuthStore();
   const { useRail } = useBreakpoint();
   const { data: badges } = useQuery(menuBadgesQuery());
@@ -44,25 +43,35 @@ export default function TabsLayout() {
   useHealthAutoOpen(!redirectTo && active != null && active === start);
 
   return (
-    <Tabs
-      // System back / edge-swipe walks BACK THROUGH VISITED TABS instead of
-      // the default 'firstRoute' jump to Home.
-      backBehavior="history"
-      // Kiosk akkauntlarda — post / monitoring, devonxonada — Hujjatlar.
-      initialRouteName={start}
-      tabBar={(props) =>
-        useRail ? null : <TabBar {...props} visible={visible} badges={{ documents: docBadge, modules: modulesBadge }} />
-      }
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}
-    >
-      {ALL_TABS.map((key) => (
-        <Tabs.Screen key={key} name={key} options={{ href: visible.includes(key) ? undefined : null }} />
-      ))}
-      {/* Eski tab yo'llari: buyruq/xat → Hujjatlar segmenti (redirect), mehmonlar —
-          Modullar/Post orqali ochiladigan barsiz ekran. */}
-      <Tabs.Screen name="orders" options={{ href: null }} />
-      <Tabs.Screen name="letters" options={{ href: null }} />
-      <Tabs.Screen name="mehmonlar" options={{ href: null }} />
-    </Tabs>
+    <TabBarCovers.Provider value={!useRail}>
+      <TabPager
+        // System back / edge-swipe walks BACK THROUGH VISITED TABS instead of
+        // the default 'firstRoute' jump to Home.
+        backBehavior="history"
+        // Kiosk akkauntlarda — post / monitoring, devonxonada — Hujjatlar.
+        initialRouteName={start}
+        visible={visible}
+        renderBar={({ active: open, spot, onPress }) =>
+          useRail ? null : (
+            <TabBar
+              visible={visible}
+              active={open}
+              spot={spot}
+              onPress={onPress as (key: TabKey) => void}
+              badges={{ documents: docBadge, modules: modulesBadge }}
+            />
+          )
+        }
+      >
+        {ALL_TABS.map((key) => (
+          <TabPager.Screen key={key} name={key} />
+        ))}
+        {/* Eski tab yo'llari: buyruq/xat → Hujjatlar segmenti (redirect), mehmonlar —
+            Modullar/Post orqali ochiladigan ekran. */}
+        <TabPager.Screen name="orders" />
+        <TabPager.Screen name="letters" />
+        <TabPager.Screen name="mehmonlar" />
+      </TabPager>
+    </TabBarCovers.Provider>
   );
 }

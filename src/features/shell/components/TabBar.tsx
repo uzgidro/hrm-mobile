@@ -1,126 +1,126 @@
-// v3 pastki tab bar («Tomchi × v2»): har tabning o'z rangi (Tomchi), faol tab —
-// shu rangning yumshoq ramkasida (Duolingo tab bar), yozuvlar ko'rinadi (keng
-// auditoriya), fon/chegara — v2 yuzasi. Qaysi tablar chiqishi `visibleTabs`.
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import type { Tabs } from 'expo-router';
+// Floating glass tab bar of phones: an icon and a word on every tab, a light spot under the
+// open one that follows the finger, and beside the bar the round action of the open screen.
+// Which tabs there are is decided by `visibleTabs`.
+import React, { useEffect, useState } from 'react';
+import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
-import { moduleTint, radii } from '@/theme/tokens';
+import { barGlass } from '@/theme/tokens';
 import { Icon } from '@/components/Icon';
 import { Text } from '@/ui';
+import { Blur } from '@/ui/Blur';
+import { CountBadge } from '@/ui/CountBadge';
+import { Edge } from '@/ui/Edge';
+import { RoundAction } from '@/ui/Fab';
+import { TAB_BAR_HEIGHT, tabBarBottom, useFabSlots } from '@/ui/shellStore';
 import { TAB_META, type TabKey } from '@/utils/tabs';
 import { useTextScale } from '@/store/textSizeStore';
 import { fitLabelFontSize } from '../utils/fitLabel';
 
-type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
+const LABEL_SIZE = 11;
+const PAD = 4;
 
 export function TabBar({
-  state,
-  navigation,
   visible,
+  active,
+  spot,
+  onPress,
   badges,
-}: TabBarProps & { visible: TabKey[]; badges?: Partial<Record<TabKey, number>> }) {
+}: {
+  visible: TabKey[];
+  active: string | undefined;
+  /** Place of the light spot, in tabs. */
+  spot: SharedValue<number>;
+  onPress: (key: TabKey) => void;
+  badges?: Partial<Record<TabKey, number>>;
+}) {
   const { colors: c } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const textScale = useTextScale();
-  const activeName = state.routes[state.index]?.name;
-  // Har tab sloti kengligi — uzun yorliq («Посещаемость») kesilmasin, shrifti kichrayadi.
+  const fab = useFabSlots((s) => (active ? s.slots[active] : undefined));
+  const typing = useTyping();
   const [barWidth, setBarWidth] = useState(0);
-  const slotWidth = barWidth > 0 ? barWidth / Math.max(1, visible.length) - 4 : 0;
+  const slot = barWidth > 0 ? (barWidth - PAD * 2) / Math.max(1, visible.length) : 0;
+  const mark = useAnimatedStyle(() => ({ transform: [{ translateX: spot.value * slot }] }), [slot]);
+  const bottom = tabBarBottom(insets.bottom);
+  if (typing) return null;
 
   return (
-    <View
-      accessibilityRole="tablist"
-      onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
-      style={[styles.bar, { backgroundColor: c.surface, borderTopColor: c.border, paddingBottom: insets.bottom + 6 }]}
-    >
-      {visible.map((key) => {
-        const route = state.routes.find((r) => r.name === key);
-        if (!route) return null;
-        const meta = TAB_META[key];
-        const tint = moduleTint(c, meta.tint);
-        const focused = activeName === key;
-        const badge = badges?.[key];
-        const label = t(meta.labelKey);
-        const fontSize = fitLabelFontSize(label, slotWidth / textScale, { base: LABEL_SIZE, min: 8.5 });
-        const onPress = () => {
-          const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-          if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
-        };
-        return (
-          <Pressable
-            key={key}
-            onPress={onPress}
-            testID={meta.testID}
-            accessibilityRole="tab"
-            accessibilityLabel={label}
-            accessibilityState={{ selected: focused }}
-            style={styles.item}
-          >
-            <View
-              style={[
-                styles.iconBox,
-                focused && { backgroundColor: tint.wash, borderColor: `${tint.fg}55` },
-              ]}
-            >
-              <Icon name={meta.icon} size={24} color={tint.fg} strokeWidth={focused ? 2.4 : 2} />
-              {!!badge && badge > 0 && (
-                <View style={[styles.badge, { backgroundColor: c.dangerMark, borderColor: c.surface }]}>
-                  <Text variant="caption" tone="onBrand" style={styles.badgeText}>
-                    {badge > 9 ? '9+' : String(badge)}
-                  </Text>
+    <View style={styles.dock}>
+      <Edge side="bottom" height={bottom + TAB_BAR_HEIGHT + 26} />
+      <View style={[styles.line, { paddingBottom: bottom }]}>
+        <View accessibilityRole="tablist" onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)} style={[styles.bar, barGlass(c)]}>
+          <Blur radius={TAB_BAR_HEIGHT / 2} />
+          {slot > 0 && visible.includes(active as TabKey) && (
+            <Animated.View style={[styles.spot, { width: slot, backgroundColor: c.tabSpot }, mark]} />
+          )}
+          {visible.map((key) => {
+            const meta = TAB_META[key];
+            const focused = active === key;
+            const badge = badges?.[key];
+            const label = t(meta.labelKey);
+            const fontSize = fitLabelFontSize(label, (slot - 4) / textScale, { base: LABEL_SIZE, min: 8.5, em: 0.6 });
+            const color = focused ? c.brandStrong : c.fg;
+            return (
+              <Pressable
+                key={key}
+                onPress={() => onPress(key)}
+                testID={meta.testID}
+                accessibilityRole="tab"
+                accessibilityLabel={badge ? `${label}, ${badge}` : label}
+                accessibilityState={{ selected: focused }}
+                style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+              >
+                <View>
+                  <Icon name={meta.icon} size={25} color={color} />
+                  {!!badge && badge > 0 && (
+                    <View style={styles.badge}>
+                      <CountBadge count={badge} />
+                    </View>
+                  )}
                 </View>
-              )}
-            </View>
-            <Text
-              variant="caption"
-              tone={focused ? 'fg' : 'subtle'}
-              numberOfLines={1}
-              style={[
-                styles.label,
-                fontSize < LABEL_SIZE && { fontSize, lineHeight: Math.ceil(fontSize * 1.3) },
-                focused && styles.labelActive,
-              ]}
-            >
-              {label}
-            </Text>
-          </Pressable>
-        );
-      })}
+                <Text
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.2}
+                  style={[styles.label, { color, fontSize, lineHeight: Math.ceil(fontSize * 1.3) }]}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        {fab && <RoundAction {...fab} />}
+      </View>
     </View>
   );
 }
 
-const LABEL_SIZE = 11;
+/** Android lifts the bar over the keyboard, onto the field being filled in. */
+function useTyping(): boolean {
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return undefined;
+    const a = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
+    const b = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
+    return () => {
+      a.remove();
+      b.remove();
+    };
+  }, []);
+  return typing;
+}
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
-  item: { flex: 1, alignItems: 'center', gap: 2, minHeight: 52 },
-  iconBox: {
-    width: 52,
-    height: 34,
-    borderRadius: radii.md,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  label: { fontSize: LABEL_SIZE, lineHeight: 14, alignSelf: 'stretch', textAlign: 'center' },
-  labelActive: { fontWeight: '700' },
-  badge: {
-    position: 'absolute',
-    top: -4,
-    right: 4,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 2,
-    paddingHorizontal: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeText: { fontSize: 10, lineHeight: 12, fontWeight: '800' },
+  dock: { position: 'absolute', left: 0, right: 0, bottom: 0, pointerEvents: 'box-none' },
+  line: { flexDirection: 'row', justifyContent: 'center', gap: 10, paddingHorizontal: 16, pointerEvents: 'box-none' },
+  bar: { flex: 1, maxWidth: 460, height: TAB_BAR_HEIGHT, borderRadius: TAB_BAR_HEIGHT / 2, padding: PAD, flexDirection: 'row' },
+  spot: { position: 'absolute', left: PAD, top: PAD, bottom: PAD, borderRadius: (TAB_BAR_HEIGHT - PAD * 2) / 2 },
+  item: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  pressed: { transform: [{ scale: 0.95 }] },
+  label: { alignSelf: 'stretch', textAlign: 'center', fontWeight: '600', letterSpacing: 0 },
+  badge: { position: 'absolute', top: -5, left: 15 },
 });

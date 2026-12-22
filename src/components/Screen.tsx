@@ -3,10 +3,10 @@
 // the column equals full width (no visible change); on tablets it centers so the
 // content isn't stretched edge-to-edge. Always includes left/right safe-area
 // edges so landscape content clears the notch — the one place that's handled.
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTheme } from '../theme/ThemeProvider';
+import { TabBarCovers } from '@/ui/shellStore';
 import { useBreakpoint } from '../utils/responsive';
 
 type ScreenEdge = 'top' | 'bottom' | 'left' | 'right';
@@ -35,12 +35,13 @@ export function Screen({
    */
   overlay?: React.ReactNode;
 }) {
-  const { colors } = useTheme();
   const bp = useBreakpoint();
 
   // Always clear the notch horizontally: whatever the caller asked for, add
   // left/right. (Every legacy screen passed only top/bottom.)
-  const safeEdges = Array.from(new Set([...edges, 'left', 'right'])) as ScreenEdge[];
+  // Under the floating tab bar the page runs to the bottom edge; lists add `useBottomInset()`.
+  const covered = useContext(TabBarCovers);
+  const safeEdges = Array.from(new Set([...edges, 'left', 'right'])).filter((e) => !(covered && e === 'bottom')) as ScreenEdge[];
 
   const cap = maxWidth === 'full' ? bp.width : (maxWidth ?? bp.contentMaxWidth);
   const constrained = center && maxWidth !== 'full' && cap < bp.width;
@@ -49,7 +50,7 @@ export function Screen({
     <SafeAreaView
       testID={testID}
       edges={safeEdges}
-      style={[styles.safe, { backgroundColor: colors.bg }, style]}
+      style={[styles.safe, style]}
     >
       <View
         testID={testID ? `${testID}-content` : undefined}

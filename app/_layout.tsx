@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Stack, router, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
@@ -32,14 +33,17 @@ import LockOverlay from '../src/features/security/components/LockOverlay';
 import PasswordGateOverlay from '../src/features/security/components/PasswordGateOverlay';
 import { useOtaGateStore } from '../src/store/otaGateStore';
 import { AuthResolvedGate } from '../src/auth/AuthResolvedGate';
-import { NavRail } from '../src/components/NavRail';
+import { NavRail, useRailWidth } from '../src/components/NavRail';
+import { Wallpaper, WallpaperOffset } from '../src/ui/Wallpaper';
+import { SwipeBack } from '../src/features/shell/components/SwipeBack';
+import { swipeBackAllowed } from '../src/features/shell/utils/swipe';
 import { ModuleGate } from '../src/components/ModuleGate';
 import { useBreakpoint } from '../src/utils/responsive';
 
 const queryClient = createAppQueryClient();
 
 function ThemedNavigation() {
-  const { colors, isDark } = useTheme();
+  const { isDark } = useTheme();
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const isLoading = useAuthStore((s) => s.isLoading);
@@ -124,14 +128,18 @@ function ThemedNavigation() {
   const sanDoctor = useAuthStore((s) => hasSanRole(s.user, 'doctor'));
   const externalDoctor = useAuthStore((s) => s.user?.type === 'external-doctor');
   const showRail = useRail && isAuthenticated && navReady && !externalDoctor;
+  const railWidth = useRailWidth();
 
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <PageHeaderAccessory.Provider value={SanPageHelpButton}>
-      <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.bg }}>
+      <View style={styles.row}>
+        {/* Behind the rail and before the first screen; every screen has its own (screenLayout). */}
+        <Wallpaper />
         {showRail && <NavRail />}
-        <View style={{ flex: 1 }}>
+        <WallpaperOffset.Provider value={showRail ? railWidth : 0}>
+        <View style={styles.fill}>
           {/* Deep links: the Stack must not mount before the session is known.
              With isAuthenticated still false on the first render, Stack.Protected
              drops the URL's screen (/zoom, /documents?seg=letters…) and, when the
@@ -140,15 +148,26 @@ function ThemedNavigation() {
              settles keeps the initial URL state for the navigator's first mount.
              Native: the splash still covers this (hideSplash runs after the
              store is seeded); the PIN overlay below does not depend on it. */}
-          <AuthResolvedGate fallback={<View testID="boot-canvas" style={{ flex: 1, backgroundColor: colors.bg }} />}>
+          <AuthResolvedGate fallback={<View testID="boot-canvas" style={styles.fill} />}>
             <Stack
-              screenOptions={{
+              screenOptions={({ route }) => ({
                 headerShown: false,
-                contentStyle: { backgroundColor: colors.bg },
-              }}
+                contentStyle: styles.clear,
+                // iOS: the swipe back starts anywhere, not only at the edge. Android and web: SwipeBack.
+                fullScreenGestureEnabled: swipeBackAllowed(route.name),
+              })}
               // Modulning o'z sahifasi kirish huquqisiz to'g'ridan-to'g'ri havola bilan
               // ochilsa — admin ramkasi o'rniga «Ruxsat yo'q» (src/components/ModuleGate).
-              screenLayout={({ route, children }) => <ModuleGate routeName={route.name}>{children}</ModuleGate>}
+              // Each screen brings its own wallpaper: with one behind the whole stack the page being
+              // left would show through the one that slides in.
+              screenLayout={({ route, children }) => (
+                <View style={styles.fill}>
+                  <Wallpaper />
+                  <SwipeBack routeName={route.name}>
+                    <ModuleGate routeName={route.name}>{children}</ModuleGate>
+                  </SwipeBack>
+                </View>
+              )}
             >
               {/* Declarative auth gate: the guards redirect automatically when
                   isAuthenticated flips (login/logout), replacing the old imperative
@@ -304,6 +323,7 @@ function ThemedNavigation() {
             </Stack>
           </AuthResolvedGate>
         </View>
+        </WallpaperOffset.Provider>
       </View>
       </PageHeaderAccessory.Provider>
       {/* Sanatorium introduction: the offer and the walk (draws nothing for anyone without a sanatorium role). */}
@@ -331,16 +351,24 @@ function ThemedNavigation() {
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <I18nextProvider i18n={i18n}>
-        <ThemeProvider>
-          <RootErrorBoundary>
-            <QueryClientProvider client={queryClient}>
-              <ThemedNavigation />
-            </QueryClientProvider>
-          </RootErrorBoundary>
-        </ThemeProvider>
-      </I18nextProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.fill}>
+      <SafeAreaProvider>
+        <I18nextProvider i18n={i18n}>
+          <ThemeProvider>
+            <RootErrorBoundary>
+              <QueryClientProvider client={queryClient}>
+                <ThemedNavigation />
+              </QueryClientProvider>
+            </RootErrorBoundary>
+          </ThemeProvider>
+        </I18nextProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  row: { flex: 1, flexDirection: 'row' },
+  clear: { backgroundColor: 'transparent' },
+});

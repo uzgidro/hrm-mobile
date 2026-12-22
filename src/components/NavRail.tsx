@@ -1,12 +1,9 @@
-// v3 planshet navigatsiyasi (medium/expanded) — pastki tab bar o'rnida. Root layout
-// (`app/_layout.tsx`) uni HAR kirgan ekran yonida chizadi (v2 sidebar kabi — modul
-// ekrani ochilganda ham yo'qolmaydi); faol band — `activeModule` (detal ekranlar o'z
-// moduliga ergashadi).
-// Yuqorida `visibleTabs` (telefondagi tablar bilan bir xil), pastda web v2
-// katalogi bo'limlari (`visibleCatalog` → canAccessPage), shuning uchun kim nimani
-// ko'rishi telefon bilan 1:1. «Tomchi × v2»: har bandning o'z rangi, faol band
-// shu rangning yumshoq fonida.
-import { useMemo, useState } from 'react';
+// Side navigation of tablets (medium / expanded) in place of the tab bar: a floating glass
+// panel. The root layout draws it beside EVERY signed-in screen, also over an opened module;
+// the active row is `activeModule` (a detail page keeps its module lit).
+// On top `visibleTabs`, below the web v2 catalogue sections (`visibleCatalog` →
+// canAccessPage), so a person sees exactly what they see on a phone.
+import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useGlobalSearchParams, usePathname, type Href } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -14,17 +11,26 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '../store/authStore';
 import { useTheme } from '../theme/ThemeProvider';
-import { moduleTint, radii, type ModuleTintKey } from '../theme/tokens';
+import { barGlass, radii } from '../theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { Text } from '../ui/Text';
+import { Blur } from '../ui/Blur';
+import { CountBadge } from '../ui/CountBadge';
+import { RAIL_MARGIN, useRailState } from '../ui/shellStore';
 import { visibleTabs, tabRoute, TAB_META } from '../utils/tabs';
 import { activeModule, catalogBySection, visibleCatalog } from '../utils/moduleCatalog';
 import { useBreakpoint } from '../utils/responsive';
 import { useNavSettings } from '../lib/navSettings';
 import { menuBadgesQuery } from '../lib/menuBadges';
 
-const RAIL_COLLAPSED_WIDTH = 92;
-const RAIL_EXPANDED_WIDTH = 264;
+const PANEL_RADIUS = 36;
+
+/** Width the rail takes from the screen beside it, with its margins. */
+export function useRailWidth(): number {
+  const { sizeClass } = useBreakpoint();
+  const { left } = useSafeAreaInsets();
+  return useRailState(sizeClass === 'expanded').width + RAIL_MARGIN + left;
+}
 
 // Eski import yo'li saqlanadi (yo'l endi `utils/tabs` da — sof, test qilinadi).
 export { tabRoute };
@@ -38,7 +44,7 @@ export function NavRail() {
   const { sizeClass } = useBreakpoint();
   // Landshaft telefonda ham rail chiqadi — notch / status bar / home indicator ostida qolmasin.
   const insets = useSafeAreaInsets();
-  const [expanded, setExpanded] = useState(sizeClass === 'expanded');
+  const { open: expanded, width, toggle } = useRailState(sizeClass === 'expanded');
   const navOverrides = useNavSettings();
   const { data: badges } = useQuery(menuBadgesQuery());
 
@@ -69,26 +75,22 @@ export function NavRail() {
   return (
     <View
       testID="nav-rail"
-      style={[
-        styles.rail,
-        {
-          backgroundColor: c.surface,
-          borderRightColor: c.border,
-          paddingTop: 12 + insets.top,
-          paddingBottom: insets.bottom,
-          paddingLeft: insets.left,
-        },
-        { width: expanded ? RAIL_EXPANDED_WIDTH : RAIL_COLLAPSED_WIDTH },
-      ]}
+      style={{
+        paddingTop: RAIL_MARGIN + insets.top,
+        paddingBottom: Math.max(RAIL_MARGIN, insets.bottom),
+        paddingLeft: RAIL_MARGIN + insets.left,
+      }}
     >
+      <View style={[styles.panel, barGlass(c), { width }]}>
+      <Blur radius={PANEL_RADIUS} />
       <Pressable
         style={styles.toggle}
-        onPress={() => setExpanded((v) => !v)}
+        onPress={toggle}
         hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel={t('common.all')}
       >
-        <Icon name={expanded ? 'chevronLeft' : 'chevronRight'} size={18} color={c.fgSubtle} />
+        <Icon name={expanded ? 'chevronLeft' : 'chevronRight'} size={18} color={c.fg} />
       </Pressable>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
@@ -100,7 +102,6 @@ export function NavRail() {
               key={key}
               testID={`rail-${key}`}
               icon={meta.icon}
-              tint={meta.tint}
               label={t(meta.labelKey)}
               route={route}
               active={isActive(route)}
@@ -124,7 +125,6 @@ export function NavRail() {
                 key={m.page}
                 testID={`rail-mod-${m.page}`}
                 icon={m.icon}
-                tint={m.tint}
                 label={t(m.labelKey)}
                 route={m.route}
                 active={currentModule === m.page}
@@ -134,13 +134,13 @@ export function NavRail() {
           </View>
         ))}
       </ScrollView>
+      </View>
     </View>
   );
 }
 
 function Row({
   icon,
-  tint,
   label,
   route,
   active,
@@ -149,7 +149,6 @@ function Row({
   testID,
 }: {
   icon: IconName;
-  tint: ModuleTintKey;
   label: string;
   route: string;
   active: boolean;
@@ -158,7 +157,7 @@ function Row({
   testID: string;
 }) {
   const { colors: c } = useTheme();
-  const t = moduleTint(c, tint);
+  const color = active ? c.brandStrong : c.fg;
   return (
     <Pressable
       testID={testID}
@@ -169,25 +168,23 @@ function Row({
       style={({ pressed }) => [
         styles.row,
         !expanded && styles.rowCollapsed,
-        active && { backgroundColor: t.wash },
-        pressed && !active && { backgroundColor: c.surface2 },
+        active && { backgroundColor: c.tabSpot },
+        pressed && !active && { backgroundColor: c.press },
       ]}
     >
       <View style={styles.iconWrap}>
-        <Icon name={icon} size={22} color={t.fg} strokeWidth={active ? 2.4 : 2} />
+        <Icon name={icon} size={23} color={color} />
         {!!badge && badge > 0 && (
-          <View style={[styles.badge, { backgroundColor: c.dangerMark, borderColor: c.surface }]}>
-            <Text variant="caption" tone="onBrand" style={styles.badgeText}>
-              {badge > 9 ? '9+' : String(badge)}
-            </Text>
+          <View style={styles.badge}>
+            <CountBadge count={badge} max={9} />
           </View>
         )}
       </View>
       <Text
         variant="label"
-        tone={active ? 'fg' : 'muted'}
+        weight={active || !expanded ? '600' : '500'}
         numberOfLines={1}
-        style={[expanded ? styles.label : styles.labelCollapsed, active && styles.labelActive]}
+        style={[expanded ? styles.label : styles.labelCollapsed, { color }]}
       >
         {label}
       </Text>
@@ -196,48 +193,34 @@ function Row({
 }
 
 const styles = StyleSheet.create({
-  rail: { borderRightWidth: StyleSheet.hairlineWidth },
+  panel: { flex: 1, borderRadius: PANEL_RADIUS, paddingTop: 10, overflow: 'hidden' },
   toggle: {
     alignSelf: 'flex-end',
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 8,
-    marginBottom: 4,
+    marginRight: 10,
   },
-  content: { paddingHorizontal: 8, paddingBottom: 24 },
+  content: { paddingHorizontal: 10, paddingBottom: 24 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    minHeight: 44,
+    minHeight: 48,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: radii.md,
+    borderRadius: radii.lg,
     marginBottom: 2,
   },
   // Yig'ilgan rail (92px): ikonka ustida kichik markaziy yozuv.
   rowCollapsed: { flexDirection: 'column', gap: 3, paddingHorizontal: 4 },
   iconWrap: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
-  badge: {
-    position: 'absolute',
-    top: -6,
-    right: -10,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 2,
-    paddingHorizontal: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeText: { fontSize: 10, lineHeight: 12, fontWeight: '800' },
+  badge: { position: 'absolute', top: -7, left: 14 },
   label: { flexShrink: 1 },
-  labelCollapsed: { fontSize: 10, lineHeight: 13, textAlign: 'center', alignSelf: 'stretch' },
-  labelActive: { fontWeight: '700' },
+  labelCollapsed: { fontSize: 10.5, lineHeight: 13, letterSpacing: 0, textAlign: 'center', alignSelf: 'stretch' },
   divider: { height: StyleSheet.hairlineWidth, marginVertical: 12, marginHorizontal: 8 },
   section: { marginBottom: 8 },
-  sectionLabel: { textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6, marginLeft: 12, marginTop: 4 },
+  sectionLabel: { marginBottom: 6, marginLeft: 12, marginTop: 4 },
 });

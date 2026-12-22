@@ -17,6 +17,7 @@ import { flattenPages, pagesTotal, type PageOut } from '@/lib/pagedList';
 import { getApiErrorMessage } from '@/api/errors';
 import { EmptyState, ErrorState, LoadingView } from './StateViews';
 import type { IconName } from './Icon';
+import { useTabBarInset } from '@/ui/shellStore';
 
 type Query<T> = UseInfiniteQueryResult<InfiniteData<PageOut<T>, unknown>, Error>;
 
@@ -58,15 +59,21 @@ export function PagedList<T>({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const bottom = useTabBarInset();
   const { rows, total } = usePagedRows(query);
 
-  if (query.isLoading) return <LoadingView />;
+  if (query.isLoading) {
+    return (
+      <View style={styles.wait}>
+        <LoadingView />
+      </View>
+    );
+  }
   if (query.isError && rows.length === 0) {
     return (
-      <ErrorState
-        message={getApiErrorMessage(query.error, t('errors.refreshFailed'))}
-        onRetry={() => query.refetch()}
-      />
+      <View style={styles.wait}>
+        <ErrorState message={getApiErrorMessage(query.error, t('errors.refreshFailed'))} onRetry={() => query.refetch()} />
+      </View>
     );
   }
 
@@ -79,7 +86,7 @@ export function PagedList<T>({
       keyExtractor={keyExtractor}
       renderItem={({ item, index }) => renderItem(item, index, rows)}
       ItemSeparatorComponent={ItemSeparatorComponent}
-      contentContainerStyle={[styles.content, rows.length === 0 && styles.contentEmpty, contentContainerStyle]}
+      contentContainerStyle={[styles.content, rows.length === 0 && styles.contentEmpty, contentContainerStyle, { paddingBottom: bottom }]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       onEndReachedThreshold={0.6}
@@ -131,10 +138,11 @@ export function PagedList<T>({
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
+    wait: { flex: 1, paddingHorizontal: 16 },
     content: { paddingHorizontal: 16, paddingTop: 4 },
     contentEmpty: { flexGrow: 1 },
-    count: { fontSize: 12, color: c.textMuted, paddingBottom: 8, paddingHorizontal: 2, ...ff('700') },
-    emptyWrap: { flex: 1, paddingTop: 40 },
+    count: { fontSize: 13, color: c.textMuted, paddingBottom: 8, paddingHorizontal: 6, ...ff('700', 'text') },
+    emptyWrap: { flex: 1, paddingTop: 12 },
     footer: { paddingVertical: 16 },
     footerPad: { height: 24 },
   });

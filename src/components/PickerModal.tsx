@@ -8,13 +8,18 @@ import {
   ActivityIndicator,
   type ImageStyle,
 } from 'react-native';
-import { Text, TextInput } from '@/ui/scaled';
+import { Text } from '@/ui/scaled';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, useThemedStyles } from '../theme/ThemeProvider';
 import type { ThemeColors } from '../theme/palettes';
 import { ff } from '@/theme/typography';
+import { pill, sheetSurface } from '@/theme/tokens';
+import { Button } from '@/ui/Button';
+import { GroundContext } from '@/ui/cardContext';
+import { IconButton } from '@/ui/IconButton';
+import { SearchField } from '@/ui/SearchField';
 import { Icon } from './Icon';
 import { useBreakpoint } from '../utils/responsive';
 import { KeyboardAvoider } from './KeyboardAvoider';
@@ -107,7 +112,7 @@ export function PickerModal({
 
   const createRow = canCreate ? (
     <TouchableOpacity testID="picker-create" accessibilityRole="button" style={styles.createRow} disabled={creating} onPress={() => onCreate?.(typed)} activeOpacity={0.8}>
-      {creating ? <ActivityIndicator size="small" color={colors.primary} /> : <Icon name="plus" size={18} color={colors.primary} />}
+      {creating ? <ActivityIndicator size="small" color={colors.brandStrong} /> : <Icon name="plus" size={18} color={colors.brandStrong} />}
       <Text style={styles.createText} numberOfLines={2}>{createLabel ? createLabel(typed) : typed}</Text>
     </TouchableOpacity>
   ) : null;
@@ -127,24 +132,19 @@ export function PickerModal({
           style={[
             styles.sheet,
             bp.isTablet && styles.sheetTablet,
-            { paddingBottom: 20 + (bp.isTablet ? 0 : insets.bottom) },
+            !bp.isTablet && { marginBottom: Math.max(8, insets.bottom - 14) },
           ]}
         >
           <View style={styles.header}>
-            <Text style={styles.title} numberOfLines={1}>{title}</Text>
-            <TouchableOpacity onPress={onClose} hitSlop={10}>
-              <Icon name="close" size={20} color={colors.textMuted} />
-            </TouchableOpacity>
+            <GroundContext.Provider value="sheet">
+              <IconButton icon="close" onPress={onClose} accessibilityLabel={t('common.close')} />
+            </GroundContext.Provider>
+            <Text style={styles.title} numberOfLines={2}>{title}</Text>
+            <View style={styles.corner} />
           </View>
 
           <View style={styles.searchWrap}>
-            <TextInput
-              style={styles.search}
-              placeholder={t('common.search')}
-              placeholderTextColor={colors.textMuted}
-              value={search}
-              onChangeText={setSearch}
-            />
+            <SearchField placeholder={t('common.search')} value={search} onChangeText={setSearch} />
           </View>
 
           {/* Nothing found: right under the box, the keyboard is open. Otherwise after the matches,
@@ -198,7 +198,7 @@ export function PickerModal({
                     </View>
                     {locked
                       ? <Icon name="lock" size={16} color={colors.textMuted} />
-                      : sel && <Icon name="check" size={18} color={colors.primary} />}
+                      : sel && <Icon name="check" size={18} color={colors.brandStrong} />}
                   </TouchableOpacity>
                 );
               }}
@@ -209,14 +209,13 @@ export function PickerModal({
           )}
 
           {multiple && (
-            <TouchableOpacity style={styles.doneBtn} onPress={onClose} activeOpacity={0.85}>
-              {/* Nechta tanlanganini SHU YERDA ko'rsatamiz — foydalanuvchi
-                  oynani yopmasdan turib nazorat qiladi. */}
-              <Text style={styles.doneText}>
-                {t('common.done')}
-                {Array.isArray(selected) && selected.length ? ` · ${selected.length}` : ''}
-              </Text>
-            </TouchableOpacity>
+            // The number chosen is on the button, so nobody has to close the window to check.
+            <Button
+              label={t('common.done') + (Array.isArray(selected) && selected.length ? ` · ${selected.length}` : '')}
+              onPress={onClose}
+              full
+              style={styles.done}
+            />
           )}
         </View>
       </KeyboardAvoider>
@@ -228,32 +227,26 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     overlay: { flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' },
     overlayCentered: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 },
-    sheet: { backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '82%', paddingBottom: 20 },
-    sheetTablet: {
-      width: '100%', maxWidth: 520, borderRadius: 24,
-      borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '80%',
-    },
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
-    title: { fontSize: 16, ...ff('800'), color: c.text, flex: 1, marginRight: 8 },
-    close: { fontSize: 18, color: c.textMuted, ...ff('700') },
-    searchWrap: { paddingHorizontal: 16, paddingVertical: 12 },
-    search: { backgroundColor: c.bg, borderRadius: 12, borderWidth: 2, borderColor: c.cardBorder, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, color: c.text, ...ff('700') },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 11, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    sheet: { ...sheetSurface(c), borderRadius: 34, margin: 8, maxHeight: '86%', paddingBottom: 14 },
+    sheetTablet: { width: '100%', maxWidth: 520, margin: 0, maxHeight: '80%' },
+    header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 8 },
+    corner: { width: 44 },
+    title: { fontSize: 17, ...ff('800'), color: c.text, flex: 1, textAlign: 'center' },
+    searchWrap: { paddingHorizontal: 14, paddingBottom: 8 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingHorizontal: 18, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
     rowActive: { backgroundColor: c.primarySoft },
     // Locked rows stay readable but visibly inert (see `disabledValues`).
     rowLocked: { opacity: 0.55 },
-    photo: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.skeleton },
-    photoPlaceholder: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' },
-    photoInitial: { color: c.primary, ...ff('800'), fontSize: 15 },
-    label: { fontSize: 14, ...ff('700'), color: c.text },
-    labelActive: { color: c.primary },
-    subLabel: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
-    check: { fontSize: 18, color: c.primary, ...ff('900') },
-    createRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginVertical: 8, paddingHorizontal: 14, paddingVertical: 12, minHeight: 48, borderRadius: 12, backgroundColor: c.primarySoft },
-    createText: { flex: 1, fontSize: 14, color: c.primary, ...ff('800') },
+    photo: { width: 42, height: 42, borderRadius: 21, backgroundColor: c.skeleton },
+    photoPlaceholder: { ...pill(c), width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+    photoInitial: { color: c.brandStrong, ...ff('800'), fontSize: 15 },
+    label: { fontSize: 17, ...ff('700'), color: c.text },
+    labelActive: { color: c.brandStrong },
+    subLabel: { fontSize: 15, color: c.textSecondary, marginTop: 2, ...ff('700') },
+    createRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 14, marginVertical: 8, paddingHorizontal: 16, paddingVertical: 12, minHeight: 50, borderRadius: 25, backgroundColor: c.primarySoft },
+    createText: { flex: 1, fontSize: 14, color: c.brandStrong, ...ff('800') },
     createError: { marginHorizontal: 18, marginBottom: 10, fontSize: 13, color: c.danger, ...ff('700') },
     empty: { alignItems: 'center', paddingTop: 36 },
     emptyText: { color: c.textMuted, fontSize: 14, ...ff('700') },
-    doneBtn: { marginHorizontal: 16, marginTop: 10, backgroundColor: c.primary, borderRadius: 12, paddingVertical: 14, alignItems: 'center', borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
-    doneText: { color: c.onPrimary, fontSize: 15, ...ff('800') },
+    done: { marginHorizontal: 14, marginTop: 10 },
   });

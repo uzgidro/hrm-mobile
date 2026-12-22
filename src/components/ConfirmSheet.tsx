@@ -8,12 +8,16 @@
 // for irreversible actions (logout, delete). `icon` defaults to a question mark
 // glyph when omitted.
 import { useEffect, useMemo, useState } from 'react';
-import { Animated, Modal, Pressable, View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Animated, Modal, Pressable, StyleSheet } from 'react-native';
 import { Text } from '@/ui/scaled';
-import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
+import { useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
-import { Icon, type IconName } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
+import { radii, sheetSurface } from '@/theme/tokens';
+import { Button } from '@/ui/Button';
+import { IconCircle } from '@/ui/IconCircle';
+import { SHEET_INSET } from '@/ui/Sheet';
 import { useBreakpoint } from '@/utils/responsive';
 
 interface Props {
@@ -39,11 +43,8 @@ export function ConfirmSheet({
   onConfirm,
   onCancel,
 }: Props) {
-  const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const bp = useBreakpoint();
-  const accent = destructive ? colors.error : colors.primary;
-  const accentSoft = destructive ? colors.errorSoft : colors.primarySoft;
 
   // Use Modal with animationType="fade": the modal window (and its dim) appears
   // in place rather than sliding the whole window — including a grey scrim — up
@@ -71,32 +72,21 @@ export function ConfirmSheet({
         {/* Stop propagation so taps inside the sheet don't dismiss it. */}
         <Animated.View style={[{ transform: [{ translateY: bp.isTablet ? 0 : translateY }] }, bp.isTablet && styles.dialogWrap]}>
           <Pressable style={[styles.sheet, bp.isTablet && styles.sheetTablet]} onPress={() => {}}>
-            <View style={styles.grabber} />
-
-            <View style={[styles.iconCircle, { backgroundColor: accentSoft }]}>
-              <Icon name={icon} size={32} color={accent} />
-            </View>
+            <IconCircle icon={icon} size={64} tone={destructive ? 'danger' : 'solid'} />
 
             <Text style={styles.title}>{title}</Text>
             {message ? <Text style={styles.message}>{message}</Text> : null}
 
-            <TouchableOpacity
+            <Button
               testID="confirm-sheet-confirm"
-              style={[styles.confirmBtn, { backgroundColor: accent }]}
-              activeOpacity={0.85}
+              label={confirmLabel}
+              variant={destructive ? 'danger' : 'primary'}
+              size="lg"
+              full
               onPress={onConfirm}
-            >
-              <Text style={styles.confirmText}>{confirmLabel}</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              testID="confirm-sheet-cancel"
-              style={styles.cancelBtn}
-              activeOpacity={0.6}
-              onPress={onCancel}
-            >
-              <Text style={styles.cancelText}>{cancelLabel}</Text>
-            </TouchableOpacity>
+              style={styles.confirm}
+            />
+            <Button testID="confirm-sheet-cancel" label={cancelLabel} variant="soft" size="lg" full onPress={onCancel} />
           </Pressable>
         </Animated.View>
       </Pressable>
@@ -114,45 +104,17 @@ const makeStyles = (c: ThemeColors) =>
     backdrop: { backgroundColor: c.overlay },
     dialogWrap: { width: '100%', maxWidth: 420, alignItems: 'stretch' },
     sheet: {
-      backgroundColor: c.card,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
-      paddingHorizontal: 24,
-      paddingTop: 12,
-      paddingBottom: 32,
+      ...sheetSurface(c),
+      borderRadius: radii.sheet,
+      margin: SHEET_INSET,
+      paddingHorizontal: 22,
+      paddingTop: 26,
+      paddingBottom: 22,
       alignItems: 'center',
+      gap: 10,
     },
-    sheetTablet: { borderRadius: 24, alignSelf: 'stretch' },
-    grabber: {
-      width: 40,
-      height: 4,
-      borderRadius: 2,
-      backgroundColor: c.cardBorder,
-      marginBottom: 20,
-    },
-    iconCircle: {
-      width: 72,
-      height: 72,
-      borderRadius: 36,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginBottom: 20,
-    },
-    title: { fontSize: 19, ...ff('900'), color: c.text, textAlign: 'center' },
-    message: {
-      fontSize: 14,
-      color: c.textSecondary,
-      textAlign: 'center',
-      lineHeight: 20,
-      marginTop: 8,
-      marginBottom: 24, ...ff('700') },
-    confirmBtn: {
-      borderRadius: 14,
-      paddingVertical: 16,
-      alignItems: 'center',
-      alignSelf: 'stretch',
-    },
-    confirmText: { color: '#fff', fontSize: 16, ...ff('800') },
-    cancelBtn: { paddingVertical: 14, alignItems: 'center', alignSelf: 'stretch', marginTop: 4 },
-    cancelText: { color: c.textSecondary, fontSize: 15, ...ff('700') },
+    sheetTablet: { alignSelf: 'stretch', margin: 0 },
+    title: { fontSize: 22, lineHeight: 28, ...ff('900'), color: c.text, textAlign: 'center', marginTop: 6 },
+    message: { fontSize: 15, lineHeight: 21, color: c.textSecondary, textAlign: 'center' },
+    confirm: { marginTop: 10 },
   });
