@@ -173,6 +173,8 @@ describe('yangi bildirishnoma turlari (2026-08-19)', () => {
     expect(routeForNotification({ notification_type: 'medical_other', medical_checkup_id: 4 })).toBe('/tibbiy-korik');
     expect(routeForNotification({ type: 'medical_checkup_due' })).toBeNull();
     expect(routeForNotification({ type: 'medical_result_recorded', medical_checkup_id: 4 })).toBeNull();
+    expect(routeForNotification({ type: 'medical_visit_planned' })).toBe('/medical-exam');
+    expect(routeForNotification({ type: 'medical_visit_finalized' })).toBe('/medical-exam');
   });
 
   it('zoom bildirishnomalari Zoom jadvaliga boradi', () => {

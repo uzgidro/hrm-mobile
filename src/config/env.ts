@@ -20,11 +20,9 @@ function readUrl(value: string | undefined, fallback: string): string {
 }
 
 export const Env = Object.freeze({
-  /** Web app address, for the few steps only the browser can do. */
-  webUrl: readUrl(process.env.EXPO_PUBLIC_WEB_URL, 'https://hr.uzgidro.uz'),
   /** Base URL of the HR REST API. */
   apiUrl: readUrl(process.env.EXPO_PUBLIC_API_URL, 'https://hr-api.uzgidro.uz'),
-  /** Web app host: share links open there. */
+  /** Web app host: share links and the few steps only the browser can do. */
   webUrl: readUrl(process.env.EXPO_PUBLIC_WEB_URL, 'https://hr.uzgidro.uz'),
   /** OnlyOffice document server that serves the editor api.js. */
   onlyOfficeUrl: readUrl(

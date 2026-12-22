@@ -324,6 +324,8 @@ export function routeForNotification(data: any): string | null {
   if (type === 'medical_checkup_due' || type === 'medical_result_recorded') return null;
   // Branch exam requests (new for the desk, answered for the requester) — v2 opens the requests page.
   if (type.startsWith('medical_exam_request')) return '/tibbiy-sorovlar';
+  // The employee's own exam visit (planned, reminder, result): the register is closed to them.
+  if (type.startsWith('medical_visit_')) return '/medical-exam';
   if (type.startsWith('medical')) return '/tibbiy-korik';
   // Avtopark (v2 notificationRoutes): narx xabarining o'z hujjati yo'q — tasdiqlovchini narxlar
   // tabiga; mashina so'rovlari (safar `letter_id` bilan kelsa yuqorida xatga ochiladi) — navbatga.
