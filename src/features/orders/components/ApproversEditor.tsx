@@ -82,7 +82,7 @@ const makeStyles = (c: ThemeColors) =>
     fieldLabel: { fontSize: 13, ...ff('800'), color: c.textSecondary, marginBottom: 8 },
     errorText: { marginTop: 6, fontSize: 12, color: c.error, ...ff('700') },
     approversHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 22, marginBottom: 8 },
-    addApproverBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.primarySoft, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 14 },
+    addApproverBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.primarySoft, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 26 },
     addApproverText: { color: c.brandStrong, fontSize: 12, ...ff('800') },
     emptyApprovers: { color: c.textMuted, fontSize: 13, ...ff('700') },
     approverCard: { ...glass(c, { soft: true }), borderRadius: 24, padding: 10, marginBottom: 8, gap: 8 },

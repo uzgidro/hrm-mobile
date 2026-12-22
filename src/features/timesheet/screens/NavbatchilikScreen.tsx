@@ -59,8 +59,8 @@ export default function NavbatchilikScreen() {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     tabsRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 12 },
-    tab: { flex: 1, paddingVertical: 10, borderRadius: 22, ...pill(c), alignItems: 'center' },
-    tabActive: { backgroundColor: c.primarySoft, borderColor: c.primaryLight },
-    tabText: { fontSize: 13, ...ff('700'), color: c.textSecondary },
-    tabTextActive: { color: c.brandStrong },
+    tab: { flex: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 10, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    tabActive: { backgroundColor: c.brand, borderColor: c.brand },
+    tabText: { fontSize: 15, ...ff('800'), color: c.text },
+    tabTextActive: { color: c.fgOnBrand },
   });

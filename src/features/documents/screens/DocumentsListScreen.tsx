@@ -224,7 +224,7 @@ const makeStyles = (c: ThemeColors) =>
     searchWrap: {
       flexDirection: 'row', alignItems: 'center', gap: 8,
       marginHorizontal: 16, marginBottom: 8, paddingHorizontal: 12, height: 44,
-      backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder,
+      backgroundColor: c.field, borderRadius: 24, borderWidth: 1, borderColor: c.fieldBorder,
     },
     searchInput: { flex: 1, fontSize: 14, color: c.text, paddingVertical: 0, ...ff('700') },
 
@@ -236,7 +236,7 @@ const makeStyles = (c: ThemeColors) =>
     },
     cardGrid: { flex: 1 },
     iconWrap: {
-      width: 44, height: 44, borderRadius: 12,
+      width: 44, height: 44, borderRadius: 22,
       alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.cardBorder,
     },
     name: { fontSize: 15, ...ff('800'), color: c.text },
@@ -244,7 +244,7 @@ const makeStyles = (c: ThemeColors) =>
     sub: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
     right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     pill: {
-      paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8,
+      paddingHorizontal: 8, paddingVertical: 3, borderRadius: 13,
       backgroundColor: c.primarySoft,
     },
     pillText: { fontSize: 10.5, ...ff('800'), color: c.brandStrong },

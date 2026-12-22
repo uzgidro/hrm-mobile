@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.22)',
   },
   who: { flex: 1, minWidth: 0 },
-  eyebrow: { opacity: 0.9, textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: '700' },
+  eyebrow: { opacity: 0.9, fontWeight: '700' },
   place: { fontSize: 19, lineHeight: 24 },
   status: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   dim: { opacity: 0.92, flexShrink: 1 },

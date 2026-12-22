@@ -83,7 +83,7 @@ export function ReasonModal({
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     input: {
-      minHeight: 88, borderWidth: 1, borderColor: c.cardBorder, borderRadius: 12,
+      minHeight: 88, borderWidth: 1, borderColor: c.fieldBorder, borderRadius: 18,
       paddingHorizontal: 12, paddingVertical: 10, color: c.text, fontSize: 14, ...ff('700') },
     error: { fontSize: 12, color: c.error, ...ff('700') },
   });

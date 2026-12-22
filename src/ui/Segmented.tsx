@@ -73,6 +73,7 @@ export function Segmented<T extends string>({
 
   return (
     <View
+      style={[styles.rail, { backgroundColor: c.segTrack }]}
       onLayout={(e: LayoutChangeEvent) => {
         const w = Math.round(e.nativeEvent.layout.width);
         if (w !== containerW) setContainerW(w);
@@ -82,7 +83,7 @@ export function Segmented<T extends string>({
         ref={scrollRef}
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={[styles.track, dense && styles.trackDense, { backgroundColor: c.segTrack }]}
+        contentContainerStyle={styles.track}
         onContentSizeChange={onContentSize}
         onScroll={onScroll}
         scrollEventThrottle={32}
@@ -140,8 +141,8 @@ export function Segmented<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  track: { flexGrow: 1, flexDirection: 'row', padding: 3, borderRadius: radii.pill, gap: 2 },
-  trackDense: { gap: 2 },
+  rail: { borderRadius: radii.pill, overflow: 'hidden' },
+  track: { flexGrow: 1, flexDirection: 'row', padding: 3, gap: 2 },
   seg: {
     flexGrow: 1,
     flexDirection: 'row',
@@ -155,7 +156,7 @@ const styles = StyleSheet.create({
   segDense: { paddingHorizontal: 9, gap: 4 },
   count: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' },
   countText: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
-  fade: { position: 'absolute', top: 0, bottom: 0, width: FADE, borderRadius: radii.pill },
+  fade: { position: 'absolute', top: 0, bottom: 0, width: FADE },
   fadeStart: { left: 0 },
   fadeEnd: { right: 0 },
 });

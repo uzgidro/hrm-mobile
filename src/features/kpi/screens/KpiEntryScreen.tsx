@@ -373,7 +373,7 @@ const makeStyles = (c: ThemeColors) =>
       ...glass(c, { soft: true }), borderRadius: 30,
       padding: 16, marginBottom: 18,
     },
-    fieldLabel: { fontSize: 10.5, color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.4, ...ff('700') },
+    fieldLabel: { fontSize: 13, color: c.textMuted, ...ff('700') },
     indicatorName: { fontSize: 14.5, ...ff('800'), color: c.text, lineHeight: 20, marginTop: 4 },
     summaryRow: { flexDirection: 'row', gap: 16, marginTop: 12 },
     summaryCell: { minWidth: 70 },
@@ -389,10 +389,7 @@ const makeStyles = (c: ThemeColors) =>
     lockedNote: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
     lockedText: { fontSize: 12, color: c.textMuted, ...ff('700') },
 
-    sectionLabel: {
-      fontSize: 12, ...ff('800'), color: c.textMuted,
-      textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 10, marginLeft: 2,
-    },
+    sectionLabel: { fontSize: 15, ...ff('800'), color: c.textMuted, marginBottom: 10, marginLeft: 2 },
 
     addCard: {
       ...glass(c, { soft: true }), borderRadius: 24,
@@ -419,12 +416,12 @@ const makeStyles = (c: ThemeColors) =>
     taskName: { fontSize: 14, color: c.text, lineHeight: 19, ...ff('700') },
     taskSub: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
     editInput: {
-      backgroundColor: c.segTrack, borderRadius: 10, borderWidth: 1, borderColor: c.ring,
+      backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.ring,
       paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: c.text, ...ff('700') },
     taskMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
     taskScore: { fontSize: 14, ...ff('900'), color: c.text, minWidth: 40 },
     taskScoreEditable: { color: c.brandStrong },
-    statusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8, maxWidth: 150 },
+    statusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 13, maxWidth: 150 },
     statusPillText: { fontSize: 11, ...ff('800') },
     taskActions: { flexDirection: 'row', gap: 4, marginLeft: 'auto' },
     taskActionBtn: {
@@ -436,7 +433,7 @@ const makeStyles = (c: ThemeColors) =>
       marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder, gap: 8,
     },
     gradeInput: {
-      backgroundColor: c.segTrack, borderRadius: 10, borderWidth: 1, borderColor: c.ring,
+      backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.ring,
       paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: c.text, ...ff('700') },
     gradeActions: { flexDirection: 'row', gap: 8 },
     gradeSaveBtn: {

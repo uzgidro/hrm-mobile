@@ -167,6 +167,6 @@ const styles = StyleSheet.create({
   stack: { gap: 12, paddingBottom: 24 },
   inner: { gap: 10 },
   actions: { gap: 10 },
-  notice: { padding: 10, borderRadius: 12 },
+  notice: { padding: 10, borderRadius: 18 },
   final: { gap: 6 },
 });

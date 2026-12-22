@@ -196,15 +196,13 @@ export default function AssistantScreen() {
         subtitle={isSending ? t('assistant.thinking') : t('assistant.subtitle')}
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
         right={
-          <View style={{ flexDirection: 'row', gap: 4 }}>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
             <HeaderAction
               icon="checklist"
               onPress={() => setShowSessions((v) => !v)}
-              color={showSessions ? colors.primaryLight : colors.textSecondary}
+              color={showSessions ? colors.brandStrong : colors.textSecondary}
             />
-            <TouchableOpacity onPress={newChat} style={styles.headerBtn} hitSlop={10} disabled={isSending}>
-              <Icon name="plus" size={22} color={colors.primaryLight} />
-            </TouchableOpacity>
+            <HeaderAction icon="plus" onPress={newChat} disabled={isSending} accessibilityLabel={t('assistant.newChat')} />
           </View>
         }
       />
@@ -246,7 +244,7 @@ export default function AssistantScreen() {
           <ErrorState title={t('assistant.loadError')} onRetry={() => messagesQ.refetch()} />
         ) : rows.length === 0 ? (
           <View style={styles.flex}>
-            <EmptyState icon="target" title={t('assistant.sessionsEmpty')} />
+            <EmptyState gutter icon="target" title={t('assistant.sessionsEmpty')} />
           </View>
         ) : (
           <FlatList
@@ -295,10 +293,8 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     flex: { flex: 1 },
 
-    headerBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-
     sessionsPanel: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder, backgroundColor: c.card, paddingVertical: 8, maxHeight: 260 },
-    sessionsTitle: { fontSize: 12, ...ff('800'), color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, paddingHorizontal: 16, marginBottom: 4 },
+    sessionsTitle: { fontSize: 15, ...ff('800'), color: c.textMuted, paddingHorizontal: 16, marginBottom: 4 },
     sessionsEmpty: { fontSize: 13, color: c.textMuted, paddingHorizontal: 16, paddingVertical: 8, ...ff('700') },
     sessionsList: { maxHeight: 210 },
     sessionRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8 },

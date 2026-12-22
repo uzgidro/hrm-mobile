@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   counter: { borderRadius: radii.md, paddingHorizontal: 12, paddingVertical: 6, alignItems: 'center', minWidth: 64 },
   filter: { marginTop: 10, marginBottom: 6 },
   groupHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 10, marginBottom: 2 },
-  groupTitle: { textTransform: 'uppercase', letterSpacing: 0.5 },
+  groupTitle: {  },
   guest: { borderRadius: radii.md, paddingHorizontal: 4 },
   right: { alignItems: 'flex-end', gap: 4 },
   time: { fontVariant: ['tabular-nums'] },

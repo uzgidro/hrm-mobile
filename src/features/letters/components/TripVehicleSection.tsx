@@ -115,7 +115,7 @@ const makeStyles = (c: ThemeColors) =>
       textAlignVertical: 'top', ...ff('700') },
     btn: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-      borderRadius: 12, paddingVertical: 12,
+      borderRadius: 26, paddingVertical: 12,
     },
     btnPrimary: { backgroundColor: c.primary },
     btnPrimaryText: { color: c.onPrimary, fontSize: 14, ...ff('800') },

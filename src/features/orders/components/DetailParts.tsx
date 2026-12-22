@@ -61,7 +61,7 @@ const makeStyles = (c: ThemeColors) =>
     headerTitle: { fontSize: 17, ...ff('800'), color: c.text },
 
     section: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 12 },
-    sectionTitle: { fontSize: 12, ...ff('900'), color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 10 },
+    sectionTitle: { fontSize: 15, ...ff('800'), color: c.textMuted, marginBottom: 10 },
 
     kvRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, gap: 12 },
     kvKey: { fontSize: 13, color: c.textMuted, flex: 1, ...ff('700') },

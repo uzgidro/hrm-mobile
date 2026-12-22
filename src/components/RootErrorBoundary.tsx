@@ -93,10 +93,11 @@ const makeStyles = (c: ThemeColors) =>
     },
     retry: {
       marginTop: 16,
-      paddingVertical: 11,
-      paddingHorizontal: 26,
-      borderRadius: 12,
+      minHeight: 50,
+      justifyContent: 'center',
+      paddingHorizontal: 32,
+      borderRadius: 25,
       backgroundColor: c.primary,
     },
-    retryText: { color: c.onPrimary, fontWeight: '700', fontSize: 15 },
+    retryText: { color: c.onPrimary, fontWeight: '600', fontSize: 17 },
   });

@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
   item: { gap: 6, paddingBottom: 8 },
   heroWrap: { gap: 10, marginBottom: 14 },
   hero: { borderRadius: radii.xl, padding: 16, gap: 8 },
-  kicker: { textTransform: 'uppercase', letterSpacing: 1.2, opacity: 0.85 },
+  kicker: { opacity: 0.85 },
   stats: { flexDirection: 'row', gap: 8 },
   stat: { flex: 1, borderRadius: radii.md, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 10, paddingHorizontal: 8, alignItems: 'center' },
 });

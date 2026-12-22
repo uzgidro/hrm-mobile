@@ -40,7 +40,7 @@ export default function TerminalsScreen() {
     return (
       <Screen edges={['top', 'bottom']}>
         <ScreenHeader title={t('terminals.title')} />
-        <EmptyState title={t('terminals.noAccess')} />
+        <EmptyState gutter title={t('terminals.noAccess')} />
       </Screen>
     );
   }
@@ -161,7 +161,7 @@ const makeStyles = (c: ThemeColors) =>
     enrollItem: { flex: 1, alignItems: 'center' },
     enrollValue: { fontSize: 18, ...ff('800') },
     filterBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 11, borderRadius: 22, ...pill(c) },
-    filterBtnOn: { backgroundColor: c.error, borderColor: c.error },
+    filterBtnOn: { backgroundColor: c.error },
     filterText: { fontSize: 13, ...ff('700'), color: c.text },
     filterTextOn: { color: c.onPrimary },
     device: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11 },

@@ -49,9 +49,9 @@ export function DateTimePickerModal({
       <View style={[dp.overlay, bp.isTablet && dp.overlayCentered]}>
         <View style={[dp.sheet, bp.isTablet && dp.sheetTablet]}>
           <View style={dp.header}>
-            <TouchableOpacity onPress={onClose}><Text style={dp.cancelText}>{t('common.cancel')}</Text></TouchableOpacity>
+            <TouchableOpacity onPress={onClose} style={dp.headBtn}><Text style={dp.cancelText}>{t('common.cancel')}</Text></TouchableOpacity>
             <Text style={dp.title}>{title}</Text>
-            <TouchableOpacity onPress={() => { onConfirm(selected.second(0).toISOString()); onClose(); }}>
+            <TouchableOpacity onPress={() => { onConfirm(selected.second(0).toISOString()); onClose(); }} style={dp.headBtn}>
               <Text style={dp.confirmText}>{t('common.done')}</Text>
             </TouchableOpacity>
           </View>
@@ -130,47 +130,47 @@ const makeDp = (c: ThemeColors) =>
   StyleSheet.create({
     overlay: { flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' },
     overlayCentered: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 },
-    sheet: { ...sheetSurface(c), borderRadius: 34, margin: 8, paddingBottom: 28 },
+    sheet: { ...sheetSurface(c), borderRadius: 40, margin: 8, paddingBottom: 24 },
     sheetTablet: {
-      width: '100%', maxWidth: 420, borderRadius: 24,
-      borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '80%',
+      width: '100%', maxWidth: 420, maxHeight: '80%',
     },
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
-    title: { fontSize: 16, ...ff('800'), color: c.text },
-    cancelText: { fontSize: 14, color: c.textSecondary, ...ff('700') },
-    confirmText: { fontSize: 14, color: c.brandStrong, ...ff('800') },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 20, paddingTop: 10 },
+    headBtn: { minHeight: 44, justifyContent: 'center' },
+    title: { flexShrink: 1, textAlign: 'center', fontSize: 17, ...ff('800'), color: c.text },
+    cancelText: { fontSize: 17, color: c.textSecondary, ...ff('400') },
+    confirmText: { fontSize: 17, color: c.brandStrong, ...ff('800') },
 
     tabs: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 14 },
-    tab: { flex: 1, paddingVertical: 10, borderRadius: 22, ...pill(c), alignItems: 'center', justifyContent: 'center' },
+    tab: { flex: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 10, borderRadius: 22, justifyContent: 'center', ...pill(c) },
     tabRow: { flexDirection: 'row', gap: 6 },
-    tabActive: { backgroundColor: c.primary, borderColor: c.primary },
-    tabText: { fontSize: 14, ...ff('800'), color: c.textSecondary },
-    tabTextActive: { color: c.onPrimary },
+    tabActive: { backgroundColor: c.brand, borderColor: c.brand },
+    tabText: { fontSize: 15, ...ff('800'), color: c.text },
+    tabTextActive: { color: c.fgOnBrand },
 
     calWrap: { paddingTop: 6 },
     monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 14 },
-    navBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-    monthLabel: { fontSize: 15, ...ff('800'), color: c.text },
+    navBtn: { width: 44, height: 44, borderRadius: 22, ...pill(c), alignItems: 'center', justifyContent: 'center' },
+    monthLabel: { fontSize: 17, ...ff('800'), color: c.text },
     weekRow: { flexDirection: 'row', paddingHorizontal: 12, paddingTop: 10 },
     weekDay: { flex: 1, textAlign: 'center', fontSize: 11, color: c.textMuted, ...ff('700') },
     grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 12, paddingTop: 6 },
-    cell: { width: `${100 / 7}%`, aspectRatio: 1.15, alignItems: 'center', justifyContent: 'center' },
-    cellToday: { borderWidth: 1, borderColor: c.primary, borderRadius: 12 },
-    cellSel: { backgroundColor: c.primary, borderRadius: 12, borderColor: c.primary },
-    cellText: { fontSize: 14, color: c.text, ...ff('700') },
+    cell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
+    cellToday: { borderWidth: 1, borderColor: c.primary, borderRadius: 999 },
+    cellSel: { backgroundColor: c.primary, borderRadius: 999, borderColor: c.primary },
+    cellText: { fontSize: 17, color: c.text, ...ff('400') },
     cellTextToday: { color: c.brandStrong, ...ff('800') },
     cellTextSel: { color: c.onPrimary },
 
     timePicker: { paddingTop: 24, paddingBottom: 8, alignItems: 'center', gap: 18 },
     timeRow: { flexDirection: 'row', alignItems: 'center', gap: 18 },
     timeCol: { alignItems: 'center', gap: 6 },
-    timeBtn: { width: 48, height: 36, alignItems: 'center', justifyContent: 'center' },
+    timeBtn: { width: 56, height: 44, borderRadius: 22, ...pill(c), alignItems: 'center', justifyContent: 'center' },
     timeVal: { fontSize: 40, ...ff('900'), color: c.text, letterSpacing: 1, minWidth: 64, textAlign: 'center' },
     timeUnit: { fontSize: 11, color: c.textMuted, marginTop: 2, ...ff('700') },
     timeSep: { fontSize: 36, ...ff('900'), color: c.textMuted, marginBottom: 18 },
     quickMins: { flexDirection: 'row', gap: 8 },
-    quickBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 22, ...pill(c) },
-    quickBtnActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
-    quickBtnText: { fontSize: 14, ...ff('800'), color: c.textSecondary },
-    quickBtnTextActive: { color: c.brandStrong },
+    quickBtn: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    quickBtnActive: { backgroundColor: c.brand, borderColor: c.brand },
+    quickBtnText: { fontSize: 15, ...ff('800'), color: c.text },
+    quickBtnTextActive: { color: c.fgOnBrand },
   });

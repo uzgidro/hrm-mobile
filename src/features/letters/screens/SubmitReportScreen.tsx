@@ -245,7 +245,7 @@ const makeStyles = (c: ThemeColors) =>
     content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24 },
 
     returnedCard: {
-      marginTop: 16, backgroundColor: c.errorSoft, borderRadius: 14, padding: 14,
+      marginTop: 16, backgroundColor: c.errorSoft, borderRadius: 18, padding: 14,
       borderWidth: 1, borderColor: c.error,
     },
     returnedTitle: { fontSize: 13, ...ff('800'), color: c.error, marginBottom: 4 },

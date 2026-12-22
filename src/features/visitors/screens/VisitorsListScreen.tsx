@@ -203,7 +203,7 @@ const makeStyles = (c: ThemeColors) =>
     searchWrap: {
       flexDirection: 'row', alignItems: 'center', gap: 8,
       marginHorizontal: 16, marginBottom: 10, paddingHorizontal: 14, height: 48,
-      backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder,
+      backgroundColor: c.field, borderRadius: 24, borderWidth: 1, borderColor: c.fieldBorder,
     },
     searchInput: { flex: 1, fontSize: 15, color: c.text, paddingVertical: 0, ...NO_WEB_OUTLINE, ...ff('700') },
     tiles: { paddingHorizontal: 16, marginBottom: 10 },
@@ -221,7 +221,7 @@ const makeStyles = (c: ThemeColors) =>
     hostRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
     host: { fontSize: 12.5, color: c.textMuted, flex: 1, ...ff('700') },
     right: { alignItems: 'flex-end', gap: 6 },
-    badge: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 10 },
+    badge: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 13 },
     badgeText: { fontSize: 11, letterSpacing: 0.3, ...ff('900') },
     validText: { fontSize: 11.5, color: c.textMuted, ...ff('700') },
   });

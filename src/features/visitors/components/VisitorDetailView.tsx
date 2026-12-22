@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
-import { glass } from '@/theme/tokens';
+import { glass, barGlass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -128,7 +128,7 @@ export function VisitorDetailView({ id, embedded = false }: { id: number; embedd
                 testID="visitor-edit"
                 activeOpacity={0.7}
                 hitSlop={8}
-                style={[styles.headerAction, { backgroundColor: colors.primarySoft }]}
+                style={styles.headerAction}
               >
                 <Icon name="edit" size={20} color={colors.brandStrong} />
               </TouchableOpacity>
@@ -138,7 +138,7 @@ export function VisitorDetailView({ id, embedded = false }: { id: number; embedd
                 disabled={del.isPending}
                 activeOpacity={0.7}
                 hitSlop={8}
-                style={[styles.headerAction, { backgroundColor: colors.primarySoft }, del.isPending && { opacity: 0.5 }]}
+                style={[styles.headerAction, del.isPending && { opacity: 0.5 }]}
               >
                 <Icon name="trash" size={20} color={colors.error} />
               </TouchableOpacity>
@@ -148,7 +148,7 @@ export function VisitorDetailView({ id, embedded = false }: { id: number; embedd
       </View>
 
       {notFound ? (
-        <EmptyState icon="guest" title={t('errors.visitor_not_found')} message={t('visitors.notFoundHint')} />
+        <EmptyState gutter icon="guest" title={t('errors.visitor_not_found')} message={t('visitors.notFoundHint')} />
       ) : isError || (!isLoading && !v) ? (
         <ErrorState message={getApiErrorMessage(error, t('errors.refreshFailed'))} onRetry={() => refetch()} />
       ) : isLoading || !v ? (
@@ -228,24 +228,24 @@ const makeStyles = (c: ThemeColors) =>
     titleRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 2 },
     headerTitle: { fontSize: 19, ...ff('900'), color: c.text, flexShrink: 1 },
     rightSlot: { minWidth: 38, alignItems: 'flex-end', justifyContent: 'center' },
-    headerAction: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+    headerAction: { width: 44, height: 44, borderRadius: 22, ...barGlass(c), alignItems: 'center', justifyContent: 'center' },
 
     content: { paddingHorizontal: 16, paddingBottom: 24 },
 
     hero: { alignItems: 'center', paddingVertical: 8, marginBottom: 12 },
     name: { fontSize: 20, ...ff('900'), color: c.text, marginTop: 12, textAlign: 'center' },
     sub: { fontSize: 13, color: c.textSecondary, marginTop: 4, textAlign: 'center', ...ff('700') },
-    badge: { marginTop: 10, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 10 },
+    badge: { marginTop: 10, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 13 },
     badgeText: { fontSize: 12, ...ff('800') },
 
     qrCard: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, alignItems: 'center', marginBottom: 12, gap: 10 },
     qr: { width: 180, height: 180, backgroundColor: 'white', borderRadius: 8 },
     cardNo: { fontSize: 13, color: c.textSecondary, ...ff('700') },
     qrActions: { flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 4 },
-    qrBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 11, borderRadius: 12, backgroundColor: c.primarySoft, borderWidth: 1, borderColor: c.primary },
+    qrBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 11, borderRadius: 26, backgroundColor: c.primarySoft, borderWidth: 1, borderColor: c.primary },
     qrBtnText: { fontSize: 14, ...ff('800'), color: c.brandStrong },
 
-    sectionLabel: { fontSize: 12, ...ff('800'), color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8, marginLeft: 4 },
+    sectionLabel: { fontSize: 15, ...ff('800'), color: c.textMuted, marginBottom: 8, marginLeft: 4 },
     card: { ...glass(c, { soft: true }), borderRadius: 24, paddingHorizontal: 14, marginBottom: 12 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     rowIcon: { width: 26, alignItems: 'center' },

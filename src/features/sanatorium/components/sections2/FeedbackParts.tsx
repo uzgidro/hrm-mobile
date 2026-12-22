@@ -186,7 +186,7 @@ export function SourceBadge({ source }: { source: string }) {
 const styles = StyleSheet.create({
   stars: { flexDirection: 'row', gap: 4, marginBottom: 6 },
   star: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  item: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, padding: 10, marginBottom: 8, gap: 4 },
+  item: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 10, marginBottom: 8, gap: 4 },
   pair: { flexDirection: 'row', gap: 10 },
   half: { flex: 1 },
 });

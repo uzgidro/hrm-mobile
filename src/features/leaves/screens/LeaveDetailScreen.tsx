@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useAuthStore } from '@/store/authStore';
 import type { WorkLeave } from '@/types';
-import { glass, sheetSurface } from '@/theme/tokens';
+import { glass, sheetSurface, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -193,7 +193,7 @@ export default function LeaveDetailScreen() {
     return (
       <Screen edges={['top', 'bottom']}>
         {headerBar}
-        <EmptyState title={t('leaves.notFound')} />
+        <EmptyState gutter title={t('leaves.notFound')} />
       </Screen>
     );
   }
@@ -347,7 +347,7 @@ const makeStyles = (c: ThemeColors) =>
     empInfo: { flex: 1 },
     empName: { fontSize: 15, ...ff('800'), color: c.text },
     empSub: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
-    badge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
+    badge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 13 },
     badgeText: { fontSize: 12, ...ff('800') },
 
     infoCard: { ...glass(c, { soft: true }), borderRadius: 24, paddingHorizontal: 16, paddingVertical: 4, marginBottom: 10 },
@@ -356,7 +356,7 @@ const makeStyles = (c: ThemeColors) =>
     infoValue: { fontSize: 13, ...ff('700'), color: c.text, flex: 1.5, textAlign: 'right' },
     divider: { height: 1, backgroundColor: c.cardBorder },
 
-    rejectionCard: { backgroundColor: c.errorSoft, borderRadius: 14, borderWidth: 1, borderColor: c.error, padding: 14, marginBottom: 10 },
+    rejectionCard: { backgroundColor: c.errorSoft, borderRadius: 24, padding: 14, marginBottom: 10 },
     rejectionLabel: { fontSize: 12, ...ff('700'), color: c.error, marginBottom: 6 },
     rejectionText: { fontSize: 14, color: c.text, lineHeight: 20, ...ff('700') },
 
@@ -366,20 +366,20 @@ const makeStyles = (c: ThemeColors) =>
     signerInfo: { flex: 1 },
     signerName: { fontSize: 13, ...ff('700'), color: c.text },
     signerSub: { fontSize: 11, color: c.textMuted, marginTop: 2, ...ff('700') },
-    signerStatus: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
+    signerStatus: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 13 },
     signerStatusText: { fontSize: 11, ...ff('800') },
 
     actionRow: { flexDirection: 'row', gap: 10, marginTop: 8 },
-    rejectBtn: { flex: 1, borderRadius: 14, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: c.error },
+    rejectBtn: { backgroundColor: c.errorSoft, flex: 1, borderRadius: 26, paddingVertical: 15, alignItems: 'center', justifyContent: 'center' },
     rejectBtnText: { color: c.error, fontSize: 15, ...ff('800') },
     approveBtn: { flex: 1, borderRadius: 26, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: c.success },
     approveBtnText: { color: c.onPrimary, fontSize: 15, ...ff('800') },
 
-    reopenCard: { backgroundColor: c.warningSoft, borderRadius: 14, borderWidth: 1, borderColor: c.warning, padding: 12, marginBottom: 10 },
+    reopenCard: { backgroundColor: c.warningSoft, borderRadius: 24, padding: 12, marginBottom: 10 },
     reopenText: { fontSize: 13, color: c.text, lineHeight: 18, ...ff('700') },
-    reopenBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14, paddingVertical: 15, marginTop: 10, outlineWidth: 2, outlineStyle: 'solid', outlineColor: c.brandStrong },
+    reopenBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 26, paddingVertical: 15, marginTop: 10, outlineWidth: 2, outlineStyle: 'solid', outlineColor: c.brandStrong },
     reopenBtnText: { color: c.brandStrong, fontSize: 15, ...ff('800') },
-    deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14, paddingVertical: 15, marginTop: 10, borderWidth: 1.5, borderColor: c.error },
+    deleteBtn: { backgroundColor: c.errorSoft, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 26, paddingVertical: 15, marginTop: 10 },
     deleteBtnText: { color: c.error, fontSize: 15, ...ff('800') },
 
     overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.overlay },
@@ -389,7 +389,7 @@ const makeStyles = (c: ThemeColors) =>
     sheetTitle: { fontSize: 17, ...ff('800'), color: c.text, marginBottom: 12 },
     sheetInput: { backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder, paddingHorizontal: 14, paddingVertical: 12, color: c.text, fontSize: 14, minHeight: 100, marginBottom: 16, ...ff('700') },
     btnRow: { flexDirection: 'row', gap: 10 },
-    cancelBtn: { flex: 1, borderRadius: 12, paddingVertical: 14, alignItems: 'center', borderWidth: 1, borderColor: c.cardBorder },
+    cancelBtn: { flex: 1, borderRadius: 26, paddingVertical: 14, alignItems: 'center', ...pill(c), },
     cancelBtnText: { color: c.textMuted, fontSize: 15, ...ff('700') },
     confirmBtn: { flex: 1, borderRadius: 26, paddingVertical: 14, alignItems: 'center', backgroundColor: c.error },
     confirmBtnText: { color: c.onPrimary, fontSize: 15, ...ff('800') },

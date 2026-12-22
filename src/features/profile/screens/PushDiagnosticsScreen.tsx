@@ -205,7 +205,7 @@ const makeStyles = (c: ThemeColors) =>
     intro: { fontSize: 13, color: c.textSecondary, lineHeight: 19, marginBottom: 12, ...ff('700') },
     card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, gap: 14, marginBottom: 16 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    rowIcon: { width: 34, height: 34, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+    rowIcon: { width: 34, height: 34, borderRadius: 17, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
     rowLabel: { fontSize: 12, color: c.textMuted, ...ff('700') },
     rowValue: { fontSize: 14, ...ff('800'), marginTop: 2 },
     devices: { fontSize: 12, color: c.textMuted, ...ff('700') },

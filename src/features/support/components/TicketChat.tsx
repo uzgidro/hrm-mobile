@@ -113,8 +113,8 @@ const makeStyles = (c: ThemeColors) =>
     body: { fontSize: 14, color: c.textSecondary, marginTop: 3, lineHeight: 20, ...ff('700') },
     composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 6 },
     input: {
-      flex: 1, minHeight: 42, maxHeight: 120, borderWidth: 1, borderColor: c.cardBorder,
-      borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, color: c.text, fontSize: 14, ...ff('700') },
+      flex: 1, minHeight: 42, maxHeight: 120, borderWidth: 1, borderColor: c.fieldBorder,
+      borderRadius: 18, paddingHorizontal: 12, paddingVertical: 10, color: c.text, fontSize: 14, ...ff('700') },
     sendBtn: { width: 42, height: 42, borderRadius: 26, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' },
     sendBtnOff: { opacity: 0.4 },
   });

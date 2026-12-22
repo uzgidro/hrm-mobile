@@ -53,7 +53,7 @@ export default function EmployeeDetailScreen() {
     return (
       <Screen edges={['top', 'bottom']}>
         <ScreenHeader title={t('employees.detailTitle')} />
-        <EmptyState title={t('employees.noEmployeeCard')} message={t('employees.noEmployeeCardHint')} />
+        <EmptyState gutter title={t('employees.noEmployeeCard')} message={t('employees.noEmployeeCardHint')} />
       </Screen>
     );
   }

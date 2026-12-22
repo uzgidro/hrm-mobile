@@ -105,7 +105,7 @@ describe('PinPad — v3 uslubi', () => {
     expect(key.props.accessibilityLabel).toBe('5');
     const face = SS.flatten(s.getByTestId('pin-face-5').props.style);
     expect(face.height).toBeGreaterThanOrEqual(44);
-    expect(face.borderBottomWidth).toBeGreaterThan(face.borderWidth); // Tomchi labi
+    expect(face.borderRadius).toBe(face.height / 2); // round glass key
   });
 });
 

@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
   myRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
   banner: { borderRadius: 16, padding: 12, gap: 8 },
   causeRow: { gap: 2 },
-  rootRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderRadius: 14, padding: 10, marginBottom: 6 },
+  rootRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderRadius: 18, padding: 10, marginBottom: 6 },
   jobRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingLeft: 10, borderLeftWidth: 2 },
   jobRight: { alignItems: 'flex-end', gap: 4, maxWidth: 130 },
   noJobs: { paddingVertical: 8 },

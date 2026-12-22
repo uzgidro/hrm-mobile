@@ -18,7 +18,7 @@ import { Icon } from '@/components/Icon';
 import { Segmented } from '@/ui';
 import { SelectItemPlaceholder } from '@/components/SelectItemPlaceholder';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
+import { HeaderAction, ScreenHeader } from '@/components/ScreenHeader';
 import { SplitLayout } from '@/components/SplitLayout';
 import { LoadingView, EmptyState, ErrorState } from '@/components/StateViews';
 import { OrderDetailView } from '@/features/orders/components/OrderDetailView';
@@ -131,9 +131,7 @@ export default function NotificationsScreen() {
         title={t('notifications.screenTitle')}
         right={
           unread > 0 ? (
-            <TouchableOpacity onPress={markAllRead} disabled={markingAll} hitSlop={8} accessibilityLabel={t('notifications.markAllRead')}>
-              <Icon name="checkDouble" size={24} color={colors.brandStrong} />
-            </TouchableOpacity>
+            <HeaderAction icon="checkDouble" onPress={markAllRead} disabled={markingAll} accessibilityLabel={t('notifications.markAllRead')} />
           ) : undefined
         }
       />

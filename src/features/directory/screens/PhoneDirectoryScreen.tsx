@@ -5,7 +5,8 @@ import { ChipScroll } from '@/components/ChipScroll';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { pill } from '@/theme/tokens';
+import { glass, pill, sheetSurface } from '@/theme/tokens';
+import { GroupRow } from '@/ui/GroupedList';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -144,25 +145,28 @@ export default function PhoneDirectoryScreen() {
         keyExtractor={(item) => String(item.id)}
         filtersActive={isSearching}
         onClearFilters={() => setSearch('')}
-        countStyle={styles.listCount}
         numColumns={cols}
         columnWrapperStyle={cols > 1 ? styles.gridRow : undefined}
         contentContainerStyle={styles.list}
-        ItemSeparatorComponent={cols > 1 ? undefined : () => <View style={styles.separator} />}
         emptyIcon="users"
         emptyTitle={search ? t('directory.notFound') : t('directory.empty')}
-        renderItem={(item, index, rows) => (
+        renderItem={(item, index, rows) => {
+          const row = <DirectoryRow entry={item} styles={styles} colors={colors} onPress={onPhonePress} t={t} grid={cols > 1} />;
+          if (cols > 1) return row;
+          const starts = (i: number) => i < rows.length && !isSearching && !!groupLabel(rows[i], rows[i - 1], branchName, multiBranch);
+          return (
           <>
             {/* Web parity: rows come in structure order (see query), so a
                 header wherever the department (or branch, in the "all
                 branches" scope) changes reproduces the web's grouping. Not in
                 the grid (multi-column rows) and not for search hits. */}
-            {cols === 1 && !isSearching && groupLabel(item, rows[index - 1], branchName, multiBranch) ? (
+            {starts(index) ? (
               <Text style={styles.groupHeader} numberOfLines={2}>{groupLabel(item, rows[index - 1], branchName, multiBranch)}</Text>
             ) : null}
-            <DirectoryRow entry={item} styles={styles} colors={colors} onPress={onPhonePress} t={t} grid={cols > 1} />
+            <GroupRow first={index === 0 || starts(index)} last={index === rows.length - 1 || starts(index + 1)}>{row}</GroupRow>
           </>
-        )}
+          );
+        }}
       />
 
       <PhonePicker
@@ -311,48 +315,38 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     searchWrapper: {
       paddingHorizontal: 16, paddingVertical: 10, flexShrink: 0,
-      borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder,
     },
 
-    filterWrapper: { paddingBottom: 4, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
+    filterWrapper: { paddingBottom: 4 },
     scopeRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8 },
-    scopeChip: {
-      flex: 1, paddingVertical: 9, borderRadius: 22, alignItems: 'center',
-      ...pill(c),
-    },
-    scopeChipActive: { backgroundColor: c.primary, borderColor: c.primary },
-    scopeChipText: { fontSize: 13, ...ff('800'), color: c.textSecondary },
-    scopeChipTextActive: { color: c.onPrimary },
+    scopeChip: { flex: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 10, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    scopeChipActive: { backgroundColor: c.brand, borderColor: c.brand },
+    scopeChipText: { fontSize: 15, ...ff('800'), color: c.text },
+    scopeChipTextActive: { color: c.fgOnBrand },
     branchRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8, alignItems: 'center' },
-    branchChip: {
-      paddingHorizontal: 12, paddingVertical: 7, borderRadius: 22,
-      ...pill(c), maxWidth: 220,
-    },
-    branchChipActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
-    branchChipText: { fontSize: 12, ...ff('700'), color: c.textSecondary },
-    branchChipTextActive: { color: c.brandStrong },
+    branchChip: { maxWidth: 220, minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    branchChipActive: { backgroundColor: c.brand, borderColor: c.brand },
+    branchChipText: { fontSize: 15, ...ff('800'), color: c.text },
+    branchChipTextActive: { color: c.fgOnBrand },
 
-    list: { paddingHorizontal: 0, paddingTop: 4, paddingBottom: 32 },
-    listCount: { paddingHorizontal: 16 },
-    separator: { height: 1, backgroundColor: c.cardBorder, marginLeft: 76 },
-    groupHeader: { fontSize: 12, ...ff('900'), color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.4, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
-    gridRow: { gap: 12, paddingHorizontal: 16 },
+    list: { paddingTop: 4, paddingBottom: 32 },
+    groupHeader: { fontSize: 15, ...ff('800'), color: c.textMuted, paddingHorizontal: 6, paddingTop: 14, paddingBottom: 6 },
+    gridRow: { gap: 12 },
 
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
     rowGrid: {
-      flex: 1, paddingHorizontal: 12, marginHorizontal: 0, marginBottom: 12,
-      borderRadius: 14, borderWidth: 1, borderColor: c.cardBorder,
+      flex: 1, paddingHorizontal: 12, marginBottom: 12, borderRadius: 24, ...glass(c, { soft: true }),
     },
     info: { flex: 1 },
-    name: { fontSize: 14, ...ff('800'), color: c.text },
-    sub: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
-    phoneBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: c.primarySoft, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10 },
+    name: { fontSize: 17, ...ff('800'), color: c.text },
+    sub: { fontSize: 15, color: c.textMuted, marginTop: 2, ...ff('400') },
+    phoneBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 44, backgroundColor: c.primarySoft, paddingHorizontal: 12, borderRadius: 22 },
     phoneText: { fontSize: 13, ...ff('800'), color: c.brandStrong },
     noPhone: { fontSize: 12, color: c.textMuted, ...ff('700') },
     // "2" belgisi — qatorda ikkinchi raqam borligini bildiradi, aks holda
     // foydalanuvchi bosish tanlov ochishini bilmaydi.
     phoneBadge: {
-      minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 4,
+      minWidth: 16, height: 16, borderRadius: 13, paddingHorizontal: 4,
       backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center',
     },
     phoneBadgeText: { fontSize: 10, ...ff('900'), color: c.onPrimary },
@@ -362,22 +356,20 @@ const makeStyles = (c: ThemeColors) =>
     // begona ko'rinmaydi.
     pickerOverlay: { flex: 1, backgroundColor: c.overlay, justifyContent: 'center', paddingHorizontal: 24 },
     pickerCard: {
-      backgroundColor: c.field, borderRadius: 18, padding: 20, gap: 10,
-      borderWidth: 1, borderColor: c.fieldBorder,
+      ...sheetSurface(c), borderRadius: 30, padding: 20, gap: 10,
     },
-    pickerTitle: { fontSize: 16, ...ff('800'), color: c.text },
-    pickerHint: { fontSize: 12, color: c.textMuted, ...ff('700') },
+    pickerTitle: { fontSize: 20, ...ff('700'), color: c.text },
+    pickerHint: { fontSize: 15, color: c.textMuted, ...ff('400') },
     pickerItem: {
       flexDirection: 'row', alignItems: 'center', gap: 12,
-      paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12,
+      paddingVertical: 12, paddingHorizontal: 16, borderRadius: 24,
       backgroundColor: c.primarySoft,
     },
     pickerItemText: { flex: 1, gap: 2 },
-    pickerLabel: { fontSize: 11, color: c.textMuted, ...ff('700') },
+    pickerLabel: { fontSize: 13, color: c.textMuted, ...ff('700') },
     pickerNumber: { fontSize: 16, ...ff('800'), color: c.brandStrong },
     pickerCancel: {
-      paddingVertical: 12, borderRadius: 18, alignItems: 'center',
-      backgroundColor: c.field, borderWidth: 1, borderColor: c.fieldBorder, marginTop: 4,
+      minHeight: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', ...pill(c), marginTop: 4,
     },
-    pickerCancelText: { color: c.text, fontSize: 14, ...ff('700') },
+    pickerCancelText: { color: c.text, fontSize: 17, ...ff('800') },
   });

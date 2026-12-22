@@ -305,7 +305,7 @@ function TripRow({ trip }: { trip: VehicleTrip }) {
 const styles = StyleSheet.create({
   banner: { marginBottom: 12 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 12 },
-  driver: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, marginBottom: 10 },
+  driver: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 18, marginBottom: 10 },
   plateRow: { marginBottom: 6 },
   spec: {
     flexDirection: 'row',
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   specValue: { flexShrink: 1, textAlign: 'right' },
-  gps: { marginTop: 12, padding: 10, borderRadius: 12, borderWidth: 1, gap: 4 },
+  gps: { marginTop: 12, padding: 10, borderRadius: 18, borderWidth: 1, gap: 4 },
   trips: { marginTop: 12 },
   trip: { paddingVertical: 10, gap: 3, borderBottomWidth: StyleSheet.hairlineWidth },
   tripHead: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },

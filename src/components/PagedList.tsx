@@ -15,7 +15,7 @@ import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
 import { flattenPages, pagesTotal, type PageOut } from '@/lib/pagedList';
 import { getApiErrorMessage } from '@/api/errors';
-import { EmptyState, ErrorState, LoadingView } from './StateViews';
+import { EmptyState, ErrorState, LoadingView } from '@/ui/StateViews';
 import type { IconName } from './Icon';
 import { useTabBarInset } from '@/ui/shellStore';
 

@@ -228,7 +228,7 @@ const makeStyles = (c: ThemeColors) => {
     embeddedDateText: { fontSize: 14, color: c.textMuted, ...ff('700') },
 
     content: { paddingHorizontal: 16, paddingTop: 16 },
-    filterNotice: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.primarySoft, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, marginBottom: 12 },
+    filterNotice: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.primarySoft, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 14, marginBottom: 12 },
     filterNoticeText: { fontSize: 13, color: c.primaryLight, ...ff('700') },
 
     chartCard: { ...glass(c, { soft: true }), borderRadius: 30, marginBottom: 14, paddingVertical: 16 },

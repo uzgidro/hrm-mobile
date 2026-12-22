@@ -324,10 +324,10 @@ export default function MehmonFormScreen() {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     modeRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-    modeTab: { flex: 1, paddingVertical: 10, borderRadius: 22, ...pill(c), alignItems: 'center' },
-    modeTabActive: { backgroundColor: c.primary, borderColor: c.primary },
-    modeTabText: { fontSize: 13, ...ff('800'), color: c.textSecondary },
-    modeTabTextActive: { color: c.onPrimary },
+    modeTab: { flex: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 10, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    modeTabActive: { backgroundColor: c.brand, borderColor: c.brand },
+    modeTabText: { fontSize: 15, ...ff('800'), color: c.text },
+    modeTabTextActive: { color: c.fgOnBrand },
     empPick: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 24, ...glass(c, { soft: true }), marginBottom: 12 },
     empPickText: { flex: 1, fontSize: 14, ...ff('700'), color: c.text },
     content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 },

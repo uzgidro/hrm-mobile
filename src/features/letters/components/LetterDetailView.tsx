@@ -114,7 +114,7 @@ export function LetterDetailView({ id, embedded = false }: { id: number; embedde
     return renderRoot(
       <>
         <DetailHeader embedded={embedded} />
-        <EmptyState icon="doc" title={t('errors.letter_not_found')} message={t('letters.notFoundHint')} />
+        <EmptyState gutter icon="doc" title={t('errors.letter_not_found')} message={t('letters.notFoundHint')} />
       </>,
     );
   }
@@ -698,17 +698,17 @@ const makeStyles = (c: ThemeColors) =>
     embeddedRoot: { flex: 1 },
     content: { paddingHorizontal: 16, paddingTop: 14 },
     card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 12, gap: 8 },
-    badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
+    badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 13 },
     badgeText: { fontSize: 12, ...ff('800') },
     bigTitle: { fontSize: 18, ...ff('900'), color: c.text },
     subMeta: { fontSize: 13, color: c.textMuted, ...ff('700') },
-    docBtn: { marginTop: 6, backgroundColor: c.primarySoft, borderRadius: 12, paddingVertical: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+    docBtn: { marginTop: 6, backgroundColor: c.primarySoft, borderRadius: 26, paddingVertical: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
     docBtnText: { color: c.brandStrong, fontSize: 14, ...ff('800') },
     bodyText: { fontSize: 14, color: c.text, lineHeight: 21, ...ff('700') },
-    warnCard: { backgroundColor: c.warningSoft, borderRadius: 14, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: c.warning },
+    warnCard: { backgroundColor: c.warningSoft, borderRadius: 24, padding: 14, marginBottom: 12 },
     warnText: { fontSize: 13, color: c.text, lineHeight: 19, ...ff('700') },
     manualEditNote: { fontSize: 12, color: c.warning, paddingHorizontal: 16, paddingBottom: 8, ...ff('700') },
-    rejectCard: { backgroundColor: c.errorSoft, borderRadius: 14, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: c.error },
+    rejectCard: { backgroundColor: c.errorSoft, borderRadius: 24, padding: 14, marginBottom: 12 },
     rejectTitle: { fontSize: 13, ...ff('800'), color: c.error, marginBottom: 4 },
     rejectText: { fontSize: 13, color: c.text, lineHeight: 19, ...ff('700') },
 
@@ -727,29 +727,29 @@ const makeStyles = (c: ThemeColors) =>
     reportBtn: {
       flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
       backgroundColor: c.primary, borderRadius: 26, paddingVertical: 14 },
-    reportResetBtn: { flex: 0, paddingHorizontal: 18, backgroundColor: c.errorSoft, borderWidth: 1, borderColor: c.error },
+    reportResetBtn: { flex: 0, paddingHorizontal: 18, backgroundColor: c.errorSoft },
     reportBtnText: { color: c.onPrimary, fontSize: 14, ...ff('800') },
 
     warnBtn: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
       backgroundColor: c.warningSoft, borderWidth: 1, borderColor: c.warning,
-      borderRadius: 12, paddingVertical: 14, marginBottom: 12,
+      borderRadius: 26, paddingVertical: 14, marginBottom: 12,
     },
     warnBtnText: { color: c.warning, fontSize: 14, ...ff('800') },
     dangerBtn: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
       backgroundColor: c.errorSoft, borderWidth: 1, borderColor: c.error,
-      borderRadius: 12, paddingVertical: 14, marginBottom: 12,
+      borderRadius: 26, paddingVertical: 14, marginBottom: 12,
     },
     dangerBtnText: { color: c.error, fontSize: 14, ...ff('800') },
     editBtn: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-      backgroundColor: c.primarySoft, borderRadius: 12, paddingVertical: 14, marginBottom: 12,
+      backgroundColor: c.primarySoft, borderRadius: 26, paddingVertical: 14, marginBottom: 12,
     },
     editBtnText: { color: c.brandStrong, fontSize: 14, ...ff('800') },
     inlineBtn: {
       alignSelf: 'flex-end', marginTop: 4, backgroundColor: c.primarySoft,
-      borderRadius: 9, paddingHorizontal: 14, paddingVertical: 7,
+      borderRadius: 26, paddingHorizontal: 14, paddingVertical: 7,
     },
     inlineBtnText: { color: c.brandStrong, fontSize: 12, ...ff('800') },
 

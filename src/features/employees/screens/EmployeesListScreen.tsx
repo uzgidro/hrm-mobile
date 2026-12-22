@@ -7,7 +7,8 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useAuthStore } from '@/store/authStore';
 import { usePrefsStore } from '@/store/prefsStore';
-import { pill } from '@/theme/tokens';
+import { glass, pill } from '@/theme/tokens';
+import { GroupRow } from '@/ui/GroupedList';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -108,11 +109,11 @@ export default function EmployeesListScreen() {
         numColumns={cols}
         columnWrapperStyle={cols > 1 ? styles.gridRow : undefined}
         contentContainerStyle={styles.list}
-        ItemSeparatorComponent={cols > 1 ? undefined : () => <View style={styles.separator} />}
         emptyIcon="users"
         emptyTitle={search ? t('employees.notFound') : t('employees.empty')}
         hideCount
-        renderItem={(emp) => (
+        renderItem={(emp, index, rows) => {
+          const row = (
           <TouchableOpacity
             style={[styles.empRow, cols > 1 && styles.empRowGrid]}
             onPress={() => router.push({ pathname: '/profile-detail', params: { id: emp.id } })}
@@ -125,7 +126,9 @@ export default function EmployeesListScreen() {
             </View>
             <Icon name="chevronRight" size={20} color={colors.textMuted} />
           </TouchableOpacity>
-        )}
+          );
+          return cols > 1 ? row : <GroupRow first={index === 0} last={index === rows.length - 1}>{row}</GroupRow>;
+        }}
       />
     </Screen>
   );
@@ -135,28 +138,26 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     searchWrapper: {
       paddingHorizontal: 16, paddingVertical: 10, flexShrink: 0,
-      borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder,
     },
 
-    filtersWrap: { paddingTop: 8, flexShrink: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
+    filtersWrap: { paddingTop: 8, flexShrink: 0 },
     chipRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8, alignItems: 'center' },
-    chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 22, ...pill(c), maxWidth: 240 },
-    chipActive: { backgroundColor: c.primary, borderColor: c.primary },
-    chipText: { fontSize: 12, ...ff('800'), color: c.textSecondary },
-    chipTextActive: { color: c.onPrimary },
-    chipSubtle: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 22, ...pill(c), maxWidth: 240 },
-    chipSubtleActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
-    chipSubtleText: { fontSize: 12, ...ff('700'), color: c.textSecondary },
-    chipSubtleTextActive: { color: c.brandStrong },
+    chip: { maxWidth: 240, minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    chipActive: { backgroundColor: c.brand, borderColor: c.brand },
+    chipText: { fontSize: 15, ...ff('800'), color: c.text },
+    chipTextActive: { color: c.fgOnBrand },
+    chipSubtle: { maxWidth: 240, minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    chipSubtleActive: { backgroundColor: c.brand, borderColor: c.brand },
+    chipSubtleText: { fontSize: 15, ...ff('800'), color: c.text },
+    chipSubtleTextActive: { color: c.fgOnBrand },
 
-    list: { paddingHorizontal: 0, paddingTop: 4, paddingBottom: 32 },
-    separator: { height: 1, backgroundColor: c.cardBorder, marginLeft: 76 },
+    list: { paddingTop: 4, paddingBottom: 32 },
 
     empRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
-    gridRow: { gap: 12, paddingHorizontal: 16 },
-    empRowGrid: { flex: 1, marginHorizontal: 0, borderRadius: 14, borderWidth: 1, borderColor: c.cardBorder },
+    gridRow: { gap: 12 },
+    empRowGrid: { flex: 1, marginBottom: 12, borderRadius: 24, ...glass(c, { soft: true }) },
     empInfo: { flex: 1 },
-    empName: { fontSize: 14, ...ff('800'), color: c.text },
-    empSub: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
+    empName: { fontSize: 17, ...ff('800'), color: c.text },
+    empSub: { fontSize: 15, color: c.textMuted, marginTop: 2, ...ff('400') },
     arrowIcon: { fontSize: 22, color: c.textMuted, ...ff('700') },
   });
