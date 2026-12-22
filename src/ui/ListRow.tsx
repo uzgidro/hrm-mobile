@@ -1,15 +1,20 @@
-// Ro'yxat qatori. `pressable` — Duolingo naqshi: alohida karta, 1.5px border +
-// pastki lab (navigatsiya qatorlari). Aks holda karta ichidagi oddiy qator.
+// List row, 62 high: picture, title with a second line, a value or status, chevron. Inside
+// GroupedList it is a row of the group; `pressable` makes it a glass card of its own.
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { LIP, radii } from '@/theme/tokens';
+import { radii } from '@/theme/tokens';
 import { Icon } from '@/components/Icon';
+import { cardGround } from './Card';
+import { useGround } from './cardContext';
+import { CountBadge } from './CountBadge';
+import { useGrouped } from './GroupedList';
 import { Text } from './Text';
 
 export function ListRow({
   title,
   subtitle,
+  subtitleLines = 1,
   left,
   right,
   onPress,
@@ -23,6 +28,7 @@ export function ListRow({
 }: {
   title: string;
   subtitle?: string;
+  subtitleLines?: number;
   left?: React.ReactNode;
   right?: React.ReactNode;
   onPress?: () => void;
@@ -38,52 +44,41 @@ export function ListRow({
   testID?: string;
 }) {
   const { colors: c } = useTheme();
+  const on = useGround();
+  const grouped = useGrouped();
   const content = (pressed: boolean) => (
     <View
       style={[
         styles.row,
-        pressable && {
-          backgroundColor: c.surface,
-          borderColor: c.border,
-          borderWidth: 1.5,
-          borderBottomWidth: pressed ? 1.5 : LIP + 1.5,
-          marginTop: pressed ? LIP : 0,
-          borderRadius: radii.lg,
-          paddingHorizontal: 14,
-        },
-        !pressable && pressed && { backgroundColor: c.surface2 },
+        grouped && styles.grouped,
+        pressable && !grouped && [cardGround(c, on), styles.own],
+        pressed && { backgroundColor: c.press },
       ]}
     >
       {left}
       <View style={styles.text}>
         {titleAddon ? (
           <View style={styles.titleLine}>
-            <Text variant="heading" numberOfLines={1} grow style={[styles.title, styles.titleShrink]}>
+            <Text variant="heading" numberOfLines={1} grow style={styles.titleShrink}>
               {title}
             </Text>
             {titleAddon}
           </View>
         ) : (
-          <Text variant="heading" numberOfLines={titleLines} grow style={styles.title}>
+          <Text variant="heading" numberOfLines={titleLines} grow>
             {title}
           </Text>
         )}
         {subtitle ? (
-          <Text variant="caption" tone="subtle" numberOfLines={1} grow>
+          <Text variant="label" weight="400" tone="muted" numberOfLines={subtitleLines} grow>
             {subtitle}
           </Text>
         ) : null}
         {below}
       </View>
       {right}
-      {!!badge && badge > 0 && (
-        <View style={[styles.badge, { backgroundColor: c.dangerMark }]}>
-          <Text variant="caption" tone="onBrand" style={styles.badgeText}>
-            {badge > 99 ? '99+' : String(badge)}
-          </Text>
-        </View>
-      )}
-      {(chevron ?? (pressable && !!onPress)) && <Icon name="chevronRight" size={18} color={c.fgSubtle} />}
+      {!!badge && badge > 0 && <CountBadge count={badge} />}
+      {(chevron ?? ((pressable || grouped) && !!onPress)) && <Icon name="chevronRight" size={16} color={c.chevron} />}
     </View>
   );
 
@@ -96,11 +91,10 @@ export function ListRow({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62, paddingVertical: 9 },
+  grouped: { paddingHorizontal: 14 },
+  own: { paddingHorizontal: 14, borderRadius: radii.lg },
   text: { flex: 1, minWidth: 0 },
-  title: { fontSize: 15 },
   titleLine: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   titleShrink: { flexShrink: 1, minWidth: 0 },
-  badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { fontWeight: '800', fontSize: 11, lineHeight: 14 },
 });

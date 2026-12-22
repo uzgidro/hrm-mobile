@@ -1,23 +1,18 @@
-// Yuklanish / bo'sh / xato holatlari («Tomchi × v2»).
-// - LoadingView — skeleton kartalar (ma'lumot zonasi toza, maskot yo'q).
-// - EmptyState — Monday naqshi: yumshoq doira ichida Tomchi + sarlavha + izoh.
-// - ErrorState — xafa Tomchi + «Qayta urinish».
-// Eski API (`icon`, `actionLabel`/`onAction`, `label`) saqlangan — ~35 ta
-// mavjud chaqiruv o'zgarishsiz ishlaydi.
+// Loading, empty and error states. Loading is the shape of the coming cards; empty and error
+// are a glass card with Tomchi, what happened, and the one thing to do about it.
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useTheme } from '@/theme/ThemeProvider';
-import { radii } from '@/theme/tokens';
 import type { IconName } from '@/components/Icon';
 import { Tomchi } from './mascot/Tomchi';
 import type { TomchiMood } from './mascot/tomchiPose';
 import { Text } from './Text';
 import { Button } from './Button';
+import { Card } from './Card';
+import { IconCircle } from './IconCircle';
 import { Skeleton } from './Skeleton';
 
 export function LoadingView({ label, rows = 3 }: { label?: string; rows?: number }) {
-  const { colors: c } = useTheme();
   return (
     <View
       style={styles.loading}
@@ -27,25 +22,50 @@ export function LoadingView({ label, rows = 3 }: { label?: string; rows?: number
       accessibilityState={{ busy: true }}
     >
       {Array.from({ length: rows }, (_, i) => (
-        <View
-          key={i}
-          testID="skeleton-card"
-          style={[styles.skelCard, { backgroundColor: c.surface, borderColor: c.border }]}
-        >
-          <Skeleton width="40%" height={14} />
-          <Skeleton height={12} />
-          <Skeleton width="70%" height={12} />
-        </View>
+        <Card key={i} testID="skeleton-card" style={styles.skelCard}>
+          <Skeleton width="40%" height={16} />
+          <Skeleton height={13} />
+          <Skeleton width="70%" height={13} />
+        </Card>
       ))}
     </View>
   );
 }
 
-function MascotHalo({ mood }: { mood: TomchiMood }) {
-  const { colors: c } = useTheme();
+function StateCard({
+  mood,
+  icon,
+  title,
+  message,
+  action,
+}: {
+  mood: TomchiMood;
+  icon?: IconName;
+  title: string;
+  message?: string;
+  action?: { label: string; onPress: () => void; testID?: string };
+}) {
   return (
-    <View style={[styles.halo, { backgroundColor: c.brandSoft }]}>
-      <Tomchi mood={mood} size={84} />
+    <View style={styles.center}>
+      <Card style={styles.card}>
+        <View>
+          <Tomchi mood={mood} size={116} />
+          {icon && (
+            <View style={styles.mark}>
+              <IconCircle icon={icon} size={38} />
+            </View>
+          )}
+        </View>
+        <Text variant="title" accessibilityRole="header" style={styles.title}>
+          {title}
+        </Text>
+        {!!message && (
+          <Text variant="label" weight="400" tone="muted" style={styles.message}>
+            {message}
+          </Text>
+        )}
+        {action && <Button {...action} style={styles.action} />}
+      </Card>
     </View>
   );
 }
@@ -56,11 +76,12 @@ export function EmptyState({
   action,
   actionLabel,
   onAction,
+  icon,
   pose = 'idle',
 }: {
   title: string;
   message?: string;
-  /** Eski API: endi ishlatilmaydi (maskot bo'shliqni o'zi ifodalaydi). */
+  /** Small mark beside the mascot: what kind of thing is missing. */
   icon?: IconName;
   action?: { label: string; onPress: () => void };
   /** Eski API — `action` bilan bir xil. */
@@ -69,22 +90,7 @@ export function EmptyState({
   pose?: TomchiMood;
 }) {
   const act = action ?? (actionLabel && onAction ? { label: actionLabel, onPress: onAction } : undefined);
-  return (
-    <View style={styles.center}>
-      <MascotHalo mood={pose} />
-      <Text variant="title" style={styles.title}>
-        {title}
-      </Text>
-      {!!message && (
-        <Text variant="body" tone="muted" style={styles.message}>
-          {message}
-        </Text>
-      )}
-      {act && (
-        <Button label={act.label} onPress={act.onPress} variant="soft" style={styles.action} testID="empty-action" />
-      )}
-    </View>
-  );
+  return <StateCard mood={pose} icon={icon} title={title} message={message} action={act && { ...act, testID: 'empty-action' }} />;
 }
 
 export function ErrorState({
@@ -98,27 +104,22 @@ export function ErrorState({
 }) {
   const { t } = useTranslation();
   return (
-    <View style={styles.center}>
-      <MascotHalo mood="sad" />
-      <Text variant="title" style={styles.title}>
-        {title ?? t('errors.generic')}
-      </Text>
-      {!!message && (
-        <Text variant="body" tone="muted" style={styles.message}>
-          {message}
-        </Text>
-      )}
-      {!!onRetry && <Button label={t('common.retry')} onPress={onRetry} variant="soft" style={styles.action} />}
-    </View>
+    <StateCard
+      mood="sad"
+      title={title ?? t('errors.generic')}
+      message={message}
+      action={onRetry && { label: t('common.retry'), onPress: onRetry }}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  loading: { flex: 1, padding: 16, gap: 12 },
-  skelCard: { borderRadius: radii.lg, borderWidth: StyleSheet.hairlineWidth, padding: 16, gap: 10 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, padding: 24 },
-  halo: { width: 120, height: 120, borderRadius: 60, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  title: { textAlign: 'center', fontSize: 18, lineHeight: 24 },
-  message: { textAlign: 'center', maxWidth: 320 },
-  action: { marginTop: 10, minWidth: 180 },
+  loading: { flex: 1, paddingVertical: 12, gap: 14 },
+  skelCard: { gap: 11 },
+  center: { flexGrow: 1, alignItems: 'center', paddingVertical: 16 },
+  card: { width: '100%', maxWidth: 480, alignItems: 'center', paddingHorizontal: 24, paddingVertical: 26 },
+  mark: { position: 'absolute', right: -18, bottom: 6 },
+  title: { textAlign: 'center', fontSize: 20, lineHeight: 26, marginTop: 14 },
+  message: { textAlign: 'center', maxWidth: 340, marginTop: 6 },
+  action: { marginTop: 18, minWidth: 180 },
 });

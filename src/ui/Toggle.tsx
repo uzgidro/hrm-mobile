@@ -11,9 +11,9 @@ export type ToggleTone = 'brand' | 'danger';
 /** Switch ranglari — sof funksiya (test qilinadi). */
 export function toggleColors(c: ThemeColors, isDark: boolean, value: boolean, tone: ToggleTone = 'brand') {
   const on = tone === 'danger' ? c.dangerMark : c.brand;
-  const offThumb = isDark ? c.fgMuted : c.surface;
+  const offThumb = isDark ? c.fgMuted : c.fgOnBrand;
   return {
-    trackColor: { false: c.borderStrong, true: on },
+    trackColor: { false: isDark ? c.surface2 : c.chart6, true: on },
     thumbColor: value ? c.fgOnBrand : offThumb,
     offThumb,
     onThumb: c.fgOnBrand,

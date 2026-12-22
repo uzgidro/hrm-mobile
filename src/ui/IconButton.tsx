@@ -1,10 +1,11 @@
-// 44×44 ikonka tugmasi (header: qidiruv, qo'ng'iroq, mavzu). Badge 9+ ga qisqaradi.
+// Round 44×44 glass button (back, search, bell). The badge stops at 9+.
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radii } from '@/theme/tokens';
+import { barGlass, pill, radii } from '@/theme/tokens';
 import { Icon, type IconName } from '@/components/Icon';
-import { Text } from './Text';
+import { useOnCard } from './cardContext';
+import { CountBadge } from './CountBadge';
 
 export function IconButton({
   icon,
@@ -19,11 +20,13 @@ export function IconButton({
   onPress: () => void;
   accessibilityLabel: string;
   badge?: number;
+  /** `soft` — green icon: the button that starts something, not one that moves around. */
   tone?: 'plain' | 'soft';
   disabled?: boolean;
   testID?: string;
 }) {
   const { colors: c } = useTheme();
+  const onCard = useOnCard();
   return (
     <Pressable
       onPress={onPress}
@@ -32,19 +35,12 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={disabled ? { disabled } : undefined}
-      style={({ pressed }) => [
-        styles.btn,
-        tone === 'soft' && { backgroundColor: c.surface, borderColor: c.border, borderWidth: StyleSheet.hairlineWidth },
-        pressed && { backgroundColor: c.surface2 },
-        disabled && styles.disabled,
-      ]}
+      style={({ pressed }) => [styles.btn, onCard ? pill(c) : barGlass(c), pressed && styles.pressed, disabled && styles.disabled]}
     >
-      <Icon name={icon} size={22} color={c.fgMuted} />
+      <Icon name={icon} size={21} color={tone === 'soft' ? c.brandStrong : c.fg} />
       {!!badge && badge > 0 && (
-        <View style={[styles.badge, { backgroundColor: c.dangerMark, borderColor: c.surface }]}>
-          <Text variant="caption" style={styles.badgeText} tone="onBrand">
-            {badge > 9 ? '9+' : String(badge)}
-          </Text>
+        <View style={styles.badge}>
+          <CountBadge count={badge} max={9} />
         </View>
       )}
     </Pressable>
@@ -53,18 +49,7 @@ export function IconButton({
 
 const styles = StyleSheet.create({
   btn: { width: 44, height: 44, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
-  disabled: { opacity: 0.3 },
-  badge: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 4,
-    borderRadius: 9,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeText: { fontSize: 10, lineHeight: 12, fontWeight: '800' },
+  pressed: { transform: [{ scale: 0.94 }] },
+  disabled: { opacity: 0.35 },
+  badge: { position: 'absolute', top: -4, right: -4 },
 });

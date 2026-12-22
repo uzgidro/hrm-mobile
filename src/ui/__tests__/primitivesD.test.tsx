@@ -20,12 +20,12 @@ describe('primitivlar D — vizual QA', () => {
     );
     const title = screen.getByText(long);
     expect(title.props.numberOfLines).toBe(2);
-    expect(StyleSheet.flatten(title.props.style)).toMatchObject({ flexShrink: 1, minWidth: 0 });
+    expect(StyleSheet.flatten(title.props.style)).toMatchObject({ flex: 1, minWidth: 0 });
     const close = screen.getAllByLabelText('Yopish').find((n) => n.props.accessibilityRole === 'button');
     expect(close).toBeTruthy();
   });
 
-  it("Chip: bosiladigan tanlanmagan — surface + chegara; tanlangan — brand; faqat ko'rsatuvchi — chegarasiz", async () => {
+  it("Chip: a light pill, solid green when selected; 44 high only when it can be pressed", async () => {
     await renderWithProviders(
       <>
         <Chip label="Hammasi" onPress={() => {}} testID="off" />
@@ -33,10 +33,10 @@ describe('primitivlar D — vizual QA', () => {
         <Chip label="Teg" testID="static" />
       </>,
     );
-    expect(chipFace('off')).toMatchObject({ backgroundColor: lightColors.surface, borderWidth: 1, borderColor: lightColors.borderStrong });
-    expect(chipFace('on')).toMatchObject({ backgroundColor: lightColors.brand, borderWidth: 1, borderColor: lightColors.brand });
-    expect(chipFace('static')).toMatchObject({ backgroundColor: lightColors.surface2 });
-    expect(chipFace('static')).not.toHaveProperty('borderWidth');
+    expect(chipFace('off')).toMatchObject({ backgroundColor: lightColors.pill, minHeight: 44 });
+    expect(chipFace('on')).toMatchObject({ backgroundColor: lightColors.brand, minHeight: 44 });
+    expect(chipFace('static')).toMatchObject({ backgroundColor: lightColors.pill });
+    expect(chipFace('static')).not.toMatchObject({ minHeight: 44 });
   });
 
   it("Chip tintSelected: tanlanmaganda ham chegara ko'rinadi, qalinlik o'zgarmaydi", async () => {
@@ -44,12 +44,12 @@ describe('primitivlar D — vizual QA', () => {
     expect(chipFace('t')).toMatchObject({ borderWidth: 1.5, borderColor: lightColors.borderStrong });
   });
 
-  it("toggleColors: o'chiq tutqich qorong'ida fgMuted (trekda ko'rinadi), yorug'da surface; yoqiq — brand / danger", () => {
+  it("toggleColors: o'chiq tutqich qorong'ida fgMuted (trekda ko'rinadi), yorug'da oq; yoqiq — brand / danger", () => {
     const dark = toggleColors(darkColors, true, false);
     expect(dark.thumbColor).toBe(darkColors.fgMuted);
-    expect(dark.trackColor.false).toBe(darkColors.borderStrong);
+    expect(dark.trackColor.false).toBe(darkColors.surface2);
     expect(dark.thumbColor).not.toBe(dark.trackColor.false);
-    expect(toggleColors(lightColors, false, false).thumbColor).toBe(lightColors.surface);
+    expect(toggleColors(lightColors, false, false).thumbColor).toBe(lightColors.fgOnBrand);
     expect(toggleColors(lightColors, false, true).trackColor.true).toBe(lightColors.brand);
     expect(toggleColors(lightColors, false, true, 'danger').trackColor.true).toBe(lightColors.dangerMark);
     expect(toggleColors(darkColors, true, true).thumbColor).toBe(darkColors.fgOnBrand);
@@ -95,12 +95,12 @@ describe('primitivlar D — vizual QA', () => {
     expect(screen.getByTestId('seg-more')).toBeTruthy();
   });
 
-  it("SearchField: fokusda pill chegarasi drop rangida (web'da ichki outline o'rniga)", async () => {
+  it("SearchField: fokusda pill chegarasi ring rangida (web'da ichki outline o'rniga)", async () => {
     await renderWithProviders(<SearchField value="" onChangeText={() => {}} placeholder="Qidiruv" testID="q" />);
     const box = () => StyleSheet.flatten(screen.getByTestId('q').parent!.props.style);
     expect(box()).toMatchObject({ borderColor: 'transparent' });
     await fireEvent(screen.getByTestId('q'), 'focus');
-    expect(box()).toMatchObject({ borderColor: lightColors.drop });
+    expect(box()).toMatchObject({ borderColor: lightColors.ring });
     await fireEvent(screen.getByTestId('q'), 'blur');
     expect(box()).toMatchObject({ borderColor: 'transparent' });
   });

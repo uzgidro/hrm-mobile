@@ -1,4 +1,4 @@
-// Ingichka progress chizig'i (StatTile ostida, jins taqsimoti, tabel).
+// Thin progress line: `value` is a share from 0 to 1.
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -22,9 +22,9 @@ export function ProgressBar({
       testID={testID}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(v * 100) }}
-      style={[styles.track, { height, backgroundColor: c.surface2 }]}
+      style={[styles.track, { height, backgroundColor: c.track }]}
     >
-      <View style={[styles.fill, { width: `${v * 100}%`, backgroundColor: color ?? c.brand }]} />
+      <View style={[styles.fill, { width: `${v * 100}%`, backgroundColor: color ?? c.mark }]} />
     </View>
   );
 }

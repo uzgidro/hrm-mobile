@@ -53,7 +53,7 @@ export function Donut({
       {/* Aylantirish Svg style orqali: <G origin> web'da noto'g'ri DOM atributi beradi. */}
       <Svg width={size} height={size} testID="donut-svg" style={styles.rotate}>
         <G>
-          <Circle cx={mid} cy={mid} r={r} stroke={c.surface2} strokeWidth={stroke} fill="none" />
+          <Circle cx={mid} cy={mid} r={r} stroke={c.track} strokeWidth={stroke} fill="none" />
           {arcs.map((a, i) => (
             <Circle
               key={i}

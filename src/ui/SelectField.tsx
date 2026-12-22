@@ -12,7 +12,7 @@ export function SelectField({
   value,
   placeholder,
   onPress,
-  icon = 'chevronRight',
+  icon = 'chevronDown',
   error,
   disabled = false,
   testID,
@@ -29,7 +29,7 @@ export function SelectField({
   const { colors: c } = useTheme();
   return (
     <View style={styles.wrap}>
-      <Text variant="label" tone="muted">
+      <Text variant="label" weight="600" style={styles.label}>
         {label}
       </Text>
       <Pressable
@@ -41,18 +41,18 @@ export function SelectField({
         accessibilityState={{ disabled }}
         style={({ pressed }) => [
           styles.box,
-          { backgroundColor: c.surface2, borderColor: error ? c.dangerMark : c.surface2 },
-          pressed && { borderColor: c.brand },
+          { backgroundColor: c.field, borderColor: error ? c.dangerMark : c.fieldBorder },
+          pressed && { borderColor: c.ring },
           disabled && { opacity: 0.6 },
         ]}
       >
         <Text variant="body" tone={value ? 'fg' : 'subtle'} numberOfLines={1} style={styles.value}>
           {value || placeholder || ''}
         </Text>
-        <Icon name={icon} size={18} color={c.fgSubtle} />
+        <Icon name={icon} size={18} color={c.fg} />
       </Pressable>
       {!!error && (
-        <Text variant="caption" tone="danger">
+        <Text variant="label" weight="600" tone="danger" style={styles.label}>
           {error}
         </Text>
       )}
@@ -61,12 +61,13 @@ export function SelectField({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 6 },
+  wrap: { gap: 7 },
+  label: { marginHorizontal: 4 },
   box: {
-    minHeight: 48,
+    minHeight: 50,
     borderRadius: radii.md,
-    borderWidth: 1.5,
-    paddingHorizontal: 14,
+    borderWidth: 1,
+    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,

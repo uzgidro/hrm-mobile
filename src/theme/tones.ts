@@ -1,15 +1,16 @@
-// Dizayn «I · Tomchi» aksent tonlari: ikonka qutilari va plitkalar uchun.
-// Har birining `fill` (yuz) va `lip` (pastki 3D «lab») rangi bor. Ikkala
-// mavzuda bir xil — to'q fonda ham, oqda ham yetarli kontrast beradi.
+// Fill of the icon circles on filter tiles. The look has one colour, green; amber and red
+// are kept for tiles that mean "needs attention" and "refused". White icons read on all of them.
 export type Tone = { fill: string; lip: string };
 
+const same = (fill: string): Tone => ({ fill, lip: fill });
+
 export const TONES: readonly Tone[] = [
-  { fill: '#1CB0F6', lip: '#1899D6' }, // tomchi ko'k
-  { fill: '#2BC155', lip: '#1FA548' }, // yashil
-  { fill: '#FF9600', lip: '#E08500' }, // to'q sariq
-  { fill: '#CE82FF', lip: '#A568CC' }, // binafsha
-  { fill: '#FF4B4B', lip: '#D93A3A' }, // qizil
-  { fill: '#FFC800', lip: '#E5A800' }, // sariq (shlem)
+  same('#0A6440'),
+  same('#0A6440'),
+  same('#8A5000'),
+  same('#0A6440'),
+  same('#A32018'),
+  same('#8A5000'),
 ];
 
 /** Tone for the n-th tile of a section; `shift` staggers sections so neighbours differ. */
