@@ -166,6 +166,7 @@ export const EMPLOYEE_SELF_UPDATE = 'employees/me/self-update';
 
 // Order act categories
 export const ORDER_ACT_CATEGORIES = 'order-act-categories';
+export const ORDER_ACT_CATEGORY_DEFAULTS = (id: number) => `order-act-categories/${id}/defaults`;
 // KADR buyrug'i raqamining bandligi — forma YOZILAYOTGANDA tekshiriladi
 // (devonxona qadami yo'q, raqamni KADR o'zi kiritadi). Declared before /{pk}
 // server-side, so it never collides with the detail route.
@@ -259,6 +260,7 @@ export const LETTER_EXTEND_TRIP = (id: number) => `letters/${id}/extend-trip`;
 export const LETTER_APPROVE_EXTENSION = (id: number) => `letters/${id}/approve-extension`;
 export const LETTER_REJECT_EXTENSION = (id: number) => `letters/${id}/reject-extension`;
 export const LETTER_REGISTERED_NUMBER_AVAILABILITY = 'letters/registered-number/availability';
+export const LETTER_DEFAULTS_PREFILL = 'letter-defaults/prefill';
 
 // TRANSPORT (avtopark). `vehicles/access` returns `requester_branch_ids` — the
 // branches whose staff may ask for a car on a trip. The trip form shows the

@@ -29,6 +29,9 @@ import { ApproversEditor, type Approver } from '../components/ApproversEditor';
 import { useFormDraft } from '@/lib/formDraft';
 import { DraftPrompt } from '@/components/DraftPrompt';
 import { OrderPickers, type PickerKind } from '../components/OrderPickers';
+import { useOrderPrefill } from '../hooks/useOrderPrefill';
+import { PrefillHint } from '@/components/PrefillHint';
+import { OrderTemplateInputs } from '../components/OrderTemplateInputs';
 import {
   buildCreateOrderPayload, buildUpdateOrderPayload, existingOrderDocuments,
   seedFamiliarizerDeptIds, validateOrderFormAll,
@@ -78,6 +81,21 @@ export default function CreateOrderScreen() {
   // Every failing field at once (QA: only the first missing field was flagged).
   const [formErrors, setFormErrors] = useState<OrderFormError[]>([]);
 
+  // Inputs of the body template's {employee} {start} {end}; not part of the order itself.
+  const [tplEmployeeId, setTplEmployeeId] = useState<number | null>(null);
+  const [tplStart, setTplStart] = useState<string | null>(null);
+  const [tplEnd, setTplEnd] = useState<string | null>(null);
+  const prefill = useOrderPrefill({
+    enabled: !editId,
+    categoryId,
+    branchId,
+    values: { employee_id: tplEmployeeId, start: tplStart, end: tplEnd, act_date: actDate },
+    leadershipId, setLeadershipId,
+    approvers, setApprovers,
+    departmentIds: familiarizerDeptIds, setDepartmentIds: setFamiliarizerDeptIds,
+    description, setDescription,
+  });
+
   // Unsaved-draft autosave (CREATE only — an edit re-seeds from the server).
   // Files are not restored (picker URIs are transient).
   const draft = useFormDraft(
@@ -85,7 +103,7 @@ export default function CreateOrderScreen() {
     { categoryId, summary, description, leadershipId, submitterId, familiarizerDeptIds, approvers, actNumber, actDate },
     {
       enabled: !editId,
-      dirty: summary.trim() !== '' || description.trim() !== '',
+      dirty: summary.trim() !== '' || (description.trim() !== '' && description !== prefill.autoDescription),
       onRestore: (d) => {
         setCategoryId(d.categoryId); setSummary(d.summary); setDescription(d.description);
         setLeadershipId(d.leadershipId); setSubmitterId(d.submitterId);
@@ -269,6 +287,19 @@ export default function CreateOrderScreen() {
             onPress={() => setPicker('category')}
           />
         </Field>
+        {prefill.prefilled && <PrefillHint text={t('orders.prefillHint')} onClear={prefill.clear} />}
+        {prefill.needsTemplateInputs && (
+          <OrderTemplateInputs
+            employeeOptions={employeeOptions}
+            employeesLoading={empsLoading}
+            employeeId={tplEmployeeId}
+            onEmployee={setTplEmployeeId}
+            start={tplStart}
+            onStart={setTplStart}
+            end={tplEnd}
+            onEnd={setTplEnd}
+          />
+        )}
 
         {/* KADR buyrug'i: raqam + sana. Kadr buyrug'ida devonxona qadami YO'Q,
             shuning uchun raqamni KADR shu yerda o'zi kiritadi (ikkalasi ham
@@ -423,7 +454,7 @@ export default function CreateOrderScreen() {
         approverPickerIndex={approverPickerIndex}
         onCloseApproverPicker={() => setApproverPickerIndex(null)}
         categoryOptions={categoryOptions} categoryId={categoryId} catsLoading={catsLoading}
-        onSelectCategory={(v) => { setCategoryId(v); setPicker(null); }}
+        onSelectCategory={(v) => { setCategoryId(v); prefill.categoryPicked(); setPicker(null); }}
         leadershipOptions={leadershipOptions} leadershipId={leadershipId} leadershipLoading={leadershipLoading}
         onSelectLeadership={(v) => { setLeadershipId(v); setPicker(null); }}
         employeeOptions={employeeOptions} empsLoading={empsLoading}

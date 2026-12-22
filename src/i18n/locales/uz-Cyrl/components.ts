@@ -6,6 +6,7 @@ export default {
 
   attachmentLabel: 'Илова',
   addFile: "Файл қўшиш",
+  prefillClear: 'Тозалаш',
 
   hourUnit: 'соат',
   minuteUnit: 'дақиқа',

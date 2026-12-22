@@ -6,6 +6,7 @@ export default {
 
   attachmentLabel: 'Вложение',
   addFile: 'Добавить файл',
+  prefillClear: 'Очистить',
 
   hourUnit: 'час',
   minuteUnit: 'мин',

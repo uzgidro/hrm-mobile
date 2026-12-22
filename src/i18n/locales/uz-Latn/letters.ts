@@ -103,6 +103,8 @@ export default {
   movementBranch: 'Filial (ixtiyoriy)',
   movementDate: 'Sana',
   movementAdded: 'Qayd qo‘shildi',
+  prefillStandard: 'Filialning standart imzolovchilari qo‘yildi.',
+  prefillLastUsed: 'Oxirgi hujjatingizdagi imzolovchilar qo‘yildi.',
   confirmReturn: 'Kelganini tasdiqlash',
   confirmReturnDateLabel: 'Xodim o\'z filialiga kelgan sana',
   returnConfirmedBadge: 'Qaytish tasdiqlangan: {{date}}',

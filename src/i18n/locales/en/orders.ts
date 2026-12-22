@@ -155,6 +155,10 @@ export default {
 
   // ── Document screen ─────────────────────────────────────────────────────────
   documentTitle: 'Document',
+  prefillHint: 'Filled with the branch’s standard values.',
+  tplEmployee: 'Who the order is about',
+  tplStart: 'Start date',
+  tplEnd: 'End date',
   documentLoading: 'Loading document...',
   documentLoadError: 'Failed to load the document',
   documentOpenError: 'Error opening the document',

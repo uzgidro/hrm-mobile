@@ -97,6 +97,8 @@ export default {
   movementBranch: 'Филиал (ихтиёрий)',
   movementDate: 'Сана',
   movementAdded: 'Қайд қўшилди',
+  prefillStandard: 'Филиалнинг стандарт имзоловчилари қўйилди.',
+  prefillLastUsed: 'Охирги ҳужжатингиздаги имзоловчилар қўйилди.',
   confirmReturn: 'Келганини тасдиқлаш',
   confirmReturnDateLabel: 'Ходим ўз филиалига келган сана',
   returnConfirmedBadge: 'Қайтиш тасдиқланган: {{date}}',

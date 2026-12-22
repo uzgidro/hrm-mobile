@@ -97,6 +97,8 @@ export default {
   movementBranch: 'Branch (optional)',
   movementDate: 'Date',
   movementAdded: 'Movement added',
+  prefillStandard: 'Filled with the branch’s standard signers.',
+  prefillLastUsed: 'Filled with the signers of your last document.',
   confirmReturn: 'Confirm return',
   confirmReturnDateLabel: 'Date the employee returned to their branch',
   returnConfirmedBadge: 'Return confirmed: {{date}}',

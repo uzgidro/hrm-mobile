@@ -11,6 +11,7 @@ import {
   LETTER_REGISTERED_NUMBER_AVAILABILITY,
   EMPLOYEES_LIST,
   ORGANIZATION_BRANCHES,
+  LETTER_DEFAULTS_PREFILL,
   ORGANIZATION_BRANCH_LEADERS,
   VEHICLE_ACCESS,
 } from '@/api/urls';
@@ -338,5 +339,27 @@ export function tripAttendanceQuery(id: number, enabled = true) {
     queryFn: () => apiClient.get<TripAttendance>(LETTER_TRIP_ATTENDANCE(id)).then((r) => r.data),
     enabled: enabled && !!id,
     staleTime: 60 * 1000,
+  });
+}
+
+export interface LetterPrefill {
+  letter_type: string;
+  organization_branch_id: number;
+  /** standard = the branch's configured default; last_used = my latest letter of this type here. */
+  source: 'standard' | 'last_used' | null;
+  addressee_employee_id: number | null;
+  agreement_employee_ids: number[];
+}
+
+export function letterPrefillQuery(branchId: number | null | undefined, letterType: string | null, enabled: boolean) {
+  return queryOptions({
+    queryKey: ['letter-prefill', branchId ?? null, letterType] as const,
+    enabled: enabled && !!branchId && !!letterType,
+    queryFn: () =>
+      apiClient
+        .get<LetterPrefill>(LETTER_DEFAULTS_PREFILL, { params: { organization_branch_id: branchId, letter_type: letterType } })
+        .then((r) => r.data),
+    // «Last used» changes with every letter.
+    staleTime: 0,
   });
 }

@@ -98,6 +98,8 @@ export default {
   movementBranch: 'Филиал (необязательно)',
   movementDate: 'Дата',
   movementAdded: 'Отметка добавлена',
+  prefillStandard: 'Подставлены стандартные подписанты филиала.',
+  prefillLastUsed: 'Подставлены подписанты из вашего последнего документа.',
   confirmReturn: 'Подтвердить возвращение',
   confirmReturnDateLabel: 'Дата возвращения сотрудника в свой филиал',
   returnConfirmedBadge: 'Возвращение подтверждено: {{date}}',

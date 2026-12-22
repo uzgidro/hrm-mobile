@@ -159,6 +159,10 @@ export default {
 
   // ── Document screen (OrderDocumentScreen) ───────────────────────────────────
   documentTitle: 'Hujjat',
+  prefillHint: 'Filialning standart qiymatlari qo‘yildi.',
+  tplEmployee: 'Buyruq kim haqida',
+  tplStart: 'Boshlanish sanasi',
+  tplEnd: 'Tugash sanasi',
   documentLoading: 'Hujjat yuklanmoqda...',
   documentLoadError: "Hujjatni yuklab bo'lmadi",
   documentOpenError: 'Hujjatni ochishda xatolik',
