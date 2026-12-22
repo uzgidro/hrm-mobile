@@ -20,6 +20,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { MonthNavigator } from '@/components/MonthNavigator';
 import { monthName, weekdayNameShort } from '@/i18n/dates';
 import { employeeDetailQuery, employeeAttendanceQuery } from '../api/queries';
+import { ManualAttendanceButton } from '../components/ManualAttendanceButton';
 
 // Weekday header, Monday-first. dayjs indexes weekdays Sunday=0, so map the
 // Monday-first column order onto those indices and pull the localized short name.
@@ -157,6 +158,10 @@ export default function EmployeeCalendarScreen() {
           </View>
         </View>
 
+        <View style={styles.manual}>
+          <ManualAttendanceButton employee={employee} date={selectedDate} />
+        </View>
+
         <View style={styles.card}>
           <View style={styles.entryExitRow}>
             <View style={styles.entryExitItem}>
@@ -239,6 +244,7 @@ export default function EmployeeCalendarScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
+    manual: { marginBottom: 12 },
     content: { paddingHorizontal: 16, paddingBottom: 32 },
 
     card: { backgroundColor: c.card, borderRadius: 16, padding: 16, marginTop: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder },
