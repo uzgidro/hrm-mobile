@@ -12,6 +12,7 @@ import { createHeaderSlot, HeaderSlotContext, type HeaderSlot } from './headerSt
 import { Edge } from './Edge';
 import { IconButton } from './IconButton';
 import { useBottomInset } from './shellStore';
+import { WEB_PAN_Y } from './webText';
 import { Text } from './Text';
 
 export const SCREEN_GUTTER = 16;
@@ -92,6 +93,7 @@ export function Screen({
       <HeaderSlotContext.Provider value={slot}>
         <Animated.ScrollView
           onScroll={scrollHandler}
+          style={WEB_PAN_Y}
           scrollEventThrottle={16}
           contentContainerStyle={[styles.scroll, { paddingTop: top, paddingBottom: bottom + 24 }]}
           keyboardShouldPersistTaps={persistTaps ? 'handled' : 'never'}

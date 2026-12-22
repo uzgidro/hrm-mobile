@@ -33,7 +33,7 @@ export default function PhoneDirectoryScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const bp = useBreakpoint();
-  const cols = bp.isTablet ? (bp.isLandscape ? 3 : 2) : 1;
+  const cols = bp.isTablet ? 2 : 1;
   const activeBranchId = useActiveBranchId();
   const [search, setSearch] = useState('');
 

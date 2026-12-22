@@ -130,13 +130,15 @@ export default function ModulesScreen() {
   );
 }
 
-const TILE_LABEL_SIZE = 12;
+const TILE_LABEL_SIZE = 13;
 
 function ModuleTile({ tile, width }: { tile: Tile; width: number }) {
   const { colors: c } = useTheme();
   const textScale = useTextScale();
   // A long word («Интерактивные») shrinks to fit the tile rather than break in the middle.
-  const fontSize = fitLabelFontSize(tile.label, (width - 2) / textScale, { base: TILE_LABEL_SIZE, min: 9, em: 0.6 });
+  const fit = fitLabelFontSize(tile.label, (width - 2) / textScale, { base: TILE_LABEL_SIZE, min: 9, em: 0.6 });
+  // `typeSize` would lift 11.5–12.5 back to 13.
+  const fontSize = fit < TILE_LABEL_SIZE ? Math.min(fit, 11) : fit;
   return (
     <Pressable
       testID={`module-${tile.key}`}

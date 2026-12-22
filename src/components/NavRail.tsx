@@ -76,6 +76,8 @@ export function NavRail() {
     <View
       testID="nav-rail"
       style={{
+        // Above the page beside it, or the page's own wallpaper cuts the rail's shadow off.
+        zIndex: 1,
         paddingTop: RAIL_MARGIN + insets.top,
         paddingBottom: Math.max(RAIL_MARGIN, insets.bottom),
         paddingLeft: RAIL_MARGIN + insets.left,

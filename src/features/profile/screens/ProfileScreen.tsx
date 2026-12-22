@@ -18,6 +18,7 @@ import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
 import type { ThemeMode } from '@/theme/ThemeProvider';
 import { Icon, IconName } from '@/components/Icon';
+import { WEB_PAN_Y } from '@/ui/webText';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { EmployeeAvatar } from '@/components/EmployeeAvatar';
@@ -140,7 +141,7 @@ export default function ProfileScreen() {
   return (
     <Screen edges={['top']}>
       <ScreenHeader title={t('profile.title')} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView style={WEB_PAN_Y} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* User card */}
         <View style={styles.card}>
           <View style={styles.userRow}>

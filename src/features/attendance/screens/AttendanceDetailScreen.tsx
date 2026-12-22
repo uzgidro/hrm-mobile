@@ -19,6 +19,7 @@ import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { getApiErrorMessage } from '@/api/errors';
 import { monthName, weekdayName } from '@/i18n/dates';
 import { Icon } from '@/components/Icon';
+import { WEB_PAN_Y } from '@/ui/webText';
 import { useTabBarInset } from '@/ui/shellStore';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchBox } from '@/components/SearchBox';
@@ -193,6 +194,7 @@ export default function AttendanceDetailScreen({ embedded = false }: { embedded?
   ) : (
     <FlatList
       testID="roster-list"
+      style={WEB_PAN_Y}
       data={visibleRows}
       keyExtractor={(r) => String(r.employee.id)}
       renderItem={renderItem}

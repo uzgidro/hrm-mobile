@@ -5,7 +5,7 @@ import React from 'react';
 import { Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { swipeLock } from '@/ui/swipeLock';
 import { touchScreen } from '../utils/touchScreen';
 import { swipeBackAllowed, swipeTurn } from '../utils/swipe';
@@ -40,9 +40,19 @@ function Swipeable({ children }: { children: React.ReactNode }) {
     })
     .onEnd((e) => {
       const turn = swipeTurn(Math.max(0, e.translationX - from.get()), e.velocityX, width, true, false);
-      if (turn) runOnJS(goBack)();
-      // Also after going back: the page may refuse (a question about unsaved changes).
-      x.set(withTiming(0, { duration: turn ? 400 : 200 }));
+      if (!turn || still) {
+        if (turn) runOnJS(goBack)();
+        x.set(withTiming(0, { duration: 200 }));
+        return;
+      }
+      x.set(
+        withTiming(width, { duration: 180 }, (done) => {
+          if (!done) return;
+          runOnJS(goBack)();
+          // The page comes back if it refused to close (a question about unsaved changes).
+          x.set(withDelay(500, withTiming(0, { duration: 200 })));
+        }),
+      );
     });
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   return (
