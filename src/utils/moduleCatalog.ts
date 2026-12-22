@@ -48,6 +48,8 @@ export const CATALOG: CatalogEntry[] = [
   e('health', 'health', '/sogliq-korigi', 'check', 'pink', 'stats'),
   e('medicalExam', 'medicalExam', '/medical-exam', 'checklist', 'green', 'main'),
   e('medicalRequests', 'medicalRequests', '/tibbiy-sorovlar', 'mail', 'green', 'main'),
+  e('medicalReception', 'medicalReception', '/medical-reception', 'idcard', 'green', 'main'),
+  e('medicalHead', 'medicalHead', '/medical-head', 'checklist', 'green', 'main'),
   e('doctorDesk', 'doctorDesk', '/doctor-desk', 'qr', 'drop', 'main'),
   e('sanatorium', 'sanatorium', '/sanatorium', 'sun', 'cyan', 'main'),
   e('registrationStatus', 'registrationStatus', '/registratsiya-holati', 'idcard', 'drop', 'main'),

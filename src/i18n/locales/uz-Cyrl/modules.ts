@@ -53,6 +53,8 @@ export default {
     health: 'Соғлиқ кўриги',
     medicalExam: "Тиббий кўрик (менинг куним)",
     medicalRequests: 'Кўрик сўровлари',
+    medicalReception: 'Регистратура',
+    medicalHead: 'Бош шифокор хулосаси',
     doctorDesk: "Шифокор қабули",
     sanatorium: "Сиҳатгоҳ",
     registrationStatus: 'Аризам ҳолати',

@@ -502,6 +502,15 @@ export const MEDICAL_ANNUAL_INDEX = 'medical/annual-index';
 export const MEDICAL_REQUESTS = 'medical/requests';
 export const MEDICAL_REQUEST_ACTION = (id: number, action: 'accept' | 'reject' | 'cancel') => `medical/requests/${id}/${action}`;
 export const MEDICAL_CAMPAIGNS = 'medical/campaigns';
+// Reception desk (search / today / check-in).
+export const MEDICAL_RECEPTION_SEARCH = 'medical/reception/search';
+export const MEDICAL_RECEPTION_TODAY = 'medical/reception/today';
+export const MEDICAL_RECEPTION_CHECK_IN = 'medical/reception/check-in';
+// Head doctor: the pile, one visit and the decisions on it.
+export const MEDICAL_HEAD_QUEUE = 'medical/head/queue';
+export const MEDICAL_VISIT = (id: number) => `medical/visits/${id}`;
+export const MEDICAL_VISIT_ACTION = (id: number, action: 'finalize' | 'send-back' | 'reopen') => `medical/visits/${id}/${action}`;
+export const MEDICAL_STATION_SKIP = (stationId: number) => `medical/visit-stations/${stationId}/skip`;
 // Hisobotlar — web v2 hisobot dvigateli (katalog serverda rol bo'yicha hal qilinadi; `run`
 // JSON jadval qaytaradi, drill ham shu yo'l bilan) va ReportsPage'ning tayyor statistikasi.
 export const REPORTS_CATALOG = 'reports/catalog';

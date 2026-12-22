@@ -90,6 +90,8 @@ export interface User {
   /** Works the clinic's check-in and queue screens. Its mere PRESENCE (true or false) also tells
    *  the app that the server supports the examination-day screens — see utils/roles.ts. */
   medical_reception?: boolean;
+  /** Signs the medical exam conclusion (auth/me). */
+  is_med_head?: boolean;
   /** Invited doctor's own profile (auth/me); `null` for everyone else. */
   external_doctor?: {
     id: number;

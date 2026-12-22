@@ -53,6 +53,8 @@ export default {
     health: 'Осмотр здоровья',
     medicalExam: "Медосмотр (мой день)",
     medicalRequests: 'Заявки на осмотр',
+    medicalReception: 'Регистратура',
+    medicalHead: 'Заключение главврача',
     doctorDesk: "Приём врача",
     sanatorium: "Санаторий",
     registrationStatus: 'Статус заявки',

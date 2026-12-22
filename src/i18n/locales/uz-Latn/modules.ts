@@ -59,6 +59,8 @@ export default {
     health: "Sog'liq ko'rigi",
     medicalExam: "Tibbiy ko'rik (mening kunim)",
     medicalRequests: "Ko'rik so'rovlari",
+    medicalReception: 'Registratura',
+    medicalHead: 'Bosh shifokor xulosasi',
     doctorDesk: "Shifokor qabuli",
     sanatorium: "Sihatgoh",
     registrationStatus: 'Arizam holati',

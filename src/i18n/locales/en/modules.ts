@@ -53,6 +53,8 @@ export default {
     health: 'Health check',
     medicalExam: "Medical exam (my day)",
     medicalRequests: 'Exam requests',
+    medicalReception: 'Reception desk',
+    medicalHead: 'Head doctor sign-off',
     doctorDesk: "Doctor's desk",
     sanatorium: "Sanatorium",
     registrationStatus: 'Application status',
