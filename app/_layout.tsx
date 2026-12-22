@@ -282,6 +282,8 @@ function ThemedNavigation() {
                 <Stack.Screen name="lms" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="audit-log" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="foydalanuvchilar" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="nomzodlar" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="nomzod" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="registratsiyalar" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="filiallar" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="turniketlar" options={{ animation: 'slide_from_right' }} />

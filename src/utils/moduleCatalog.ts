@@ -50,6 +50,7 @@ export const CATALOG: CatalogEntry[] = [
   e('doctorDesk', 'doctorDesk', '/doctor-desk', 'qr', 'drop', 'main'),
   e('sanatorium', 'sanatorium', '/sanatorium', 'sun', 'cyan', 'main'),
   e('registrationStatus', 'registrationStatus', '/registratsiya-holati', 'idcard', 'drop', 'main'),
+  e('talentReferrals', 'registrations', '/nomzodlar', 'idcard', 'green', 'main'),
 
   e('orders', 'orders', '/documents?seg=orders', 'orders', 'orange', 'documents'),
   e('orderTypes', 'orderTypes', '/buyruq-turlari', 'checklist', 'orange', 'documents'),
@@ -107,6 +108,7 @@ export function visibleCatalog(user: User | null | undefined, overrides?: NavMod
 export const DETAIL_OWNER: Readonly<Record<string, PageKey>> = {
   '/hisobot': 'reports',
   '/avtomobil': 'vehicles',
+  '/nomzod': 'talentReferrals',
   '/loyiha-detail': 'projects',
   '/loyiha-card-detail': 'projects',
   '/loyiha-form': 'projects',

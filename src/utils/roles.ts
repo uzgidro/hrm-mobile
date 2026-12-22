@@ -445,7 +445,9 @@ export type PageKey =
   | 'dictionaries' | 'tabelSettings' | 'monitoring' | 'kpp' | 'videoGuide' | 'users'
   | 'registrations' | 'auditLog' | 'branches' | 'turnstiles' | 'customFields' | 'sysHealth' | 'lms'
   // 2026-10-06: telefondan «Keldim» belgilari (kadr ro'yxati). v2 bilan bir xil modul kaliti.
-  | 'mobileCheckins';
+  | 'mobileCheckins'
+  // Candidates referred to the departments one heads (web v2 talent reserve, `alsoForDeptHeads`).
+  | 'talentReferrals';
 
 /**
  * Hisobning ko'rsatiladigan ismi — v2 `getDisplayName` (employee.legal_name || username), mobil
@@ -523,6 +525,8 @@ type ModuleDef = {
   /** web v2 module key — the id stored in the `nav.modules` setting. NEVER rename. */
   key: string;
   defaultRoles: RoleKey[];
+  /** A department head passes the role audience (web v2 `alsoForDeptHeads`). */
+  deptHeads?: boolean;
   /** Gates no setting may override (data- or licence-bound). */
   gates?: ModuleGate[];
   /** Also open to a system admin (admin account / AKT employee), web SYSTEM_ADMIN_KEYS. */
@@ -548,6 +552,7 @@ const needsMedical: ModuleGate = (u) => u?.medical_enabled === true;
 const serverHasExam = (u: Parameters<ModuleGate>[0]) => typeof u?.medical_reception === 'boolean';
 const needsOwnExam: ModuleGate = (u) => serverHasExam(u) && !!u?.employee?.id && u?.type !== 'external-doctor';
 const needsStaffDoctor: ModuleGate = (u) => serverHasExam(u) && u?.is_doctor === true && u?.type !== 'external-doctor';
+const isDeptHead: ModuleGate = (u) => (u?.headed_department_ids?.length ?? 0) > 0;
 const needsSanatorium: ModuleGate = (u) => (u?.sanatorium_roles?.length ?? 0) > 0;
 // Rest-day tabel: the server may not have `/weekend-tabel` yet (OTA ships before the backend) —
 // hidden until the probe in `lib/serverCaps.ts` has seen the route.
@@ -649,6 +654,8 @@ const MODULE_FOR_PAGE: Partial<Record<PageKey, ModuleDef>> = {
   customFields: { key: 'customFields', defaultRoles: ADMIN_ONLY, systemAdmin: true },
   sysHealth: { key: 'sysHealth', defaultRoles: ADMIN_ONLY },
   lms: { key: 'lms', defaultRoles: ADMIN_ONLY },
+  // Shares web v2's `registrations` module key: its on/off and branch settings apply here too.
+  talentReferrals: { key: 'registrations', defaultRoles: [], deptHeads: true, gates: [isDeptHead] },
 };
 
 /** v3: modulning mobil ekrani bormi (katalogda `ready !== false`). Katalogda yo'q sahifa — tayyor. */
@@ -725,7 +732,8 @@ export function canAccessPage(
   if (isBranchAdmin(user)) return systemAdmin;
   if (isSeparateAccount(user)) return postAccountPages(user).includes(key);
   const audience = (cfg?.roles ?? mod.defaultRoles) as string[];
-  if (!audience.includes(getRoleKey(user)) && !systemAdmin) return false;
+  const deptHead = !!mod.deptHeads && isDeptHead(user);
+  if (!audience.includes(getRoleKey(user)) && !systemAdmin && !deptHead) return false;
   // Branch-scoped module: an empty list means everywhere.
   const onlyIn = cfg?.branches ?? [];
   const branchId = resolveEmployeeBranchId(user?.employee);
