@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
+import { useLargeText, useTextScale } from '@/store/textSizeStore';
 import { menuBadgesQuery } from '@/lib/menuBadges';
 import { useNavSettings } from '@/lib/navSettings';
 import { monthName, weekdayName } from '@/i18n/dates';
@@ -20,6 +21,10 @@ import { userDisplayName } from '@/utils/roles';
 import type { User } from '@/types';
 import { givenName } from '../utils/shiftProgress';
 import { foldText } from '@/utils/searchFold';
+
+/** Size of the `title` variant, and the average width of a bold letter as a share of it. */
+const TITLE_SIZE = 22;
+const LETTER_EM = 0.56;
 
 export function greetingKey(hour: number): string {
   if (hour < 12) return 'dashboard.home.greetingMorning';
@@ -47,11 +52,13 @@ export function HomeHeader() {
   const navOverrides = useNavSettings();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [width, setWidth] = useState(0);
+  const large = useLargeText();
+  const textScale = useTextScale();
 
   const now = dayjs();
   const name = greetingName(user) || t('dashboard.userFallback');
   const dateLine = `${weekdayName(now.day())}, ${now.date()} ${monthName(now.month(), { genitive: true })}`;
-  const dept = user?.employee?.department?.name;
 
   const results = useMemo(() => {
     const q = foldText(query.trim());
@@ -60,30 +67,50 @@ export function HomeHeader() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, user, t, navOverrides]);
 
+  // One line whenever the name allows it: the greeting gets smaller before it breaks.
+  const greeting = t(greetingKey(now.hour()), { name });
+  const fontSize = Math.max(17, Math.min(TITLE_SIZE, Math.floor(width / ([...greeting].length * LETTER_EM) / textScale)));
+  const title = (
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <Text
+        variant="title"
+        numberOfLines={1}
+        grow
+        testID="home-greeting"
+        accessibilityRole="header"
+        style={width > 0 && { fontSize, lineHeight: Math.ceil(fontSize * 1.27) }}
+      >
+        {greeting}
+      </Text>
+    </View>
+  );
+
   return (
-    <View style={styles.row}>
-      <View style={styles.text}>
-        <Text variant="title" numberOfLines={1} grow testID="home-greeting" accessibilityRole="header">
-          {t(greetingKey(now.hour()), { name })}
-        </Text>
-        <Text variant="caption" tone="subtle" numberOfLines={1}>
-          {dept ? `${dateLine} · ${dept}` : dateLine}
-        </Text>
-        {/* Global / ko'p filialli hisob — faol filialni tanlash (boshqalarda chizilmaydi). */}
-        <BranchSwitcher />
+    <View style={styles.header}>
+      {/* Large text: the greeting takes the whole width, the buttons stand beside the date. */}
+      {large && title}
+      <View style={styles.row}>
+        <View style={styles.text}>
+          {!large && title}
+          <Text variant="caption" tone="subtle" numberOfLines={1} grow>
+            {dateLine}
+          </Text>
+          {/* Global / ko'p filialli hisob — faol filialni tanlash (boshqalarda chizilmaydi). */}
+          <BranchSwitcher />
+        </View>
+        <IconButton icon="search" accessibilityLabel={t('dashboard.home.searchTitle')} onPress={() => setSearchOpen(true)} />
+        <IconButton
+          icon="bell"
+          accessibilityLabel={t('modules.labels.notifications')}
+          badge={badges?.unread_notifications}
+          onPress={() => router.push('/notifications' as Href)}
+        />
+        <IconButton
+          icon={isDark ? 'sun' : 'moon'}
+          accessibilityLabel={t('dashboard.home.toggleTheme')}
+          onPress={() => setMode(isDark ? 'light' : 'dark')}
+        />
       </View>
-      <IconButton icon="search" accessibilityLabel={t('dashboard.home.searchTitle')} onPress={() => setSearchOpen(true)} />
-      <IconButton
-        icon="bell"
-        accessibilityLabel={t('modules.labels.notifications')}
-        badge={badges?.unread_notifications}
-        onPress={() => router.push('/notifications' as Href)}
-      />
-      <IconButton
-        icon={isDark ? 'sun' : 'moon'}
-        accessibilityLabel={t('dashboard.home.toggleTheme')}
-        onPress={() => setMode(isDark ? 'light' : 'dark')}
-      />
 
       <Sheet scroll visible={searchOpen} onClose={() => setSearchOpen(false)} title={t('dashboard.home.searchTitle')}>
         <SearchField value={query} onChangeText={setQuery} placeholder={t('dashboard.home.searchPlaceholder')} autoFocus />
@@ -114,7 +141,8 @@ export function HomeHeader() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingTop: 8, paddingBottom: 12 },
+  header: { paddingTop: 8, paddingBottom: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   text: { flex: 1, minWidth: 0, marginRight: 4 },
   results: { marginTop: 8 },
   icon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },

@@ -229,7 +229,7 @@ function FileRow({
         <Icon name="doc" size={22} color={viewable ? colors.textSecondary : colors.textMuted} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={[styles.name, !viewable && styles.nameMuted]} numberOfLines={1}>
+        <Text style={[styles.name, !viewable && styles.nameMuted]} numberOfLines={1} grow>
           {fileDisplayName(file) || t('documents.fileFallback')}
         </Text>
         <Text style={styles.sub}>

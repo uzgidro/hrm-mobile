@@ -4,6 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
 import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useAuthStore } from '@/store/authStore';
+import { ownDaysRoute } from '@/utils/roles';
 import { useTheme } from '@/theme/ThemeProvider';
 import { weekdayName } from '@/i18n/dates';
 import { tabelCodeMeta } from '@/utils/tabelCodes';
@@ -28,7 +30,7 @@ export function MyWeekCard({ days }: { days: DaySummary[] }) {
       title={t('dashboard.home.myWeek')}
       icon="calendar"
       tint="green"
-      action={{ label: t('common.all'), onPress: () => router.push('/(tabs)/attendance' as Href) }}
+      action={{ label: t('common.all'), onPress: () => router.push(ownDaysRoute(useAuthStore.getState().user) as Href) }}
     >
       {days.map((d, i) => {
         const date = dayjs(d.date);

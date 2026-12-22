@@ -1,6 +1,6 @@
-// v3 Davomat tabi: «Mening tabelim · Jamoa» segmentlari (2026-10-06, foydalanuvchi: eski mobilda
-// filial xodimlarining kelgan-kelmaganini ko'rsa bo'lardi, yangisida yo'q edi). Segment
-// ekranlari boshqa feature'larda — route fayli (`app/(tabs)/attendance.tsx`) `renderSegment` bilan beradi.
+// Frame of the «Attendance» tab: title and two segments. The first one opens unless the address
+// asks for another (`?seg=team`). Which segments there are, and the screens in them, belong to
+// the route file (`app/(tabs)/attendance.tsx`).
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -8,17 +8,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Segmented, Text } from '@/ui';
 
-export type AttendanceSegment = 'mine' | 'team';
+export type AttendanceSegment = 'live' | 'mine' | 'team';
 
 export default function AttendanceTabScreen({
+  segments,
   renderSegment,
 }: {
+  segments: { value: AttendanceSegment; label: string }[];
   renderSegment: (seg: AttendanceSegment) => React.ReactNode;
 }) {
   const { t } = useTranslation();
   const { seg: requested } = useLocalSearchParams<{ seg?: string }>();
   const [chosen, setChosen] = useState<AttendanceSegment | null>(null);
-  const seg: AttendanceSegment = chosen ?? (requested === 'team' ? 'team' : 'mine');
+  const seg = chosen ?? segments.find((s) => s.value === requested)?.value ?? segments[0]!.value;
 
   const onChange = (next: AttendanceSegment) => {
     setChosen(next);
@@ -31,15 +33,7 @@ export default function AttendanceTabScreen({
         <Text variant="display" accessibilityRole="header" style={styles.title}>
           {t('tabs.attendance')}
         </Text>
-        <Segmented
-          testID="attendance-segments"
-          options={[
-            { value: 'mine', label: t('attendance.tabMine') },
-            { value: 'team', label: t('attendance.tabTeam') },
-          ]}
-          value={seg}
-          onChange={onChange}
-        />
+        <Segmented testID="attendance-segments" options={segments} value={seg} onChange={onChange} />
       </View>
       <View style={styles.body}>{renderSegment(seg)}</View>
     </SafeAreaView>

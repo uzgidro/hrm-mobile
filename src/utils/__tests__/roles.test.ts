@@ -609,8 +609,8 @@ describe('canAccessPage (web v2 defaults)', () => {
 
   const expected: Record<string, { user: User | null | undefined; row: Row }> = {
     regular: { user: regularUser, row: row({ timesheet: true }) },
-    // HR: org attendance + staff + holidays + duty; v2 gives HR no «my attendance».
-    hr: { user: hrSingleUser, row: row({ employees: true, attendance: true, assistant: true, duty: true, holidays: true }) },
+    // HR: org attendance + staff + holidays + duty. Own days too: the tab shows the branch (2026-12-22).
+    hr: { user: hrSingleUser, row: row({ employees: true, attendance: true, timesheet: true, assistant: true, duty: true, holidays: true }) },
     // KPP as a multi-org EMPLOYEE role (not a post account) is in ALL.
     kpp: { user: kppUser, row: row({ timesheet: true }) },
     chancellery: { user: chancelleryUser, row: row({ timesheet: true }) },
@@ -622,7 +622,7 @@ describe('canAccessPage (web v2 defaults)', () => {
     deputy: { user: deputyUser, row: row({ employees: true, attendance: true, timesheet: true, assistant: true }) },
     accounting: { user: accountingUser, row: row({ attendance: true, timesheet: true }) },
     dashboard: { user: dashboardUser, row: row({ timesheet: true }) },
-    nazoratchi: { user: multiOrgUser('nazoratchi'), row: row({ attendance: true }) },
+    nazoratchi: { user: multiOrgUser('nazoratchi'), row: row({ attendance: true, timesheet: true }) },
     masterAdmin: {
       user: masterAdminUser,
       row: row({

@@ -4,12 +4,16 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
+import { useTextScale } from '@/store/textSizeStore';
 import { Icon } from '@/components/Icon';
 import { cardGround } from './Card';
 import { useGround } from './cardContext';
 import { CountBadge } from './CountBadge';
 import { useGrouped } from './GroupedList';
 import { Text } from './Text';
+
+/** Room a title needs for the longest usual word of a name. */
+const TEXT_MIN = 130;
 
 export function ListRow({
   title,
@@ -46,6 +50,7 @@ export function ListRow({
   const { colors: c } = useTheme();
   const on = useGround();
   const grouped = useGrouped();
+  const scale = useTextScale();
   const content = (pressed: boolean) => (
     <View
       style={[
@@ -56,7 +61,9 @@ export function ListRow({
       ]}
     >
       {left}
-      <View style={styles.text}>
+      {/* A wide status goes under the text rather than squeeze it into a narrow column. */}
+      <View style={styles.wrap}>
+      <View style={[styles.text, { flexBasis: TEXT_MIN * Math.min(scale, 1.25) }]}>
         {titleAddon ? (
           <View style={styles.titleLine}>
             <Text variant="heading" numberOfLines={1} grow style={styles.titleShrink}>
@@ -77,6 +84,7 @@ export function ListRow({
         {below}
       </View>
       {right}
+      </View>
       {!!badge && badge > 0 && <CountBadge count={badge} />}
       {(chevron ?? ((pressable || grouped) && !!onPress)) && <Icon name="chevronRight" size={16} color={c.chevron} />}
     </View>
@@ -94,7 +102,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62, paddingVertical: 9 },
   grouped: { paddingHorizontal: 14 },
   own: { paddingHorizontal: 14, borderRadius: radii.lg },
-  text: { flex: 1, minWidth: 0 },
+  wrap: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 6 },
+  text: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
   titleLine: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   titleShrink: { flexShrink: 1, minWidth: 0 },
 });

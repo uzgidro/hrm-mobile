@@ -17,7 +17,7 @@ import { RoundAction } from '@/ui/Fab';
 import { TAB_BAR_HEIGHT, tabBarBottom, useFabSlots } from '@/ui/shellStore';
 import { TAB_META, type TabKey } from '@/utils/tabs';
 import { useTextScale } from '@/store/textSizeStore';
-import { tabLabelSize, tabWidths } from '../utils/fitLabel';
+import { tabLabelSize, tabWidths } from '@/utils/fitLabel';
 
 const LABEL_SIZE = 11;
 const PAD = 4;

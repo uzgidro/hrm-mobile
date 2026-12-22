@@ -43,7 +43,7 @@ export function CarCard({ r }: { r: VisitorCarRow }) {
         <PlateChip plate={r.plate_number} />
         <View style={styles.flex}>
           {!!r.vehicle_model && (
-            <Text variant="label" numberOfLines={1}>
+            <Text variant="label" numberOfLines={1} grow>
               {r.vehicle_model}
             </Text>
           )}

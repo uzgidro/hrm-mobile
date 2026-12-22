@@ -182,7 +182,7 @@ export default function KppScreen({ showBack = false }: { showBack?: boolean } =
                   <View style={styles.carGroupHead}>
                     <PlateChip plate={e.plate} small />
                     {!!e.model && (
-                      <Text variant="caption" tone="muted" numberOfLines={1} style={styles.flex}>
+                      <Text variant="caption" tone="muted" numberOfLines={1} grow style={styles.flex}>
                         {e.model}
                       </Text>
                     )}

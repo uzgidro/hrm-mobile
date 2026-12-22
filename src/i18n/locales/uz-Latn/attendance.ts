@@ -36,6 +36,8 @@ export default {
   scopeDepartment: "Mening bo'limim",
   tabMine: "Mening tabelim",
   tabTeam: "Jamoa",
+  tabLive: "Keldi-ketdi",
+  tabStaff: "Xodimlar",
   showAll: "Barchasini ko'rsatish",
   allEmployees: 'Barcha xodimlar',
 

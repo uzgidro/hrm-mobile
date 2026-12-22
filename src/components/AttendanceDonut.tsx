@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import Svg, { Circle, G } from 'react-native-svg';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
+import { useTextScale } from '@/store/textSizeStore';
 import type { AttendanceStatus } from '@/utils/attendanceRoster';
 
 export function sectionColor(key: AttendanceStatus, c: ThemeColors) {
@@ -35,6 +36,7 @@ export const AttendanceDonut = React.memo(function AttendanceDonut({
   total, present, late, onLeave, activeFilter, onFilter, colors: c, size = 180,
 }: AttendanceDonutProps) {
   const { t } = useTranslation();
+  const scale = useTextScale();
   const absent = Math.max(0, total - present - late - onLeave);
   const cx = size / 2;
   const cy = size / 2;
@@ -95,7 +97,7 @@ export const AttendanceDonut = React.memo(function AttendanceDonut({
           {activeFilter && <Text style={[styles.filterLabel, ff('700'), { color: c.textMuted }]}>{t('attendance.clearFilter')}</Text>}
         </View>
       </View>
-      <View style={styles.legend}>
+      <View style={[styles.legend, { flexBasis: 80 * scale }]}>
         {legendItems.map((it) => {
           const isActive = activeFilter === it.key;
           return (
@@ -103,7 +105,7 @@ export const AttendanceDonut = React.memo(function AttendanceDonut({
               style={[styles.legendItem, isActive && { backgroundColor: it.color + '18', borderRadius: 14, paddingHorizontal: 4 }]}
               onPress={() => handleFilter(it.key)} activeOpacity={0.7}>
               <View style={[styles.legendDot, { backgroundColor: it.color, opacity: !activeFilter || isActive ? 1 : 0.35 }]} />
-              <View style={{ opacity: !activeFilter || isActive ? 1 : 0.4 }}>
+              <View style={[styles.legendText, { opacity: !activeFilter || isActive ? 1 : 0.4 }]}>
                 <Text style={[styles.legendCount, ff('900'), { color: c.text }]}>{it.count}</Text>
                 <Text style={[styles.legendLabel, ff('700'), { color: c.textSecondary }]}>{it.label}</Text>
               </View>
@@ -116,12 +118,14 @@ export const AttendanceDonut = React.memo(function AttendanceDonut({
 });
 
 const styles = StyleSheet.create({
-  outer: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
+  // The legend goes under the ring when its words need more room than is left beside it.
+  outer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', columnGap: 20, rowGap: 16, paddingHorizontal: 16 },
   wrapper: { position: 'relative', alignItems: 'center', justifyContent: 'center' },
   center: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   total: { fontSize: 30 },
   filterLabel: { fontSize: 9, marginTop: 2 },
-  legend: { flex: 1, paddingLeft: 20, gap: 12 },
+  legend: { flexGrow: 1, flexShrink: 1, gap: 12 },
+  legendText: { flexShrink: 1, minWidth: 0 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   legendDot: { width: 13, height: 13, borderRadius: 7 },
   legendCount: { fontSize: 20 },

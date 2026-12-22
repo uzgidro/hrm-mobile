@@ -27,6 +27,8 @@ export default {
   scopeDepartment: "Менинг бўлимим",
   tabMine: "Менинг табелим",
   tabTeam: "Жамоа",
+  tabLive: "Келди-кетди",
+  tabStaff: "Ходимлар",
   showAll: 'Барчасини кўрсатиш',
   allEmployees: 'Барча ходимлар',
 

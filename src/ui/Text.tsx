@@ -21,7 +21,7 @@ const VARIANTS: Record<TextVariant, TextStyle> = {
 };
 
 export type UIText = TextProps & {
-  /** See `scaled`: two lines instead of one when the text is large. */
+  /** See `scaled`: a second line before the text is cut. */
   grow?: boolean;
   variant?: TextVariant;
   tone?: TextTone;

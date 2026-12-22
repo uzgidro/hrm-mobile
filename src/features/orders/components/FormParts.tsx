@@ -47,7 +47,7 @@ export function ExistingDocuments({
       {documents.map((d) => (
         <View key={d.id} style={styles.docRow}>
           <Icon name="doc" size={16} color={colors.brandStrong} />
-          <Text style={styles.docName} numberOfLines={1}>{d.document_objectname || fallbackName}</Text>
+          <Text style={styles.docName} numberOfLines={1} grow>{d.document_objectname || fallbackName}</Text>
         </View>
       ))}
       <Text style={styles.docNote}>{note}</Text>
@@ -67,7 +67,7 @@ export function Selector({
       {loading ? (
         <ActivityIndicator size="small" color={colors.textMuted} />
       ) : (
-        <Text style={text ? styles.selectorText : styles.selectorPlaceholder} numberOfLines={1}>
+        <Text style={text ? styles.selectorText : styles.selectorPlaceholder} numberOfLines={1} grow>
           {text ?? placeholder}
         </Text>
       )}

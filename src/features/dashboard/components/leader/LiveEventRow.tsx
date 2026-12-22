@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { AttendanceEventDetailModal } from '@/components/AttendanceEventRow';
 import { formatDistance } from '@/features/checkin/lib/capture';
 import { Avatar, Badge, ListRow, Text } from '@/ui';
+import { useLargeText } from '@/store/textSizeStore';
 import type { AttendanceEvent } from '@/types';
 import { formatTime, isExitEvent, type BoardEvent } from '../../utils/attendanceBoard';
 
@@ -24,6 +25,7 @@ export function eventPerson(e: BoardEvent): { name: string; sub: string | null; 
 export const LiveEventRow = memo(function LiveEventRow({ e }: { e: BoardEvent }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const large = useLargeText();
   const out = isExitEvent(e);
   const who = eventPerson(e);
   const phone = e.mobile_checkin;
@@ -48,13 +50,13 @@ export const LiveEventRow = memo(function LiveEventRow({ e }: { e: BoardEvent })
           />
         }
         right={
-          <View style={styles.right}>
+          <View style={[styles.right, large && styles.rightLine]}>
             <Text variant="label" style={styles.time}>
               {formatTime(e.happen_time)}
             </Text>
-            <Badge label={out ? t('dashboard.home.exited') : t('dashboard.home.entered')} tone={out ? 'brand' : 'success'} />
-            {who.guest && <Badge label={t('dashboard.home.guest')} tone="info" />}
-            {phone?.is_far && <Badge label={t('checkin.far')} tone="warning" />}
+            <Badge label={out ? t('dashboard.home.exited') : t('dashboard.home.entered')} tone={out ? 'neutral' : 'success'} end />
+            {who.guest && <Badge label={t('dashboard.home.guest')} tone="info" end />}
+            {phone?.is_far && <Badge label={t('checkin.far')} tone="warning" end />}
           </View>
         }
         onPress={() => setOpen(true)}
@@ -79,5 +81,7 @@ export const LiveEventRow = memo(function LiveEventRow({ e }: { e: BoardEvent })
 
 const styles = StyleSheet.create({
   right: { alignItems: 'flex-end', gap: 4 },
+  // Large text moves this block under the name: there it is one line.
+  rightLine: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   time: { fontVariant: ['tabular-nums'], fontWeight: '700' },
 });

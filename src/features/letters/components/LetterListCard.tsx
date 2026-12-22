@@ -48,7 +48,7 @@ export function LetterListCard({
         {/* Web `rowIsUnseen`: amal kutayotgan YOKI o'zgargan hujjat ajralib
             turadi — avval mobilда faqat AMAL belgilanardi. */}
         {unseen && !action && <View style={styles.unseenDot} testID="letter-unseen-dot" />}
-        <Text style={styles.cardType} numberOfLines={1}>
+        <Text style={styles.cardType} numberOfLines={1} grow>
           {letterTypeLabel(letter.letter_type)}{num ? `  №${num}` : ''}
         </Text>
         <View style={[styles.badge, { backgroundColor: sc.bg }]}>

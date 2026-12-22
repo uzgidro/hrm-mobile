@@ -132,7 +132,7 @@ export function ApplyModal({
   const row = (label: string, value: string | null, onPress: () => void) => (
     <TouchableOpacity style={styles.pickRow} onPress={onPress} activeOpacity={0.8}>
       <Text style={styles.pickLabel}>{label}</Text>
-      <Text style={value ? styles.pickValue : styles.pickPlaceholder} numberOfLines={1}>
+      <Text style={value ? styles.pickValue : styles.pickPlaceholder} numberOfLines={1} grow>
         {value || t('orders.selectPlaceholder')}
       </Text>
     </TouchableOpacity>

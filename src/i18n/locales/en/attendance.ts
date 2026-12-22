@@ -27,6 +27,8 @@ export default {
   scopeDepartment: "My department",
   tabMine: "My timesheet",
   tabTeam: "Team",
+  tabLive: "Passes",
+  tabStaff: "Employees",
   showAll: 'Show all',
   allEmployees: 'All employees',
 

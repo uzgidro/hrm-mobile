@@ -149,7 +149,7 @@ function TaskRow({ row }: { row: ChronoTaskRow }) {
     <ListRow
       testID={`chrono-task-${row.id}`}
       title={row.title}
-      subtitle={`${name} · ${dayjs(row.deadline).format('DD.MM.YYYY')}`}
+      subtitle={`${dayjs(row.deadline).format('DD.MM.YYYY')} · ${name}`}
       left={<Avatar name={name} uri={row.main_executor?.photo_path} thumb={row.main_executor?.photo_thumb_path} size={36} />}
       right={
         <View style={styles.right}>

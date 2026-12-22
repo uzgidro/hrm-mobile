@@ -104,7 +104,7 @@ export function DetailSections({ order }: { order: OrderAct }) {
               onPress={() => d.file_path && Linking.openURL(d.file_path)}
             >
               <Icon name="doc" size={16} color={colors.brandStrong} />
-              <Text style={styles.fileName} numberOfLines={1}>{d.document_objectname || t('orders.existingFileFallback')}</Text>
+              <Text style={styles.fileName} numberOfLines={1} grow>{d.document_objectname || t('orders.existingFileFallback')}</Text>
             </TouchableOpacity>
           ))}
         </Section>

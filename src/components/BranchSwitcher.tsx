@@ -37,8 +37,9 @@ export function BranchSwitcher() {
     return [...head, ...allowed.map((b) => ({ value: b.id, label: b.name || `#${b.id}` }))];
   }, [branches, user, t]);
 
-  if (!show || !user) return null;
-  const label = active == null ? t('common.allBranches') : branches.find((b) => b.id === active)?.name ?? '…';
+  const label = active == null ? t('common.allBranches') : branches.find((b) => b.id === active)?.name;
+  // No chip until its name is known.
+  if (!show || !user || !label) return null;
   return (
     <>
       <Pressable

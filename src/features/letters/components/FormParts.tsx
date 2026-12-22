@@ -42,7 +42,7 @@ export function Selector({
       {loading ? (
         <ActivityIndicator size="small" color={colors.textMuted} />
       ) : (
-        <Text style={text ? styles.selectorText : styles.selectorPlaceholder} numberOfLines={1}>{text ?? placeholder}</Text>
+        <Text style={text ? styles.selectorText : styles.selectorPlaceholder} numberOfLines={1} grow>{text ?? placeholder}</Text>
       )}
       <Icon name="chevronRight" size={20} color={colors.textMuted} />
     </TouchableOpacity>

@@ -1,4 +1,4 @@
-import { tabWidths, fitLabelFontSize, longestWord, tabLabelSize } from '../utils/fitLabel';
+import { tabWidths, fitLabelFontSize, longestWord, tabLabelSize } from '@/utils/fitLabel';
 
 describe('fitLabel — uzun ruscha yorliqlar so‘z o‘rtasidan bo‘linmasin', () => {
   it('eng uzun so‘z', () => {

@@ -27,6 +27,8 @@ export default {
   scopeDepartment: "Мой отдел",
   tabMine: "Мой табель",
   tabTeam: "Команда",
+  tabLive: "Проходы",
+  tabStaff: "Сотрудники",
   showAll: 'Показать все',
   allEmployees: 'Все сотрудники',
 

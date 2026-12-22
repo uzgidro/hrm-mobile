@@ -108,7 +108,7 @@ describe('primitivlar D — vizual QA', () => {
   it("ListRow titleAddon: belgi sarlavha matnidan tashqarida (qisqarganda yo'qolmaydi)", async () => {
     await renderWithProviders(<ListRow title="Harbiy hisob raqami" titleAddon={<RNText>*</RNText>} />);
     const title = screen.getByText('Harbiy hisob raqami');
-    expect(title.props.numberOfLines).toBe(1);
+    expect(title.props.numberOfLines).toBe(2); // a second line before the cut
     expect(StyleSheet.flatten(title.props.style)).toMatchObject({ flexShrink: 1 });
     expect(screen.getByText('*')).toBeTruthy();
   });

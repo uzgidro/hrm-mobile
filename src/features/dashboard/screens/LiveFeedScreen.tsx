@@ -1,33 +1,38 @@
-// «Jonli tashrif» to'liq ekrani (2026-10-07, foydalanuvchi: «ustiga bosib batafsil ko'radigan,
-// eventdagi rasmi va scroll qilib boshqa eventlarni ham ko'radigan»). Kunning barcha o'tishlari
-// (web v2 LiveFeed bilan bir manba — `day-board?latest=-1`), qidiruv, kirish/chiqish filtri, kun
-// tanlash. Qator bosilsa — o'tish surati, joy, xarita (LiveEventRow → AttendanceEventDetailModal).
+// Everyone who passes the gates, as it happens (web v2 LiveFeed; the same source,
+// `day-board?latest=-1`): search, direction, «inside now», department, guests, phone marks, day.
+// A row opens the photo of the pass, the place and the map. Stands alone (`/jonli-tashrif`) or
+// as the first part of the «Attendance» tab (`embedded`) for those who watch the branch.
 import React, { useCallback, useMemo, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
-import { useTheme } from '@/theme/ThemeProvider';
-import { radii } from '@/theme/tokens';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchBox } from '@/components/SearchBox';
-import { Icon } from '@/components/Icon';
+import { ChipScroll } from '@/components/ChipScroll';
+import { PickerModal } from '@/components/PickerModal';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
+import { LiveBadge } from '@/components/LiveBadge';
 import { getApiErrorMessage } from '@/api/errors';
+import { monthName, weekdayName } from '@/i18n/dates';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
-import { foldText } from '@/utils/searchFold';
-import { EmptyState, ErrorState, Segmented, Skeleton, Text } from '@/ui';
-import { dayFeedQuery } from '../api/queries';
-import { hydrateDayBoard, isExitEvent, type BoardEvent } from '../utils/attendanceBoard';
-import { eventPerson, LiveEventRow } from '../components/leader/LiveEventRow';
+import { useDebouncedValue } from '@/lib/useDebouncedValue';
+import { Card, Chip, EmptyState, ErrorState, IconButton, Segmented, Skeleton, StatTile, Text } from '@/ui';
+import { GroupRow } from '@/ui/GroupedList';
+import { useTabBarInset } from '@/ui/shellStore';
+import { WEB_PAN_Y } from '@/ui/webText';
+import { useDayFeed } from '../hooks/useDayFeed';
+import { type BoardEvent } from '../utils/attendanceBoard';
+import { feedDepartments, filterFeed, NO_FILTER, type FeedDir, type FeedFilter } from '../utils/feedFilter';
+import { LiveEventRow } from '../components/leader/LiveEventRow';
 
-type Dir = 'all' | 'in' | 'out';
+const ALL = -1;
 
-export default function LiveFeedScreen() {
+export default function LiveFeedScreen({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useTranslation();
-  const { colors: c } = useTheme();
   const branchId = useActiveBranchId();
+  const bottom = useTabBarInset();
   // `?day=YYYY-MM-DD` — bildirishnoma/havoladan aniq kunni ochish uchun (bo'lmasa bugun).
   const params = useLocalSearchParams<{ day?: string }>();
   const [day, setDay] = useState(() =>
@@ -35,107 +40,162 @@ export default function LiveFeedScreen() {
       ? params.day
       : dayjs().format('YYYY-MM-DD'),
   );
-  const [dir, setDir] = useState<Dir>('all');
-  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<FeedFilter>(NO_FILTER);
+  const [picking, setPicking] = useState(false);
+  const set = (x: Partial<FeedFilter>) => setFilter((f) => ({ ...f, ...x }));
+  const search = useDebouncedValue(filter.search, 200);
   const isToday = day === dayjs().format('YYYY-MM-DD');
-  const q = useQuery(dayFeedQuery(branchId, day, isToday));
-  const board = useMemo(() => hydrateDayBoard(q.data), [q.data]);
+  const { q, events, entries, exits, status } = useDayFeed(branchId, day, isToday);
 
-  const rows = useMemo(() => {
-    const needle = foldText(search);
-    return board.latest.filter((e: BoardEvent) => {
-      if (dir === 'in' && isExitEvent(e)) return false;
-      if (dir === 'out' && !isExitEvent(e)) return false;
-      if (!needle) return true;
-      const who = eventPerson(e);
-      return foldText(`${who.name} ${who.sub ?? ''}`).includes(needle);
-    });
-  }, [board.latest, dir, search]);
+  const rows = useMemo(() => filterFeed(events, { ...filter, search }), [events, filter, search]);
+  const departments = useMemo(() => feedDepartments(events), [events]);
+  const department = departments.find((d) => d.value === filter.departmentId);
+  const filtered = filter.dir !== 'all' || !!filter.search || filter.departmentId != null || filter.guests || filter.phone;
 
   const shift = (n: number) => setDay((d) => dayjs(d).add(n, 'day').format('YYYY-MM-DD'));
+  const at = dayjs(day);
+  const dateLabel = `${at.date()} ${monthName(at.month(), { genitive: true })}, ${weekdayName(at.day())}`;
   const dateNav = (
     <View style={styles.nav}>
-      <TouchableOpacity onPress={() => shift(-1)} style={[styles.navBtn, { borderColor: c.border }]} accessibilityLabel={t('common.back')} testID="feed-prev">
-        <Icon name="chevronLeft" size={18} color={c.text} />
-      </TouchableOpacity>
-      <TouchableOpacity
-        onPress={() => shift(1)}
-        disabled={isToday}
-        style={[styles.navBtn, { borderColor: c.border }, isToday && styles.disabled]}
-        testID="feed-next"
-      >
-        <Icon name="chevronRight" size={18} color={isToday ? c.textMuted : c.text} />
-      </TouchableOpacity>
+      <IconButton icon="chevronLeft" accessibilityLabel={t('dashboard.home.feedPrevDay')} onPress={() => shift(-1)} testID="feed-prev" />
+      <IconButton icon="chevronRight" accessibilityLabel={t('dashboard.home.feedNextDay')} disabled={isToday} onPress={() => shift(1)} testID="feed-next" />
     </View>
   );
 
-  const renderItem = useCallback(({ item }: { item: BoardEvent }) => <LiveEventRow e={item} />, []);
+  const renderItem = useCallback(
+    ({ item, index }: { item: BoardEvent; index: number }) => (
+      <GroupRow first={index === 0} last={index === rows.length - 1}>
+        <View style={styles.row}>
+          <LiveEventRow e={item} />
+        </View>
+      </GroupRow>
+    ),
+    [rows.length],
+  );
 
   const header = (
     <View style={styles.head}>
+      {embedded && (
+        <View style={styles.date}>
+          <View style={styles.dateText}>
+            <View style={styles.dateTitle}>
+              <Text variant="heading">{isToday ? t('dashboard.home.today') : dateLabel}</Text>
+              {isToday && <LiveBadge status={status} />}
+            </View>
+            {isToday && (
+              <Text variant="caption" tone="muted">
+                {dateLabel}
+              </Text>
+            )}
+          </View>
+          {dateNav}
+        </View>
+      )}
       <View style={styles.counters}>
-        <View style={[styles.counter, { backgroundColor: c.successSoft }]}>
-          <Text variant="caption" tone="muted">{t('dashboard.home.entries')}</Text>
-          <Text variant="number" testID="feed-entries">{String(board.entries)}</Text>
-        </View>
-        <View style={[styles.counter, { backgroundColor: c.brandSoft }]}>
-          <Text variant="caption" tone="muted">{t('dashboard.home.exits')}</Text>
-          <Text variant="number" testID="feed-exits">{String(board.exits)}</Text>
-        </View>
+        <StatTile size="row" value={entries} label={t('dashboard.home.entries')} style={styles.counter} testID="feed-entries" />
+        <StatTile size="row" value={exits} label={t('dashboard.home.exits')} style={styles.counter} testID="feed-exits" />
       </View>
-      <SearchBox value={search} onChangeText={setSearch} placeholder={t('dashboard.home.feedSearch')} testID="feed-search" />
-      <Segmented<Dir>
+      <SearchBox value={filter.search} onChangeText={(v) => set({ search: v })} placeholder={t('dashboard.home.feedSearch')} testID="feed-search" />
+      <Segmented<FeedDir>
         testID="feed-dir"
-        value={dir}
-        onChange={setDir}
+        value={filter.dir}
+        onChange={(dir) => set({ dir })}
         options={[
           { value: 'all', label: t('dashboard.home.feedAll') },
           { value: 'in', label: t('dashboard.home.feedIn') },
           { value: 'out', label: t('dashboard.home.feedOut') },
+          { value: 'inside', label: t('dashboard.home.feedInside') },
         ]}
       />
+      <ChipScroll contentContainerStyle={styles.chips}>
+        {(departments.length > 1 || filter.departmentId != null) && (
+          <Chip
+            testID="feed-department"
+            label={department?.label ?? t('dashboard.home.feedDepartment')}
+            selected={filter.departmentId != null}
+            oneLine
+            onPress={() => setPicking(true)}
+          />
+        )}
+        <Chip testID="feed-guests" label={t('dashboard.home.feedGuests')} selected={filter.guests} onPress={() => set({ guests: !filter.guests })} />
+        <Chip testID="feed-phone" label={t('dashboard.home.feedPhone')} selected={filter.phone} onPress={() => set({ phone: !filter.phone })} />
+        {filtered && <Chip testID="feed-clear" label={t('attendance.showAll')} onPress={() => setFilter(NO_FILTER)} />}
+      </ChipScroll>
+      {embedded && <BranchSwitcher />}
     </View>
   );
 
+  const body = q.isError && !q.data ? (
+    <ErrorState message={getApiErrorMessage(q.error, t('errors.refreshFailed'))} onRetry={() => q.refetch()} />
+  ) : (
+    <FlatList
+      testID="feed-list"
+      style={WEB_PAN_Y}
+      data={q.isPending ? [] : rows}
+      keyExtractor={(e, i) => String(e.id ?? i)}
+      renderItem={renderItem}
+      ListHeaderComponent={header}
+      ListEmptyComponent={
+        q.isPending ? (
+          <Skeleton height={240} radius={24} />
+        ) : (
+          <Card>
+            <EmptyState title={filtered ? t('common.noMatch') : t('dashboard.home.feedEmpty')} />
+          </Card>
+        )
+      }
+      contentContainerStyle={[styles.content, { paddingBottom: bottom || 32 }]}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      initialNumToRender={20}
+      maxToRenderPerBatch={30}
+      windowSize={11}
+      removeClippedSubviews
+      refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}
+    />
+  );
+  const picker = (
+    <PickerModal
+      visible={picking}
+      avatars={false}
+      title={t('dashboard.home.feedDepartment')}
+      options={[{ value: ALL, label: t('dashboard.home.feedAllDepartments') }, ...departments]}
+      selected={filter.departmentId ?? ALL}
+      onClose={() => setPicking(false)}
+      onSelect={(v) => {
+        set({ departmentId: v === ALL ? null : v });
+        setPicking(false);
+      }}
+    />
+  );
+
+  if (embedded) {
+    return (
+      <View style={styles.flex}>
+        {body}
+        {picker}
+      </View>
+    );
+  }
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={[styles.flex, { backgroundColor: c.bg }]}>
-      <ScreenHeader
-        title={t('dashboard.home.live')}
-        subtitle={isToday ? t('dashboard.home.today') : dayjs(day).format('DD.MM.YYYY')}
-        right={dateNav}
-      />
-      {q.isError ? (
-        <ErrorState message={getApiErrorMessage(q.error, t('errors.refreshFailed'))} onRetry={() => q.refetch()} />
-      ) : (
-        <FlatList
-          testID="feed-list"
-          data={q.isPending ? [] : rows}
-          keyExtractor={(e, i) => String(e.id ?? i)}
-          renderItem={renderItem}
-          ListHeaderComponent={header}
-          ListEmptyComponent={
-            q.isPending ? <Skeleton height={240} /> : <EmptyState title={t('dashboard.home.feedEmpty')} />
-          }
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          initialNumToRender={20}
-          maxToRenderPerBatch={30}
-          windowSize={11}
-          removeClippedSubviews
-          refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}
-        />
-      )}
+    <SafeAreaView edges={['top', 'bottom']} style={styles.flex}>
+      <ScreenHeader title={t('dashboard.home.live')} subtitle={isToday ? t('dashboard.home.today') : dateLabel} right={dateNav} />
+      {body}
+      {picker}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingBottom: 32 },
-  head: { gap: 10, paddingTop: 8, paddingBottom: 6 },
-  counters: { flexDirection: 'row', gap: 10 },
-  counter: { flex: 1, borderRadius: radii.md, padding: 12 },
-  nav: { flexDirection: 'row', gap: 6 },
-  navBtn: { width: 34, height: 34, borderRadius: 8, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  disabled: { opacity: 0.35 },
+  content: { paddingHorizontal: 16 },
+  head: { gap: 12, paddingTop: 8, paddingBottom: 12 },
+  date: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  dateText: { flex: 1, minWidth: 0 },
+  dateTitle: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4 },
+  counters: { flexDirection: 'row', gap: 12 },
+  counter: { flex: 1 },
+  chips: { gap: 8, paddingVertical: 2 },
+  nav: { flexDirection: 'row', gap: 8 },
+  row: { paddingHorizontal: 16 },
 });

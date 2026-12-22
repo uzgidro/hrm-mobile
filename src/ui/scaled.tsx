@@ -44,14 +44,25 @@ export function onScale(style: TextStyle | undefined): TextStyle | undefined {
   return { ...style, fontSize: next, ...(typeof line === 'number' && { lineHeight: Math.ceil((line * next) / size) }) };
 }
 
+/**
+ * How much a size grows. Reading text (17 and under) takes the whole step; a heading is
+ * already large and takes less of it, or its long words would no longer fit a phone.
+ */
+export function sizeScale(size: number, scale: number): number {
+  if (size <= 17 || scale <= 1) return scale;
+  const share = Math.max(0.35, 1 - (size - 17) / 20);
+  return 1 + (scale - 1) * share;
+}
+
 /** The size part of a style at `scale`; `undefined` — nothing to change. */
 export function scaledText(style: TextStyle | undefined, scale: number, fallback: number | undefined): TextStyle | undefined {
   const size = typeof style?.fontSize === 'number' ? style.fontSize : fallback;
   const line = style?.lineHeight;
   if (size === undefined && typeof line !== 'number') return undefined;
+  const by = size === undefined ? scale : sizeScale(size, scale);
   return {
-    ...(size !== undefined && { fontSize: round(size * scale) }),
-    ...(typeof line === 'number' && { lineHeight: round(line * scale) }),
+    ...(size !== undefined && { fontSize: round(size * by) }),
+    ...(typeof line === 'number' && { lineHeight: round(line * by) }),
   };
 }
 
@@ -61,7 +72,7 @@ export const osCap = (given: number | null | undefined, scale: number): number =
 
 export type ScaledTextProps = TextProps & {
   ref?: React.Ref<RNText>;
-  /** One line at the normal sizes, two once the text is large: names and titles. */
+  /** Names and titles go on to a second line (a third in large text) before they are cut. */
   grow?: boolean;
 };
 
@@ -72,7 +83,7 @@ export function Text({ style, maxFontSizeMultiplier, grow, numberOfLines, ...res
   if (scale === 1) {
     return (
       <Nested.Provider value>
-        <RNText {...rest} numberOfLines={numberOfLines} style={flat} maxFontSizeMultiplier={maxFontSizeMultiplier} />
+        <RNText {...rest} numberOfLines={grow && numberOfLines ? Math.max(numberOfLines, 2) : numberOfLines} style={flat} maxFontSizeMultiplier={maxFontSizeMultiplier} />
       </Nested.Provider>
     );
   }
@@ -80,7 +91,7 @@ export function Text({ style, maxFontSizeMultiplier, grow, numberOfLines, ...res
     <Nested.Provider value>
       <RNText
         {...rest}
-        numberOfLines={grow && numberOfLines === 1 && scale >= LARGE_SCALE ? 2 : numberOfLines}
+        numberOfLines={grow && numberOfLines ? Math.max(numberOfLines, scale >= LARGE_SCALE ? 3 : 2) : numberOfLines}
         style={[flat, scaledText(flat, scale, nested ? undefined : DEFAULT_SIZE)]}
         maxFontSizeMultiplier={osCap(maxFontSizeMultiplier, scale)}
       />

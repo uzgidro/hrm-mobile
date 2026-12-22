@@ -15,7 +15,7 @@ import { canAccessPage, type PageKey } from '@/utils/roles';
 import { catalogBySection, visibleCatalog } from '@/utils/moduleCatalog';
 import { useBreakpoint } from '@/utils/responsive';
 import { useLargeText, useTextScale } from '@/store/textSizeStore';
-import { fitLabelFontSize, longestWord } from '../utils/fitLabel';
+import { fitLabelFontSize, longestWord } from '@/utils/fitLabel';
 import { Card, CountBadge, EmptyState, Screen, SearchField, Text } from '@/ui';
 
 type Tile = { key: string; label: string; icon: IconName; route: string; badge?: number };
@@ -71,7 +71,7 @@ export default function ModulesScreen() {
         key: m.page,
         label: t(m.labelKey),
         icon: m.icon,
-                route: m.route,
+        route: m.route,
         badge: badgeFor(m.page, badges),
       })),
     }));
@@ -99,12 +99,26 @@ export default function ModulesScreen() {
 
   // Enlarged text gets wider tiles: in a narrow one the longest word would shrink it back.
   const large = useLargeText();
+  const textScale = useTextScale();
   const wanted = sizeClass === 'expanded' ? (large ? 6 : 8) : sizeClass === 'medium' ? (large ? 4 : 6) : large ? 3 : 4;
   const tileOf = (n: number) => (width > 0 ? Math.floor((width - CARD_PAD * 2 - GAP * (n - 1)) / n) : 0);
-  // On a narrow phone a word like «Исполнительская» needs a wider tile to stay whole.
-  const cramped = groups.some((g) => g.tiles.some((x) => (tileOf(wanted) - 2) / (longestWord(x.label) * LABEL_EM) < 9));
-  const cols = wanted === 4 && width > 0 && cramped ? 3 : wanted;
+  // Fewer columns when the longest word («Исполнительская») would get too small to read; whoever
+  // asked for larger text gets larger labels here too.
+  const readable = large ? 14 : 10.5;
+  const roomy = (n: number) => groups.every((g) => g.tiles.every((x) => (tileOf(n) - 2) / (longestWord(x.label) * labelEm(x.label)) >= readable));
+  const fewest = large ? 2 : 3;
+  let cols = wanted;
+  while (width > 0 && cols > fewest && !roomy(cols)) cols -= 1;
   const tileW = tileOf(cols);
+  // One size for all labels: the longest word («Интерактивные») has to fit its tile whole.
+  // `typeSize` would lift 11.5–12.5 back to 13.
+  const fit = Math.min(
+    TILE_LABEL_SIZE,
+    ...groups.flatMap((g) =>
+      g.tiles.map((x) => fitLabelFontSize(x.label, (tileW - 2) / textScale, { base: TILE_LABEL_SIZE, min: 9 / textScale, em: labelEm(x.label) })),
+    ),
+  );
+  const labelSize = fit < TILE_LABEL_SIZE ? Math.min(fit, 11) : fit;
 
   return (
     <Screen>
@@ -125,7 +139,7 @@ export default function ModulesScreen() {
               </Text>
               <View style={styles.grid}>
                 {g.tiles.map((tile) => (
-                  <ModuleTile key={tile.key} tile={tile} width={tileW} />
+                  <ModuleTile key={tile.key} tile={tile} width={tileW} fontSize={labelSize} />
                 ))}
               </View>
             </Card>
@@ -137,16 +151,11 @@ export default function ModulesScreen() {
 }
 
 const TILE_LABEL_SIZE = 13;
-/** Average width of a letter in the bold label, as a share of the size (Cyrillic is wider). */
-const LABEL_EM = 0.64;
+/** Average width of a letter in the bold label, as a share of the size: Cyrillic is wider. */
+const labelEm = (label: string) => (/[\u0400-\u04FF]/.test(label) ? 0.64 : 0.55);
 
-function ModuleTile({ tile, width }: { tile: Tile; width: number }) {
+function ModuleTile({ tile, width, fontSize }: { tile: Tile; width: number; fontSize: number }) {
   const { colors: c } = useTheme();
-  const textScale = useTextScale();
-  // A long word («Интерактивные») shrinks to fit the tile rather than break in the middle.
-  const fit = fitLabelFontSize(tile.label, (width - 2) / textScale, { base: TILE_LABEL_SIZE, min: 9, em: LABEL_EM });
-  // `typeSize` would lift 11.5–12.5 back to 13.
-  const fontSize = fit < TILE_LABEL_SIZE ? Math.min(fit, 11) : fit;
   return (
     <Pressable
       testID={`module-${tile.key}`}

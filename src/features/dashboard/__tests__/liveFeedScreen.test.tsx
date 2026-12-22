@@ -39,7 +39,7 @@ describe('«Jonli tashrif» ekrani', () => {
     await renderWithProviders(<LiveFeedScreen />);
     expect(await screen.findByTestId('live-event-3')).toBeTruthy();
     expect(mock.history.get[0].params).toMatchObject({ latest: -1, organization_branch_id: 1, include_cross_branch: true });
-    expect(screen.getByTestId('feed-entries')).toHaveTextContent('2');
+    expect(screen.getByTestId('feed-entries')).toHaveTextContent(/^2/);
 
     await fireEvent.press(screen.getByText('Chiqish'));
     expect(screen.queryByTestId('live-event-1')).toBeNull();
@@ -51,7 +51,7 @@ describe('«Jonli tashrif» ekrani', () => {
     expect(screen.getByTestId('live-event-2')).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId('feed-search'), '');
 
-    await fireEvent.press(screen.getByTestId('live-event-1'));
+    await fireEvent.press(await screen.findByTestId('live-event-1'));
     const detail = await screen.findByTestId('attendance-event-detail');
     expect(detail).toHaveTextContent(/G'ofurov Anvar/);
     expect(detail).toHaveTextContent(/Bosh kirish/);

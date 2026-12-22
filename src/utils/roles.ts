@@ -755,13 +755,26 @@ export function canAccessPage(
   if (isSeparateAccount(user)) return postAccountPages(user).includes(key);
   const audience = (cfg?.roles ?? mod.defaultRoles) as string[];
   const deptHead = !!mod.deptHeads && isDeptHead(user);
-  if (!audience.includes(getRoleKey(user)) && !systemAdmin && !deptHead) return false;
+  // Whoever watches the branch has the «Attendance» tab for that; their own days are a module.
+  // The web leaves HR and the inspectors without one, the phone does not (2026-12-22).
+  const ownDay = key === 'timesheet' && !!user?.employee?.id && canAccessPage(user, 'attendance', overrides);
+  if (!audience.includes(getRoleKey(user)) && !systemAdmin && !deptHead && !ownDay) return false;
   // Branch-scoped module: an empty list means everywhere.
   const onlyIn = cfg?.branches ?? [];
   const branchId = resolveEmployeeBranchId(user?.employee);
   if (onlyIn.length > 0 && branchId != null && !onlyIn.map(Number).includes(Number(branchId))) return false;
   return (mod.gates ?? []).every((g) => g(user));
 }
+
+/**
+ * Sees the passes of the whole branch as they happen: the «Attendance» tab opens on them,
+ * and the person's own days are in Modules.
+ */
+export const watchesAttendance = (user?: User | null): boolean => canAccessPage(user, 'attendance');
+
+/** Where a person's own days are. */
+export const ownDaysRoute = (user?: User | null): '/tabel' | '/(tabs)/attendance' =>
+  watchesAttendance(user) ? '/tabel' : '/(tabs)/attendance';
 
 /**
  * Turniket/HikCentral monitoringiga kira oladimi (backend `require_system_admin`

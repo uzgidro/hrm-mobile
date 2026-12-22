@@ -148,7 +148,7 @@ export default function ProfileScreen() {
           <View style={styles.userRow}>
             <EmployeeAvatar emp={employee ?? { legal_name: userDisplayName(user) ?? undefined }} size={60} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.userName} numberOfLines={1}>
+              <Text style={styles.userName} numberOfLines={1} grow>
                 {userDisplayName(user) || t('profile.userFallback')}
               </Text>
               {employee?.job_position?.name ? (

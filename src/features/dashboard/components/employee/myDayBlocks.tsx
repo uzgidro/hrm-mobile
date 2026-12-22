@@ -16,7 +16,7 @@ import { myTeamQuery } from '@/features/attendance/api/queries';
 import { buildRosterFromMyTeam } from '@/utils/attendanceRoster';
 import { myScorecardQuery } from '@/features/kpi/api/queries';
 import { OUTCOME_LABEL_KEY, kpiOutcome } from '@/features/kpi/utils';
-import { canAccessPage } from '@/utils/roles';
+import { ownDaysRoute, canAccessPage } from '@/utils/roles';
 import { leaveStatusGroup } from '@/utils/leaveStatus';
 import { homeAttendanceQuery, homeMyCalendarQuery, homeMyLeavesQuery } from '../../api/queries';
 import { dayTimeline, weekSummary } from '../../utils/dayTimeline';
@@ -91,7 +91,7 @@ export function HeroBlock() {
   const full = shiftMinutes(start, end);
   const { counts } = buildRosterFromMyTeam(team.data, false);
   const days: TrioSide = {
-    key: 'days', icon: 'calendar', value: t('dashboard.facts.days', { count: daysAt(events, monthStart) }), label: t('dashboard.facts.thisMonth'), onPress: go('/(tabs)/attendance'),
+    key: 'days', icon: 'calendar', value: t('dashboard.facts.days', { count: daysAt(events, monthStart) }), label: t('dashboard.facts.thisMonth'), onPress: go(ownDaysRoute(user)),
   };
   const sides: TrioSide[] = [
     lead && team.data && counts.total > 0
@@ -115,7 +115,7 @@ export function HeroBlock() {
             ? t('dashboard.facts.insideSince', { time: timeline.firstIn })
             : t('dashboard.facts.leftAt', { time: timeline.lastOut })
       }
-      onPress={go('/(tabs)/attendance')}
+      onPress={go(ownDaysRoute(user))}
       sides={sides}
     />
   );
@@ -123,6 +123,7 @@ export function HeroBlock() {
 
 /** The same day in three small figures, for a role whose screen opens with something else. */
 export function MyDayBlock() {
+  const me = useAuthStore((x) => x.user);
   const { t } = useTranslation();
   const large = useLargeText();
   const { q, timeline, events, monthStart } = useMyTimeline();
@@ -132,8 +133,8 @@ export function MyDayBlock() {
   if (q.isError) return <BlockError title={title} onRetry={() => void q.refetch()} />;
   const w = timeline.workedMinutes;
   const tiles = [
-    { key: 'work', label: t('dashboard.facts.atWork'), value: timeline.firstIn ? `${Math.floor(w / 60)}:${String(w % 60).padStart(2, '0')}` : '—', sub: timeline.firstIn ? t('dashboard.facts.since', { time: timeline.firstIn }) : undefined, href: '/(tabs)/attendance' },
-    { key: 'days', label: t('dashboard.facts.monthTile'), value: t('dashboard.facts.days', { count: daysAt(events, monthStart) }), sub: undefined, href: '/(tabs)/attendance' },
+    { key: 'work', label: t('dashboard.facts.atWork'), value: timeline.firstIn ? `${Math.floor(w / 60)}:${String(w % 60).padStart(2, '0')}` : '—', sub: timeline.firstIn ? t('dashboard.facts.since', { time: timeline.firstIn }) : undefined, href: ownDaysRoute(me) },
+    { key: 'days', label: t('dashboard.facts.monthTile'), value: t('dashboard.facts.days', { count: daysAt(events, monthStart) }), sub: undefined, href: ownDaysRoute(me) },
     ...(kpi ? [{ key: 'kpi', label: t('modules.labels.kpi'), value: kpi, sub: undefined, href: '/kpi' }] : []),
   ];
   return (
@@ -175,6 +176,7 @@ export function WeekBlock({ small = false }: { small?: boolean }) {
 }
 
 function WeekSmall() {
+  const me = useAuthStore((x) => x.user);
   const { t } = useTranslation();
   const { q, events } = useMyEvents();
   if (q.isLoading) return <Skeleton height={158} radius={30} />;
@@ -183,7 +185,7 @@ function WeekSmall() {
   const total = minutes.reduce((a, b) => a + b, 0);
   const hours = t('dashboard.facts.hours', { n: Math.round(total / 60) });
   return (
-    <Card padded={false} onPress={go('/(tabs)/attendance')} accessibilityLabel={`${t('dashboard.facts.thisWeek')}: ${hours}`} style={styles.small} testID="card-week-small">
+    <Card padded={false} onPress={go(ownDaysRoute(me))} accessibilityLabel={`${t('dashboard.facts.thisWeek')}: ${hours}`} style={styles.small} testID="card-week-small">
       <View>
         <Text variant="label" tone="muted">{t('dashboard.facts.thisWeek')}</Text>
         <Text variant="heading">{hours}</Text>

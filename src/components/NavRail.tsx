@@ -20,10 +20,14 @@ import { RAIL_MARGIN, useRailState } from '../ui/shellStore';
 import { visibleTabs, tabRoute, TAB_META } from '../utils/tabs';
 import { activeModule, catalogBySection, visibleCatalog } from '../utils/moduleCatalog';
 import { useBreakpoint } from '../utils/responsive';
+import { fitLabelFontSize } from '../utils/fitLabel';
+import { useTextScale } from '../store/textSizeStore';
 import { useNavSettings } from '../lib/navSettings';
 import { menuBadgesQuery } from '../lib/menuBadges';
 
 const PANEL_RADIUS = 36;
+/** Room for a word in the folded rail: its width less the side padding. */
+const FOLDED_TEXT = 92;
 
 /** Width the rail takes from the screen beside it, with its margins. */
 export function useRailWidth(): number {
@@ -160,6 +164,9 @@ function Row({
 }) {
   const { colors: c } = useTheme();
   const color = active ? c.brandStrong : c.fg;
+  // The longest word stays whole; `Text` multiplies by the person's text size.
+  const scale = useTextScale();
+  const folded = fitLabelFontSize(label, FOLDED_TEXT / scale, { base: 11, min: 9 / scale, em: 0.62 });
   return (
     <Pressable
       testID={testID}
@@ -185,8 +192,9 @@ function Row({
       <Text
         variant="label"
         weight={active || !expanded ? '600' : '500'}
-        numberOfLines={1}
-        style={[expanded ? styles.label : styles.labelCollapsed, { color }]}
+        numberOfLines={expanded ? 1 : 2}
+        grow={expanded}
+        style={[expanded ? styles.label : [styles.labelCollapsed, { fontSize: folded, lineHeight: folded * 1.25 }], { color }]}
       >
         {label}
       </Text>
@@ -205,7 +213,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 10,
   },
-  content: { paddingHorizontal: 10, paddingBottom: 24 },
+  content: { paddingHorizontal: 6, paddingBottom: 24 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -216,8 +224,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     marginBottom: 2,
   },
-  // Yig'ilgan rail (92px): ikonka ustida kichik markaziy yozuv.
-  rowCollapsed: { flexDirection: 'column', gap: 3, paddingHorizontal: 4 },
+  // Yig'ilgan rail (104px): ikonka ustida kichik markaziy yozuv.
+  rowCollapsed: { flexDirection: 'column', gap: 3, paddingHorizontal: 0 },
   iconWrap: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: -7, left: 14 },
   label: { flexShrink: 1 },

@@ -4,6 +4,8 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { useAuthStore } from '@/store/authStore';
+import { ownDaysRoute } from '@/utils/roles';
 import { StatTile } from '@/ui';
 import { useBreakpoint } from '@/utils/responsive';
 
@@ -21,7 +23,7 @@ export function MyStatsStrip({ stats }: { stats: MyStats }) {
       sub={t('dashboard.home.statDaysSub', { count: stats.daysPresent })}
       icon="calendar"
       tint="green"
-      onPress={() => router.push('/(tabs)/attendance' as Href)}
+      onPress={() => router.push(ownDaysRoute(useAuthStore.getState().user) as Href)}
     />,
     <StatTile
       key="req"

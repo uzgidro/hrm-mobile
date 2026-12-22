@@ -72,7 +72,7 @@ export function AttachmentsSection({
             onPress={() => f.file_path && Linking.openURL(f.file_path)}
             activeOpacity={0.7}
           >
-            <Text style={[styles.name, !f.file_path && styles.nameDisabled]} numberOfLines={1}>
+            <Text style={[styles.name, !f.file_path && styles.nameDisabled]} numberOfLines={1} grow>
               {nameOf(f.document_objectname)}
             </Text>
           </TouchableOpacity>

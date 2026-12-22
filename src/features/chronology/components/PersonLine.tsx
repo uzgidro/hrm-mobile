@@ -16,7 +16,7 @@ export function PersonLine({ p, note, size = 34 }: { p?: ChronoPerson | null; no
           {p.legal_name}
         </Text>
         {!!sub && (
-          <Text variant="caption" tone="subtle" numberOfLines={1}>
+          <Text variant="caption" tone="subtle" numberOfLines={1} grow>
             {sub}
           </Text>
         )}

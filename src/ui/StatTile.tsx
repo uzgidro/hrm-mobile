@@ -27,10 +27,10 @@ export function numberSize(text: string, width: number, max = 34, min = 17): num
 }
 
 /** Label size at which its longest word stays whole («Посещаемость» in a half-width tile). */
-function labelSize(label: string, room: number, base: number): number {
+function labelSize(label: string, room: number, base: number, min: number): number {
   const chars = label.split(/[\s-]+/).reduce((m, w) => Math.max(m, Array.from(w).length), 0);
-  const em = /[а-яё]/i.test(label) ? 0.63 : 0.53;
-  return room > 0 && chars ? Math.max(11, Math.min(base, Math.floor(room / (chars * em)))) : base;
+  const em = /[жшщюфмы]/i.test(label) ? 0.68 : /[а-яё]/i.test(label) ? 0.63 : 0.53;
+  return room > 0 && chars ? Math.max(min, Math.min(base, Math.floor(room / (chars * em)))) : base;
 }
 
 export function StatTile({
@@ -91,7 +91,7 @@ export function StatTile({
   const room = width > 0 ? width - 28 - (ring !== undefined ? 60 : 0) - (unit ? unit.length * 9 + 4 : 0) : 118;
   const base = size === 'sm' ? 13 : 15;
   const headRoom = width > 0 ? width - 31 - (icon && ring === undefined && size !== 'sm' ? 42 : 0) : 0;
-  const fitted = labelSize(label, headRoom / textScale, base);
+  const fitted = labelSize(label, headRoom / textScale, base, 11 / textScale);
   const px = numberSize(text, room, size === 'sm' ? 24 : 34);
   const circle: CircleTone = tone === 'neutral' ? 'solid' : tone;
   const toneColor = tone === 'warning' ? c.warningMark : tone === 'danger' ? c.dangerMark : undefined;

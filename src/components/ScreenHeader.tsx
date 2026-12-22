@@ -48,7 +48,7 @@ export function ScreenHeader({
       )}
       <View style={styles.titleCol}>
         <View style={styles.titleRow}>
-          <Text variant="title" style={tabRoot ? styles.titleRoot : styles.title} numberOfLines={1} accessibilityRole="header">
+          <Text variant="title" style={tabRoot ? styles.titleRoot : styles.title} numberOfLines={1} grow accessibilityRole="header">
             {title}
           </Text>
           {count != null && count > 0 && (
@@ -60,7 +60,7 @@ export function ScreenHeader({
           )}
         </View>
         {subtitle != null && (
-          <Text variant="label" weight="400" tone="muted" numberOfLines={1}>
+          <Text variant="label" weight="400" tone="muted" numberOfLines={1} grow>
             {subtitle}
           </Text>
         )}

@@ -41,7 +41,7 @@ export const TabName = createContext<string | null>(null);
 /** Side rail of tablets: open with labels, or folded. `null` — the person has not chosen. */
 const useRail = create<{ open: boolean | null }>(() => ({ open: null }));
 export const RAIL_MARGIN = 12;
-const RAIL_WIDTH = { open: 252, folded: 92 } as const;
+const RAIL_WIDTH = { open: 252, folded: 104 } as const;
 
 export function useRailState(openByDefault: boolean): { open: boolean; width: number; toggle: () => void } {
   const open = useRail((s) => s.open) ?? openByDefault;

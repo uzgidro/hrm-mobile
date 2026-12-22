@@ -240,7 +240,7 @@ export default function MyTimesheetScreen({ embedded = false }: { embedded?: boo
       ) : isLoading ? (
         <Skeleton height={320} />
       ) : (
-        <View style={[styles.columns, wide && styles.columnsWide]}>
+        <View style={[styles.columns, embedded && styles.embedded, wide && styles.columnsWide]}>
           <View style={[styles.col, wide && styles.colWide]}>
             {calendarCard}
             {!hasData && <EmptyState title={t('timesheet.empty')} />}
@@ -258,6 +258,7 @@ export default function MyTimesheetScreen({ embedded = false }: { embedded?: boo
 
 const styles = StyleSheet.create({
   columns: { gap: 12 },
+  embedded: { paddingTop: 8 },
   columnsWide: { flexDirection: 'row', alignItems: 'flex-start' },
   col: { gap: 12 },
   colWide: { flex: 1 },

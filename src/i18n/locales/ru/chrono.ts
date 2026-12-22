@@ -25,7 +25,7 @@ export default {
   tone_returned: 'Возвращено',
   tone_late: 'Просрочено',
   tone_done: 'Выполнено',
-  searchPlaceholder: 'Название, номер документа или исполнитель…',
+  searchPlaceholder: 'Название, номер, исполнитель',
   scopeAll: 'Все поручения',
   scopeMine: 'Мои',
   empty: 'Поручений нет',

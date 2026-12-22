@@ -42,10 +42,10 @@ export function Trio({
           padded={false}
           onPress={onPress}
           accessibilityLabel={[value, unit, caption].filter(Boolean).join(' ')}
-          style={styles.main}
+          style={[styles.main, large && styles.mainLarge]}
           testID={testID && `${testID}-main`}
         >
-          <Ring value={share} size={large ? 184 : 128} stroke={13}>
+          <Ring value={share} size={large ? 172 : 128} stroke={13}>
             <Text variant="title" numberOfLines={1} adjustsFontSizeToFit style={styles.value}>
               {value}
             </Text>
@@ -55,7 +55,7 @@ export function Trio({
               </Text>
             )}
           </Ring>
-          <Text variant="label" tone="muted" numberOfLines={2} style={styles.caption}>
+          <Text variant="label" tone="muted" numberOfLines={large ? 4 : 2} style={[styles.caption, large && styles.captionLarge]}>
             {caption}
           </Text>
         </Card>
@@ -99,6 +99,9 @@ const styles = StyleSheet.create({
   column: { flexDirection: 'column' },
   half: { flex: 1, minWidth: 0 },
   main: { flexGrow: 1, minHeight: 184, padding: 14, alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  // Large text: the ring keeps its size and the caption stands beside it.
+  mainLarge: { flexDirection: 'row', justifyContent: 'flex-start', minHeight: 0, gap: 14 },
+  captionLarge: { flex: 1, textAlign: 'left' },
   value: { maxWidth: 96, textAlign: 'center' },
   caption: { textAlign: 'center' },
   sides: { gap: 12 },
