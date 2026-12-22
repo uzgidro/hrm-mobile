@@ -29,7 +29,8 @@ export function numberSize(text: string, width: number, max = 34, min = 17): num
 /** Label size at which its longest word stays whole («Посещаемость» in a half-width tile). */
 function labelSize(label: string, room: number, base: number): number {
   const chars = label.split(/[\s-]+/).reduce((m, w) => Math.max(m, Array.from(w).length), 0);
-  return room > 0 && chars ? Math.max(11, Math.min(base, Math.floor(room / (chars * 0.63)))) : base;
+  const em = /[а-яё]/i.test(label) ? 0.63 : 0.53;
+  return room > 0 && chars ? Math.max(11, Math.min(base, Math.floor(room / (chars * em)))) : base;
 }
 
 export function StatTile({
