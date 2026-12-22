@@ -2,7 +2,8 @@
 // values, a tap edits the cell in place, the arrow in a header copies the first line's value to all lines, and only
 // the changed cells are saved. The first column stays while the others scroll sideways.
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, FlatList, Keyboard, Modal, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Animated, FlatList, Keyboard, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Modal } from '@/components/LockAwareModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { DatePickerModal } from '@/components/DatePicker';

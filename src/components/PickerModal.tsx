@@ -2,12 +2,12 @@ import React, { useMemo, useState, useEffect } from 'react';
 import {
   View,
   StyleSheet,
-  Modal,
-  FlatList,
+    FlatList,
   TouchableOpacity,
   ActivityIndicator,
   type ImageStyle,
 } from 'react-native';
+import { Modal } from '@/components/LockAwareModal';
 import { Text } from '@/ui/scaled';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';

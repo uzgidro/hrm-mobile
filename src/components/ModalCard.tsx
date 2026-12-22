@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { View, StyleSheet, Modal } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Modal } from '@/components/LockAwareModal';
 import { Text } from '@/ui/scaled';
 import { useTranslation } from 'react-i18next';
 import { useThemedStyles } from '../theme/ThemeProvider';

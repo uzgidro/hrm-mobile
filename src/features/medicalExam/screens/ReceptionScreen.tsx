@@ -1,7 +1,8 @@
 // Reception desk (web v2 «Registratura»): scan or find a person, check them in, follow today's list.
 // The chairman only reads the list; checking in needs `medical_reception`.
 import React, { useState } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Modal } from '@/components/LockAwareModal';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { AccessDenied } from '@/components/AccessDenied';

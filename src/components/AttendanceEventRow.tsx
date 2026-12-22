@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Modal, Platform, Linking, ScrollView } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Platform, Linking, ScrollView } from 'react-native';
+import { Modal } from '@/components/LockAwareModal';
 import { Text } from '@/ui/scaled';
 import { Image } from 'expo-image';
 import { WebView } from 'react-native-webview';

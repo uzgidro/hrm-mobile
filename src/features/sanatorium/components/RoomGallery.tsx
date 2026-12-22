@@ -1,6 +1,7 @@
 // Full-screen swipe gallery of a room's photos (1600 px images, presigned URLs — no auth header).
 import React, { useRef, useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Modal } from '@/components/LockAwareModal';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';

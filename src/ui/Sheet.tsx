@@ -1,7 +1,8 @@
 // Sheet: a rounded panel 8 px from the edges on a phone, a centred window on a tablet. The
 // title stands in the middle between «close» and the free corner.
 import React, { useEffect } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal } from '@/components/LockAwareModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
