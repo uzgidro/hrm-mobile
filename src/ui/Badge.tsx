@@ -1,4 +1,4 @@
-// Kichik status yorlig'i (Kelgan / Kech / Kirdi …): yumshoq fon + asosiy rang matn.
+// Small status tag (present, late, waiting): soft ground, strong text of the same meaning.
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -11,7 +11,7 @@ export function Badge({ label, tone = 'neutral', testID }: { label: string; tone
   const t = toneColors(c, tone);
   return (
     <View testID={testID} style={[styles.badge, { backgroundColor: t.soft }]}>
-      <Text variant="caption" style={[styles.text, { color: t.fg }]} numberOfLines={1}>
+      <Text variant="caption" weight="600" style={{ color: t.fg }} numberOfLines={1}>
         {label}
       </Text>
     </View>
@@ -19,6 +19,5 @@ export function Badge({ label, tone = 'neutral', testID }: { label: string; tone
 }
 
 const styles = StyleSheet.create({
-  badge: { alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 8, paddingVertical: 2, borderRadius: radii.pill },
-  text: { fontWeight: '600' },
+  badge: { alignSelf: 'flex-start', maxWidth: '100%', minHeight: 26, justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radii.tag },
 });

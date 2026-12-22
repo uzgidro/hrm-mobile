@@ -1,4 +1,4 @@
-// Segment tanlagich (Kann tabs): surface2 pill trek, faol — oq pill + yengil soya.
+// Segmented control: a light rail with a white thumb.
 // Sig'masa: avval zichlashadi (kichikroq ichki chekinish), shunda ham sig'masa — gorizontal
 // aylanadi, chetda «davomi bor» xiralashuvi ko'rinadi va faol segment ko'rinishga suriladi
 // (yashirin kesilgan «Barch…» bo'lmasin).
@@ -82,7 +82,7 @@ export function Segmented<T extends string>({
         ref={scrollRef}
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={[styles.track, dense && styles.trackDense, { backgroundColor: c.surface2 }]}
+        contentContainerStyle={[styles.track, dense && styles.trackDense, { backgroundColor: c.segTrack }]}
         onContentSizeChange={onContentSize}
         onScroll={onScroll}
         scrollEventThrottle={32}
@@ -100,14 +100,14 @@ export function Segmented<T extends string>({
               }}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
-              style={[styles.seg, dense && styles.segDense, active && [{ backgroundColor: c.surface }, shadow('xs', c)]]}
+              style={[styles.seg, dense && styles.segDense, active && [{ backgroundColor: c.segThumb }, shadow('xs', c)]]}
             >
-              <Text variant="label" tone={active ? 'fg' : 'muted'} numberOfLines={1} style={active && styles.activeText}>
+              <Text variant="label" weight={active ? '600' : '500'} numberOfLines={1}>
                 {o.label}
               </Text>
               {o.count !== undefined && o.count > 0 && (
-                <View style={[styles.count, { backgroundColor: active ? c.brand : c.border }]}>
-                  <Text variant="caption" style={[styles.countText, { color: active ? c.fgOnBrand : c.fgMuted }]}>
+                <View style={[styles.count, { backgroundColor: active ? c.brand : c.track }]}>
+                  <Text variant="caption" style={[styles.countText, { color: active ? c.fgOnBrand : c.fg }]}>
                     {o.count > 99 ? '99+' : String(o.count)}
                   </Text>
                 </View>
@@ -119,7 +119,7 @@ export function Segmented<T extends string>({
       {showStart && (
         <LinearGradient
           pointerEvents="none"
-          colors={[c.surface2, clear(c.surface2)]}
+          colors={[c.edge, clear(c.edge)]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={[styles.fade, styles.fadeStart]}
@@ -129,7 +129,7 @@ export function Segmented<T extends string>({
         <LinearGradient
           testID={testID ? `${testID}-more` : undefined}
           pointerEvents="none"
-          colors={[clear(c.surface2), c.surface2]}
+          colors={[clear(c.edge), c.edge]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={[styles.fade, styles.fadeEnd]}
@@ -140,7 +140,7 @@ export function Segmented<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  track: { flexGrow: 1, flexDirection: 'row', padding: 4, borderRadius: radii.pill, gap: 4 },
+  track: { flexGrow: 1, flexDirection: 'row', padding: 3, borderRadius: radii.pill, gap: 2 },
   trackDense: { gap: 2 },
   seg: {
     flexGrow: 1,
@@ -148,15 +148,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    minHeight: 36,
+    minHeight: 40,
     paddingHorizontal: 14,
     borderRadius: radii.pill,
   },
   segDense: { paddingHorizontal: 9, gap: 4 },
-  activeText: { fontWeight: '700' },
   count: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' },
   countText: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
-  fade: { position: 'absolute', top: 0, bottom: 0, width: FADE },
+  fade: { position: 'absolute', top: 0, bottom: 0, width: FADE, borderRadius: radii.pill },
   fadeStart: { left: 0 },
   fadeEnd: { right: 0 },
 });

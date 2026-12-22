@@ -2,7 +2,9 @@
 // here instead of 'react-native' (lint enforces it): a screen written with RN's own Text
 // would stay small while everything around it grows.
 //
-// At the normal step they hand the props over untouched.
+// They also hold the app to one scale: styles written for the previous look asked for
+// 12, 14 or 16, and `typeSize` moves those to the nearest step (13, 15, 17). Sizes under
+// 11.5 stay: they belong to dense grids whose cells have a fixed width.
 import React, { createContext, useContext } from 'react';
 import {
   StyleSheet,
@@ -24,6 +26,23 @@ const DEFAULT_SIZE = 14;
 const Nested = createContext(false);
 
 const round = (n: number) => Math.round(n * 100) / 100;
+
+/** A size from an older style, moved to the type scale (13 small, 15 secondary, 17 body). */
+export function typeSize(size: number): number {
+  if (size < 11.5 || size >= 17) return size;
+  if (size <= 13) return 13;
+  return size <= 15 ? 15 : 17;
+}
+
+/** The style on the type scale; the line keeps its proportion. Untouched when nothing moves. */
+export function onScale(style: TextStyle | undefined): TextStyle | undefined {
+  const size = style?.fontSize;
+  if (typeof size !== 'number') return style;
+  const next = typeSize(size);
+  if (next === size) return style;
+  const line = style?.lineHeight;
+  return { ...style, fontSize: next, ...(typeof line === 'number' && { lineHeight: Math.ceil((line * next) / size) }) };
+}
 
 /** The size part of a style at `scale`; `undefined` — nothing to change. */
 export function scaledText(style: TextStyle | undefined, scale: number, fallback: number | undefined): TextStyle | undefined {
@@ -49,14 +68,14 @@ export type ScaledTextProps = TextProps & {
 export function Text({ style, maxFontSizeMultiplier, grow, numberOfLines, ...rest }: ScaledTextProps) {
   const scale = useTextScale();
   const nested = useContext(Nested);
+  const flat = onScale(StyleSheet.flatten(style) as TextStyle | undefined);
   if (scale === 1) {
     return (
       <Nested.Provider value>
-        <RNText {...rest} numberOfLines={numberOfLines} style={style} maxFontSizeMultiplier={maxFontSizeMultiplier} />
+        <RNText {...rest} numberOfLines={numberOfLines} style={flat} maxFontSizeMultiplier={maxFontSizeMultiplier} />
       </Nested.Provider>
     );
   }
-  const flat = StyleSheet.flatten(style) as TextStyle | undefined;
   return (
     <Nested.Provider value>
       <RNText
@@ -71,8 +90,8 @@ export function Text({ style, maxFontSizeMultiplier, grow, numberOfLines, ...res
 
 export function TextInput({ style, maxFontSizeMultiplier, ...rest }: TextInputProps & { ref?: React.Ref<RNTextInput> }) {
   const scale = useTextScale();
-  if (scale === 1) return <RNTextInput {...rest} style={style} maxFontSizeMultiplier={maxFontSizeMultiplier} />;
-  const flat = StyleSheet.flatten(style) as TextStyle | undefined;
+  const flat = onScale(StyleSheet.flatten(style) as TextStyle | undefined);
+  if (scale === 1) return <RNTextInput {...rest} style={flat} maxFontSizeMultiplier={maxFontSizeMultiplier} />;
   return (
     <RNTextInput
       {...rest}

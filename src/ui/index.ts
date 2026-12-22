@@ -1,5 +1,5 @@
-// v3 «Tomchi × v2» primitivlari. Yangi ekranlar faqat shu to'plam + useTheme()
-// tokenlaridan quriladi (spec §3). Hex rang literal bu papkada lint bilan taqiqlangan.
+// Primitives of the mint glass look. Screens are built only from these and useTheme() tokens;
+// a hex literal in this folder is a lint error.
 export * from './Text';
 export * from './Screen';
 export * from './Card';
@@ -26,3 +26,14 @@ export * from './PageHeader';
 export * from './Pager';
 export * from './Toggle';
 export * from './webText';
+export * from './HeroCard';
+export * from './Ring';
+export * from './IconCircle';
+export * from './CountBadge';
+export * from './QuickActions';
+export * from './PeopleRow';
+export * from './GroupedList';
+export * from './PasswordInput';
+export * from './Wallpaper';
+export { useBottomInset, useTabBarInset } from './shellStore';
+export { useGround, type Ground } from './cardContext';

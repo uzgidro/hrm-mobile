@@ -1,15 +1,15 @@
-// Lightweight line-icon set built on react-native-svg.
-// One consistent 24×24 stroke style across the whole app — replaces the
-// emoji we used before for a calmer, more "professional" look.
+// Icon set built on react-native-svg: filled Phosphor glyphs (iconPaths.ts), as in the
+// approved look; directions, plus, close and check stay line glyphs.
 //
 //   <Icon name="home" size={22} color={colors.text} />
 //
-// Icons are stroke-based and inherit a single `color`. Add new glyphs to
-// PATHS below using the same 24×24 viewBox.
+// Icons inherit a single `color`. Add a new one to scripts/build-icon-paths.mjs, or draw it
+// below on a 24×24 stroke grid.
 
 import React from 'react';
 import { useTextScale } from '@/store/textSizeStore';
 import Svg, { Path, Circle, Line, Polyline, Rect } from 'react-native-svg';
+import { ICON_PATHS } from './iconPaths';
 
 export type IconName =
   | 'home'
@@ -67,7 +67,8 @@ export type IconName =
   | 'mic'
   | 'filter'
   | 'refresh'
-  | 'grip';
+  | 'grip'
+  | keyof typeof ICON_PATHS;
 
 type Props = {
   name: IconName;
@@ -88,6 +89,15 @@ export const Icon = React.memo(function Icon({
 }: Props) {
   // Icons keep pace with the text, up to what their fixed boxes hold.
   const px = size * Math.min(useTextScale(), 1.25);
+  // Filled drawing first; the stroke glyphs below serve names that have none.
+  const filled = (ICON_PATHS as Partial<Record<IconName, string>>)[name];
+  if (filled) {
+    return (
+      <Svg width={px} height={px} viewBox="0 0 256 256">
+        <Path d={filled} fill={color} />
+      </Svg>
+    );
+  }
   const common = {
     stroke: color,
     strokeWidth,

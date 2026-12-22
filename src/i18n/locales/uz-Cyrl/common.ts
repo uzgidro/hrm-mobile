@@ -30,6 +30,8 @@ export default {
   clearFilters: 'Филтрларни тозалаш',
   clear: 'Тозалаш',
   close: 'Ёпиш',
+  showPassword: 'Паролни кўрсатиш',
+  hidePassword: 'Паролни яшириш',
   back: 'Орқага',
   // Split (master-detail) detail pane before a row is picked.
   selectToView: 'Кўриш учун рўйхатдан бирини танланг',

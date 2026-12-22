@@ -1,10 +1,9 @@
-// Filtr / sabab chipi. Tanlangan — brand fon; bosiladigan tanlanmagan — surface + chegara;
-// faqat ko'rsatuvchi — surface2. Ixtiyoriy son.
+// Filter or reason chip, 44 high when it can be pressed. Selected: solid green. An optional count.
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
-import { radii } from '@/theme/tokens';
+import { pill, radii } from '@/theme/tokens';
 import { Text } from './Text';
 
 export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'brand';
@@ -23,7 +22,7 @@ export function toneColors(c: ThemeColors, tone: Tone): { soft: string; fg: stri
     case 'brand':
       return { soft: c.brandSoft, fg: c.brandStrong, mark: c.brand };
     default:
-      return { soft: c.surface2, fg: c.fgMuted, mark: c.chart6 };
+      return { soft: c.pill, fg: c.fg, mark: c.chart6 };
   }
 }
 
@@ -54,29 +53,26 @@ export function Chip({
   const t = toneColors(c, tone);
   const tinted = tintSelected && tone !== 'neutral';
   const pressable = !!onPress;
-  // Bosiladigan tanlanmagan chip — surface + chegara (yorug' mavzuda surface2 fon kanvasga
-  // singib ketardi, chip bosiladigan narsa bo'lib o'qilmasdi). Faqat ko'rsatuvchi chip — avvalgidek surface2.
-  const bg = selected ? (tinted ? t.soft : c.brand) : pressable ? c.surface : c.surface2;
+  const bg = selected ? (tinted ? t.soft : c.brand) : c.pill;
   const fg = selected ? (tinted ? t.fg : c.fgOnBrand) : c.fg;
   const body = (
     <View
       style={[
         styles.chip,
         oneLine && styles.oneLine,
+        pressable && styles.tap,
+        !selected && pill(c),
         { backgroundColor: bg },
-        // Tonli tanlov: qalinroq chegara; tanlanganda — ton belgisi rangida. Chegara qalinligi
-        // holatga bog'liq emas — tanlanganda o'lcham sakramaydi.
-        tinted
-          ? { borderWidth: 1.5, borderColor: selected ? t.mark : pressable ? c.borderStrong : 'transparent' }
-          : pressable && { borderWidth: 1, borderColor: selected ? c.brand : c.borderStrong },
+        // The outline has one width in both states: the chip does not jump when chosen.
+        tinted && { borderWidth: 1.5, borderColor: selected ? t.mark : pressable ? c.borderStrong : 'transparent' },
       ]}
     >
       {tone !== 'neutral' && (!selected || tinted) && <View style={[styles.dot, { backgroundColor: t.mark }]} />}
-      <Text variant="label" numberOfLines={oneLine ? 1 : undefined} style={[{ color: fg }, oneLine && styles.shrink, tinted && selected && styles.strong]}>
+      <Text variant="label" weight="600" numberOfLines={oneLine ? 1 : undefined} style={[{ color: fg }, oneLine && styles.shrink, tinted && selected && styles.strong]}>
         {label}
       </Text>
       {count !== undefined && (
-        <Text variant="label" style={[styles.count, { color: fg }]}>
+        <Text variant="label" weight="600" style={[styles.count, { color: fg }]}>
           {String(count)}
         </Text>
       )}
@@ -91,7 +87,7 @@ export function Chip({
       accessibilityRole="button"
       accessibilityLabel={oneLine ? label : undefined}
       accessibilityState={{ selected }}
-      style={({ pressed }) => pressed && { opacity: 0.75 }}
+      style={({ pressed }) => pressed && styles.pressed}
     >
       {body}
     </Pressable>
@@ -107,9 +103,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: radii.pill,
   },
+  tap: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22 },
+  pressed: { transform: [{ scale: 0.97 }] },
   oneLine: { maxWidth: 240 },
   shrink: { flexShrink: 1 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  count: { fontWeight: '700', fontVariant: ['tabular-nums'] },
+  count: { opacity: 0.8 },
   strong: { fontWeight: '700' },
 });

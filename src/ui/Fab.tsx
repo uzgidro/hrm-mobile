@@ -1,51 +1,67 @@
-// Suzuvchi asosiy amal tugmasi (yangi yozuv): binafsha doira + Tomchi labi,
-// o'ng pastki burchakda (safe-area hisobga olinadi). Ekranda bittadan ortiq bo'lmaydi.
-import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+// The main action of a screen («new record»). Under a tab the floating bar draws it as a round
+// button beside itself, so it never covers a list row; elsewhere it floats in the corner.
+import React, { useContext, useEffect, useRef } from 'react';
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/ThemeProvider';
-import { LIP, radii, shadow } from '@/theme/tokens';
+import { barGlass } from '@/theme/tokens';
 import { Icon, type IconName } from '@/components/Icon';
+import { setFabSlot, TAB_BAR_HEIGHT, TabBarCovers, TabName } from './shellStore';
 
-export function Fab({
+type Props = { onPress: () => void; accessibilityLabel: string; icon?: IconName; testID?: string };
+
+export function Fab(props: Props) {
+  const tab = useContext(TabName);
+  const covers = useContext(TabBarCovers);
+  return covers && tab ? <InBar tab={tab} {...props} /> : <Floating {...props} />;
+}
+
+function InBar({ tab, onPress, accessibilityLabel: label, icon = 'plus', testID }: Props & { tab: string }) {
+  const latest = useRef(onPress);
+  useEffect(() => {
+    latest.current = onPress;
+  });
+  useEffect(() => {
+    setFabSlot(tab, { onPress: () => latest.current(), label, icon, testID });
+    return () => setFabSlot(tab, undefined);
+  }, [tab, label, icon, testID]);
+  return null;
+}
+
+function Floating({ onPress, accessibilityLabel, icon = 'plus', testID }: Props) {
+  const insets = useSafeAreaInsets();
+  return <RoundAction onPress={onPress} label={accessibilityLabel} icon={icon} testID={testID} style={[styles.corner, { bottom: 16 + insets.bottom }]} />;
+}
+
+export function RoundAction({
   onPress,
-  accessibilityLabel,
-  icon = 'plus',
+  label,
+  icon,
   testID,
+  style,
 }: {
   onPress: () => void;
-  accessibilityLabel: string;
-  icon?: IconName;
+  label: string;
+  icon: IconName;
   testID?: string;
+  style?: StyleProp<ViewStyle>;
 }) {
   const { colors: c } = useTheme();
-  const insets = useSafeAreaInsets();
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={label}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.fab,
-        { bottom: 24 + insets.bottom, backgroundColor: c.brand, borderBottomColor: c.brandLip, borderBottomWidth: pressed ? 0 : LIP },
-        pressed && { marginBottom: -LIP },
-        shadow('md', c),
-      ]}
+      style={({ pressed }) => [styles.round, barGlass(c), style, pressed && styles.pressed]}
     >
-      <Icon name={icon} size={26} color={c.fgOnBrand} strokeWidth={2.4} />
+      <Icon name={icon} size={26} color={c.brandStrong} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  fab: {
-    position: 'absolute',
-    right: 20,
-    width: 58,
-    height: 58,
-    borderRadius: radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  round: { width: TAB_BAR_HEIGHT, height: TAB_BAR_HEIGHT, borderRadius: TAB_BAR_HEIGHT / 2, alignItems: 'center', justifyContent: 'center' },
+  corner: { position: 'absolute', right: 20 },
+  pressed: { transform: [{ scale: 0.94 }] },
 });

@@ -30,6 +30,8 @@ export default {
   clearFilters: 'Clear filters',
   clear: 'Clear',
   close: 'Close',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
   back: 'Back',
   // Split (master-detail) detail pane before a row is picked.
   selectToView: 'Select an item from the list to view it',
