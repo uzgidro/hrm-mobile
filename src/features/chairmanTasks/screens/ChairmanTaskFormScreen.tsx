@@ -168,6 +168,6 @@ const makeStyles = (c: ThemeColors) =>
     colors: { flexDirection: 'row', gap: 12, marginTop: 12, marginBottom: 4 },
     colorDot: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
     colorDotActive: { borderWidth: 3, borderColor: c.text },
-    submitBtn: { marginTop: 20, backgroundColor: c.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center', borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+    submitBtn: { marginTop: 20, backgroundColor: c.primary, borderRadius: 26, paddingVertical: 15, alignItems: 'center' },
     submitText: { color: c.onPrimary, fontSize: 15, ...ff('800') },
   });

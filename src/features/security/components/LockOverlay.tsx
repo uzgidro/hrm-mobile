@@ -7,21 +7,21 @@
 import { View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useLockStore } from '@/store/lockStore';
-import { useTheme } from '@/theme/ThemeProvider';
 import PinSetupScreen from '@/features/security/screens/PinSetupScreen';
 import UnlockScreen from '@/features/security/screens/UnlockScreen';
+import { Wallpaper } from '@/ui/Wallpaper';
 
 export default function LockOverlay() {
   // Subscribe to language changes so the chosen child screen (which holds the
   // localized copy) repaints on a switch while this gate stays mounted.
   useTranslation();
   const status = useLockStore((s) => s.status);
-  const { colors } = useTheme();
 
   if (status !== 'setup-required' && status !== 'locked') return null;
 
   return (
-    <View style={[StyleSheet.absoluteFill, styles.fill, { backgroundColor: colors.bg }]}>
+    <View style={[StyleSheet.absoluteFill, styles.fill]}>
+      <Wallpaper />
       {status === 'setup-required' ? <PinSetupScreen /> : <UnlockScreen />}
     </View>
   );

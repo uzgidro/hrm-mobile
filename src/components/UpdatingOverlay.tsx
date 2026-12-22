@@ -12,6 +12,7 @@ import { useOtaGateStore } from '@/store/otaGateStore';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
+import { Wallpaper } from '@/ui/Wallpaper';
 
 export default function UpdatingOverlay() {
   const { t } = useTranslation();
@@ -24,14 +25,15 @@ export default function UpdatingOverlay() {
   const message = phase === 'downloading' ? t('ota.downloading') : t('ota.checking');
 
   return (
-    <View style={[StyleSheet.absoluteFill, styles.fill, { backgroundColor: colors.bg }]}>
+    <View style={[StyleSheet.absoluteFill, styles.fill]}>
+      <Wallpaper />
       <View style={styles.logoWrapper}>
         <View style={styles.logoCircle}>
           <Text style={styles.logoText}>HR</Text>
         </View>
         <Text style={styles.appName}>{t('auth.appName')}</Text>
       </View>
-      <ActivityIndicator size="large" color={colors.primary} style={styles.spinner} />
+      <ActivityIndicator size="large" color={colors.brandStrong} style={styles.spinner} />
       <Text style={styles.message}>{message}</Text>
     </View>
   );

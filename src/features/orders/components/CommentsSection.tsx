@@ -121,7 +121,7 @@ export function CommentsSection({ orderId }: { orderId: number }) {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     empty: { fontSize: 13, color: c.textMuted, ...ff('700') },
-    row: { paddingVertical: 8, borderTopWidth: 2, borderTopColor: c.cardBorder, gap: 4 },
+    row: { paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder, gap: 4 },
     rowHead: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
     author: { fontSize: 13, ...ff('800'), color: c.text, flexShrink: 1 },
     date: { fontSize: 11, color: c.textMuted, ...ff('700') },
@@ -131,9 +131,9 @@ const makeStyles = (c: ThemeColors) =>
     historyOld: { textDecorationLine: 'line-through' as const, opacity: 0.7 },
     composer: { marginTop: 12, gap: 8 },
     input: {
-      minHeight: 72, borderWidth: 2, borderColor: c.cardBorder, borderRadius: 10,
+      minHeight: 72, borderWidth: 1, borderColor: c.cardBorder, borderRadius: 10,
       padding: 12, color: c.text, fontSize: 14, ...ff('700') },
-    sendBtn: { alignSelf: 'flex-end', backgroundColor: c.primary, borderRadius: 10, paddingHorizontal: 20, paddingVertical: 11, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+    sendBtn: { alignSelf: 'flex-end', backgroundColor: c.primary, borderRadius: 26, paddingHorizontal: 20, paddingVertical: 11 },
     sendBtnDisabled: { opacity: 0.5 },
     sendText: { color: c.onPrimary, fontSize: 14, ...ff('800') },
   });

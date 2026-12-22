@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -120,10 +121,10 @@ const makeStyles = (c: ThemeColors) =>
     monthBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
     monthLabel: { fontSize: 16, ...ff('800'), color: c.text },
     content: { paddingHorizontal: 16, paddingBottom: 24 },
-    dayHeader: { fontSize: 13, ...ff('800'), color: c.textSecondary, marginTop: 16, marginBottom: 8, backgroundColor: c.bg },
-    card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, marginBottom: 8, backgroundColor: c.card, borderRadius: 14, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder },
+    dayHeader: { fontSize: 13, ...ff('800'), color: c.textSecondary, marginTop: 16, marginBottom: 8 },
+    card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, marginBottom: 8, ...glass(c, { soft: true }), borderRadius: 24 },
     colorBar: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
     taskTitle: { fontSize: 15, ...ff('800'), color: c.text },
-    taskTime: { fontSize: 12, color: c.primary, ...ff('700'), marginTop: 2 },
+    taskTime: { fontSize: 12, color: c.brandStrong, ...ff('700'), marginTop: 2 },
     taskParticipants: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
   });

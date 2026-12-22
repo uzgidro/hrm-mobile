@@ -484,7 +484,7 @@ export default function CreateLetterScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    createBtn: { backgroundColor: c.primary, paddingHorizontal: 18, paddingVertical: 9, borderRadius: 20, minWidth: 84, alignItems: 'center', borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+    createBtn: { backgroundColor: c.primary, paddingHorizontal: 18, paddingVertical: 9, borderRadius: 26, minWidth: 84, alignItems: 'center' },
     createBtnDisabled: { opacity: 0.6 },
     createBtnText: { color: c.onPrimary, ...ff('800'), fontSize: 14 },
     content: { paddingHorizontal: 16, paddingTop: 4 },

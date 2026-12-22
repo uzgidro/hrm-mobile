@@ -3,6 +3,7 @@ import { Text } from '@/ui/scaled';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -56,7 +57,7 @@ export default function LoyihalarScreen() {
                 onPress={() => router.push({ pathname: '/loyiha-detail', params: { id: String(item.id) } })}
               >
                 <View style={styles.cardTop}>
-                  <View style={styles.iconWrap}><Icon name="board" size={22} color={colors.primary} /></View>
+                  <View style={styles.iconWrap}><Icon name="board" size={22} color={colors.brandStrong} /></View>
                   <Text style={styles.name} numberOfLines={1} grow>{item.name || t('projects.nameFallback')}</Text>
                 </View>
                 {!!item.description && <Text style={styles.desc} numberOfLines={2}>{item.description}</Text>}
@@ -95,7 +96,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24 },
 
-    card: { backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, padding: 16, marginBottom: 12 },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 12 },
     gridRow: { gap: 12 },
     cardGrid: { flex: 1 },
     cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },

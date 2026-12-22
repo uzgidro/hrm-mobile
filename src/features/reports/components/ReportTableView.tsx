@@ -117,7 +117,7 @@ export function ReportTableView({ table, onDrill }: { table: ReportTableJson; on
         </View>
       )}
       {(table.signature || table.qr_png_b64) && (
-        <View style={[styles.signature, { backgroundColor: c.bg, borderColor: c.border }]}>
+        <View style={[styles.signature, { backgroundColor: c.segTrack, borderColor: c.border }]}>
           {table.signature && (
             <View style={styles.flex}>
               <Text variant="caption" tone="subtle">
@@ -216,13 +216,13 @@ function SheetView({ sheet, onDrill }: { sheet: SheetJson; onDrill?: OnDrill }) 
       >
         {/* Ichki balandlik — ko'rinadigan maydon (qobiqsiz): aks holda «Jami» qatori chiziq ostida qoladi. */}
         <View style={{ width: total, height: box.h ? Math.max(0, box.h - chrome) : undefined }}>
-          <View style={{ height: header.height, width: total, backgroundColor: c.bg }}>
+          <View style={{ height: header.height, width: total, backgroundColor: c.surface2 }}>
             {header.cells.flatMap((pc, i) =>
               splitSpan(pc.col, pc.cell.cs ?? 1, freeze, prefix).map((part, k) => {
                 const style: StyleProp<ViewStyle> = [
                   styles.headCell,
                   { left: part.x, top: pc.y, width: part.w, height: pc.h, borderColor: c.border },
-                  part.frozen && [styles.frozen, { backgroundColor: c.bg }],
+                  part.frozen && [styles.frozen, { backgroundColor: c.surface2 }],
                   part.edge && { borderRightWidth: 1, borderRightColor: c.borderStrong },
                 ];
                 const label = part.label ? (

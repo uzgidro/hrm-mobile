@@ -4,6 +4,7 @@ import { Text, TextInput } from '@/ui/scaled';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router, useFocusEffect } from 'expo-router';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -171,7 +172,7 @@ function FolderRow({
   return (
     <TouchableOpacity style={[styles.card, grid && styles.cardGrid]} activeOpacity={0.8} onPress={() => onPress(folder)}>
       <View style={[styles.iconWrap, { backgroundColor: colors.primarySoft }]}>
-        <Icon name="folder" size={22} color={colors.primary} />
+        <Icon name="folder" size={22} color={colors.brandStrong} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.name} numberOfLines={1} grow>{folder.name || t('documents.folderFallback')}</Text>
@@ -223,7 +224,7 @@ const makeStyles = (c: ThemeColors) =>
     searchWrap: {
       flexDirection: 'row', alignItems: 'center', gap: 8,
       marginHorizontal: 16, marginBottom: 8, paddingHorizontal: 12, height: 44,
-      backgroundColor: c.card, borderRadius: 12, borderWidth: 2, borderColor: c.cardBorder,
+      backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder,
     },
     searchInput: { flex: 1, fontSize: 14, color: c.text, paddingVertical: 0, ...ff('700') },
 
@@ -231,12 +232,12 @@ const makeStyles = (c: ThemeColors) =>
     gridRow: { gap: 12 },
     card: {
       flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, marginBottom: 10,
-      backgroundColor: c.card, borderRadius: 14, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      ...glass(c, { soft: true }), borderRadius: 24,
     },
     cardGrid: { flex: 1 },
     iconWrap: {
       width: 44, height: 44, borderRadius: 12,
-      alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: c.cardBorder,
+      alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.cardBorder,
     },
     name: { fontSize: 15, ...ff('800'), color: c.text },
     nameMuted: { color: c.textSecondary },
@@ -246,5 +247,5 @@ const makeStyles = (c: ThemeColors) =>
       paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8,
       backgroundColor: c.primarySoft,
     },
-    pillText: { fontSize: 10.5, ...ff('800'), color: c.primary },
+    pillText: { fontSize: 10.5, ...ff('800'), color: c.brandStrong },
   });

@@ -8,6 +8,7 @@ import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useAuthStore } from '@/store/authStore';
+import { pill, glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -169,23 +170,23 @@ export default function TeamLeavesScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    monthFilterWrapper: { flexShrink: 0, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    monthFilterWrapper: { flexShrink: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     searchWrap: { paddingHorizontal: 16, paddingTop: 10, flexShrink: 0 },
     statusFilterWrapper: { flexShrink: 0 },
     statusRow: { paddingHorizontal: 16, paddingVertical: 10, gap: 8, flexDirection: 'row', alignItems: 'center' },
-    statusChip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder },
+    statusChip: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 22, ...pill(c) },
     statusChipActive: { backgroundColor: c.primary, borderColor: c.primary },
     statusChipText: { fontSize: 12, ...ff('800'), color: c.textSecondary },
     statusChipTextActive: { color: c.onPrimary },
     monthRow: { paddingHorizontal: 16, paddingVertical: 10, gap: 8, flexDirection: 'row', alignItems: 'center' },
-    monthChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder },
+    monthChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, ...pill(c) },
     monthChipActive: { backgroundColor: c.primary, borderColor: c.primary },
     monthChipText: { fontSize: 13, color: c.textSecondary, ...ff('700') },
     monthChipTextActive: { color: c.onPrimary },
 
     content: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 32 },
 
-    card: { backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, padding: 14, marginBottom: 10, gap: 6 },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 14, marginBottom: 10, gap: 6 },
     empRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
     empName: { flex: 1, fontSize: 13, color: c.textSecondary, ...ff('700') },
 

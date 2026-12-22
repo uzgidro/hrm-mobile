@@ -14,6 +14,7 @@ import { useLocalSearchParams } from 'expo-router';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -222,7 +223,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 },
 
-    card: { backgroundColor: c.card, borderRadius: 16, padding: 16, marginTop: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginTop: 12 },
     statusPill: { alignSelf: 'flex-start', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 10 },
     statusText: { fontSize: 12, ...ff('900'), color: '#fff' },
     title: { fontSize: 18, ...ff('900'), color: c.text },
@@ -241,27 +242,27 @@ const makeStyles = (c: ThemeColors) =>
     emptyText: { color: c.textMuted, fontSize: 14, paddingVertical: 4, ...ff('700') },
 
     memberRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-    avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: c.bg },
+    avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: c.segTrack },
     avatarFallback: { alignItems: 'center', justifyContent: 'center' },
     memberName: { flex: 1, fontSize: 14, ...ff('700'), color: c.text },
 
-    fileRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: 2, borderTopColor: c.cardBorder },
+    fileRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder },
     fileName: { flex: 1, fontSize: 14, color: c.text, ...ff('700') },
 
-    commentRow: { paddingVertical: 8, borderTopWidth: 2, borderTopColor: c.cardBorder },
+    commentRow: { paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder },
     commentAuthor: { fontSize: 13, ...ff('800'), color: c.text },
     commentText: { fontSize: 14, color: c.textSecondary, marginTop: 2, lineHeight: 19, ...ff('700') },
     commentDate: { fontSize: 11, color: c.textMuted, marginTop: 4, ...ff('700') },
 
-    commentComposer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 12, borderTopWidth: 2, borderTopColor: c.cardBorder, paddingTop: 12 },
-    commentInput: { flex: 1, minHeight: 40, maxHeight: 120, backgroundColor: c.bg, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, color: c.text, ...ff('700') },
-    commentSendBtn: { width: 40, height: 40, borderRadius: 10, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+    commentComposer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder, paddingTop: 12 },
+    commentInput: { flex: 1, minHeight: 40, maxHeight: 120, backgroundColor: c.segTrack, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, color: c.text, ...ff('700') },
+    commentSendBtn: { width: 40, height: 40, borderRadius: 26, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' },
     commentSendBtnDisabled: { opacity: 0.5 },
 
-    actionBar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, backgroundColor: c.card, borderTopWidth: 2, borderTopColor: c.cardBorder },
+    actionBar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, backgroundColor: c.card, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder },
     actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: 12 },
     completeBtn: { backgroundColor: c.present },
-    uncompleteBtn: { backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder },
+    uncompleteBtn: { ...pill(c) },
     rejectBtn: { backgroundColor: c.errorSoft },
     actionBtnText: { fontSize: 15, ...ff('800'), color: '#fff' },
   });

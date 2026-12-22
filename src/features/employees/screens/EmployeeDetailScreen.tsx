@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { useAuthStore } from '@/store/authStore';
 import { isDeputy, isMasterAdmin, isHR } from '@/utils/roles';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -256,8 +257,8 @@ const makeStyles = (c: ThemeColors) =>
     content: { paddingHorizontal: 16, paddingTop: 16 },
 
     avatarCard: {
-      alignItems: 'center', paddingVertical: 24, backgroundColor: c.card,
-      borderRadius: 18, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, marginBottom: 12,
+      alignItems: 'center', paddingVertical: 24, ...glass(c, { soft: true }),
+      borderRadius: 30, marginBottom: 12,
     },
     avatarWrap: { marginBottom: 12 },
     fullName: { fontSize: 19, ...ff('900'), color: c.text, marginBottom: 4, textAlign: 'center' },
@@ -266,17 +267,17 @@ const makeStyles = (c: ThemeColors) =>
 
     attendanceBtn: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-      gap: 10, backgroundColor: c.primary, borderRadius: 14, paddingVertical: 14, marginBottom: 12, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+      gap: 10, backgroundColor: c.primary, borderRadius: 26, paddingVertical: 14, marginBottom: 12 },
     attendanceBtnIcon: { fontSize: 18, ...ff('700') },
     attendanceBtnText: { fontSize: 15, ...ff('800'), color: c.onPrimary },
 
     section: {
-      backgroundColor: c.card, borderRadius: 18, borderWidth: 2, borderColor: c.cardBorder,
+      ...glass(c, { soft: true }), borderRadius: 24,
       marginBottom: 12, overflow: 'hidden',
     },
     sectionHeader: {
       flexDirection: 'row', alignItems: 'center', gap: 10,
-      paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: c.cardBorder,
+      paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder,
     },
     sectionEmoji: { fontSize: 16, ...ff('700') },
     sectionTitle: { fontSize: 14, ...ff('800'), color: c.text },
@@ -284,7 +285,7 @@ const makeStyles = (c: ThemeColors) =>
 
     infoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingVertical: 11, gap: 12 },
     infoLabel: { fontSize: 13, color: c.textMuted, flex: 1, ...ff('700') },
-    infoValueLink: { color: c.primary },
+    infoValueLink: { color: c.brandStrong },
     infoValue: { fontSize: 13, ...ff('700'), color: c.text, flex: 2, textAlign: 'right' },
     divider: { height: 1, backgroundColor: c.cardBorder },
 

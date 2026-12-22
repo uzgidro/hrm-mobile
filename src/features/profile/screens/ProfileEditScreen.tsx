@@ -12,6 +12,7 @@ import { Text, TextInput } from '@/ui/scaled';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -288,14 +289,13 @@ const makeStyles = (c: ThemeColors) =>
     noteText: { flex: 1, fontSize: 12, color: c.textMuted, lineHeight: 17, ...ff('700') },
 
     card: {
-      backgroundColor: c.card, borderRadius: 18, padding: 16, marginBottom: 12,
-      borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 12,
     },
     cardTitle: { fontSize: 13, ...ff('900'), color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 14 },
 
     label: { fontSize: 12, ...ff('700'), color: c.textSecondary, marginBottom: 6 },
     input: {
-      backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder, borderRadius: 12,
+      backgroundColor: c.field, borderWidth: 1, borderColor: c.fieldBorder, borderRadius: 18,
       paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: c.text, ...ff('700') },
     inputMultiline: { minHeight: 64, textAlignVertical: 'top' },
     row2: { flexDirection: 'row', gap: 12 },
@@ -303,14 +303,14 @@ const makeStyles = (c: ThemeColors) =>
     chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: {
       paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20,
-      backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder,
+      ...pill(c),
     },
     chipActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
     chipText: { fontSize: 13, color: c.textSecondary, ...ff('700') },
     chipTextActive: { color: c.primaryLight, ...ff('800') },
 
     saveBtn: {
-      backgroundColor: c.primary, borderRadius: 14, paddingVertical: 16,
-      alignItems: 'center', marginTop: 4, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+      backgroundColor: c.primary, borderRadius: 26, paddingVertical: 16,
+      alignItems: 'center', marginTop: 4 },
     saveBtnText: { color: c.onPrimary, fontSize: 16, ...ff('800') },
   });

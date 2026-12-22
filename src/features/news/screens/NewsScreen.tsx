@@ -8,6 +8,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import dayjs from 'dayjs';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -97,7 +98,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 32 },
     gridRow: { gap: 12 },
-    card: { backgroundColor: c.card, borderRadius: 16, marginBottom: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, overflow: 'hidden' },
+    card: { ...glass(c, { soft: true }), borderRadius: 24, marginBottom: 12, overflow: 'hidden' },
     cardGrid: { flex: 1 },
     pressed: { opacity: 0.85 },
     image: { width: '100%', aspectRatio: 16 / 9, backgroundColor: c.skeleton },

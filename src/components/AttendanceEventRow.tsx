@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import { WebView } from 'react-native-webview';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -193,7 +194,7 @@ export function AttendanceEventDetailModal({
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
-    rowBorder: { borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    rowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     time: { fontSize: 14, ...ff('800'), color: c.text, width: 46 },
     dirBadge: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
     texts: { flex: 1 },
@@ -203,8 +204,8 @@ const makeStyles = (c: ThemeColors) =>
     thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
 
     overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center', padding: 18 },
-    card: { width: '100%', maxHeight: '86%', backgroundColor: c.card, borderRadius: 18, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, overflow: 'hidden' },
-    cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    card: { width: '100%', maxHeight: '86%', ...glass(c, { soft: true }), borderRadius: 24, overflow: 'hidden' },
+    cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     cardTitle: { fontSize: 15, ...ff('800'), color: c.text },
     cardDate: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
     cardBody: { padding: 16, gap: 14 },
@@ -215,10 +216,10 @@ const makeStyles = (c: ThemeColors) =>
     placeLabel: { fontSize: 11, color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.4, ...ff('700') },
     placeName: { fontSize: 15, ...ff('800'), color: c.text },
     address: { fontSize: 12, color: c.textSecondary, lineHeight: 17, ...ff('700') },
-    mapWrap: { height: 180, borderRadius: 12, overflow: 'hidden', borderWidth: 2, borderColor: c.cardBorder },
-    map: { flex: 1, backgroundColor: c.bg },
+    mapWrap: { height: 180, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: c.cardBorder },
+    map: { flex: 1 },
     pin: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-    mapBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 11, borderRadius: 12, borderWidth: 2, borderColor: c.cardBorder },
+    mapBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 11, borderRadius: 12, borderWidth: 1, borderColor: c.cardBorder },
     mapBtnText: { fontSize: 13, ...ff('700'), color: c.primaryLight },
     personRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     personName: { fontSize: 15, ...ff('800'), color: c.text },

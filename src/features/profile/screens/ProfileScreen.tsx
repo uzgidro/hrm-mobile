@@ -12,6 +12,7 @@ import type { User } from '@/types';
 import { usePrefsStore } from '@/store/prefsStore';
 import { useLockStore } from '@/store/lockStore';
 import { authenticateBiometric } from '@/auth/biometrics';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -188,7 +189,7 @@ export default function ProfileScreen() {
         <View style={styles.card}>
           <View style={styles.orgRow}>
             <View style={styles.orgIcon}>
-              <Icon name="building" size={22} color={colors.primary} />
+              <Icon name="building" size={22} color={colors.brandStrong} />
             </View>
             <View style={styles.orgInfo}>
               <Text style={styles.orgName} numberOfLines={1} grow>
@@ -438,8 +439,8 @@ const makeStyles = (c: ThemeColors) =>
     },
 
     card: {
-      backgroundColor: c.card, borderRadius: 16, padding: 16,
-      marginBottom: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      ...glass(c, { soft: true }), borderRadius: 30, padding: 16,
+      marginBottom: 12,
     },
 
     userRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 16 },
@@ -450,8 +451,8 @@ const makeStyles = (c: ThemeColors) =>
     noCard: { fontSize: 13, color: c.textMuted, ...ff('700') },
     actionBtn: {
       flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-      gap: 8, paddingVertical: 12, borderRadius: 12,
-      backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder,
+      gap: 8, paddingVertical: 12, borderRadius: 22,
+      ...pill(c),
     },
     actionBtnText: { fontSize: 13, ...ff('800'), color: c.textSecondary },
     actionBtnPrimary: { backgroundColor: c.primary, borderColor: c.primary },
@@ -469,23 +470,23 @@ const makeStyles = (c: ThemeColors) =>
     textSizeLabel: { fontSize: 13, ...ff('700'), color: c.text, marginTop: 14, marginBottom: 8 },
     segmentRow: { flexDirection: 'row', gap: 8 },
     segment: {
-      flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 12,
-      backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder,
+      flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 22,
+      ...pill(c),
     },
     segmentActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
     segmentText: { fontSize: 12, ...ff('700'), color: c.textSecondary },
-    segmentTextActive: { color: c.primary, ...ff('900') },
+    segmentTextActive: { color: c.brandStrong, ...ff('900') },
 
     // 2×2 grid for the 4 languages (a single row of 4 is too cramped).
     langGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     langOption: {
       width: '48%', flexGrow: 1, flexDirection: 'row', alignItems: 'center',
-      justifyContent: 'center', gap: 8, paddingVertical: 12, borderRadius: 12,
-      backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder,
+      justifyContent: 'center', gap: 8, paddingVertical: 12, borderRadius: 24,
+      ...glass(c, { soft: true }),
     },
 
     menuItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14 },
-    menuItemBorder: { borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    menuItemBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     menuItemLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
     menuIcon: { width: 26, alignItems: 'center' },
     menuLabel: { fontSize: 15, color: c.text, ...ff('700') },

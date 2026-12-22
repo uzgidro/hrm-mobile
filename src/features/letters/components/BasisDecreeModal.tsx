@@ -125,7 +125,7 @@ export function BasisDecreeModal({
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     label: { fontSize: 12, color: c.textMuted, ...ff('700') },
-    input: { borderWidth: 2, borderColor: c.cardBorder, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, color: c.text, fontSize: 14, justifyContent: 'center', ...ff('700') },
+    input: { borderWidth: 1, borderColor: c.cardBorder, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, color: c.text, fontSize: 14, justifyContent: 'center', ...ff('700') },
     inputText: { color: c.text, fontSize: 14, ...ff('700') },
     inputPlaceholder: { color: c.textMuted, fontSize: 14, ...ff('700') },
     error: { fontSize: 12, color: c.error, ...ff('700') },

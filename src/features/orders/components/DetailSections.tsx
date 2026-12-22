@@ -103,7 +103,7 @@ export function DetailSections({ order }: { order: OrderAct }) {
               disabled={!d.file_path}
               onPress={() => d.file_path && Linking.openURL(d.file_path)}
             >
-              <Icon name="doc" size={16} color={colors.primary} />
+              <Icon name="doc" size={16} color={colors.brandStrong} />
               <Text style={styles.fileName} numberOfLines={1}>{d.document_objectname || t('orders.existingFileFallback')}</Text>
             </TouchableOpacity>
           ))}
@@ -123,9 +123,9 @@ const makeStyles = (c: ThemeColors) =>
     noticeText: { flex: 1, fontSize: 13, color: c.error, ...ff('700') },
     chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
     chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: c.primarySoft },
-    chipText: { fontSize: 12, ...ff('700'), color: c.primary },
+    chipText: { fontSize: 12, ...ff('700'), color: c.brandStrong },
     fileRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
-    fileName: { flex: 1, fontSize: 13, color: c.primary, ...ff('700') },
+    fileName: { flex: 1, fontSize: 13, color: c.brandStrong, ...ff('700') },
     signerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
     signerDot: { width: 10, height: 10, borderRadius: 5 },
     signerName: { fontSize: 14, color: c.text, ...ff('700') },

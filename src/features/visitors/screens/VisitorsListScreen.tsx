@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import dayjs from 'dayjs';
 import { useAuthStore } from '@/store/authStore';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -202,7 +203,7 @@ const makeStyles = (c: ThemeColors) =>
     searchWrap: {
       flexDirection: 'row', alignItems: 'center', gap: 8,
       marginHorizontal: 16, marginBottom: 10, paddingHorizontal: 14, height: 48,
-      backgroundColor: c.inputBg, borderRadius: 16, borderWidth: 2, borderColor: c.cardBorder,
+      backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder,
     },
     searchInput: { flex: 1, fontSize: 15, color: c.text, paddingVertical: 0, ...NO_WEB_OUTLINE, ...ff('700') },
     tiles: { paddingHorizontal: 16, marginBottom: 10 },
@@ -210,7 +211,7 @@ const makeStyles = (c: ThemeColors) =>
     content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24 },
     card: {
       flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, marginBottom: 10,
-      backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      ...glass(c, { soft: true }), borderRadius: 24,
     },
     gridRow: { gap: 12 },
     cardGrid: { flex: 1 },

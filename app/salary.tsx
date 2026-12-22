@@ -1,6 +1,7 @@
 import { View, StyleSheet } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { useTranslation } from 'react-i18next';
+import { pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '../src/theme/ThemeProvider';
 import type { ThemeColors } from '../src/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -29,7 +30,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, paddingHorizontal: 32 },
     icon: { fontSize: 64, ...ff('700') },
-    emptyIconWrap: { width: 64, height: 64, borderRadius: 32, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, alignItems: 'center', justifyContent: 'center' },
+    emptyIconWrap: { width: 64, height: 64, borderRadius: 32, ...pill(c), alignItems: 'center', justifyContent: 'center' },
     title: { fontSize: 26, ...ff('900'), color: c.text },
     subtitle: { fontSize: 15, color: c.textSecondary, textAlign: 'center', lineHeight: 22, ...ff('700') },
   });

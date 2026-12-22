@@ -4,6 +4,7 @@ import { Text, TextInput } from '@/ui/scaled';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -336,23 +337,23 @@ const makeStyles = (c: ThemeColors) =>
     selfFinishHint: { fontSize: 12, color: c.textMuted, marginTop: 10, lineHeight: 17, ...ff('700') },
     editDateLink: { fontSize: 12, ...ff('700'), color: c.primaryLight },
     editHint: { fontSize: 12, color: c.textMuted, lineHeight: 17, ...ff('700') },
-    selfFinishBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.success, borderRadius: 12, paddingVertical: 12, marginTop: 8 },
+    selfFinishBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.success, borderRadius: 26, paddingVertical: 12, marginTop: 8 },
     confirmedText: { fontSize: 13, color: c.success, ...ff('700') },
     empty: { color: c.textMuted, fontSize: 14, paddingVertical: 4, ...ff('700') },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: 2, borderTopColor: c.cardBorder },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder },
     dot: { width: 8, height: 8, borderRadius: 4 },
     rowTitle: { fontSize: 14, ...ff('700'), color: c.text },
     rowNote: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
     rowDate: { fontSize: 12, color: c.textMuted, ...ff('700') },
-    faceId: { fontSize: 11, color: c.primary, ...ff('800') },
-    confirmBtn: { marginTop: 12, backgroundColor: c.primary, borderRadius: 12, paddingVertical: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+    faceId: { fontSize: 11, color: c.brandStrong, ...ff('800') },
+    confirmBtn: { marginTop: 12, backgroundColor: c.primary, borderRadius: 26, paddingVertical: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
     confirmBtnText: { color: c.onPrimary, fontSize: 14, ...ff('800') },
-    input: { backgroundColor: c.bg, borderRadius: 10, borderWidth: 2, borderColor: c.cardBorder, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: c.text, ...ff('700') },
+    input: { backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: c.text, ...ff('700') },
     inputError: { borderColor: c.error },
     errorText: { fontSize: 12, color: c.error, ...ff('700') },
     dayList: { gap: 8 },
-    dayOpt: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 10, borderWidth: 2, borderColor: c.cardBorder, backgroundColor: c.bg, paddingHorizontal: 12, paddingVertical: 10 },
+    dayOpt: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 24, ...glass(c, { soft: true }), paddingHorizontal: 12, paddingVertical: 10 },
     dayOptOn: { borderColor: c.primary, backgroundColor: c.primarySoft },
     dayOptText: { fontSize: 14, color: c.text, ...ff('700') },
-    dayOptTextOn: { color: c.primary, ...ff('800') },
+    dayOptTextOn: { color: c.brandStrong, ...ff('800') },
   });

@@ -142,7 +142,7 @@ function OnlyOfficeDomEditor({
 
   if (status === 'error') {
     return (
-      <View style={[styles.fill, { backgroundColor: colors.bg }]} testID="onlyoffice-error">
+      <View style={styles.fill} testID="onlyoffice-error">
         <ErrorState
           title={errorLabel}
           onRetry={() => {

@@ -5,6 +5,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
+import { pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -204,13 +205,13 @@ const makeStyles = (c: ThemeColors) =>
 
     searchWrap: { paddingHorizontal: 16, paddingBottom: 10 },
     chipRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 10, alignItems: 'center' },
-    chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder },
+    chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, ...pill(c) },
     // Selected filter chip = soft tint, not a violet fill (the "+" is the only primary).
     chipActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
     chipText: { fontSize: 13, ...ff('800'), color: c.textSecondary },
-    chipTextActive: { color: c.primary },
-    chipSubtle: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder },
+    chipTextActive: { color: c.brandStrong },
+    chipSubtle: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 22, ...pill(c) },
     chipSubtleActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
     chipSubtleText: { fontSize: 12, ...ff('700'), color: c.textSecondary },
-    chipSubtleTextActive: { color: c.primary },
+    chipSubtleTextActive: { color: c.brandStrong },
   });

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAuthStore } from '@/store/authStore';
 import dayjs from 'dayjs';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -266,7 +267,7 @@ function InfoRow({
   return (
     <View style={styles.infoRow}>
       <View style={styles.infoIcon}>
-        <Icon name={icon} size={14} color={colors.primary} />
+        <Icon name={icon} size={14} color={colors.brandStrong} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.infoLabel}>{label}</Text>
@@ -301,7 +302,7 @@ const makeStyles = (c: ThemeColors) =>
     content: { paddingHorizontal: 16, paddingTop: 8 },
 
     card: {
-      backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      ...glass(c, { soft: true }), borderRadius: 30,
       padding: 16, marginBottom: 18,
     },
     profileRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -309,7 +310,7 @@ const makeStyles = (c: ThemeColors) =>
     sub: { fontSize: 12, color: c.textSecondary, marginTop: 2, ...ff('700') },
 
     infoGrid: {
-      marginTop: 14, paddingTop: 14, borderTopWidth: 2, borderTopColor: c.cardBorder, gap: 10,
+      marginTop: 14, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder, gap: 10,
     },
     infoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     infoIcon: {
@@ -321,15 +322,15 @@ const makeStyles = (c: ThemeColors) =>
 
     gaugeWrap: { alignItems: 'center', marginTop: 16 },
 
-    periodBlock: { marginTop: 16, paddingTop: 14, borderTopWidth: 2, borderTopColor: c.cardBorder },
+    periodBlock: { marginTop: 16, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder },
     periodTitle: {
       fontSize: 11, ...ff('800'), color: c.textMuted,
       textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8,
     },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: {
-      height: 30, paddingHorizontal: 12, borderRadius: 8, justifyContent: 'center',
-      backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder,
+      height: 30, paddingHorizontal: 12, borderRadius: 22, justifyContent: 'center',
+      ...pill(c),
     },
     chipText: { fontSize: 12, ...ff('700'), color: c.textSecondary },
 
@@ -339,7 +340,7 @@ const makeStyles = (c: ThemeColors) =>
     },
 
     entryCard: {
-      backgroundColor: c.card, borderRadius: 14, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      ...glass(c, { soft: true }), borderRadius: 30,
       padding: 14, marginBottom: 10,
     },
     entryPenalty: { borderColor: c.errorSoft, backgroundColor: c.errorSoft },
@@ -361,7 +362,7 @@ const makeStyles = (c: ThemeColors) =>
     statusPillText: { fontSize: 11, ...ff('800') },
 
     totalsCard: {
-      backgroundColor: c.card, borderRadius: 14, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      ...glass(c, { soft: true }), borderRadius: 24,
       paddingHorizontal: 14, paddingVertical: 8, marginTop: 4,
     },
     totalRow: {

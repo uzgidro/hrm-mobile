@@ -8,6 +8,7 @@ import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useAuthStore } from '@/store/authStore';
+import { pill, glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -225,10 +226,10 @@ export default function WorkLeavesScreen() {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     scopeWrap: { paddingHorizontal: 16, paddingTop: 10, flexShrink: 0 },
-    filterWrapper: { flexShrink: 0, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    filterWrapper: { flexShrink: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     searchWrap: { paddingHorizontal: 16, paddingVertical: 10, flexShrink: 0 },
     filterRow: { paddingHorizontal: 16, paddingVertical: 10, gap: 8, flexDirection: 'row', alignItems: 'center' },
-    filterTab: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 20, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder },
+    filterTab: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 20, ...pill(c) },
     filterTabActive: { backgroundColor: c.primary, borderColor: c.primary },
     filterTabText: { fontSize: 13, color: c.textSecondary, ...ff('700') },
     filterTabTextActive: { color: c.onPrimary },
@@ -236,7 +237,7 @@ const makeStyles = (c: ThemeColors) =>
     content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 80 },
     wrapRow: { gap: 12 },
 
-    card: { backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, padding: 14, marginBottom: 10, gap: 6 },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 14, marginBottom: 10, gap: 6 },
     cardHighlight: { borderColor: c.warning, backgroundColor: c.warningSoft },
     actionBadgeRow: { flexDirection: 'row' },
     actionBadge: { backgroundColor: c.warningSoft, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },

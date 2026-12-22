@@ -29,8 +29,8 @@ import { Icon } from '../../src/components/Icon';
 import { Flag } from '../../src/components/Flag';
 import { Button } from '../../src/ui/Button';
 import { Badge } from '../../src/ui/Badge';
-import { LinearGradient } from 'expo-linear-gradient';
-import { gradients, radii, shadow } from '../../src/theme/tokens';
+import { PasswordInput } from '../../src/ui/PasswordInput';
+import { glass, pill, radii, sheetSurface } from '../../src/theme/tokens';
 import { useTightLabel } from '../../src/store/textSizeStore';
 import { Tomchi } from '../../src/ui/mascot/Tomchi';
 import { caretRatio, moodForLogin, type TomchiMood } from '../../src/ui/mascot/tomchiPose';
@@ -100,7 +100,7 @@ export default function LoginScreen() {
       setCaptchaBusy(false);
     }
   };
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   const language = useLangStore((s) => s.language);
@@ -215,33 +215,33 @@ export default function LoginScreen() {
               opens the 4-language list. */}
           <View style={styles.topBar}>
             <Image source={require('../../assets/icon.png')} style={styles.logo} accessibilityLabel={t('auth.appName')} />
-            <TouchableOpacity style={styles.langButton} onPress={() => setLangOpen(true)} activeOpacity={0.7}>
+            <TouchableOpacity
+              style={styles.langButton}
+              onPress={() => setLangOpen(true)}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={LANGUAGE_NATIVE_NAME[language]}
+            >
               <Flag code={LANGUAGE_FLAG[language]} size={20} />
-              <Text style={styles.langButtonText}>{LANGUAGE_NATIVE_NAME[language].toLocaleUpperCase()}</Text>
+              <Text style={styles.langButtonText}>{LANGUAGE_NATIVE_NAME[language]}</Text>
             </TouchableOpacity>
           </View>
 
           {/* Tomchi follows the form: watches the username caret, covers its
               eyes over a hidden password, peeks when it is shown. */}
-          <LinearGradient
-            colors={[...(isDark ? gradients.heroDark : gradients.hero)]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.hero}
-          >
-            <Tomchi mood={mood} lookX={focused === 'username' ? caretRatio(username) : 0.5} size={132} />
+          <View style={styles.hero}>
+            <Tomchi mood={mood} lookX={focused === 'username' ? caretRatio(username) : 0.5} size={112} />
             <View style={styles.bubble} accessibilityLiveRegion="polite">
-              <View style={styles.bubbleTail} />
               <Text style={[styles.bubbleText, { fontSize: 15 * bubble, lineHeight: 20 * bubble }]}>{t(BUBBLE_KEY[mood])}</Text>
             </View>
-          </LinearGradient>
+          </View>
 
           <Text style={styles.appName}>{t('auth.appName')}</Text>
           <Text style={styles.appSubtitle}>{t('auth.appSubtitle')}</Text>
 
-          <View style={[styles.form, shadow('md', colors)]} testID="login-card">
+          <View style={styles.form} testID="login-card">
             <View style={styles.inputWrapper}>
-              <Text style={styles.label}>{t('auth.usernameLabel').toLocaleUpperCase()}</Text>
+              <Text style={styles.label}>{t('auth.usernameLabel')}</Text>
               <TextInput
                 style={[styles.input, focused === 'username' && styles.inputFocused]}
                 value={username}
@@ -252,34 +252,29 @@ export default function LoginScreen() {
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
                 autoCorrect={false}
+                accessibilityLabel={t('auth.usernameLabel')}
                 testID="login-username"
               />
             </View>
 
             <View style={styles.inputWrapper}>
-              <Text style={styles.label}>{t('auth.passwordLabel').toLocaleUpperCase()}</Text>
-              <View style={[styles.passwordBox, focused === 'password' && styles.inputFocused]}>
-                <TextInput
-                  style={styles.passwordInput}
-                  value={password}
-                  onChangeText={(v) => { setPassword(v); setResult(null); setFormError(null); }}
-                  onFocus={() => setFocused('password')}
-                  onBlur={() => setFocused(null)}
-                  placeholder="••••••••"
-                  placeholderTextColor={colors.textMuted}
-                  secureTextEntry={!showPass}
-                  autoCapitalize="none"
-                  testID="login-password"
-                />
-                <TouchableOpacity style={styles.eyeBtn} onPress={() => setShowPass(!showPass)} accessibilityRole="button">
-                  <Icon name={showPass ? 'eyeOff' : 'eye'} size={22} color={colors.textMuted} />
-                </TouchableOpacity>
-              </View>
+              <Text style={styles.label}>{t('auth.passwordLabel')}</Text>
+              <PasswordInput
+                value={password}
+                onChangeText={(v) => { setPassword(v); setResult(null); setFormError(null); }}
+                visible={showPass}
+                onVisibleChange={setShowPass}
+                onFocus={() => setFocused('password')}
+                onBlur={() => setFocused(null)}
+                placeholder="••••••••"
+                accessibilityLabel={t('auth.passwordLabel')}
+                testID="login-password"
+              />
             </View>
 
             {captcha && (
               <View style={styles.inputWrapper}>
-                <Text style={styles.label}>{t('auth.captchaLabel').toLocaleUpperCase()}</Text>
+                <Text style={styles.label}>{t('auth.captchaLabel')}</Text>
                 <View style={styles.captchaRow}>
                   <Image
                     source={{ uri: captcha.image }}
@@ -384,7 +379,7 @@ export default function LoginScreen() {
                   <Text style={[styles.langItemText, active && styles.langItemTextActive]}>
                     {LANGUAGE_NATIVE_NAME[lang]}
                   </Text>
-                  {active && <Icon name="check" size={18} color={colors.primary} />}
+                  {active && <Icon name="check" size={18} color={colors.brandStrong} />}
                 </TouchableOpacity>
               );
             })}
@@ -397,82 +392,53 @@ export default function LoginScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    container: { flex: 1, backgroundColor: c.bg },
+    container: { flex: 1 },
     flex: { flex: 1 },
     scroll: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16, width: '100%', maxWidth: 480, alignSelf: 'center' },
 
     topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     logo: { width: 44, height: 44, borderRadius: radii.sm },
-    langButton: {
-      flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingHorizontal: 14,
-      borderRadius: radii.pill, backgroundColor: c.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border,
-    },
-    langButtonText: { fontSize: 13, letterSpacing: 0.6, color: c.fgMuted, ...ff('700', 'text') },
+    langButton: { ...pill(c), flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 16, borderRadius: 22 },
+    langButtonText: { fontSize: 15, color: c.fg, ...ff('600', 'text') },
 
     // Dropdown menu.
     langBackdrop: { flex: 1, backgroundColor: c.overlay, paddingTop: 60, paddingHorizontal: 16, alignItems: 'flex-end' },
-    langMenu: {
-      backgroundColor: c.elevated, borderRadius: radii.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border,
-      paddingVertical: 6, minWidth: 210,
-    },
-    langItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
-    langItemActive: { backgroundColor: c.brandSoft },
-    langItemText: { flex: 1, fontSize: 15, color: c.fg, ...ff('500', 'text') },
+    langMenu: { ...sheetSurface(c), borderRadius: radii.lg, paddingVertical: 6, minWidth: 230, overflow: 'hidden' },
+    langItem: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50, paddingHorizontal: 16 },
+    langItemActive: { backgroundColor: c.press },
+    langItemText: { flex: 1, fontSize: 17, color: c.fg, ...ff('500', 'text') },
     langItemTextActive: { color: c.brandStrong, ...ff('700', 'text') },
 
-    // Binafsha→tomchi hero (v2 grad-hero) ichida Tomchi va gap pufagi.
-    hero: {
-      flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 18,
-      borderRadius: radii.xl, paddingHorizontal: 14, paddingTop: 16, overflow: 'hidden',
-    },
-    bubble: {
-      flex: 1, marginBottom: 36, borderRadius: radii.lg,
-      paddingVertical: 12, paddingHorizontal: 14, backgroundColor: c.surface,
-    },
-    // Rotated square peeking out of the bubble's left edge, toward Tomchi.
-    bubbleTail: {
-      position: 'absolute', left: -6, bottom: 16, width: 14, height: 14, backgroundColor: c.surface,
-      transform: [{ rotate: '45deg' }],
-    },
-    bubbleText: { fontSize: 15, lineHeight: 20, color: c.fg, ...ff('700') },
+    // Tomchi and its speech bubble.
+    hero: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
+    bubble: { ...glass(c), flex: 1, borderRadius: radii.lg, paddingVertical: 14, paddingHorizontal: 16 },
+    bubbleText: { fontSize: 15, lineHeight: 20, color: c.fg, ...ff('600', 'text') },
 
-    appName: { fontSize: 28, letterSpacing: -0.4, color: c.fg, marginTop: 18, ...ff('900') },
-    appSubtitle: { fontSize: 15, color: c.fgMuted, marginTop: 2, ...ff('400', 'text') },
+    appName: { fontSize: 34, lineHeight: 41, letterSpacing: -0.6, color: c.fg, marginTop: 18, ...ff('900') },
+    appSubtitle: { fontSize: 17, lineHeight: 22, color: c.fgMuted, marginTop: 2, ...ff('400', 'text') },
 
-    form: {
-      gap: 14, marginTop: 18, padding: 16, borderRadius: radii.xl,
-      backgroundColor: c.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border,
-    },
-    inputWrapper: { gap: 6 },
-    label: { fontSize: 12, letterSpacing: 0.6, color: c.fgSubtle, ...ff('600', 'text') },
+    form: { ...glass(c), gap: 16, marginTop: 18, padding: 18, borderRadius: radii.card },
+    inputWrapper: { gap: 7 },
+    label: { fontSize: 15, color: c.fg, marginLeft: 4, ...ff('600', 'text') },
     input: {
-      height: 50, backgroundColor: c.surface2, borderWidth: 1.5, borderColor: c.surface2, borderRadius: radii.md,
-      paddingHorizontal: 14, fontSize: 16, color: c.fg, ...NO_WEB_OUTLINE, ...ff('500', 'text'),
+      minHeight: 50, backgroundColor: c.field, borderWidth: 1, borderColor: c.fieldBorder, borderRadius: radii.md,
+      paddingHorizontal: 16, fontSize: 17, color: c.fg, ...NO_WEB_OUTLINE,
     },
-    inputFocused: { borderColor: c.brand, backgroundColor: c.surface },
-    passwordBox: {
-      height: 50, flexDirection: 'row', alignItems: 'center', backgroundColor: c.surface2,
-      borderWidth: 1.5, borderColor: c.surface2, borderRadius: radii.md, paddingLeft: 14,
-    },
-    passwordInput: { flex: 1, height: '100%', fontSize: 16, color: c.fg, ...NO_WEB_OUTLINE, ...ff('500', 'text') },
-    eyeBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+    inputFocused: { borderColor: c.ring },
+
 
     captchaRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    // The PNG is 168×56; keep its aspect so the glyphs stay readable. Oq fon —
-    // captcha rasmi mavzu bilan ag'darilmaydi (v2 `on-white` yuzasi).
-    captchaImage: { flex: 1, height: 50, borderRadius: radii.md, backgroundColor: c.surface, borderWidth: 1.5, borderColor: c.border },
-    captchaRefresh: {
-      width: 50, height: 50, borderRadius: radii.md, backgroundColor: c.surface2,
-      alignItems: 'center', justifyContent: 'center',
-    },
+    // The PNG is 168×56 on white: the ground stays white in the dark theme too, or it cannot be read.
+    captchaImage: { flex: 1, height: 50, borderRadius: radii.md, backgroundColor: '#FFFFFF' },
+    captchaRefresh: { ...pill(c), width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
     captchaInput: { letterSpacing: 4, textTransform: 'uppercase' },
-    captchaHint: { fontSize: 12, color: c.fgSubtle, ...ff('400', 'text') },
-    formError: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginTop: 12 },
-    formErrorText: { flex: 1, fontSize: 13, lineHeight: 18, color: c.danger, ...ff('600', 'text') },
+    captchaHint: { fontSize: 13, color: c.fgMuted, ...ff('400', 'text') },
+    formError: { backgroundColor: c.dangerSoft, borderRadius: radii.md, paddingHorizontal: 14, paddingVertical: 11 },
+    formErrorText: { flex: 1, fontSize: 15, lineHeight: 20, color: c.danger, ...ff('600', 'text') },
 
     loginBtn: { marginTop: 6 },
 
     footer: { marginTop: 'auto', paddingTop: 28, alignItems: 'center' },
     faceBadge: { position: 'absolute', top: -8, right: 12, zIndex: 1, elevation: 2 },
-    version: { color: c.fgSubtle, fontSize: 12, ...ff('500', 'text') },
+    version: { color: c.fgMuted, fontSize: 13, ...ff('500', 'text') },
   });

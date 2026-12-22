@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -234,12 +235,12 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     content: { paddingHorizontal: 16, paddingBottom: 32 },
 
-    card: { backgroundColor: c.card, borderRadius: 16, padding: 16, marginTop: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginTop: 12 },
     cardTitle: { fontSize: 15, ...ff('800'), color: c.text, marginBottom: 10 },
     sectionLabel: { fontSize: 12, ...ff('800'), color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 12, marginBottom: 8 },
     emptyText: { color: c.textMuted, fontSize: 14, paddingVertical: 8, ...ff('700') },
 
-    dayRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: 2, borderTopColor: c.cardBorder },
+    dayRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder },
     dayDateCol: { width: 64 },
     dayDate: { fontSize: 14, ...ff('800'), color: c.text },
     dayWeekday: { fontSize: 11, color: c.textMuted, marginTop: 1, ...ff('700') },
@@ -248,7 +249,7 @@ const makeStyles = (c: ThemeColors) =>
     dayTime: { flex: 1, textAlign: 'right', fontSize: 13, color: c.textSecondary, ...ff('700') },
 
     tabsRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
-    tab: { flex: 1, paddingVertical: 10, borderRadius: 10, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, alignItems: 'center' },
+    tab: { flex: 1, paddingVertical: 10, borderRadius: 22, ...pill(c), alignItems: 'center' },
     tabActive: { backgroundColor: c.primarySoft, borderColor: c.primaryLight },
     tabText: { fontSize: 13, ...ff('700'), color: c.textSecondary, paddingHorizontal: 8 },
     tabTextActive: { color: c.primaryLight },
@@ -260,12 +261,12 @@ const makeStyles = (c: ThemeColors) =>
     shiftTime: { fontSize: 12, color: c.textSecondary, ...ff('700') },
 
     weekdaysRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-    weekdayPill: { backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
+    weekdayPill: { ...glass(c, { soft: true }), borderRadius: 24, paddingHorizontal: 10, paddingVertical: 5 },
     weekdayPillText: { fontSize: 12, ...ff('700'), color: c.textSecondary },
 
     memberBlock: { paddingVertical: 8 },
     memberRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    memberRowBorder: { borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    memberRowBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     memberInfo: { flex: 1 },
     memberName: { fontSize: 14, ...ff('700'), color: c.text },
     memberSub: { fontSize: 12, color: c.textMuted, marginTop: 1, ...ff('700') },

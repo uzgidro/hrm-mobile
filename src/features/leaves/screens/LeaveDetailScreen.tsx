@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useAuthStore } from '@/store/authStore';
 import type { WorkLeave } from '@/types';
+import { glass, sheetSurface } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -295,7 +296,7 @@ export default function LeaveDetailScreen() {
 
         {canReopen && (
           <TouchableOpacity testID="leave-reopen" style={[s.reopenBtn, acting && { opacity: 0.5 }]} disabled={acting} onPress={() => setShowReopenModal(true)}>
-            <Icon name="refresh" size={16} color={colors.primary} />
+            <Icon name="refresh" size={16} color={colors.brandStrong} />
             <Text style={s.reopenBtnText}>{t('leaves.reopen')}</Text>
           </TouchableOpacity>
         )}
@@ -342,14 +343,14 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     content: { paddingHorizontal: 16, paddingTop: 16 },
 
-    empCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, padding: 14, marginBottom: 10 },
+    empCard: { flexDirection: 'row', alignItems: 'center', gap: 12, ...glass(c, { soft: true }), borderRadius: 30, padding: 14, marginBottom: 10 },
     empInfo: { flex: 1 },
     empName: { fontSize: 15, ...ff('800'), color: c.text },
     empSub: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
     badge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
     badgeText: { fontSize: 12, ...ff('800') },
 
-    infoCard: { backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, paddingHorizontal: 16, paddingVertical: 4, marginBottom: 10 },
+    infoCard: { ...glass(c, { soft: true }), borderRadius: 24, paddingHorizontal: 16, paddingVertical: 4, marginBottom: 10 },
     infoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingVertical: 13, gap: 12 },
     infoLabel: { fontSize: 13, color: c.textMuted, flex: 1, ...ff('700') },
     infoValue: { fontSize: 13, ...ff('700'), color: c.text, flex: 1.5, textAlign: 'right' },
@@ -359,9 +360,9 @@ const makeStyles = (c: ThemeColors) =>
     rejectionLabel: { fontSize: 12, ...ff('700'), color: c.error, marginBottom: 6 },
     rejectionText: { fontSize: 14, color: c.text, lineHeight: 20, ...ff('700') },
 
-    signersCard: { backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4, marginBottom: 10 },
+    signersCard: { ...glass(c, { soft: true }), borderRadius: 24, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4, marginBottom: 10 },
     signersTitle: { fontSize: 13, ...ff('800'), color: c.textSecondary, marginBottom: 12 },
-    signerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 12, marginBottom: 8, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    signerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 12, marginBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     signerInfo: { flex: 1 },
     signerName: { fontSize: 13, ...ff('700'), color: c.text },
     signerSub: { fontSize: 11, color: c.textMuted, marginTop: 2, ...ff('700') },
@@ -371,25 +372,25 @@ const makeStyles = (c: ThemeColors) =>
     actionRow: { flexDirection: 'row', gap: 10, marginTop: 8 },
     rejectBtn: { flex: 1, borderRadius: 14, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: c.error },
     rejectBtnText: { color: c.error, fontSize: 15, ...ff('800') },
-    approveBtn: { flex: 1, borderRadius: 14, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: c.success },
+    approveBtn: { flex: 1, borderRadius: 26, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: c.success },
     approveBtnText: { color: c.onPrimary, fontSize: 15, ...ff('800') },
 
     reopenCard: { backgroundColor: c.warningSoft, borderRadius: 14, borderWidth: 1, borderColor: c.warning, padding: 12, marginBottom: 10 },
     reopenText: { fontSize: 13, color: c.text, lineHeight: 18, ...ff('700') },
-    reopenBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14, paddingVertical: 15, marginTop: 10, borderWidth: 1.5, borderColor: c.primary },
-    reopenBtnText: { color: c.primary, fontSize: 15, ...ff('800') },
+    reopenBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14, paddingVertical: 15, marginTop: 10, outlineWidth: 2, outlineStyle: 'solid', outlineColor: c.brandStrong },
+    reopenBtnText: { color: c.brandStrong, fontSize: 15, ...ff('800') },
     deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 14, paddingVertical: 15, marginTop: 10, borderWidth: 1.5, borderColor: c.error },
     deleteBtnText: { color: c.error, fontSize: 15, ...ff('800') },
 
     overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.overlay },
-    sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 16, paddingBottom: 32 },
+    sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, ...sheetSurface(c), borderRadius: 34, margin: 8, paddingHorizontal: 16, paddingBottom: 32 },
     handle: { width: 40, height: 4, backgroundColor: c.cardBorder, borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 16 },
     sheetHint: { fontSize: 13, color: c.textMuted, lineHeight: 18, marginBottom: 12, ...ff('600') },
     sheetTitle: { fontSize: 17, ...ff('800'), color: c.text, marginBottom: 12 },
-    sheetInput: { backgroundColor: c.bg, borderRadius: 12, borderWidth: 2, borderColor: c.cardBorder, paddingHorizontal: 14, paddingVertical: 12, color: c.text, fontSize: 14, minHeight: 100, marginBottom: 16, ...ff('700') },
+    sheetInput: { backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder, paddingHorizontal: 14, paddingVertical: 12, color: c.text, fontSize: 14, minHeight: 100, marginBottom: 16, ...ff('700') },
     btnRow: { flexDirection: 'row', gap: 10 },
-    cancelBtn: { flex: 1, borderRadius: 12, paddingVertical: 14, alignItems: 'center', borderWidth: 2, borderColor: c.cardBorder },
+    cancelBtn: { flex: 1, borderRadius: 12, paddingVertical: 14, alignItems: 'center', borderWidth: 1, borderColor: c.cardBorder },
     cancelBtnText: { color: c.textMuted, fontSize: 15, ...ff('700') },
-    confirmBtn: { flex: 1, borderRadius: 12, paddingVertical: 14, alignItems: 'center', backgroundColor: c.error },
+    confirmBtn: { flex: 1, borderRadius: 26, paddingVertical: 14, alignItems: 'center', backgroundColor: c.error },
     confirmBtnText: { color: c.onPrimary, fontSize: 15, ...ff('800') },
   });

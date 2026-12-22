@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { useLocalSearchParams } from 'expo-router';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -369,7 +370,7 @@ const makeStyles = (c: ThemeColors) =>
     content: { paddingHorizontal: 16, paddingTop: 8 },
 
     card: {
-      backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      ...glass(c, { soft: true }), borderRadius: 30,
       padding: 16, marginBottom: 18,
     },
     fieldLabel: { fontSize: 10.5, color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.4, ...ff('700') },
@@ -380,10 +381,10 @@ const makeStyles = (c: ThemeColors) =>
 
     confirmedRow: {
       flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-      marginTop: 14, paddingTop: 12, borderTopWidth: 2, borderTopColor: c.cardBorder,
+      marginTop: 14, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder,
     },
     confirmedLabel: { fontSize: 12.5, color: c.textSecondary, ...ff('700') },
-    confirmedValue: { fontSize: 14, ...ff('900'), color: c.primary },
+    confirmedValue: { fontSize: 14, ...ff('900'), color: c.brandStrong },
 
     lockedNote: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
     lockedText: { fontSize: 12, color: c.textMuted, ...ff('700') },
@@ -394,66 +395,66 @@ const makeStyles = (c: ThemeColors) =>
     },
 
     addCard: {
-      backgroundColor: c.card, borderRadius: 14, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      ...glass(c, { soft: true }), borderRadius: 24,
       padding: 12, marginBottom: 12, gap: 8,
     },
     addInput: {
       minHeight: 40, paddingHorizontal: 12, paddingVertical: 8,
-      backgroundColor: c.bg, borderRadius: 10, borderWidth: 2, borderColor: c.cardBorder,
+      backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder,
       fontSize: 14, color: c.text, ...ff('700') },
     addRow: { flexDirection: 'row', gap: 8 },
     scoreInput: {
       flex: 1, minHeight: 44, paddingHorizontal: 12, paddingVertical: 10,
-      backgroundColor: c.bg, borderRadius: 10, borderWidth: 2, borderColor: c.cardBorder,
+      backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder,
       fontSize: 14, color: c.text, ...ff('700') },
     inputInvalid: { borderColor: c.error },
     addBtn: {
-      width: 44, height: 44, borderRadius: 10, backgroundColor: c.primary,
-      alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+      width: 44, height: 44, borderRadius: 26, backgroundColor: c.primary,
+      alignItems: 'center', justifyContent: 'center' },
 
     taskCard: {
-      backgroundColor: c.card, borderRadius: 14, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      ...glass(c, { soft: true }), borderRadius: 30,
       padding: 14, marginBottom: 10,
     },
     taskName: { fontSize: 14, color: c.text, lineHeight: 19, ...ff('700') },
     taskSub: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
     editInput: {
-      backgroundColor: c.bg, borderRadius: 10, borderWidth: 1, borderColor: c.primary,
+      backgroundColor: c.segTrack, borderRadius: 10, borderWidth: 1, borderColor: c.ring,
       paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: c.text, ...ff('700') },
     taskMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
     taskScore: { fontSize: 14, ...ff('900'), color: c.text, minWidth: 40 },
-    taskScoreEditable: { color: c.primary },
+    taskScoreEditable: { color: c.brandStrong },
     statusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8, maxWidth: 150 },
     statusPillText: { fontSize: 11, ...ff('800') },
     taskActions: { flexDirection: 'row', gap: 4, marginLeft: 'auto' },
     taskActionBtn: {
-      width: 32, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center',
-      backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder,
+      width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center',
+      ...pill(c),
     },
 
     gradePanel: {
-      marginTop: 12, paddingTop: 12, borderTopWidth: 2, borderTopColor: c.cardBorder, gap: 8,
+      marginTop: 12, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder, gap: 8,
     },
     gradeInput: {
-      backgroundColor: c.bg, borderRadius: 10, borderWidth: 1, borderColor: c.primary,
+      backgroundColor: c.segTrack, borderRadius: 10, borderWidth: 1, borderColor: c.ring,
       paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: c.text, ...ff('700') },
     gradeActions: { flexDirection: 'row', gap: 8 },
     gradeSaveBtn: {
-      flex: 1, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primary, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+      flex: 1, height: 40, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primary },
     gradeSaveText: { color: c.onPrimary, ...ff('800'), fontSize: 14 },
     gradeCancelBtn: {
-      paddingHorizontal: 16, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
-      backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder,
+      paddingHorizontal: 16, height: 40, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
+      ...pill(c),
     },
     gradeCancelText: { color: c.textSecondary, ...ff('700'), fontSize: 14 },
 
     bonusCard: {
-      backgroundColor: c.card, borderRadius: 14, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      ...glass(c, { soft: true }), borderRadius: 24,
       paddingHorizontal: 14,
     },
     bonusRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
-    bonusRowBorder: { borderTopWidth: 2, borderTopColor: c.cardBorder },
+    bonusRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder },
     bonusName: { flex: 1, fontSize: 13.5, color: c.text, lineHeight: 18, ...ff('700') },
-    bonusPercent: { fontSize: 14, ...ff('900'), color: c.primary, minWidth: 48, textAlign: 'right' },
+    bonusPercent: { fontSize: 14, ...ff('900'), color: c.brandStrong, minWidth: 48, textAlign: 'right' },
     bonusAmount: { fontSize: 13, color: c.textMuted, minWidth: 40, textAlign: 'right', ...ff('700') },
   });

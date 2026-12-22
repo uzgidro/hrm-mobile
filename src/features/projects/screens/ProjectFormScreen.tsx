@@ -4,6 +4,7 @@ import { Text } from '@/ui/scaled';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -148,7 +149,7 @@ export default function LoyihaFormScreen() {
           {/* Loyiha a'zolari */}
           <Text style={styles.label}>{t('projects.membersLabel')}</Text>
           <TouchableOpacity style={styles.memberPick} onPress={() => setPickerOpen(true)} activeOpacity={0.8}>
-            <Icon name="users" size={18} color={colors.primary} />
+            <Icon name="users" size={18} color={colors.brandStrong} />
             <Text style={styles.memberPickText}>
               {memberIds.length > 0 ? t('projects.membersSelected', { count: memberIds.length }) : t('projects.membersPlaceholder')}
             </Text>
@@ -216,15 +217,15 @@ const makeStyles = (c: ThemeColors) =>
     label: { fontSize: 13, color: c.textSecondary, ...ff('700'), marginBottom: 6 },
     memberPick: {
       flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46,
-      backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, borderRadius: 12, paddingHorizontal: 14,
+      ...glass(c, { soft: true }), borderRadius: 24, paddingHorizontal: 14,
     },
     memberPickText: { flex: 1, fontSize: 15, color: c.text, ...ff('700') },
 
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-    chip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, borderRadius: 20, paddingVertical: 4, paddingLeft: 4, paddingRight: 10 },
+    chip: { flexDirection: 'row', alignItems: 'center', gap: 6, ...pill(c), borderRadius: 20, paddingVertical: 4, paddingLeft: 4, paddingRight: 10 },
     chipName: { fontSize: 12, color: c.text, ...ff('700'), maxWidth: 130 },
 
     hint: { fontSize: 11, color: c.textMuted, marginTop: 10, ...ff('700') },
-    saveBtn: { flexDirection: 'row', gap: 8, backgroundColor: c.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', marginTop: 18, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+    saveBtn: { flexDirection: 'row', gap: 8, backgroundColor: c.primary, borderRadius: 26, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', marginTop: 18 },
     saveText: { color: c.onPrimary, fontSize: 16, ...ff('800') },
   });

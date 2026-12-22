@@ -5,6 +5,7 @@ import { ChipScroll } from '@/components/ChipScroll';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -232,7 +233,7 @@ function PhonePicker({
               activeOpacity={0.7}
               testID={`phone-${n.key}`}
             >
-              <Icon name="phone" size={18} color={colors.primary} />
+              <Icon name="phone" size={18} color={colors.brandStrong} />
               <View style={styles.pickerItemText}>
                 <Text style={styles.pickerLabel}>
                   {n.key === 'internal' ? t('directory.phoneInternal') : t('directory.phonePersonal')}
@@ -274,7 +275,7 @@ function DirectoryRow({
       </View>
       {phone ? (
         <TouchableOpacity style={styles.phoneBtn} onPress={() => onPress(entry)} activeOpacity={0.7}>
-          <Icon name="phone" size={16} color={colors.primary} />
+          <Icon name="phone" size={16} color={colors.brandStrong} />
           {/* Bitta raqamda `selectable` matn nusxa olishga qulay; ikkita
               bo'lganda esa bosish tanlov oynasini ochishi kerak, `selectable`
               esa bosishni yutib yuboradi. */}
@@ -310,26 +311,26 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     searchWrapper: {
       paddingHorizontal: 16, paddingVertical: 10, flexShrink: 0,
-      borderBottomWidth: 2, borderBottomColor: c.cardBorder,
+      borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder,
     },
 
-    filterWrapper: { paddingBottom: 4, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    filterWrapper: { paddingBottom: 4, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     scopeRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8 },
     scopeChip: {
-      flex: 1, paddingVertical: 9, borderRadius: 12, alignItems: 'center',
-      backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder,
+      flex: 1, paddingVertical: 9, borderRadius: 22, alignItems: 'center',
+      ...pill(c),
     },
     scopeChipActive: { backgroundColor: c.primary, borderColor: c.primary },
     scopeChipText: { fontSize: 13, ...ff('800'), color: c.textSecondary },
     scopeChipTextActive: { color: c.onPrimary },
     branchRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8, alignItems: 'center' },
     branchChip: {
-      paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16,
-      backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, maxWidth: 220,
+      paddingHorizontal: 12, paddingVertical: 7, borderRadius: 22,
+      ...pill(c), maxWidth: 220,
     },
     branchChipActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
     branchChipText: { fontSize: 12, ...ff('700'), color: c.textSecondary },
-    branchChipTextActive: { color: c.primary },
+    branchChipTextActive: { color: c.brandStrong },
 
     list: { paddingHorizontal: 0, paddingTop: 4, paddingBottom: 32 },
     listCount: { paddingHorizontal: 16 },
@@ -337,16 +338,16 @@ const makeStyles = (c: ThemeColors) =>
     groupHeader: { fontSize: 12, ...ff('900'), color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.4, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
     gridRow: { gap: 12, paddingHorizontal: 16 },
 
-    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: c.bg },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
     rowGrid: {
       flex: 1, paddingHorizontal: 12, marginHorizontal: 0, marginBottom: 12,
-      borderRadius: 14, borderWidth: 2, borderColor: c.cardBorder,
+      borderRadius: 14, borderWidth: 1, borderColor: c.cardBorder,
     },
     info: { flex: 1 },
     name: { fontSize: 14, ...ff('800'), color: c.text },
     sub: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
     phoneBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: c.primarySoft, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10 },
-    phoneText: { fontSize: 13, ...ff('800'), color: c.primary },
+    phoneText: { fontSize: 13, ...ff('800'), color: c.brandStrong },
     noPhone: { fontSize: 12, color: c.textMuted, ...ff('700') },
     // "2" belgisi — qatorda ikkinchi raqam borligini bildiradi, aks holda
     // foydalanuvchi bosish tanlov ochishini bilmaydi.
@@ -361,8 +362,8 @@ const makeStyles = (c: ThemeColors) =>
     // begona ko'rinmaydi.
     pickerOverlay: { flex: 1, backgroundColor: c.overlay, justifyContent: 'center', paddingHorizontal: 24 },
     pickerCard: {
-      backgroundColor: c.card, borderRadius: 18, padding: 20, gap: 10,
-      borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      backgroundColor: c.field, borderRadius: 18, padding: 20, gap: 10,
+      borderWidth: 1, borderColor: c.fieldBorder,
     },
     pickerTitle: { fontSize: 16, ...ff('800'), color: c.text },
     pickerHint: { fontSize: 12, color: c.textMuted, ...ff('700') },
@@ -373,10 +374,10 @@ const makeStyles = (c: ThemeColors) =>
     },
     pickerItemText: { flex: 1, gap: 2 },
     pickerLabel: { fontSize: 11, color: c.textMuted, ...ff('700') },
-    pickerNumber: { fontSize: 16, ...ff('800'), color: c.primary },
+    pickerNumber: { fontSize: 16, ...ff('800'), color: c.brandStrong },
     pickerCancel: {
-      paddingVertical: 12, borderRadius: 12, alignItems: 'center',
-      backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder, marginTop: 4,
+      paddingVertical: 12, borderRadius: 18, alignItems: 'center',
+      backgroundColor: c.field, borderWidth: 1, borderColor: c.fieldBorder, marginTop: 4,
     },
     pickerCancelText: { color: c.text, fontSize: 14, ...ff('700') },
   });

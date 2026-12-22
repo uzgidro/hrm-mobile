@@ -3,6 +3,7 @@ import { View, StyleSheet, Modal, TouchableOpacity } from 'react-native';
 import { Text } from '@/ui/scaled';
 import dayjs, { Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import { sheetSurface } from '@/theme/tokens';
 import { useThemedStyles } from '../theme/ThemeProvider';
 import type { ThemeColors } from '../theme/palettes';
 import { ff } from '@/theme/typography';
@@ -66,15 +67,15 @@ const makeDp = (c: ThemeColors) =>
   StyleSheet.create({
     overlay: { flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' },
     overlayCentered: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 },
-    sheet: { backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: 28 },
+    sheet: { ...sheetSurface(c), borderRadius: 34, margin: 8, paddingBottom: 28 },
     sheetTablet: {
       width: '100%', maxWidth: 420, borderRadius: 24,
       borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '80%',
     },
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 16, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     title: { fontSize: 16, ...ff('800'), color: c.text },
     cancelText: { fontSize: 14, color: c.textSecondary, ...ff('700') },
-    confirmText: { fontSize: 14, color: c.primary, ...ff('800') },
+    confirmText: { fontSize: 14, color: c.brandStrong, ...ff('800') },
     monthNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 14 },
     navBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
     navText: { fontSize: 18, color: c.text, ...ff('700') },
@@ -86,7 +87,7 @@ const makeDp = (c: ThemeColors) =>
     cellToday: { borderWidth: 1, borderColor: c.primary, borderRadius: 12 },
     cellSel: { backgroundColor: c.primary, borderRadius: 12, borderColor: c.primary },
     cellText: { fontSize: 14, color: c.text, ...ff('700') },
-    cellTextToday: { color: c.primary, ...ff('800') },
+    cellTextToday: { color: c.brandStrong, ...ff('800') },
     cellTextSel: { color: c.onPrimary },
     cellDis: { opacity: 0.3 },
   });

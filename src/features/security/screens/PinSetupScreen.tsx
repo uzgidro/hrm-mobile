@@ -94,7 +94,7 @@ export default function PinSetupScreen() {
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.brand}>
         <View style={styles.brandCircle}>
-          <Icon name="lock" size={34} color={colors.primary} />
+          <Icon name="lock" size={34} color={colors.brandStrong} />
         </View>
       </View>
       <View style={styles.padWrap}>
@@ -115,7 +115,7 @@ export default function PinSetupScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    safe: { flex: 1, backgroundColor: c.bg },
+    safe: { flex: 1 },
     brand: { alignItems: 'center', paddingTop: 32 },
     brandCircle: {
       width: 72,

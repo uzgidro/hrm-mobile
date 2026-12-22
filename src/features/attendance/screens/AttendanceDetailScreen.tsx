@@ -8,6 +8,7 @@ import { filterFromParam } from '../utils/filterParam';
 import dayjs from 'dayjs';
 import { useAuthStore } from '@/store/authStore';
 import { usePrefsStore } from '@/store/prefsStore';
+import { pill, glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -209,7 +210,7 @@ export default function AttendanceDetailScreen({ embedded = false }: { embedded?
 
   if (embedded) return <View style={styles.flex}>{body}</View>;
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={[styles.flex, { backgroundColor: colors.bg }]}>
+    <SafeAreaView edges={['top', 'bottom']} style={styles.flex}>
       <ScreenHeader title={t('attendance.title')} subtitle={dateLabel} right={dateNav} />
       {body}
     </SafeAreaView>
@@ -221,7 +222,7 @@ const makeStyles = (c: ThemeColors) => {
   return StyleSheet.create({
     flex: { flex: 1 },
     navBtns: { flexDirection: 'row', gap: 6 },
-    navBtn: { width: 34, height: 34, borderRadius: 8, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, alignItems: 'center', justifyContent: 'center' },
+    navBtn: { width: 34, height: 34, borderRadius: 17, ...pill(c), alignItems: 'center', justifyContent: 'center' },
     navBtnDisabled: { opacity: 0.35 },
     embeddedDate: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
     embeddedDateText: { fontSize: 14, color: c.textMuted, ...ff('700') },
@@ -230,17 +231,17 @@ const makeStyles = (c: ThemeColors) => {
     filterNotice: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.primarySoft, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, marginBottom: 12 },
     filterNoticeText: { fontSize: 13, color: c.primaryLight, ...ff('700') },
 
-    chartCard: { backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, marginBottom: 14, paddingVertical: 16 },
+    chartCard: { ...glass(c, { soft: true }), borderRadius: 30, marginBottom: 14, paddingVertical: 16 },
     filters: { gap: 10, marginBottom: 14 },
     chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
 
     // Bitta karta FlatList qatorlaridan yig'iladi: tepasi (sarlavha) + o'rtasi (qatorlar) + pasti.
     rosterCardTop: { ...card, borderTopWidth: 2, borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: 'hidden' },
-    rosterCardSingle: { borderBottomWidth: 4, borderBottomLeftRadius: 16, borderBottomRightRadius: 16, marginBottom: 14 },
+    rosterCardSingle: { borderBottomLeftRadius: 16, borderBottomRightRadius: 16, marginBottom: 14 },
     rosterCardMiddle: { ...card },
-    rosterCardBottom: { ...card, height: 8, borderBottomWidth: 4, borderBottomLeftRadius: 16, borderBottomRightRadius: 16, marginBottom: 14 },
-    rosterCard: { backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, marginBottom: 14, overflow: 'hidden' },
-    rosterHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    rosterCardBottom: { ...card, height: 8, borderBottomLeftRadius: 16, borderBottomRightRadius: 16, marginBottom: 14 },
+    rosterCard: { ...glass(c, { soft: true }), borderRadius: 24, marginBottom: 14, overflow: 'hidden' },
+    rosterHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     rosterTitle: { fontSize: 15, ...ff('800'), color: c.text, flexShrink: 1 },
     linkText: { fontSize: 13, color: c.primaryLight, ...ff('700') },
     emptySection: { color: c.textMuted, fontSize: 13, paddingHorizontal: 16, paddingVertical: 12, ...ff('700') },
