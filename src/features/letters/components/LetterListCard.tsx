@@ -88,11 +88,11 @@ const makeStyles = (c: ThemeColors) =>
     cardSelected: { outlineColor: c.brandStrong, outlineWidth: 2, outlineStyle: 'solid' },
     cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     cardType: { flex: 1, fontSize: 15, ...ff('800'), color: c.text },
-    badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
+    badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 13 },
     badgeText: { fontSize: 11, ...ff('800') },
     cardDesc: { fontSize: 13, color: c.textSecondary, lineHeight: 18, ...ff('700') },
     cardMeta: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
     cardMetaText: { fontSize: 12, color: c.textMuted, flexShrink: 1, ...ff('700') },
-    actionTag: { alignSelf: 'flex-start', backgroundColor: c.warningSoft, borderRadius: 7, paddingHorizontal: 9, paddingVertical: 4 },
+    actionTag: { alignSelf: 'flex-start', backgroundColor: c.warningSoft, borderRadius: 13, paddingHorizontal: 9, paddingVertical: 4 },
     actionTagText: { fontSize: 11, ...ff('800'), color: c.warning },
   });

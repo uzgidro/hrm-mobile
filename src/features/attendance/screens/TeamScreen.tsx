@@ -114,10 +114,10 @@ export default function TeamScreen() {
 
   const { total, present, late, onLeave, absent } = roster.counts;
   const legend = [
-    { key: 'present', value: present, color: colors.success, label: t('attendance.legend.present') },
-    { key: 'late', value: late, color: colors.warning, label: t('attendance.legend.late') },
-    { key: 'onLeave', value: onLeave, color: colors.brand, label: t('attendance.legend.onLeaveTeam') },
-    { key: 'absent', value: absent, color: colors.danger, label: t('attendance.legend.absent') },
+    { key: 'present', value: present, color: colors.chart1, label: t('attendance.legend.present') },
+    { key: 'late', value: late, color: colors.chart2, label: t('attendance.legend.late') },
+    { key: 'onLeave', value: onLeave, color: colors.chart5, label: t('attendance.legend.onLeaveTeam') },
+    { key: 'absent', value: absent, color: colors.chart3, label: t('attendance.legend.absent') },
   ];
   const dayOffCount = roster.dayOff?.length ?? 0;
 

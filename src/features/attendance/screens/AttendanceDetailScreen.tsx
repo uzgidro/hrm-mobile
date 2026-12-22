@@ -19,6 +19,8 @@ import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { getApiErrorMessage } from '@/api/errors';
 import { monthName, weekdayName } from '@/i18n/dates';
 import { Icon } from '@/components/Icon';
+import { WEB_PAN_Y } from '@/ui/webText';
+import { useTabBarInset } from '@/ui/shellStore';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchBox } from '@/components/SearchBox';
 import { LoadingView, ErrorState } from '@/components/StateViews';
@@ -50,6 +52,7 @@ export default function AttendanceDetailScreen({ embedded = false }: { embedded?
   const onlySubordinates = usePrefsStore((s) => s.onlySubordinates);
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const bottom = useTabBarInset();
   const myId = user?.employee?.id;
   const myDeptId = user?.employee?.department?.id ?? null;
   const orgBranchId = activeBranchId;
@@ -172,7 +175,6 @@ export default function AttendanceDetailScreen({ embedded = false }: { embedded?
           ))}
         </View>
       )}
-      <View style={{ height: 32 }} />
     </View>
   );
 
@@ -192,12 +194,13 @@ export default function AttendanceDetailScreen({ embedded = false }: { embedded?
   ) : (
     <FlatList
       testID="roster-list"
+      style={WEB_PAN_Y}
       data={visibleRows}
       keyExtractor={(r) => String(r.employee.id)}
       renderItem={renderItem}
       ListHeaderComponent={header}
       ListFooterComponent={footer}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingBottom: bottom || 32 }]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       initialNumToRender={20}
@@ -218,17 +221,18 @@ export default function AttendanceDetailScreen({ embedded = false }: { embedded?
 }
 
 const makeStyles = (c: ThemeColors) => {
-  const card = { backgroundColor: c.card, borderColor: c.cardBorder, borderLeftWidth: 2, borderRightWidth: 2 };
+  // Flat ground: the parts of one group meet without a seam.
+  const card = { backgroundColor: c.press };
   return StyleSheet.create({
     flex: { flex: 1 },
     navBtns: { flexDirection: 'row', gap: 6 },
-    navBtn: { width: 34, height: 34, borderRadius: 17, ...pill(c), alignItems: 'center', justifyContent: 'center' },
+    navBtn: { width: 44, height: 44, borderRadius: 22, ...pill(c), alignItems: 'center', justifyContent: 'center' },
     navBtnDisabled: { opacity: 0.35 },
     embeddedDate: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
     embeddedDateText: { fontSize: 14, color: c.textMuted, ...ff('700') },
 
     content: { paddingHorizontal: 16, paddingTop: 16 },
-    filterNotice: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.primarySoft, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, marginBottom: 12 },
+    filterNotice: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.primarySoft, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 14, marginBottom: 12 },
     filterNoticeText: { fontSize: 13, color: c.primaryLight, ...ff('700') },
 
     chartCard: { ...glass(c, { soft: true }), borderRadius: 30, marginBottom: 14, paddingVertical: 16 },
@@ -236,10 +240,10 @@ const makeStyles = (c: ThemeColors) => {
     chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
 
     // Bitta karta FlatList qatorlaridan yig'iladi: tepasi (sarlavha) + o'rtasi (qatorlar) + pasti.
-    rosterCardTop: { ...card, borderTopWidth: 2, borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: 'hidden' },
-    rosterCardSingle: { borderBottomLeftRadius: 16, borderBottomRightRadius: 16, marginBottom: 14 },
+    rosterCardTop: { ...card, borderTopLeftRadius: 30, borderTopRightRadius: 30, overflow: 'hidden' },
+    rosterCardSingle: { borderBottomLeftRadius: 30, borderBottomRightRadius: 30, marginBottom: 14 },
     rosterCardMiddle: { ...card },
-    rosterCardBottom: { ...card, height: 8, borderBottomLeftRadius: 16, borderBottomRightRadius: 16, marginBottom: 14 },
+    rosterCardBottom: { ...card, height: 14, borderBottomLeftRadius: 30, borderBottomRightRadius: 30, marginBottom: 14 },
     rosterCard: { ...glass(c, { soft: true }), borderRadius: 24, marginBottom: 14, overflow: 'hidden' },
     rosterHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     rosterTitle: { fontSize: 15, ...ff('800'), color: c.text, flexShrink: 1 },

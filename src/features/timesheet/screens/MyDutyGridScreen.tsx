@@ -190,7 +190,7 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
       ) : isError ? (
         <ErrorState title={t('timesheet.dutyLoadError')} onRetry={() => { void onRefresh(); }} />
       ) : showEmpty ? (
-        <EmptyState icon="calendar" title={t('timesheet.dutyEmpty')} />
+        <EmptyState gutter icon="calendar" title={t('timesheet.dutyEmpty')} />
       ) : (
         <ScrollView
           contentContainerStyle={styles.content}
@@ -319,10 +319,10 @@ const makeStyles = (c: ThemeColors) =>
     content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 },
 
     tabsRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-    tab: { flex: 1, paddingVertical: 10, borderRadius: 22, ...pill(c), alignItems: 'center' },
-    tabActive: { backgroundColor: c.primarySoft, borderColor: c.primaryLight },
-    tabText: { fontSize: 13, ...ff('700'), color: c.textSecondary, paddingHorizontal: 8 },
-    tabTextActive: { color: c.primaryLight },
+    tab: { flex: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 10, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    tabActive: { backgroundColor: c.brand, borderColor: c.brand },
+    tabText: { fontSize: 15, ...ff('800'), color: c.text, paddingHorizontal: 8 },
+    tabTextActive: { color: c.fgOnBrand },
 
     hint: { color: c.textMuted, fontSize: 14, paddingVertical: 12, textAlign: 'center', ...ff('700') },
 
@@ -334,8 +334,8 @@ const makeStyles = (c: ThemeColors) =>
     gridHeaderText: { fontSize: 12, ...ff('800'), color: c.textSecondary, textAlign: 'center' },
     weekendText: { color: c.primaryLight },
     dayCell: { width: CELL_WIDTH, height: ROW_HEIGHT, alignItems: 'center', justifyContent: 'center', paddingVertical: 6, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.cardBorder, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
-    cellChip: { minWidth: 28, borderRadius: 6, paddingHorizontal: 4, paddingVertical: 3, alignItems: 'center' },
-    blockedCell: { backgroundColor: c.bg },
+    cellChip: { minWidth: 28, borderRadius: 8, paddingHorizontal: 4, paddingVertical: 3, alignItems: 'center' },
+    blockedCell: { backgroundColor: c.segTrack },
     lockedChip: { alignItems: 'center', gap: 1 },
     lockedText: { fontSize: 9, ...ff('900'), color: c.textMuted },
     blockedRetry: { minHeight: 44, justifyContent: 'center' },

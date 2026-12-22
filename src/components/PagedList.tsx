@@ -15,8 +15,9 @@ import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
 import { flattenPages, pagesTotal, type PageOut } from '@/lib/pagedList';
 import { getApiErrorMessage } from '@/api/errors';
-import { EmptyState, ErrorState, LoadingView } from './StateViews';
+import { EmptyState, ErrorState, LoadingView } from '@/ui/StateViews';
 import type { IconName } from './Icon';
+import { WEB_PAN_Y } from '@/ui/webText';
 import { useTabBarInset } from '@/ui/shellStore';
 
 type Query<T> = UseInfiniteQueryResult<InfiniteData<PageOut<T>, unknown>, Error>;
@@ -79,6 +80,7 @@ export function PagedList<T>({
 
   return (
     <FlatList
+      style={WEB_PAN_Y}
       data={rows}
       key={numColumns ?? 1}
       numColumns={numColumns}

@@ -1,19 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
 import { pill } from '@/theme/tokens';
-import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
+import { useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
-import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { SplitLayout } from '@/components/SplitLayout';
 import { SelectItemPlaceholder } from '@/components/SelectItemPlaceholder';
-import { Segmented } from '@/ui';
+import { IconButton, Segmented } from '@/ui';
 import { ListFilterBar } from '@/components/ListFilterBar';
 import { PagedList, usePagedRows } from '@/components/PagedList';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
@@ -35,7 +34,6 @@ export default function OrdersListScreen({ embedded = false }: { embedded?: bool
   const { user } = useAuthStore();
   const employee = user?.employee;
   const employeeId = employee?.id;
-  const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const { t } = useTranslation();
   // Landing tab: "Menda" only when the menu badge says something waits for
@@ -81,20 +79,9 @@ export default function OrdersListScreen({ embedded = false }: { embedded?: bool
     setSelectedId((current) => selectSplitId(orders, current, split));
   }, [split, orders]);
 
-  // The ONE primary (violet) control of the pane. Embedded in the Hujjatlar
+  // The create control of the pane. Embedded in the Hujjatlar
   // tab it sits at the end of the scope row instead of on a row of its own (QA).
-  const createBtn = (
-    <TouchableOpacity
-      testID="orders-create"
-      style={styles.fab}
-      onPress={() => router.push('/create-order')}
-      activeOpacity={0.8}
-      accessibilityRole="button"
-      accessibilityLabel={t('orders.createTitle')}
-    >
-      <Icon name="plus" size={22} color={colors.onPrimary} strokeWidth={2.4} />
-    </TouchableOpacity>
-  );
+  const createBtn = <IconButton icon="plus" testID="orders-create" accessibilityLabel={t('orders.createTitle')} onPress={() => router.push('/create-order')} />;
 
   const listPane = (
     <>
@@ -106,7 +93,7 @@ export default function OrdersListScreen({ embedded = false }: { embedded?: bool
         </View>
       )}
 
-      {/* Scope = shared Segmented (not violet-filled pills): only the "+" is primary. */}
+      {/* Scope = shared Segmented . */}
       <View style={[styles.tabsRow, embedded && styles.tabsRowEmbedded]}>
         <View style={styles.flex1}>
           <Segmented
@@ -191,12 +178,8 @@ export default function OrdersListScreen({ embedded = false }: { embedded?: bool
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
-    title: { flex: 1, fontSize: 26, ...ff('900'), color: c.text },
+    title: { flex: 1, fontSize: 34, ...ff('900'), color: c.text },
     flex1: { flex: 1 },
-    fab: {
-      width: 42, height: 42, borderRadius: 21,
-      backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center',
-    },
 
     tabsRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 12 },
     tabsRowEmbedded: { paddingTop: 12 },
@@ -205,13 +188,13 @@ const makeStyles = (c: ThemeColors) =>
 
     searchWrap: { paddingHorizontal: 16, paddingBottom: 10 },
     chipRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 10, alignItems: 'center' },
-    chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18, ...pill(c) },
+    chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
     // Selected filter chip = soft tint, not a violet fill (the "+" is the only primary).
-    chipActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
-    chipText: { fontSize: 13, ...ff('800'), color: c.textSecondary },
-    chipTextActive: { color: c.brandStrong },
-    chipSubtle: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 22, ...pill(c) },
-    chipSubtleActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
-    chipSubtleText: { fontSize: 12, ...ff('700'), color: c.textSecondary },
-    chipSubtleTextActive: { color: c.brandStrong },
+    chipActive: { backgroundColor: c.brand, borderColor: c.brand },
+    chipText: { fontSize: 15, ...ff('800'), color: c.text },
+    chipTextActive: { color: c.fgOnBrand },
+    chipSubtle: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    chipSubtleActive: { backgroundColor: c.brand, borderColor: c.brand },
+    chipSubtleText: { fontSize: 15, ...ff('800'), color: c.text },
+    chipSubtleTextActive: { color: c.fgOnBrand },
   });

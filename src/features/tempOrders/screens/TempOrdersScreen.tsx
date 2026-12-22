@@ -191,9 +191,9 @@ export default function TempOrdersScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 8, paddingBottom: 8 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, paddingBottom: 8 },
   flex: { flex: 1 },
   filters: { gap: 10, marginBottom: 12 },
-  month: { textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 8, marginBottom: 2 },
+  month: { marginTop: 8, marginBottom: 2 },
   pager: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, marginTop: 12 },
 });

@@ -15,7 +15,7 @@ import { canAccessPage, type PageKey } from '@/utils/roles';
 import { catalogBySection, visibleCatalog } from '@/utils/moduleCatalog';
 import { useBreakpoint } from '@/utils/responsive';
 import { useLargeText, useTextScale } from '@/store/textSizeStore';
-import { fitLabelFontSize } from '../utils/fitLabel';
+import { fitLabelFontSize, longestWord } from '../utils/fitLabel';
 import { Card, CountBadge, EmptyState, Screen, SearchField, Text } from '@/ui';
 
 type Tile = { key: string; label: string; icon: IconName; route: string; badge?: number };
@@ -99,8 +99,12 @@ export default function ModulesScreen() {
 
   // Enlarged text gets wider tiles: in a narrow one the longest word would shrink it back.
   const large = useLargeText();
-  const cols = sizeClass === 'expanded' ? (large ? 6 : 8) : sizeClass === 'medium' ? (large ? 4 : 6) : large ? 3 : 4;
-  const tileW = width > 0 ? Math.floor((width - CARD_PAD * 2 - GAP * (cols - 1)) / cols) : 0;
+  const wanted = sizeClass === 'expanded' ? (large ? 6 : 8) : sizeClass === 'medium' ? (large ? 4 : 6) : large ? 3 : 4;
+  const tileOf = (n: number) => (width > 0 ? Math.floor((width - CARD_PAD * 2 - GAP * (n - 1)) / n) : 0);
+  // On a narrow phone a word like «Исполнительская» needs a wider tile to stay whole.
+  const cramped = groups.some((g) => g.tiles.some((x) => (tileOf(wanted) - 2) / (longestWord(x.label) * LABEL_EM) < 9));
+  const cols = wanted === 4 && width > 0 && cramped ? 3 : wanted;
+  const tileW = tileOf(cols);
 
   return (
     <Screen>
@@ -132,13 +136,17 @@ export default function ModulesScreen() {
   );
 }
 
-const TILE_LABEL_SIZE = 12;
+const TILE_LABEL_SIZE = 13;
+/** Average width of a letter in the bold label, as a share of the size (Cyrillic is wider). */
+const LABEL_EM = 0.64;
 
 function ModuleTile({ tile, width }: { tile: Tile; width: number }) {
   const { colors: c } = useTheme();
   const textScale = useTextScale();
   // A long word («Интерактивные») shrinks to fit the tile rather than break in the middle.
-  const fontSize = fitLabelFontSize(tile.label, (width - 2) / textScale, { base: TILE_LABEL_SIZE, min: 9, em: 0.6 });
+  const fit = fitLabelFontSize(tile.label, (width - 2) / textScale, { base: TILE_LABEL_SIZE, min: 9, em: LABEL_EM });
+  // `typeSize` would lift 11.5–12.5 back to 13.
+  const fontSize = fit < TILE_LABEL_SIZE ? Math.min(fit, 11) : fit;
   return (
     <Pressable
       testID={`module-${tile.key}`}

@@ -6,7 +6,7 @@ import { Image } from 'expo-image';
 import { WebView } from 'react-native-webview';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
-import { glass } from '@/theme/tokens';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -214,13 +214,13 @@ const makeStyles = (c: ThemeColors) =>
     photoEmpty: { alignItems: 'center', justifyContent: 'center' },
     mutedText: { fontSize: 13, color: c.textMuted, ...ff('700') },
     placeBlock: { gap: 2 },
-    placeLabel: { fontSize: 11, color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.4, ...ff('700') },
+    placeLabel: { fontSize: 13, color: c.textMuted, ...ff('700') },
     placeName: { fontSize: 15, ...ff('800'), color: c.text },
     address: { fontSize: 12, color: c.textSecondary, lineHeight: 17, ...ff('700') },
     mapWrap: { height: 180, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: c.cardBorder },
     map: { flex: 1 },
     pin: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
-    mapBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 11, borderRadius: 12, borderWidth: 1, borderColor: c.cardBorder },
+    mapBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 11, borderRadius: 26, ...pill(c), },
     mapBtnText: { fontSize: 13, ...ff('700'), color: c.primaryLight },
     personRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     personName: { fontSize: 15, ...ff('800'), color: c.text },

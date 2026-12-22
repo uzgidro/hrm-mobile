@@ -3,7 +3,7 @@
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { useTranslation } from 'react-i18next';
-import { glass } from '@/theme/tokens';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '../theme/ThemeProvider';
 import type { ThemeColors } from '../theme/palettes';
 import { ff } from '@/theme/typography';
@@ -59,7 +59,7 @@ export function AttachmentField({
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     wrap: { marginTop: 16 },
-    label: { fontSize: 13, ...ff('800'), color: c.textSecondary, marginBottom: 8 },
+    label: { fontSize: 15, ...ff('800'), color: c.text, marginBottom: 8, marginLeft: 4 },
     fileRow: {
       flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8,
       ...glass(c, { soft: true }), borderRadius: 24, paddingHorizontal: 12, paddingVertical: 10,
@@ -74,7 +74,7 @@ const makeStyles = (c: ThemeColors) =>
     existingHint: { fontSize: 11, color: c.textMuted, marginBottom: 8, ...ff('700') },
     addBtn: {
       flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start',
-      backgroundColor: c.primarySoft, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9,
+      minHeight: 44, ...pill(c), borderRadius: 22, paddingHorizontal: 16,
     },
-    addText: { fontSize: 13, color: c.brandStrong, ...ff('800') },
+    addText: { fontSize: 15, color: c.brandStrong, ...ff('800') },
   });

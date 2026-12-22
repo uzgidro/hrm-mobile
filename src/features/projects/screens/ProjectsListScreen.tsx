@@ -94,7 +94,7 @@ export default function LoyihalarScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24 },
+    content: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 24 },
 
     card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 12 },
     gridRow: { gap: 12 },

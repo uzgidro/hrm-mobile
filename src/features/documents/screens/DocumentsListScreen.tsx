@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, RefreshControl, FlatList, BackHandler } from 'react-native';
-import { Text, TextInput } from '@/ui/scaled';
+import { Text } from '@/ui/scaled';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router, useFocusEffect } from 'expo-router';
@@ -10,6 +10,8 @@ import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
 import { useBreakpoint } from '@/utils/responsive';
 import { Icon } from '@/components/Icon';
+import { SearchBox } from '@/components/SearchBox';
+import { useTabBarInset } from '@/ui/shellStore';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { LoadingView, EmptyState, ErrorState } from '@/components/StateViews';
@@ -35,6 +37,7 @@ export default function DocumentsListScreen({ embedded = false }: { embedded?: b
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const bottom = useTabBarInset();
   const bp = useBreakpoint();
   const cols = bp.isTablet ? (bp.isLandscape ? 3 : 2) : 1;
   const [search, setSearch] = useState('');
@@ -124,19 +127,7 @@ export default function DocumentsListScreen({ embedded = false }: { embedded?: b
       />}
 
       <View style={styles.searchWrap}>
-        <Icon name="search" size={18} color={colors.textMuted} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder={t('documents.searchPlaceholder')}
-          placeholderTextColor={colors.textMuted}
-          value={search}
-          onChangeText={setSearch}
-        />
-        {search.length > 0 && (
-          <TouchableOpacity onPress={() => setSearch('')} hitSlop={8}>
-            <Icon name="close" size={18} color={colors.textMuted} />
-          </TouchableOpacity>
-        )}
+        <SearchBox value={search} onChangeText={setSearch} placeholder={t('documents.searchPlaceholder')} />
       </View>
 
       {!isLoading && !isError && canUploadTo(openFolder, user) && <UploadBar key={openFolder?.id ?? 0} folder={openFolder} />}
@@ -152,7 +143,7 @@ export default function DocumentsListScreen({ embedded = false }: { embedded?: b
           numColumns={cols}
           columnWrapperStyle={cols > 1 ? styles.gridRow : undefined}
           keyExtractor={(r) => (r.kind === 'folder' ? `d${r.folder.id}` : `f${r.file.id}`)}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, bottom > 0 && { paddingBottom: bottom }]}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl refreshing={isFetching && !isLoading} onRefresh={refetch} tintColor={colors.primary} />
@@ -259,12 +250,7 @@ type TFunc = ReturnType<typeof useTranslation>['t'];
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    searchWrap: {
-      flexDirection: 'row', alignItems: 'center', gap: 8,
-      marginHorizontal: 16, marginBottom: 8, paddingHorizontal: 12, height: 44,
-      backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder,
-    },
-    searchInput: { flex: 1, fontSize: 14, color: c.text, paddingVertical: 0, ...ff('700') },
+    searchWrap: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
 
     content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24, flexGrow: 1 },
     gridRow: { gap: 12 },
@@ -276,7 +262,7 @@ const makeStyles = (c: ThemeColors) =>
     item: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     itemMore: { marginBottom: 10 },
     iconWrap: {
-      width: 44, height: 44, borderRadius: 12,
+      width: 44, height: 44, borderRadius: 22,
       alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.cardBorder,
     },
     name: { fontSize: 15, ...ff('800'), color: c.text },
@@ -284,7 +270,7 @@ const makeStyles = (c: ThemeColors) =>
     sub: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
     right: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     pill: {
-      paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8,
+      paddingHorizontal: 8, paddingVertical: 3, borderRadius: 13,
       backgroundColor: c.primarySoft,
     },
     pillText: { fontSize: 10.5, ...ff('800'), color: c.brandStrong },

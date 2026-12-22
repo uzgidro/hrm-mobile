@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: radii.xl, borderWidth: 1.5, padding: 16, marginBottom: 12, gap: 14 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1 },
-  icon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   cells: { flexDirection: 'row', gap: 10 },
   cell: { flex: 1 },
 });

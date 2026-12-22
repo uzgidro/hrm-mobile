@@ -113,6 +113,6 @@ const makeStyles = (c: ThemeColors) =>
     actBtn: { flex: 1, paddingVertical: 15, borderRadius: 13, alignItems: 'center' },
     actApprove: { backgroundColor: c.primary },
     actApproveText: { color: c.onPrimary, fontSize: 15, ...ff('800') },
-    actReject: { backgroundColor: c.errorSoft, borderWidth: 1, borderColor: c.error },
+    actReject: { backgroundColor: c.errorSoft },
     actRejectText: { color: c.error, fontSize: 15, ...ff('800') },
   });

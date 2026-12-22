@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, FlatList } from 'react-native';
 import { Text } from '@/ui/scaled';
+import { GroupRow } from '@/ui/GroupedList';
+import { glass } from '@/theme/tokens';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
@@ -32,7 +34,7 @@ export default function BirthdaysScreen() {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const bp = useBreakpoint();
-  const cols = bp.isTablet ? (bp.isLandscape ? 3 : 2) : 1;
+  const cols = bp.isTablet ? 2 : 1;
   const myId = user?.employee?.id;
   const orgBranchId =
     activeBranchId;
@@ -72,12 +74,11 @@ export default function BirthdaysScreen() {
           keyExtractor={(item) => String(item.id)}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
-          ItemSeparatorComponent={cols > 1 ? undefined : () => <View style={styles.separator} />}
-          renderItem={({ item: emp }) => {
+          renderItem={({ item: emp, index }) => {
             const isToday = emp.days_left === 0;
             const isSoon = emp.days_left !== undefined && emp.days_left > 0 && emp.days_left <= 7;
             const birthDay = emp.birth_date ? dayjs(emp.birth_date) : null;
-            return (
+            const row = (
               <TouchableOpacity style={[styles.empRow, cols > 1 && styles.empRowGrid]} onPress={() => router.push({ pathname: '/profile-detail', params: { id: emp.id } })} disabled={!canOpen(emp.id)} activeOpacity={0.7}>
                 <EmployeeAvatar emp={emp} size={48} />
                 <View style={styles.empInfo}>
@@ -105,6 +106,7 @@ export default function BirthdaysScreen() {
                 <Icon name="chevronRight" size={20} color={colors.textMuted} />
               </TouchableOpacity>
             );
+            return cols > 1 ? row : <GroupRow first={index === 0} last={index === filtered.length - 1}>{row}</GroupRow>;
           }}
           ListEmptyComponent={
             <EmptyState icon="cake" title={search ? t('common.notFound') : t('birthdays.empty')} />
@@ -117,27 +119,25 @@ export default function BirthdaysScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    searchWrapper: { paddingHorizontal: 16, paddingVertical: 10, flexShrink: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
+    searchWrapper: { paddingHorizontal: 16, paddingVertical: 10, flexShrink: 0 },
 
-    list: { paddingTop: 4, paddingBottom: 32 },
-    separator: { height: 1, backgroundColor: c.cardBorder, marginLeft: 76 },
-    gridRow: { gap: 12, paddingHorizontal: 16 },
+    list: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 32 },
+    gridRow: { gap: 12 },
 
     empRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
     empRowGrid: {
-      flex: 1, marginHorizontal: 0, marginBottom: 12,
-      borderRadius: 14, borderWidth: 1, borderColor: c.cardBorder,
+      flex: 1, marginBottom: 12, borderRadius: 24, ...glass(c, { soft: true }),
     },
     empInfo: { flex: 1, gap: 2 },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-    empName: { fontSize: 14, ...ff('800'), color: c.text, flexShrink: 1 },
-    empSub: { fontSize: 12, color: c.textMuted, ...ff('700') },
+    empName: { fontSize: 17, ...ff('800'), color: c.text, flexShrink: 1 },
+    empSub: { fontSize: 15, color: c.textMuted, ...ff('400') },
     birthDateRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    birthDate: { fontSize: 12, color: c.textSecondary, ...ff('700') },
+    birthDate: { fontSize: 13, color: c.textSecondary, ...ff('700') },
     birthDateToday: { color: c.warning },
     yearLabel: { color: c.textMuted },
     todayBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    todayBadge: { fontSize: 11, color: c.warning, ...ff('800') },
-    soonBadge: { fontSize: 11, color: c.primaryLight, ...ff('800'), backgroundColor: c.primarySoft, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8 },
+    todayBadge: { fontSize: 12, color: c.warning, ...ff('800') },
+    soonBadge: { fontSize: 12, color: c.primaryLight, ...ff('800'), backgroundColor: c.primarySoft, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 13 },
     arrowIcon: { fontSize: 22, color: c.textMuted, ...ff('700') },
   });

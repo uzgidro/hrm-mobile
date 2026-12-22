@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import { Text, TextInput } from '@/ui/scaled';
+import { Text } from '@/ui/scaled';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
@@ -10,12 +10,12 @@ import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
-import { NO_WEB_OUTLINE } from '@/theme/web';
 import { TONES } from '@/theme/tones';
 import { StatFilterTiles, type StatTile } from '@/components/StatFilterTiles';
 import { useBreakpoint } from '@/utils/responsive';
 import { isEmployeeLike, isKPP } from '@/utils/roles';
 import { Icon } from '@/components/Icon';
+import { SearchBox } from '@/components/SearchBox';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader, HeaderAction } from '@/components/ScreenHeader';
 import { SplitLayout } from '@/components/SplitLayout';
@@ -104,19 +104,7 @@ export default function MehmonlarScreen() {
       />
 
       <View style={styles.searchWrap}>
-        <Icon name="search" size={18} color={colors.textMuted} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder={t('visitors.searchPlaceholder')}
-          placeholderTextColor={colors.textMuted}
-          value={search}
-          onChangeText={setSearch}
-        />
-        {search.length > 0 && (
-          <TouchableOpacity onPress={() => setSearch('')} hitSlop={8}>
-            <Icon name="close" size={18} color={colors.textMuted} />
-          </TouchableOpacity>
-        )}
+        <SearchBox value={search} onChangeText={setSearch} placeholder={t('visitors.searchPlaceholder')} />
       </View>
 
       <View style={styles.tiles}>
@@ -200,12 +188,7 @@ export default function MehmonlarScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    searchWrap: {
-      flexDirection: 'row', alignItems: 'center', gap: 8,
-      marginHorizontal: 16, marginBottom: 10, paddingHorizontal: 14, height: 48,
-      backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder,
-    },
-    searchInput: { flex: 1, fontSize: 15, color: c.text, paddingVertical: 0, ...NO_WEB_OUTLINE, ...ff('700') },
+    searchWrap: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
     tiles: { paddingHorizontal: 16, marginBottom: 10 },
 
     content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24 },
@@ -221,7 +204,7 @@ const makeStyles = (c: ThemeColors) =>
     hostRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 },
     host: { fontSize: 12.5, color: c.textMuted, flex: 1, ...ff('700') },
     right: { alignItems: 'flex-end', gap: 6 },
-    badge: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 10 },
+    badge: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 13 },
     badgeText: { fontSize: 11, letterSpacing: 0.3, ...ff('900') },
     validText: { fontSize: 11.5, color: c.textMuted, ...ff('700') },
   });

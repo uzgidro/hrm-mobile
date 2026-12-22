@@ -233,8 +233,8 @@ const makeStyles = (c: ThemeColors) =>
     corner: { width: 44 },
     title: { fontSize: 17, ...ff('800'), color: c.text, flex: 1, textAlign: 'center' },
     searchWrap: { paddingHorizontal: 14, paddingBottom: 8 },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingHorizontal: 18, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
-    rowActive: { backgroundColor: c.primarySoft },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, marginHorizontal: 12, paddingHorizontal: 8, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
+    rowActive: { backgroundColor: c.primarySoft, borderRadius: 18, borderBottomColor: 'transparent' },
     // Locked rows stay readable but visibly inert (see `disabledValues`).
     rowLocked: { opacity: 0.55 },
     photo: { width: 42, height: 42, borderRadius: 21, backgroundColor: c.skeleton },

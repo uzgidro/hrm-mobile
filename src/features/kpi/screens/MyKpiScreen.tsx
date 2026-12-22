@@ -142,7 +142,7 @@ export default function MyKpiScreen() {
       />
 
       {notEmployee ? (
-        <EmptyState icon="target" title={t('kpi.noEmployeeTitle')} message={t('kpi.noEmployeeHint')} />
+        <EmptyState gutter icon="target" title={t('kpi.noEmployeeTitle')} message={t('kpi.noEmployeeHint')} />
       ) : isLoading ? (
         <LoadingView />
       ) : isError ? (
@@ -350,21 +350,12 @@ const makeStyles = (c: ThemeColors) =>
     gaugeWrap: { alignItems: 'center', marginTop: 16 },
 
     periodBlock: { marginTop: 16, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder },
-    periodTitle: {
-      fontSize: 11, ...ff('800'), color: c.textMuted,
-      textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8,
-    },
+    periodTitle: { fontSize: 15, ...ff('800'), color: c.textMuted, marginBottom: 8 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    chip: {
-      height: 30, paddingHorizontal: 12, borderRadius: 22, justifyContent: 'center',
-      ...pill(c),
-    },
-    chipText: { fontSize: 12, ...ff('700'), color: c.textSecondary },
+    chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    chipText: { fontSize: 15, ...ff('800'), color: c.text },
 
-    sectionLabel: {
-      fontSize: 12, ...ff('800'), color: c.textMuted,
-      textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 10, marginLeft: 2,
-    },
+    sectionLabel: { fontSize: 15, ...ff('800'), color: c.textMuted, marginBottom: 10, marginLeft: 2 },
 
     bulkBtn: { marginBottom: 10 },
     entryCard: {
@@ -374,7 +365,7 @@ const makeStyles = (c: ThemeColors) =>
     entryPenalty: { borderColor: c.errorSoft, backgroundColor: c.errorSoft },
     entryTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' },
     penaltyBadge: {
-      backgroundColor: c.errorSoft, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2,
+      backgroundColor: c.errorSoft, borderRadius: 13, paddingHorizontal: 6, paddingVertical: 2,
       borderWidth: 1, borderColor: c.error,
     },
     penaltyBadgeText: { fontSize: 9.5, ...ff('900'), color: c.error },
@@ -382,10 +373,10 @@ const makeStyles = (c: ThemeColors) =>
     entryDates: { fontSize: 11.5, color: c.textMuted, marginTop: 4, ...ff('700') },
     entryBottom: { flexDirection: 'row', alignItems: 'flex-end', gap: 14, marginTop: 10 },
     metric: { minWidth: 44 },
-    metricLabel: { fontSize: 10, color: c.textMuted, textTransform: 'uppercase', ...ff('700') },
+    metricLabel: { fontSize: 13, color: c.textMuted, ...ff('700') },
     metricValue: { fontSize: 14, ...ff('800'), color: c.text, marginTop: 2 },
     statusPill: {
-      marginLeft: 'auto', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8,
+      marginLeft: 'auto', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 13,
     },
     statusPillText: { fontSize: 11, ...ff('800') },
 

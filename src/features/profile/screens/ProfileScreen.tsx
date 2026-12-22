@@ -18,6 +18,7 @@ import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
 import type { ThemeMode } from '@/theme/ThemeProvider';
 import { Icon, IconName } from '@/components/Icon';
+import { WEB_PAN_Y } from '@/ui/webText';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { EmployeeAvatar } from '@/components/EmployeeAvatar';
@@ -141,7 +142,7 @@ export default function ProfileScreen() {
   return (
     <Screen edges={['top']}>
       <ScreenHeader title={t('profile.title')} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView style={WEB_PAN_Y} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* User card */}
         <View style={styles.card}>
           <View style={styles.userRow}>
@@ -217,7 +218,7 @@ export default function ProfileScreen() {
                   onPress={() => setMode(opt.key)}
                   activeOpacity={0.8}
                 >
-                  <Icon name={opt.icon} size={19} color={active ? colors.primary : colors.textSecondary} />
+                  <Icon name={opt.icon} size={19} color={active ? colors.fgOnBrand : colors.textSecondary} />
                   <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
                     {t(opt.labelKey)}
                   </Text>
@@ -451,11 +452,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 },
 
-    sectionLabel: {
-      fontSize: 12, ...ff('800'), color: c.textMuted,
-      textTransform: 'uppercase', letterSpacing: 0.6,
-      marginTop: 8, marginBottom: 8, marginLeft: 4,
-    },
+    sectionLabel: { fontSize: 15, ...ff('800'), color: c.textMuted, marginTop: 8, marginBottom: 8, marginLeft: 4 },
 
     card: {
       ...glass(c, { soft: true }), borderRadius: 30, padding: 16,
@@ -466,11 +463,11 @@ const makeStyles = (c: ThemeColors) =>
     userName: { fontSize: 18, ...ff('900'), color: c.text },
     userRole: { fontSize: 13, color: c.textSecondary, marginTop: 2, ...ff('700') },
 
-    userActions: { flexDirection: 'row', gap: 10 },
+    userActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     noCard: { fontSize: 13, color: c.textMuted, ...ff('700') },
     actionBtn: {
-      flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-      gap: 8, paddingVertical: 12, borderRadius: 22,
+      flexGrow: 1, flexBasis: 'auto', flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+      gap: 8, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 22,
       ...pill(c),
     },
     actionBtnText: { fontSize: 13, ...ff('800'), color: c.textSecondary },
@@ -488,20 +485,17 @@ const makeStyles = (c: ThemeColors) =>
 
     textSizeLabel: { fontSize: 13, ...ff('700'), color: c.text, marginTop: 14, marginBottom: 8 },
     segmentRow: { flexDirection: 'row', gap: 8 },
-    segment: {
-      flex: 1, alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 22,
-      ...pill(c),
-    },
-    segmentActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
-    segmentText: { fontSize: 12, ...ff('700'), color: c.textSecondary },
-    segmentTextActive: { color: c.brandStrong, ...ff('900') },
+    segment: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, minHeight: 44, paddingHorizontal: 10, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    segmentActive: { backgroundColor: c.brand, borderColor: c.brand },
+    segmentText: { fontSize: 15, ...ff('800'), color: c.text },
+    segmentTextActive: { color: c.fgOnBrand },
 
     // 2×2 grid for the 4 languages (a single row of 4 is too cramped).
     langGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     langOption: {
-      width: '48%', flexGrow: 1, flexDirection: 'row', alignItems: 'center',
-      justifyContent: 'center', gap: 8, paddingVertical: 12, borderRadius: 24,
-      ...glass(c, { soft: true }),
+      minWidth: '48%', flexGrow: 1, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center',
+      justifyContent: 'center', gap: 8, minHeight: 50, borderRadius: 25,
+      ...pill(c),
     },
 
     menuItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14 },
@@ -514,10 +508,10 @@ const makeStyles = (c: ThemeColors) =>
     menuChevron: { marginLeft: 8 },
 
     logoutBtn: {
-      flexDirection: 'row', gap: 8, backgroundColor: c.errorSoft, borderRadius: 14, paddingVertical: 15,
-      alignItems: 'center', justifyContent: 'center', marginTop: 8, borderWidth: 1, borderColor: c.error,
+      flexDirection: 'row', gap: 8, backgroundColor: c.errorSoft, borderRadius: 26, minHeight: 50,
+      alignItems: 'center', justifyContent: 'center', marginTop: 8,
     },
-    logoutText: { color: c.error, fontSize: 16, ...ff('800') },
+    logoutText: { color: c.error, fontSize: 17, ...ff('800') },
 
     version: { textAlign: 'center', color: c.textMuted, fontSize: 12, marginTop: 16, ...ff('700') },
     otaBuild: { textAlign: 'center', color: c.textMuted, fontSize: 11, marginTop: 2, ...ff('700') },

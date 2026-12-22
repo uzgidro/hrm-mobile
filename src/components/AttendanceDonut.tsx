@@ -13,10 +13,10 @@ import { ff } from '@/theme/typography';
 import type { AttendanceStatus } from '@/utils/attendanceRoster';
 
 export function sectionColor(key: AttendanceStatus, c: ThemeColors) {
-  if (key === 'present') return c.present;
-  if (key === 'late') return c.warning;
-  if (key === 'onLeave') return c.primaryLight;
-  return c.error;
+  if (key === 'present') return c.chart1;
+  if (key === 'late') return c.chart2;
+  if (key === 'onLeave') return c.chart5;
+  return c.chart3;
 }
 
 interface AttendanceDonutProps {
@@ -46,10 +46,10 @@ export const AttendanceDonut = React.memo(function AttendanceDonut({
   const turn = { transform: [{ rotate: '-90deg' }] };
 
   const allSegs: { value: number; color: string; key: AttendanceStatus }[] = [
-    { value: present, color: c.present, key: 'present' },
-    { value: late, color: c.warning, key: 'late' },
-    { value: onLeave, color: c.primaryLight, key: 'onLeave' },
-    { value: absent, color: c.error, key: 'absent' },
+    { value: present, color: c.chart1, key: 'present' },
+    { value: late, color: c.chart2, key: 'late' },
+    { value: onLeave, color: c.chart5, key: 'onLeave' },
+    { value: absent, color: c.chart3, key: 'absent' },
   ];
   const segments = allSegs.filter((s) => s.value > 0 && total > 0);
 
@@ -62,10 +62,10 @@ export const AttendanceDonut = React.memo(function AttendanceDonut({
   });
 
   const legendItems = [
-    { key: 'present' as AttendanceStatus, count: present, color: c.present, label: t('attendance.legend.present') },
-    { key: 'late' as AttendanceStatus, count: late, color: c.warning, label: t('attendance.legend.late') },
-    { key: 'absent' as AttendanceStatus, count: absent, color: c.error, label: t('attendance.legend.absent') },
-    { key: 'onLeave' as AttendanceStatus, count: onLeave, color: c.primaryLight, label: t('attendance.legend.onLeave') },
+    { key: 'present' as AttendanceStatus, count: present, color: c.chart1, label: t('attendance.legend.present') },
+    { key: 'late' as AttendanceStatus, count: late, color: c.chart2, label: t('attendance.legend.late') },
+    { key: 'absent' as AttendanceStatus, count: absent, color: c.chart3, label: t('attendance.legend.absent') },
+    { key: 'onLeave' as AttendanceStatus, count: onLeave, color: c.chart5, label: t('attendance.legend.onLeave') },
   ].filter((it) => it.count > 0 || it.key === 'absent');
 
   const handleFilter = (key: AttendanceStatus) => onFilter(activeFilter === key ? null : key);
@@ -100,7 +100,7 @@ export const AttendanceDonut = React.memo(function AttendanceDonut({
           const isActive = activeFilter === it.key;
           return (
             <TouchableOpacity key={it.key}
-              style={[styles.legendItem, isActive && { backgroundColor: it.color + '18', borderRadius: 8, paddingHorizontal: 4 }]}
+              style={[styles.legendItem, isActive && { backgroundColor: it.color + '18', borderRadius: 14, paddingHorizontal: 4 }]}
               onPress={() => handleFilter(it.key)} activeOpacity={0.7}>
               <View style={[styles.legendDot, { backgroundColor: it.color, opacity: !activeFilter || isActive ? 1 : 0.35 }]} />
               <View style={{ opacity: !activeFilter || isActive ? 1 : 0.4 }}>

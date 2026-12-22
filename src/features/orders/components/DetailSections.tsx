@@ -119,10 +119,10 @@ export function DetailSections({ order }: { order: OrderAct }) {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    noticeCard: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.errorSoft, borderRadius: 12, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: c.error },
+    noticeCard: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.errorSoft, borderRadius: 24, padding: 12, marginBottom: 12 },
     noticeText: { flex: 1, fontSize: 13, color: c.error, ...ff('700') },
     chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
-    chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: c.primarySoft },
+    chip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 13, backgroundColor: c.primarySoft },
     chipText: { fontSize: 12, ...ff('700'), color: c.brandStrong },
     fileRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
     fileName: { flex: 1, fontSize: 13, color: c.brandStrong, ...ff('700') },

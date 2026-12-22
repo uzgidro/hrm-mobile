@@ -9,13 +9,14 @@ import type { TomchiMood } from './mascot/tomchiPose';
 import { Text } from './Text';
 import { Button } from './Button';
 import { Card } from './Card';
+import { useOnCard } from './cardContext';
 import { IconCircle } from './IconCircle';
 import { Skeleton } from './Skeleton';
 
-export function LoadingView({ label, rows = 3 }: { label?: string; rows?: number }) {
+export function LoadingView({ label, rows = 3, gutter = false }: { label?: string; rows?: number; gutter?: boolean }) {
   return (
     <View
-      style={styles.loading}
+      style={[styles.loading, gutter && styles.gutter]}
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}
@@ -38,16 +39,21 @@ function StateCard({
   title,
   message,
   action,
+  gutter,
 }: {
   mood: TomchiMood;
+  gutter?: boolean;
   icon?: IconName;
   title: string;
   message?: string;
   action?: { label: string; onPress: () => void; testID?: string };
 }) {
+  // On a card the state is the card's content: a patch inside a patch reads as a mistake.
+  const inside = useOnCard();
+  const Box = inside ? View : Card;
   return (
-    <View style={styles.center}>
-      <Card style={styles.card}>
+    <View style={[styles.center, inside && styles.inside, gutter && styles.gutter]}>
+      <Box style={[styles.card, inside && styles.flat]}>
         <View>
           <Tomchi mood={mood} size={116} />
           {icon && (
@@ -65,7 +71,7 @@ function StateCard({
           </Text>
         )}
         {action && <Button {...action} style={styles.action} />}
-      </Card>
+      </Box>
     </View>
   );
 }
@@ -78,8 +84,11 @@ export function EmptyState({
   onAction,
   icon,
   pose = 'idle',
+  gutter,
 }: {
   title: string;
+  /** Side margin for a state that stands straight on the page, outside a padded scroll. */
+  gutter?: boolean;
   message?: string;
   /** Small mark beside the mascot: what kind of thing is missing. */
   icon?: IconName;
@@ -90,14 +99,16 @@ export function EmptyState({
   pose?: TomchiMood;
 }) {
   const act = action ?? (actionLabel && onAction ? { label: actionLabel, onPress: onAction } : undefined);
-  return <StateCard mood={pose} icon={icon} title={title} message={message} action={act && { ...act, testID: 'empty-action' }} />;
+  return <StateCard mood={pose} gutter={gutter} icon={icon} title={title} message={message} action={act && { ...act, testID: 'empty-action' }} />;
 }
 
 export function ErrorState({
   title,
   message,
   onRetry,
+  gutter,
 }: {
+  gutter?: boolean;
   title?: string;
   message?: string;
   onRetry?: () => void;
@@ -106,6 +117,7 @@ export function ErrorState({
   return (
     <StateCard
       mood="sad"
+      gutter={gutter}
       title={title ?? t('errors.generic')}
       message={message}
       action={onRetry && { label: t('common.retry'), onPress: onRetry }}
@@ -117,6 +129,9 @@ const styles = StyleSheet.create({
   loading: { flex: 1, paddingVertical: 12, gap: 14 },
   skelCard: { gap: 11 },
   center: { flexGrow: 1, alignItems: 'center', paddingVertical: 16 },
+  gutter: { paddingHorizontal: 16 },
+  inside: { paddingVertical: 0 },
+  flat: { paddingHorizontal: 8, paddingVertical: 12 },
   card: { width: '100%', maxWidth: 480, alignItems: 'center', paddingHorizontal: 24, paddingVertical: 26 },
   mark: { position: 'absolute', right: -18, bottom: 6 },
   title: { textAlign: 'center', fontSize: 20, lineHeight: 26, marginTop: 14 },

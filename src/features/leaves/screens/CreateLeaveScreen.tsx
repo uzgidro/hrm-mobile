@@ -228,7 +228,7 @@ export default function CreateLeaveScreen() {
 const makeS = (c: ThemeColors) =>
   StyleSheet.create({
     content: { paddingHorizontal: 16, paddingTop: 12 },
-    label: { fontSize: 13, letterSpacing: 0.3, color: c.textSecondary, marginBottom: 6, marginTop: 18, ...ff('900') },
+    label: { fontSize: 15, color: c.text, marginBottom: 6, marginTop: 18, ...ff('800'), marginLeft: 4 },
     selector: {
       flexDirection: 'row', alignItems: 'center', backgroundColor: c.field, borderRadius: 18,
       borderWidth: 1, borderColor: c.fieldBorder, paddingHorizontal: 14, minHeight: 52,

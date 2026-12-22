@@ -163,10 +163,10 @@ const makeStyles = (c: ThemeColors) =>
 
     searchWrap: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
     chipRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 8, alignItems: 'center' },
-    chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 22, ...pill(c) },
-    chipActive: { backgroundColor: c.primary, borderColor: c.primary },
-    chipText: { fontSize: 12, ...ff('800'), color: c.textSecondary },
-    chipTextActive: { color: c.onPrimary },
+    chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    chipActive: { backgroundColor: c.brand, borderColor: c.brand },
+    chipText: { fontSize: 15, ...ff('800'), color: c.text },
+    chipTextActive: { color: c.fgOnBrand },
 
     card: {
       flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, marginBottom: 10,
@@ -178,7 +178,7 @@ const makeStyles = (c: ThemeColors) =>
     metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 5, flexWrap: 'wrap' },
     metaText: { fontSize: 11.5, color: c.textMuted, ...ff('700') },
     pendingBadge: {
-      backgroundColor: c.warningSoft, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2,
+      backgroundColor: c.warningSoft, borderRadius: 13, paddingHorizontal: 7, paddingVertical: 2,
     },
     pendingBadgeText: { fontSize: 10.5, ...ff('800'), color: c.warning },
     doneRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },

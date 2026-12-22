@@ -258,10 +258,10 @@ const makeStyles = (c: ThemeColors) =>
 
     calendarGrid: { flexDirection: 'row', flexWrap: 'wrap' },
     dayCell: { width: '14.28%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center', padding: 2 },
-    dayCellWeekend: { backgroundColor: c.weekend, borderRadius: 10 },
-    dayCellAbsent: { backgroundColor: c.errorSoft, borderRadius: 10 },
-    dayCellToday: { backgroundColor: c.primary, borderRadius: 10 },
-    dayCellSelected: { outlineWidth: 2, outlineStyle: 'solid', outlineColor: c.brandStrong, borderRadius: 10 },
+    dayCellWeekend: { backgroundColor: c.weekend, borderRadius: 22 },
+    dayCellAbsent: { backgroundColor: c.errorSoft, borderRadius: 22 },
+    dayCellToday: { backgroundColor: c.primary, borderRadius: 22 },
+    dayCellSelected: { outlineWidth: 2, outlineStyle: 'solid', outlineColor: c.brandStrong, borderRadius: 22 },
 
     dayText: { fontSize: 14, ...ff('700'), color: c.text },
     dayTextWeekend: { color: c.primaryLight },

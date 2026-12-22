@@ -158,7 +158,7 @@ export default function ProfileEditScreen() {
     return (
       <Screen edges={['top', 'bottom']}>
         <ScreenHeader title={t('profile.editTitle')} />
-        <EmptyState title={t('profile.noEmployee')} />
+        <EmptyState gutter title={t('profile.noEmployee')} />
       </Screen>
     );
   }
@@ -291,9 +291,9 @@ const makeStyles = (c: ThemeColors) =>
     card: {
       ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 12,
     },
-    cardTitle: { fontSize: 13, ...ff('900'), color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 14 },
+    cardTitle: { fontSize: 15, ...ff('800'), color: c.textMuted, marginBottom: 14 },
 
-    label: { fontSize: 12, ...ff('700'), color: c.textSecondary, marginBottom: 6 },
+    label: { fontSize: 15, ...ff('800'), color: c.text, marginBottom: 6, marginLeft: 4 },
     input: {
       backgroundColor: c.field, borderWidth: 1, borderColor: c.fieldBorder, borderRadius: 18,
       paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: c.text, ...ff('700') },
@@ -301,13 +301,10 @@ const makeStyles = (c: ThemeColors) =>
     row2: { flexDirection: 'row', gap: 12 },
 
     chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    chip: {
-      paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20,
-      ...pill(c),
-    },
-    chipActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
-    chipText: { fontSize: 13, color: c.textSecondary, ...ff('700') },
-    chipTextActive: { color: c.primaryLight, ...ff('800') },
+    chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    chipActive: { backgroundColor: c.brand, borderColor: c.brand },
+    chipText: { fontSize: 15, color: c.text, ...ff('800') },
+    chipTextActive: { color: c.fgOnBrand },
 
     saveBtn: {
       backgroundColor: c.primary, borderRadius: 26, paddingVertical: 16,

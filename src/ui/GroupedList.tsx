@@ -3,6 +3,7 @@
 import React, { createContext, useContext } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
+import { radii } from '@/theme/tokens';
 import { Card } from './Card';
 import { Text } from './Text';
 
@@ -72,7 +73,35 @@ export function GroupedList({
   );
 }
 
+/**
+ * One row of a virtualised list drawn as part of a glass group: the first and the last row
+ * round the ends. The ground is flat, so rows meet without a seam.
+ */
+export function GroupRow({
+  first,
+  last,
+  inset = 76,
+  children,
+}: {
+  first?: boolean;
+  last?: boolean;
+  /** Where the hairline above the row starts. */
+  inset?: number;
+  children: React.ReactNode;
+}) {
+  const { colors: c } = useTheme();
+  return (
+    <View style={[{ backgroundColor: c.press }, styles.groupRow, first && styles.first, last && styles.last]}>
+      {!first && <View style={[styles.line, { marginLeft: inset, backgroundColor: c.border }]} />}
+      {children}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  groupRow: { overflow: 'hidden' },
+  first: { borderTopLeftRadius: radii.card, borderTopRightRadius: radii.card, paddingTop: 4 },
+  last: { borderBottomLeftRadius: radii.card, borderBottomRightRadius: radii.card, paddingBottom: 4 },
   group: { overflow: 'hidden', paddingVertical: 5 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingHorizontal: 16 },
   title: { flex: 1, minWidth: 0 },

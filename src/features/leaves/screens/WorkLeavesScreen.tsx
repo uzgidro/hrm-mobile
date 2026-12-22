@@ -15,7 +15,7 @@ import { ff } from '@/theme/typography';
 import { useBreakpoint } from '@/utils/responsive';
 import { subordinateIdsQuery } from '@/utils/employees';
 import { availableLeaveScopes, type LeaveScope } from '@/utils/workLeaveScope';
-import { Segmented } from '@/ui';
+import { Fab, Segmented } from '@/ui';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -66,7 +66,7 @@ function LeaveCard({ leave, showEmployee, actionNeeded, styles, colors }: {
   const sameDay = dayjs(leave.start_date).format('DD.MM.YYYY') === dayjs(leave.end_date).format('DD.MM.YYYY');
   return (
     <TouchableOpacity
-      style={[styles.card, actionNeeded && styles.cardHighlight]}
+      style={[styles.card]}
       onPress={() => router.push({ pathname: '/leave-detail', params: { id: leave.id } })}
       activeOpacity={0.8}
     >
@@ -150,9 +150,7 @@ export default function WorkLeavesScreen() {
   // ONE create affordance — the FAB, like the other v3 list screens. A request
   // belongs to a PERSON (v2: `myEmployeeId &&`), so only an employee card gets it.
   const fab = employeeId ? (
-    <TouchableOpacity testID="leaves-create" style={styles.fab} onPress={() => router.push('/create-leave')} activeOpacity={0.85}>
-      <Icon name="plus" size={24} color={colors.onPrimary} strokeWidth={2.4} />
-    </TouchableOpacity>
+    <Fab testID="leaves-create" accessibilityLabel={t('leaves.createTitle')} onPress={() => router.push('/create-leave')} />
   ) : undefined;
 
   return (
@@ -226,40 +224,33 @@ export default function WorkLeavesScreen() {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     scopeWrap: { paddingHorizontal: 16, paddingTop: 10, flexShrink: 0 },
-    filterWrapper: { flexShrink: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
+    filterWrapper: { flexShrink: 0 },
     searchWrap: { paddingHorizontal: 16, paddingVertical: 10, flexShrink: 0 },
     filterRow: { paddingHorizontal: 16, paddingVertical: 10, gap: 8, flexDirection: 'row', alignItems: 'center' },
-    filterTab: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 20, ...pill(c) },
-    filterTabActive: { backgroundColor: c.primary, borderColor: c.primary },
-    filterTabText: { fontSize: 13, color: c.textSecondary, ...ff('700') },
-    filterTabTextActive: { color: c.onPrimary },
+    filterTab: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    filterTabActive: { backgroundColor: c.brand, borderColor: c.brand },
+    filterTabText: { fontSize: 15, color: c.text, ...ff('800') },
+    filterTabTextActive: { color: c.fgOnBrand },
 
     content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 80 },
     wrapRow: { gap: 12 },
 
-    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 14, marginBottom: 10, gap: 6 },
-    cardHighlight: { borderColor: c.warning, backgroundColor: c.warningSoft },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 12, gap: 6 },
     actionBadgeRow: { flexDirection: 'row' },
-    actionBadge: { backgroundColor: c.warningSoft, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+    actionBadge: { backgroundColor: c.warningSoft, borderRadius: 13, paddingHorizontal: 8, paddingVertical: 3 },
     actionBadgeText: { fontSize: 11, ...ff('800'), color: c.warning },
 
     empRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     empName: { flex: 1, fontSize: 13, color: c.textSecondary, ...ff('700') },
 
     cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    categoryName: { fontSize: 15, ...ff('800'), color: c.text, flex: 1, marginRight: 8 },
-    badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
+    categoryName: { fontSize: 17, ...ff('800'), color: c.text, flex: 1, marginRight: 8 },
+    badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 13 },
     badgeText: { fontSize: 12, ...ff('800') },
     dateRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     dateIcon: { fontSize: 13, ...ff('700') },
-    dateText: { fontSize: 13, color: c.textSecondary, flex: 1, ...ff('700') },
+    dateText: { fontSize: 15, color: c.textSecondary, flex: 1, ...ff('700') },
     comment: { fontSize: 13, color: c.textMuted, lineHeight: 18, ...ff('700') },
     createdAt: { fontSize: 11, color: c.textMuted, ...ff('700') },
 
-    fab: {
-      position: 'absolute', bottom: 24, right: 20, width: 56, height: 56, borderRadius: 28,
-      backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center',
-      shadowColor: c.shadow, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 8,
-    },
-    fabText: { fontSize: 24, color: c.onPrimary, ...ff('600') },
   });

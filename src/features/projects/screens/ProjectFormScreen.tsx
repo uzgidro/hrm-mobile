@@ -214,7 +214,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 },
 
-    label: { fontSize: 13, color: c.textSecondary, ...ff('700'), marginBottom: 6 },
+    label: { fontSize: 15, color: c.text, ...ff('800'), marginBottom: 6, marginLeft: 4 },
     memberPick: {
       flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46,
       ...glass(c, { soft: true }), borderRadius: 24, paddingHorizontal: 14,

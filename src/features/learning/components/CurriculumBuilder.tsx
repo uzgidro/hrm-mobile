@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   empty: { padding: 12 },
   lessonRow: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, paddingRight: 2 },
   lessonMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingLeft: 12, minHeight: 52 },
-  lessonIcon: { width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  lessonIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   badge: { marginTop: 4 },
   addLesson: { alignSelf: 'flex-start', marginLeft: 6, marginVertical: 4 },
   sheet: { gap: 10, paddingBottom: 8 },

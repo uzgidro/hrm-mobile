@@ -1,13 +1,21 @@
 // Password field with an eye inside it. The eye keeps the text, the focus and the keyboard;
 // every secret in the app goes through this one input.
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
 import { NO_WEB_OUTLINE } from '@/theme/web';
 import { Icon } from '@/components/Icon';
 import { TextInput } from './scaled';
+
+/** A browser moves the caret to the start when the field changes its type. */
+function keepCaret() {
+  if (Platform.OS !== 'web') return;
+  const el = document.activeElement as HTMLInputElement | null;
+  const at = el?.selectionStart;
+  if (typeof at === 'number') requestAnimationFrame(() => requestAnimationFrame(() => el?.setSelectionRange?.(at, at)));
+}
 
 export function PasswordInput({
   invalid = false,
@@ -33,6 +41,7 @@ export function PasswordInput({
   const [focused, setFocused] = useState(false);
   const shown = visible ?? own;
   const toggle = () => {
+    keepCaret();
     onVisibleChange?.(!shown);
     if (visible === undefined) setOwn(!shown);
   };

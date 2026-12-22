@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderRadius: 8,
+    borderRadius: 18,
   },
   indent: { paddingLeft: 24 },
   text: { flex: 1, minWidth: 0 },

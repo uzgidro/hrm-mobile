@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 6 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   swatch: { width: 14, height: 14, borderRadius: 4, borderWidth: StyleSheet.hairlineWidth },
-  signature: { flexDirection: 'row', gap: 16, padding: 12, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth },
+  signature: { flexDirection: 'row', gap: 16, padding: 12, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth },
   qr: { width: 96, height: 96, borderRadius: 6 },
   flex: { flex: 1 },
 });

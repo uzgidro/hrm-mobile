@@ -131,7 +131,7 @@ const makeStyles = (c: ThemeColors) =>
     historyOld: { textDecorationLine: 'line-through' as const, opacity: 0.7 },
     composer: { marginTop: 12, gap: 8 },
     input: {
-      minHeight: 72, borderWidth: 1, borderColor: c.cardBorder, borderRadius: 10,
+      minHeight: 72, borderWidth: 1, borderColor: c.fieldBorder, borderRadius: 18,
       padding: 12, color: c.text, fontSize: 14, ...ff('700') },
     sendBtn: { alignSelf: 'flex-end', backgroundColor: c.primary, borderRadius: 26, paddingHorizontal: 20, paddingVertical: 11 },
     sendBtnDisabled: { opacity: 0.5 },

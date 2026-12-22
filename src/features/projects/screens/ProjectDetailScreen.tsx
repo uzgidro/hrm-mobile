@@ -314,14 +314,14 @@ export default function LoyihaDetailScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24 },
+    content: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 24 },
 
     card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 12 },
     desc: { fontSize: 14, color: c.textSecondary, lineHeight: 20, ...ff('700') },
 
-    sectionLabel: { fontSize: 12, ...ff('800'), color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.6, marginLeft: 4 },
+    sectionLabel: { fontSize: 15, ...ff('800'), color: c.textMuted, marginLeft: 4 },
     colHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, marginTop: 4 },
-    addColBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.primarySoft, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
+    addColBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.primarySoft, borderRadius: 26, paddingHorizontal: 16, minHeight: 44 },
     addColText: { fontSize: 13, color: c.brandStrong, ...ff('800') },
 
     memberWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -339,7 +339,7 @@ const makeStyles = (c: ThemeColors) =>
     columnHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
     colDot: { width: 10, height: 10, borderRadius: 5 },
     columnName: { flex: 1, fontSize: 15, ...ff('800'), color: c.text },
-    columnCount: { fontSize: 12, ...ff('800'), color: c.textMuted, backgroundColor: c.segTrack, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+    columnCount: { fontSize: 12, ...ff('800'), color: c.textMuted, backgroundColor: c.segTrack, borderRadius: 18, paddingHorizontal: 8, paddingVertical: 2 },
 
     taskCard: { flexDirection: 'row', gap: 10, ...glass(c, { soft: true }), borderRadius: 24, padding: 12, marginTop: 8 },
     taskDone: { opacity: 0.7 },
@@ -351,7 +351,7 @@ const makeStyles = (c: ThemeColors) =>
     taskMeta: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8 },
     taskDate: { fontSize: 12, color: c.textMuted, ...ff('700') },
 
-    addCardBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, marginTop: 8, borderRadius: 10, borderWidth: 1, borderColor: c.cardBorder, borderStyle: 'dashed' },
+    addCardBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, marginTop: 8, borderRadius: 26, ...pill(c), borderStyle: 'dashed' },
     addCardText: { fontSize: 13, color: c.textSecondary, ...ff('700') },
 
     modalOverlay: { flex: 1, backgroundColor: c.overlay, justifyContent: 'center', paddingHorizontal: 28 },

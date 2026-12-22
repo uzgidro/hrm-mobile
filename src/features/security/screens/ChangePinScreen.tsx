@@ -15,7 +15,6 @@ import { useLockStore } from '@/store/lockStore';
 import { useAuthStore } from '@/store/authStore';
 import { PIN_LENGTH } from '@/auth/lockPolicy';
 import { useThemedStyles } from '@/theme/ThemeProvider';
-import type { ThemeColors } from '@/theme/palettes';
 import { toast } from '@/lib/toast';
 import { router } from 'expo-router';
 

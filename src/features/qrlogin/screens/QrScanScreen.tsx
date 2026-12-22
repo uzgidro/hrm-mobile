@@ -241,7 +241,7 @@ const makeStyles = (c: ThemeColors) =>
       marginTop: 10 },
     btnDisabled: { opacity: 0.7 },
     primaryBtnText: { color: c.onPrimary, fontSize: 15, ...ff('800') },
-    ghostBtn: { borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
+    ghostBtn: { borderRadius: 26, paddingVertical: 12, alignItems: 'center' },
     ghostBtnText: { color: c.textSecondary, fontSize: 14, ...ff('700') },
     error: { fontSize: 13, color: c.error, textAlign: 'center', ...ff('700') },
   });

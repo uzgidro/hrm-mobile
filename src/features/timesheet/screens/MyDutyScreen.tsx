@@ -93,7 +93,7 @@ export default function MyDutyScreen({ embedded = false }: { embedded?: boolean 
       ) : isError ? (
         <ErrorState title={t('timesheet.dutyLoadError')} onRetry={() => { void groupsQ.refetch(); void daysQ.refetch(); }} />
       ) : showGlobalEmpty ? (
-        <EmptyState icon="calendar" title={t('timesheet.dutyEmpty')} />
+        <EmptyState gutter icon="calendar" title={t('timesheet.dutyEmpty')} />
       ) : (
         <ScrollView
           contentContainerStyle={styles.content}
@@ -237,25 +237,25 @@ const makeStyles = (c: ThemeColors) =>
 
     card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginTop: 12 },
     cardTitle: { fontSize: 15, ...ff('800'), color: c.text, marginBottom: 10 },
-    sectionLabel: { fontSize: 12, ...ff('800'), color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 12, marginBottom: 8 },
+    sectionLabel: { fontSize: 15, ...ff('800'), color: c.textMuted, marginTop: 12, marginBottom: 8 },
     emptyText: { color: c.textMuted, fontSize: 14, paddingVertical: 8, ...ff('700') },
 
     dayRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder },
     dayDateCol: { width: 64 },
     dayDate: { fontSize: 14, ...ff('800'), color: c.text },
     dayWeekday: { fontSize: 11, color: c.textMuted, marginTop: 1, ...ff('700') },
-    chip: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
+    chip: { borderRadius: 13, paddingHorizontal: 10, paddingVertical: 5 },
     chipText: { fontSize: 12, ...ff('900'), color: '#fff' },
     dayTime: { flex: 1, textAlign: 'right', fontSize: 13, color: c.textSecondary, ...ff('700') },
 
     tabsRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
-    tab: { flex: 1, paddingVertical: 10, borderRadius: 22, ...pill(c), alignItems: 'center' },
-    tabActive: { backgroundColor: c.primarySoft, borderColor: c.primaryLight },
-    tabText: { fontSize: 13, ...ff('700'), color: c.textSecondary, paddingHorizontal: 8 },
-    tabTextActive: { color: c.primaryLight },
+    tab: { flex: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 10, borderRadius: 22, justifyContent: 'center', ...pill(c) },
+    tabActive: { backgroundColor: c.brand, borderColor: c.brand },
+    tabText: { fontSize: 15, ...ff('800'), color: c.text, paddingHorizontal: 8 },
+    tabTextActive: { color: c.fgOnBrand },
 
     shiftsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    shiftChip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
+    shiftChip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 13, paddingHorizontal: 10, paddingVertical: 6 },
     shiftDot: { width: 8, height: 8, borderRadius: 4 },
     shiftName: { fontSize: 13, ...ff('800'), color: c.text },
     shiftTime: { fontSize: 12, color: c.textSecondary, ...ff('700') },
@@ -271,7 +271,7 @@ const makeStyles = (c: ThemeColors) =>
     memberName: { fontSize: 14, ...ff('700'), color: c.text },
     memberSub: { fontSize: 12, color: c.textMuted, marginTop: 1, ...ff('700') },
     memberDaysRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8, marginLeft: 50 },
-    dayPill: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
+    dayPill: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderRadius: 13, paddingHorizontal: 8, paddingVertical: 4 },
     dayPillDate: { fontSize: 11, ...ff('700'), color: c.textSecondary },
     dayPillDot: { width: 6, height: 6, borderRadius: 3 },
   });

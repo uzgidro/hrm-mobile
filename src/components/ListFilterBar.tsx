@@ -212,7 +212,7 @@ export function ListFilterBar({
                 onPress={() => groups.forEach((g) => g.onChange(g.allValue))}
               />
             </View>
-            <View style={styles.flex}>
+            <View style={styles.apply}>
               <Button
                 testID={`${testID}-apply`}
                 label={t("common.filtersApply")}
@@ -262,5 +262,6 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     minHeight: 44,
   },
+  apply: { flex: 2, minWidth: 0 },
   footer: { flexDirection: "row", gap: 10, marginTop: 4 },
 });

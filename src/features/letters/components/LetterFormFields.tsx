@@ -263,7 +263,7 @@ const makeStyles = (c: ThemeColors) =>
     vehicleHint: { fontSize: 11, color: c.textMuted, lineHeight: 16, ...ff('700') },
     input: { backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: c.text, ...ff('700') },
     textArea: { backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: c.text, minHeight: 100, ...ff('700') },
-    hintBox: { marginTop: 14, backgroundColor: c.primarySoft, borderRadius: 10, padding: 12 },
+    hintBox: { marginTop: 14, backgroundColor: c.primarySoft, borderRadius: 18, padding: 12 },
     hintText: { fontSize: 12, color: c.textSecondary, lineHeight: 17, ...ff('700') },
 
     // Task 21: 2-column pairing for short fields on tablet (bp.isTablet).
