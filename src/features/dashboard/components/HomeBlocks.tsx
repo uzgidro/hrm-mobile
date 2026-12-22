@@ -43,7 +43,7 @@ export function HomeDesign({ look, children }: { look?: HomeLook; children: Reac
     () => ({
       style: look?.card,
       radius: look?.radius,
-      ground: look?.card === 'tint' ? accentTint(accent ?? 'violet', c) : undefined,
+      ground: look?.card !== 'tint' ? undefined : accent ? accentTint(accent, c) : c.brandSoft,
     }),
     [look?.card, look?.radius, accent, c],
   );
@@ -124,11 +124,11 @@ export function HomeBlocks({
   const [silent, setSilent] = useState<Partial<Record<HomeBlockKey, boolean>>>({});
   const [seen, setSeen] = useState<ReadonlySet<HomeBlockKey>>(new Set());
   const see = useCallback((keys: readonly HomeBlockKey[]) => setSeen((s) => (keys.every((k) => s.has(k)) ? s : new Set([...s, ...keys]))), []);
+  const ids = blocks.join('|');
   const reports = useMemo(() => {
     const report = (k: HomeBlockKey) => (value: boolean) => setSilent((s) => (!!s[k] === value ? s : { ...s, [k]: value }));
-    return new Map(blocks.map((k) => [k, report(k)] as const));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the setters depend on the keys alone
-  }, [blocks.join()]);
+    return new Map((ids.split('|') as HomeBlockKey[]).map((k) => [k, report(k)] as const));
+  }, [ids]);
 
   // The trip card speaks only on trip days; its own hook knows without mounting it.
   const tripShown = useTripCardShown(blocks.includes('trip'));
