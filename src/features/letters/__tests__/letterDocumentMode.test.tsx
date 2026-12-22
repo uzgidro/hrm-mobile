@@ -44,5 +44,5 @@ it.each([
   const view = await renderWithProviders(<LetterDocumentScreen />);
   await act(() => new Promise((r) => setTimeout(r, 300)));
   expect(view.getByText(title)).toBeTruthy();
-  expect(mock.history.get[0].params).toMatchObject({ mode: 'edit' });
+  expect(mock.history.get.find((r) => r.url?.endsWith('editor-config'))?.params).toMatchObject({ mode: 'edit' });
 }, 20000);
