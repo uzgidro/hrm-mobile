@@ -15,6 +15,17 @@ export default {
   orgFallback: 'Организация',
   branchFallback: 'Текущий филиал',
 
+  sessions: {
+    title: "Активные сеансы",
+    empty: "Активных сеансов нет",
+    current: "Текущий",
+    lastSeen: "Последняя активность {{when}}",
+    close: "Завершить сеанс",
+    closed: "Сеанс завершён",
+    closeFailed: "Не удалось завершить сеанс",
+    more: "Ещё старых сеансов: {{count}}",
+  },
+
   sectionAppearance: 'Оформление',
   sectionLanguage: 'Язык',
   sectionSettings: 'Настройки',

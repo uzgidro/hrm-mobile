@@ -15,6 +15,17 @@ export default {
   orgFallback: 'Ташкилот',
   branchFallback: 'Жорий филиал',
 
+  sessions: {
+    title: "Фаол сессиялар",
+    empty: "Фаол сессия топилмади",
+    current: "Жорий",
+    lastSeen: "Охирги фаоллик {{when}}",
+    close: "Сессияни ёпиш",
+    closed: "Сессия ёпилди",
+    closeFailed: "Сессияни ёпиб бўлмади",
+    more: "Яна {{count}} та эски сессия",
+  },
+
   sectionAppearance: 'Кўриниш',
   sectionLanguage: 'Тил',
   sectionSettings: 'Созламалар',

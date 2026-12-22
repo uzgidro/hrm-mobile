@@ -30,6 +30,7 @@ import { toast } from '@/lib/toast';
 import { getApiErrorMessage } from '@/api/errors';
 import { hasSanRole } from '@/features/sanatorium/utils/sanatorium';
 import { LoginNameSheet } from '@/features/loginName/LoginNameSheet';
+import { canSeeSessions } from '../utils/sessions';
 import { getMyFaceLogin, setMyFaceLogin, type MyFaceLogin } from '@/features/faceLogin/api';
 
 // `labelKey` is a profile.* catalog key; the label is resolved via t() at render
@@ -328,6 +329,24 @@ export default function ProfileScreen() {
               <Icon name="chevronRight" size={18} color={colors.textMuted} />
             </View>
           </TouchableOpacity>
+          )}
+
+          {canSeeSessions(user) && (
+            <TouchableOpacity
+              style={[styles.menuItem, styles.menuItemBorder]}
+              onPress={() => router.push('/sessiyalar')}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              testID="profile-sessions"
+            >
+              <View style={styles.menuItemLeft}>
+                <View style={styles.menuIcon}><Icon name="system" size={18} color={colors.textSecondary} /></View>
+                <Text style={styles.menuLabel}>{t('profile.sessions.title')}</Text>
+              </View>
+              <View style={styles.menuChevron}>
+                <Icon name="chevronRight" size={18} color={colors.textMuted} />
+              </View>
+            </TouchableOpacity>
           )}
 
           {/* Push diagnostics: permission / device token / server registration /

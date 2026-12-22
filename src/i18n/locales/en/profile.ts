@@ -15,6 +15,17 @@ export default {
   orgFallback: 'Organization',
   branchFallback: 'Current branch',
 
+  sessions: {
+    title: "Active sessions",
+    empty: "No active sessions",
+    current: "This device",
+    lastSeen: "Last active {{when}}",
+    close: "Close session",
+    closed: "Session closed",
+    closeFailed: "Could not close the session",
+    more: "{{count}} more older sessions",
+  },
+
   sectionAppearance: 'Appearance',
   sectionLanguage: 'Language',
   sectionSettings: 'Settings',

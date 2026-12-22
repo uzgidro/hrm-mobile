@@ -6,6 +6,10 @@ export const AUTH_LOGIN = 'auth/login';
 export const USER_INFO = 'auth/me';
 /** Self-hosted image CAPTCHA for the login form (backend core/captcha.py). */
 export const AUTH_CAPTCHA = 'auth/captcha';
+/** Own sign-ins (web v2 `ProfileSessions`). */
+export const AUTH_SESSIONS = 'sessions';
+export const AUTH_SESSION = (id: number) => `sessions/${id}`;
+
 /** Revokes the server session (and its refresh token). Public — works with an expired access token. */
 export const AUTH_LOGOUT = 'auth/logout';
 /** Own password change — works for every account type (no employee row needed). */
