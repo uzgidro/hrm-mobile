@@ -26,7 +26,7 @@ async function openDocumentAs(employeeId: number) {
   useAuthStore.setState({ user: { type: 'employee', employee: { id: employeeId } } as never });
   mock.onGet(/letters\/1$/).reply(200, letter);
   const view = await renderWithProviders(<LetterDetailView id={1} embedded />);
-  fireEvent.press(await view.findByTestId('letter-open-document'));
+  await fireEvent.press(await view.findByTestId('letter-open-document'));
   return (router.push as jest.Mock).mock.calls.at(-1)?.[0].params;
 }
 
