@@ -241,7 +241,7 @@ const makeStyles = (c: ThemeColors) =>
     cardGrid: { flex: 1 },
     cardUnread: { borderColor: c.primary, backgroundColor: c.primarySoft },
     cardSelected: { outlineColor: c.brandStrong, outlineWidth: 2, outlineStyle: 'solid' },
-    iconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: c.segTrack, alignItems: 'center', justifyContent: 'center' },
+    iconWrap: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.segTrack, alignItems: 'center', justifyContent: 'center' },
     iconWrapUnread: { backgroundColor: c.card },
     titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary },

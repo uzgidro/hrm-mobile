@@ -200,7 +200,7 @@ const makeStyles = (c: ThemeColors) =>
     texts: { flex: 1 },
     dir: { fontSize: 13, ...ff('700'), color: c.text },
     place: { fontSize: 12, color: c.textMuted, marginTop: 1, ...ff('700') },
-    thumb: { width: 38, height: 38, borderRadius: 8, backgroundColor: c.cardBorder },
+    thumb: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.cardBorder },
     thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
 
     overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center', padding: 18 },

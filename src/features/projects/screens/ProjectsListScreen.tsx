@@ -100,7 +100,7 @@ const makeStyles = (c: ThemeColors) =>
     gridRow: { gap: 12 },
     cardGrid: { flex: 1 },
     cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    iconWrap: { width: 44, height: 44, borderRadius: 13, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    iconWrap: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center' },
     name: { flex: 1, fontSize: 16, ...ff('800'), color: c.text },
     desc: { fontSize: 13, color: c.textSecondary, lineHeight: 19, marginTop: 10, ...ff('700') },
 

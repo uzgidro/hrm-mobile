@@ -253,7 +253,7 @@ const makeS = (c: ThemeColors) =>
       flexDirection: 'row', gap: 12, marginTop: 18, padding: 14, borderRadius: 30, ...glass(c, { soft: true }),
     },
     routeIcon: {
-      width: 36, height: 36, borderRadius: 12, backgroundColor: c.primarySoft,
+      width: 36, height: 36, borderRadius: 18, backgroundColor: c.primarySoft,
       alignItems: 'center', justifyContent: 'center',
     },
     routeText: { fontSize: 14, lineHeight: 19, color: c.text, ...ff('700') },

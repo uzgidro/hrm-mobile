@@ -125,7 +125,7 @@ const makeDp = (c: ThemeColors) =>
     tabTextActive: { color: c.onPrimary },
     calWrap: { paddingHorizontal: 16, paddingBottom: 8 },
     monthNav: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-    navBtn: { width: 36, height: 36, backgroundColor: c.segTrack, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+    navBtn: { width: 36, height: 36, backgroundColor: c.segTrack, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
     monthLabel: { fontSize: 15, ...ff('800'), color: c.text },
     weekRow: { flexDirection: 'row', marginBottom: 6 },
     weekDay: { flex: 1, textAlign: 'center', fontSize: 11, color: c.textMuted, ...ff('700') },

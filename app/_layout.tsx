@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Stack, router, type Href } from 'expo-router';
+import { DefaultTheme, ThemeProvider as NavigationTheme } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -41,6 +42,9 @@ import { ModuleGate } from '../src/components/ModuleGate';
 import { useBreakpoint } from '../src/utils/responsive';
 
 const queryClient = createAppQueryClient();
+
+/** Navigators paint their own ground otherwise, and the wallpaper is under them. */
+const NAV_THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: 'transparent' } };
 
 function ThemedNavigation() {
   const { isDark } = useTheme();
@@ -149,6 +153,7 @@ function ThemedNavigation() {
              Native: the splash still covers this (hideSplash runs after the
              store is seeded); the PIN overlay below does not depend on it. */}
           <AuthResolvedGate fallback={<View testID="boot-canvas" style={styles.fill} />}>
+            <NavigationTheme value={NAV_THEME}>
             <Stack
               screenOptions={({ route }) => ({
                 headerShown: false,
@@ -321,6 +326,7 @@ function ThemedNavigation() {
                 <Stack.Screen name="doctor-patient" options={{ animation: 'slide_from_right' }} />
               </Stack.Protected>
             </Stack>
+            </NavigationTheme>
           </AuthResolvedGate>
         </View>
         </WallpaperOffset.Provider>

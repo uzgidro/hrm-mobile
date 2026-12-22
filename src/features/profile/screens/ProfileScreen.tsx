@@ -460,7 +460,7 @@ const makeStyles = (c: ThemeColors) =>
 
     orgRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     orgIcon: {
-      width: 46, height: 46, borderRadius: 13,
+      width: 46, height: 46, borderRadius: 23,
       backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center',
     },
     orgInfo: { flex: 1 },

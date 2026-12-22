@@ -194,7 +194,7 @@ const makeStyles = (c: ThemeColors) =>
     title: { flex: 1, fontSize: 26, ...ff('900'), color: c.text },
     flex1: { flex: 1 },
     fab: {
-      width: 42, height: 42, borderRadius: 14,
+      width: 42, height: 42, borderRadius: 21,
       backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center',
     },
 
