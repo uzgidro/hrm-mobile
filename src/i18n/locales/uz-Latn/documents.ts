@@ -1,4 +1,4 @@
-// Documents (Hujjatlar) feature strings — a view-only files/folders browser.
+// Documents (Hujjatlar) feature strings — a files/folders browser.
 // uz-Latn is the source of truth; the other three locales must expose the exact
 // same key set (parity test). The scope literals ('private'/'branch'/'public')
 // are backend contract identifiers and are NOT translated — only the scope* pill
@@ -28,4 +28,26 @@ export default {
   openError: 'Hujjatni ochishda xatolik',
   unsupportedTitle: 'Fayl turi qo‘llab-quvvatlanmaydi',
   unsupportedMessage: 'Bu turdagi faylni ilovada ochib bo‘lmaydi.',
+
+  // ── Actions ──────────────────────────────────────────────────────────────
+  upload: 'Fayl yuklash',
+  takePhoto: 'Suratga olish',
+  uploaded: 'Fayl yuklandi',
+  uploadError: 'Fayl yuklanmadi',
+  cameraDenied: 'Kameraga ruxsat berilmagan',
+  actions: '{{name}}: amallar',
+  rename: 'Nomini o‘zgartirish',
+  newName: 'Yangi nom',
+  saveName: 'Nomni saqlash',
+  renamed: 'Nomi o‘zgartirildi',
+  delete: 'O‘chirish',
+  deleteFile: 'Faylni o‘chirish',
+  deleteFolder: 'Papkani o‘chirish',
+  deleteFileConfirm: '«{{name}}» fayli o‘chirilsinmi? Uni qaytarib bo‘lmaydi.',
+  deleteFolderConfirm: '«{{name}}» papkasi ichidagi barcha fayllar bilan o‘chirilsinmi? Ularni qaytarib bo‘lmaydi.',
+  deleted: 'O‘chirildi',
+  shareLink: 'Havola ulashish',
+  shareLinkConfirm: 'Havola orqali «{{name}}» faylini tizimga kirgan har kim ocha oladi.',
+  linkCopied: 'Havola nusxalandi',
+  actionError: 'Amal bajarilmadi',
 } as const;

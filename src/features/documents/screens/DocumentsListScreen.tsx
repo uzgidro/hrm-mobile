@@ -18,6 +18,11 @@ import {
   fileDisplayName, fileExtension, isViewableInOnlyOffice, scopeLabelKey,
   filterFolders, filterFiles,
 } from '../utils';
+import { IconButton } from '@/ui';
+import { useAuthStore } from '@/store/authStore';
+import { canUploadTo, fileActions } from '../permissions';
+import { UploadBar } from '../components/UploadBar';
+import { ItemActionsSheet, type ActionTarget } from '../components/ItemActionsSheet';
 
 // A flat list of either folders (at root) or files. Folders are 1 level deep
 // and embed their files[], so entering a folder is pure local state — no fetch.
@@ -33,6 +38,9 @@ export default function DocumentsListScreen({ embedded = false }: { embedded?: b
   const cols = bp.isTablet ? (bp.isLandscape ? 3 : 2) : 1;
   const [search, setSearch] = useState('');
   const [activeFolder, setActiveFolder] = useState<DocumentFolder | null>(null);
+  const [target, setTarget] = useState<ActionTarget | null>(null);
+  const user = useAuthStore((s) => s.user);
+  const employeeId = user?.employee?.id;
 
   const foldersQ = useQuery(foldersQuery());
   const rootFilesQ = useQuery(rootFilesQuery());
@@ -63,6 +71,16 @@ export default function DocumentsListScreen({ embedded = false }: { embedded?: b
     const files = filterFiles(rootFilesQ.data, search).map((file) => ({ kind: 'file' as const, file }));
     return [...folders, ...files];
   }, [openFolder, foldersQ.data, rootFilesQ.data, search]);
+
+  const fileTarget = (file: HrmFile): ActionTarget | null => {
+    const actions = fileActions(file, openFolder, employeeId);
+    if (!actions.rename && !actions.remove && !actions.share) return null;
+    return { kind: 'file', id: file.id, name: fileDisplayName(file), ...actions };
+  };
+  const folderTarget = (folder: DocumentFolder): ActionTarget | null =>
+    folder.can_edit === true
+      ? { kind: 'folder', id: folder.id, name: folder.name ?? '', rename: true, remove: true, share: false }
+      : null;
 
   const openFile = (file: HrmFile) => {
     if (!isViewableInOnlyOffice(file)) return; // non-office files have no view path
@@ -120,6 +138,8 @@ export default function DocumentsListScreen({ embedded = false }: { embedded?: b
         )}
       </View>
 
+      {!isLoading && !isError && canUploadTo(openFolder, user) && <UploadBar key={openFolder?.id ?? 0} folder={openFolder} />}
+
       {isLoading ? (
         <LoadingView />
       ) : isError ? (
@@ -136,11 +156,28 @@ export default function DocumentsListScreen({ embedded = false }: { embedded?: b
           refreshControl={
             <RefreshControl refreshing={isFetching && !isLoading} onRefresh={refetch} tintColor={colors.primary} />
           }
-          renderItem={({ item }) =>
-            item.kind === 'folder'
-              ? <FolderRow folder={item.folder} styles={styles} colors={colors} onPress={enterFolder} t={t} grid={cols > 1} />
-              : <FileRow file={item.file} styles={styles} colors={colors} onPress={openFile} t={t} grid={cols > 1} />
-          }
+          renderItem={({ item }) => {
+            const actions = item.kind === 'folder' ? folderTarget(item.folder) : fileTarget(item.file);
+            return (
+              <View style={[styles.item, cols > 1 && styles.cardGrid]}>
+                <View style={styles.cardGrid}>
+                  {item.kind === 'folder'
+                    ? <FolderRow folder={item.folder} styles={styles} colors={colors} onPress={enterFolder} t={t} />
+                    : <FileRow file={item.file} styles={styles} colors={colors} onPress={openFile} t={t} />}
+                </View>
+                {!!actions && (
+                  <View style={styles.itemMore}>
+                    <IconButton
+                      icon="edit"
+                      onPress={() => setTarget(actions)}
+                      accessibilityLabel={t('documents.actions', { name: actions.name })}
+                      testID={`documents-actions-${actions.kind}-${actions.id}`}
+                    />
+                  </View>
+                )}
+              </View>
+            );
+          }}
           ListEmptyComponent={
             <EmptyState
               icon="folder"
@@ -149,6 +186,7 @@ export default function DocumentsListScreen({ embedded = false }: { embedded?: b
           }
         />
       )}
+      {!!target && <ItemActionsSheet key={`${target.kind}${target.id}`} target={target} onClose={() => setTarget(null)} />}
     </Screen>
   );
 }
@@ -165,11 +203,11 @@ function ScopePill({ scope, styles, t }: { scope: HrmFile['scope']; styles: Styl
 }
 
 function FolderRow({
-  folder, styles, colors, onPress, t, grid,
-}: { folder: DocumentFolder; styles: Styles; colors: ThemeColors; onPress: (f: DocumentFolder) => void; t: TFunc; grid?: boolean }) {
+  folder, styles, colors, onPress, t,
+}: { folder: DocumentFolder; styles: Styles; colors: ThemeColors; onPress: (f: DocumentFolder) => void; t: TFunc }) {
   const count = folder.files?.length ?? 0;
   return (
-    <TouchableOpacity style={[styles.card, grid && styles.cardGrid]} activeOpacity={0.8} onPress={() => onPress(folder)}>
+    <TouchableOpacity style={styles.card} activeOpacity={0.8} onPress={() => onPress(folder)}>
       <View style={[styles.iconWrap, { backgroundColor: colors.primarySoft }]}>
         <Icon name="folder" size={22} color={colors.primary} />
       </View>
@@ -184,13 +222,13 @@ function FolderRow({
 }
 
 function FileRow({
-  file, styles, colors, onPress, t, grid,
-}: { file: HrmFile; styles: Styles; colors: ThemeColors; onPress: (f: HrmFile) => void; t: TFunc; grid?: boolean }) {
+  file, styles, colors, onPress, t,
+}: { file: HrmFile; styles: Styles; colors: ThemeColors; onPress: (f: HrmFile) => void; t: TFunc }) {
   const viewable = isViewableInOnlyOffice(file);
   const ext = fileExtension(file);
   return (
     <TouchableOpacity
-      style={[styles.card, grid && styles.cardGrid]}
+      style={styles.card}
       activeOpacity={viewable ? 0.8 : 1}
       onPress={() => onPress(file)}
       disabled={!viewable}
@@ -234,6 +272,8 @@ const makeStyles = (c: ThemeColors) =>
       backgroundColor: c.card, borderRadius: 14, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
     },
     cardGrid: { flex: 1 },
+    item: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    itemMore: { marginBottom: 10 },
     iconWrap: {
       width: 44, height: 44, borderRadius: 12,
       alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: c.cardBorder,

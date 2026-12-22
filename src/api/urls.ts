@@ -316,15 +316,16 @@ export const ORDER_ACT_EDITOR_CONFIG = (id: number) => `order-acts/${id}/editor-
 export const ORDER_ACT_COMMENTS = (id: number) => `order-acts/${id}/comments`;
 export const ORDER_ACT_HISTORY = (id: number) => `order-acts/${id}/history`;
 
-// Documents (Hujjatlar) — files/folders storage, view-only on mobile.
-// Folders are flat (no nesting) and embed their files[] inline. Root (folder-
-// less) files are fetched with ?folder_id=0. File bytes are reachable ONLY via
-// the JWT-signed OnlyOffice editor-config (there is no raw-download endpoint);
-// the config route ignores any `mode` param and decides view/edit server-side
-// (a plain viewer always gets mode:'view').
+// Documents (Hujjatlar): files/folders storage. Folders are flat and embed their
+// files[]; root (folder-less) files are fetched with ?folder_id=0. The
+// editor-config route ignores any `mode` and decides view/edit server-side.
 export const FOLDERS_LIST = 'folders';
 export const FILES_LIST = 'files';
 export const FILE_EDITOR_CONFIG = (id: number) => `files/${id}/editor-config`;
+export const FILE_UPLOAD = 'files/upload';
+export const FILE_ITEM = (id: number) => `files/${id}`;
+export const FILE_SHARE_LINK = (id: number) => `files/${id}/share-link`;
+export const FOLDER_ITEM = (id: number) => `folders/${id}`;
 
 // KPI — the Verifix-style scorecard module (kpi/*). NOT the dashboard's
 // attendance-analytics "employee-kpi" endpoints — those are an unrelated system.
