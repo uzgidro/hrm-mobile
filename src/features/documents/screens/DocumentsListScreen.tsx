@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, RefreshControl, FlatList, BackHandler } from 'react-native';
-import { Text, TextInput } from '@/ui/scaled';
+import { Text } from '@/ui/scaled';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router, useFocusEffect } from 'expo-router';
@@ -10,6 +10,7 @@ import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
 import { useBreakpoint } from '@/utils/responsive';
 import { Icon } from '@/components/Icon';
+import { SearchBox } from '@/components/SearchBox';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { LoadingView, EmptyState, ErrorState } from '@/components/StateViews';
@@ -106,19 +107,7 @@ export default function DocumentsListScreen({ embedded = false }: { embedded?: b
       />}
 
       <View style={styles.searchWrap}>
-        <Icon name="search" size={18} color={colors.textMuted} />
-        <TextInput
-          style={styles.searchInput}
-          placeholder={t('documents.searchPlaceholder')}
-          placeholderTextColor={colors.textMuted}
-          value={search}
-          onChangeText={setSearch}
-        />
-        {search.length > 0 && (
-          <TouchableOpacity onPress={() => setSearch('')} hitSlop={8}>
-            <Icon name="close" size={18} color={colors.textMuted} />
-          </TouchableOpacity>
-        )}
+        <SearchBox value={search} onChangeText={setSearch} placeholder={t('documents.searchPlaceholder')} />
       </View>
 
       {isLoading ? (
@@ -221,12 +210,7 @@ type TFunc = ReturnType<typeof useTranslation>['t'];
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    searchWrap: {
-      flexDirection: 'row', alignItems: 'center', gap: 8,
-      marginHorizontal: 16, marginBottom: 8, paddingHorizontal: 12, height: 44,
-      backgroundColor: c.field, borderRadius: 24, borderWidth: 1, borderColor: c.fieldBorder,
-    },
-    searchInput: { flex: 1, fontSize: 14, color: c.text, paddingVertical: 0, ...ff('700') },
+    searchWrap: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
 
     content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24, flexGrow: 1 },
     gridRow: { gap: 12 },

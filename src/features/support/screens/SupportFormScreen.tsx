@@ -137,7 +137,7 @@ export default function SupportFormScreen() {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     content: { paddingHorizontal: 16, paddingBottom: 32, gap: 4 },
-    label: { fontSize: 13, ...ff('700'), color: c.textSecondary, marginBottom: 8, marginTop: 4 },
+    label: { fontSize: 15, ...ff('800'), color: c.text, marginBottom: 8, marginTop: 4, marginLeft: 4 },
     chips: { flexDirection: 'row', gap: 8, marginBottom: 12 },
     chip: { flex: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 10, borderRadius: 22, justifyContent: 'center', ...pill(c) },
     chipActive: { backgroundColor: c.brand, borderColor: c.brand },

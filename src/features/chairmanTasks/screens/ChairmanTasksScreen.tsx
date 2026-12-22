@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
-import { glass } from '@/theme/tokens';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -118,7 +118,7 @@ export default function ChairmanTasksScreen() {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     monthBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 8 },
-    monthBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+    monthBtn: { width: 44, height: 44, borderRadius: 22, ...pill(c), alignItems: 'center', justifyContent: 'center' },
     monthLabel: { fontSize: 16, ...ff('800'), color: c.text },
     content: { paddingHorizontal: 16, paddingBottom: 24 },
     dayHeader: { fontSize: 13, ...ff('800'), color: c.textSecondary, marginTop: 16, marginBottom: 8 },

@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 8, paddingBottom: 8 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, paddingBottom: 8 },
   hint: { marginTop: 8, marginBottom: 12 },
   gap: { gap: 12 },
   row: { flexDirection: 'row', gap: 10 },

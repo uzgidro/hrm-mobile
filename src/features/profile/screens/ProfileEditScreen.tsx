@@ -293,7 +293,7 @@ const makeStyles = (c: ThemeColors) =>
     },
     cardTitle: { fontSize: 15, ...ff('800'), color: c.textMuted, marginBottom: 14 },
 
-    label: { fontSize: 12, ...ff('700'), color: c.textSecondary, marginBottom: 6 },
+    label: { fontSize: 15, ...ff('800'), color: c.text, marginBottom: 6, marginLeft: 4 },
     input: {
       backgroundColor: c.field, borderWidth: 1, borderColor: c.fieldBorder, borderRadius: 18,
       paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: c.text, ...ff('700') },

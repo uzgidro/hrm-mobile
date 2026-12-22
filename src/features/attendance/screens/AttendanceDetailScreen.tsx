@@ -222,7 +222,7 @@ const makeStyles = (c: ThemeColors) => {
   return StyleSheet.create({
     flex: { flex: 1 },
     navBtns: { flexDirection: 'row', gap: 6 },
-    navBtn: { width: 34, height: 34, borderRadius: 17, ...pill(c), alignItems: 'center', justifyContent: 'center' },
+    navBtn: { width: 44, height: 44, borderRadius: 22, ...pill(c), alignItems: 'center', justifyContent: 'center' },
     navBtnDisabled: { opacity: 0.35 },
     embeddedDate: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
     embeddedDateText: { fontSize: 14, color: c.textMuted, ...ff('700') },

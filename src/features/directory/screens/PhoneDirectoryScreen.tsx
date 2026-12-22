@@ -267,7 +267,6 @@ function DirectoryRow({
 }) {
   const nums = phoneNumbers(entry);
   const phone = nums[0]?.value;
-  const hasBoth = nums.length > 1;
   return (
     <View style={[styles.row, grid && styles.rowGrid]}>
       <EmployeeAvatar emp={{ photo_path: entry.photo_thumb_path ?? entry.photo_path, legal_name: entry.legal_name }} size={48} />
@@ -276,18 +275,24 @@ function DirectoryRow({
         <Text style={styles.sub} numberOfLines={1} grow>
           {entry.job_position_name || entry.department_name || '—'}
         </Text>
+        {/* Under the name, so a full number does not cut the name off. Selectable for copying. */}
+        {phone ? (
+          <Text style={styles.phoneText} selectable>{nums.map((n) => n.value).join(' · ')}</Text>
+        ) : (
+          <Text style={styles.noPhone}>{t('directory.noPhone')}</Text>
+        )}
       </View>
-      {phone ? (
-        <TouchableOpacity style={styles.phoneBtn} onPress={() => onPress(entry)} activeOpacity={0.7}>
-          <Icon name="phone" size={16} color={colors.brandStrong} />
-          {/* Bitta raqamda `selectable` matn nusxa olishga qulay; ikkita
-              bo'lganda esa bosish tanlov oynasini ochishi kerak, `selectable`
-              esa bosishni yutib yuboradi. */}
-          <Text style={styles.phoneText} selectable={!hasBoth}>{phone}</Text>
-          {hasBoth && <View style={styles.phoneBadge}><Text style={styles.phoneBadgeText}>2</Text></View>}
+      {!!phone && (
+        <TouchableOpacity
+          style={styles.phoneBtn}
+          onPress={() => onPress(entry)}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('directory.callTitle')}: ${entry.legal_name ?? phone}`}
+        >
+          <Icon name="phone" size={18} color={colors.brandStrong} />
+          {nums.length > 1 && <View style={styles.phoneBadge}><Text style={styles.phoneBadgeText}>{nums.length}</Text></View>}
         </TouchableOpacity>
-      ) : (
-        <Text style={styles.noPhone}>{t('directory.noPhone')}</Text>
       )}
     </View>
   );
@@ -340,12 +345,13 @@ const makeStyles = (c: ThemeColors) =>
     info: { flex: 1 },
     name: { fontSize: 17, ...ff('800'), color: c.text },
     sub: { fontSize: 15, color: c.textMuted, marginTop: 2, ...ff('400') },
-    phoneBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, minHeight: 44, backgroundColor: c.primarySoft, paddingHorizontal: 12, borderRadius: 22 },
-    phoneText: { fontSize: 13, ...ff('800'), color: c.brandStrong },
-    noPhone: { fontSize: 12, color: c.textMuted, ...ff('700') },
+    phoneBtn: { width: 44, height: 44, borderRadius: 22, ...pill(c), alignItems: 'center', justifyContent: 'center' },
+    phoneText: { fontSize: 15, ...ff('800'), color: c.brandStrong, marginTop: 2 },
+    noPhone: { fontSize: 13, color: c.textMuted, marginTop: 2, ...ff('400') },
     // "2" belgisi — qatorda ikkinchi raqam borligini bildiradi, aks holda
     // foydalanuvchi bosish tanlov ochishini bilmaydi.
     phoneBadge: {
+      position: 'absolute', top: -2, right: -2,
       minWidth: 16, height: 16, borderRadius: 13, paddingHorizontal: 4,
       backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center',
     },

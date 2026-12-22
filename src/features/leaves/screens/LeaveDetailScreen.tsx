@@ -372,7 +372,7 @@ const makeStyles = (c: ThemeColors) =>
     actionRow: { flexDirection: 'row', gap: 10, marginTop: 8 },
     rejectBtn: { backgroundColor: c.errorSoft, flex: 1, borderRadius: 26, paddingVertical: 15, alignItems: 'center', justifyContent: 'center' },
     rejectBtnText: { color: c.error, fontSize: 15, ...ff('800') },
-    approveBtn: { flex: 1, borderRadius: 26, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: c.success },
+    approveBtn: { flex: 1, borderRadius: 26, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: c.brand },
     approveBtnText: { color: c.onPrimary, fontSize: 15, ...ff('800') },
 
     reopenCard: { backgroundColor: c.warningSoft, borderRadius: 24, padding: 12, marginBottom: 10 },

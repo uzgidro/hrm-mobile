@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { IconButton } from '@/ui/IconButton';
 import { View, ScrollView, StyleSheet, Image, TouchableOpacity, Linking, Share } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -110,12 +111,8 @@ export function VisitorDetailView({ id, embedded = false }: { id: number; embedd
   return renderRoot(
     <>
       <View style={styles.header}>
-        {embedded ? (
-          <View style={styles.backBtn} />
-        ) : (
-          <TouchableOpacity onPress={() => goBackOr('/(tabs)/mehmonlar')} style={styles.backBtn} hitSlop={10}>
-            <Icon name="chevronLeft" size={24} color={colors.text} />
-          </TouchableOpacity>
+        {!embedded && (
+          <IconButton icon="chevronLeft" accessibilityLabel={t('common.back')} onPress={() => goBackOr('/(tabs)/mehmonlar')} />
         )}
         <View style={styles.titleRow}>
           <Text style={styles.headerTitle} numberOfLines={1}>{t('visitors.detailTitle')}</Text>
@@ -224,9 +221,8 @@ const makeStyles = (c: ThemeColors) =>
     header: {
       flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, gap: 4,
     },
-    backBtn: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
-    titleRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 2 },
-    headerTitle: { fontSize: 19, ...ff('900'), color: c.text, flexShrink: 1 },
+    titleRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10 },
+    headerTitle: { fontSize: 22, ...ff('900'), color: c.text, flexShrink: 1 },
     rightSlot: { minWidth: 38, alignItems: 'flex-end', justifyContent: 'center' },
     headerAction: { width: 44, height: 44, borderRadius: 22, ...barGlass(c), alignItems: 'center', justifyContent: 'center' },
 

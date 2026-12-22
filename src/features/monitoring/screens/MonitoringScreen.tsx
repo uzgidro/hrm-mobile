@@ -307,7 +307,7 @@ export default function MonitoringScreen({ showBack = false }: { showBack?: bool
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 8, paddingBottom: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, paddingBottom: 12 },
   branch: { marginBottom: 12 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   gap: { height: 12 },

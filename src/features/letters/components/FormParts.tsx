@@ -52,7 +52,7 @@ export function Selector({
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     field: { marginTop: 16 },
-    fieldLabel: { fontSize: 13, ...ff('800'), color: c.textSecondary, marginBottom: 8 },
+    fieldLabel: { fontSize: 15, ...ff('800'), color: c.text, marginBottom: 8, marginLeft: 4 },
     req: { color: c.error },
     selectorDisabled: { opacity: 0.55 },
     selector: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder, paddingHorizontal: 14, paddingVertical: 13, gap: 8 },

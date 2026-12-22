@@ -330,7 +330,7 @@ function TaskBody({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 8, paddingBottom: 4 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, paddingBottom: 4 },
   headerActions: { flexDirection: 'row', gap: 2 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 },
   stack: { gap: 12 },

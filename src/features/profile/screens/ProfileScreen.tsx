@@ -474,8 +474,8 @@ const makeStyles = (c: ThemeColors) =>
     langGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     langOption: {
       width: '48%', flexGrow: 1, flexDirection: 'row', alignItems: 'center',
-      justifyContent: 'center', gap: 8, paddingVertical: 12, borderRadius: 24,
-      ...glass(c, { soft: true }),
+      justifyContent: 'center', gap: 8, minHeight: 50, borderRadius: 25,
+      ...pill(c),
     },
 
     menuItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14 },

@@ -274,14 +274,14 @@ export default function LoyihaDetailScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24 },
+    content: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 24 },
 
     card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 12 },
     desc: { fontSize: 14, color: c.textSecondary, lineHeight: 20, ...ff('700') },
 
     sectionLabel: { fontSize: 15, ...ff('800'), color: c.textMuted, marginLeft: 4 },
     colHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, marginTop: 4 },
-    addColBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.primarySoft, borderRadius: 26, paddingHorizontal: 10, paddingVertical: 6 },
+    addColBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.primarySoft, borderRadius: 26, paddingHorizontal: 16, minHeight: 44 },
     addColText: { fontSize: 13, color: c.brandStrong, ...ff('800') },
 
     memberWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

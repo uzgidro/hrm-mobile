@@ -718,7 +718,7 @@ const makeStyles = (c: ThemeColors) =>
     submitTripText: { color: c.onPrimary, fontSize: 14, ...ff('800') },
     approveBtn: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-      backgroundColor: c.success, borderRadius: 26, paddingVertical: 14, marginBottom: 12,
+      backgroundColor: c.brand, borderRadius: 26, paddingVertical: 14, marginBottom: 12,
     },
     approveText: { color: c.onPrimary, fontSize: 14, ...ff('800') },
     reportBody: { marginTop: 8 },

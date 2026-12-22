@@ -207,7 +207,7 @@ export default function OrderTypesScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 8, paddingBottom: 8 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, paddingBottom: 8 },
   flex: { flex: 1 },
   filters: { gap: 10, marginBottom: 12 },
   form: { gap: 12, paddingBottom: 8 },
