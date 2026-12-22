@@ -8,7 +8,7 @@ import { toast } from '@/lib/toast';
 import { FormInput } from '@/components/FormInput';
 import { Button, Card, Chip, Sheet, Text, Toggle } from '@/ui';
 import { useSaveBranch } from '../api/mutations';
-import { branchActionError } from './BranchesBits';
+import { KeyValue, branchActionError } from './BranchesBits';
 import {
   buildBranchBody,
   knownRegions,
@@ -21,10 +21,13 @@ import {
 export function BranchFormSheet({
   row,
   branches,
+  canEditTopology,
   onClose,
 }: {
   row: BranchRow | null;
   branches: BranchRow[];
+  /** Topology fields are read-only unless the account is a global admin. */
+  canEditTopology: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -62,6 +65,8 @@ export function BranchFormSheet({
           testID={id}
           value={value}
           onValueChange={onChange}
+          disabled={!canEditTopology}
+          accessibilityLabel={label}
         />
       </View>
       <Text variant="caption" tone="subtle">
@@ -133,6 +138,11 @@ export function BranchFormSheet({
         </View>
         <Card title={t('branches.topologyTitle')} icon="building" tint="grey">
           <View style={styles.topology}>
+            {!canEditTopology && (
+              <Text variant="caption" tone="subtle" testID="branch-form-topology-locked">
+                {t('branches.topologyGlobalOnly')}
+              </Text>
+            )}
             {toggle(
               'branch-form-head-office',
               t('branches.isHeadOffice'),
@@ -147,14 +157,18 @@ export function BranchFormSheet({
               form.isMedicalCenter,
               (v) => set({ isMedicalCenter: v }),
             )}
-            <FormInput
-              testID="branch-form-terminal-group"
-              label={t('branches.terminalGroup')}
-              value={form.terminalGroup}
-              onChangeText={(v) => set({ terminalGroup: v })}
-              placeholder={t('branches.terminalGroupPlaceholder')}
-            />
-            <Text variant="caption" tone="subtle" style={styles.hint}>
+            {canEditTopology ? (
+              <FormInput
+                testID="branch-form-terminal-group"
+                label={t('branches.terminalGroup')}
+                value={form.terminalGroup}
+                onChangeText={(v) => set({ terminalGroup: v })}
+                placeholder={t('branches.terminalGroupPlaceholder')}
+              />
+            ) : (
+              <KeyValue label={t('branches.terminalGroup')} value={form.terminalGroup} />
+            )}
+            <Text variant="caption" tone="subtle" style={canEditTopology ? styles.hint : undefined}>
               {t('branches.terminalGroupHint')}
             </Text>
           </View>

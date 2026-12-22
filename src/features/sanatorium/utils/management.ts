@@ -2,6 +2,7 @@
 import dayjs from 'dayjs';
 import type { User } from '@/types';
 import type { AttentionKind, MgmtAttention, MgmtChange, MgmtNumbers } from '../api/management';
+import { hasSanRole } from './sanatorium';
 import { fmtChange, trendOf, type Trend } from './weekly';
 
 /** The dashboard exists only when the server sends the flag; an older server never does. */
@@ -9,6 +10,15 @@ export const canSeeManagement = (user: User | null | undefined): boolean => user
 
 /** The view-only management starts its sanatorium home on the dashboard. */
 export const managementIsHome = (user: User | null | undefined): boolean => canSeeManagement(user) && user?.sanatorium_read_only === true;
+
+/**
+ * Attention kinds this account may narrow the booking list to (web SanBookingsPage): who owes money
+ * is the registrar's business, which the view-only account holds too.
+ */
+export const bookingIssues = (user: User | null | undefined): string[] => {
+  if (hasSanRole(user, 'registrar')) return ISSUE_KINDS;
+  return hasSanRole(user, 'room_keeper') ? ISSUE_KINDS.filter((k) => k !== 'left_in_debt') : [];
+};
 
 /** The existing screen that lists the records of an attention item; null where there is none. */
 export function attentionRoute(kind: string): string | null {

@@ -289,6 +289,8 @@ export function routeForNotification(data: any): string | null {
   }
   if (cardId) return `/loyiha-card-detail?id=${cardId}`;
   if (workspaceId) return `/loyiha-detail?id=${workspaceId}`;
+  // The barrier manager's new request: decide it, the guest card has no buttons.
+  if (type === 'parking_visitor_request') return '/mashina-sorovlari';
   // `visitor_arrived` pushes carry the visitor id — open the guest, not the list.
   if (visitorId) return `/mehmon-detail?id=${visitorId}`;
   if (newsId != null) return '/news';

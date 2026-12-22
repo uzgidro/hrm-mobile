@@ -6,6 +6,13 @@ export const AUTH_LOGIN = 'auth/login';
 export const USER_INFO = 'auth/me';
 /** Self-hosted image CAPTCHA for the login form (backend core/captcha.py). */
 export const AUTH_CAPTCHA = 'auth/captcha';
+/** Public self-registration (web v2 `REGISTER`); open only when the administrator allows the typed form. */
+export const AUTH_REGISTER = 'auth/register';
+export const AUTH_REGISTER_OPTIONS = 'auth/register/options';
+/** Own sign-ins (web v2 `ProfileSessions`). */
+export const AUTH_SESSIONS = 'sessions';
+export const AUTH_SESSION = (id: number) => `sessions/${id}`;
+
 /** Revokes the server session (and its refresh token). Public — works with an expired access token. */
 export const AUTH_LOGOUT = 'auth/logout';
 /** Own password change — works for every account type (no employee row needed). */
@@ -152,10 +159,16 @@ export const PUSH_TOKENS_TEST = 'push-tokens/test';
 export const VISITORS_LIST = 'visitors';
 /** KPP guest cars (web v2 `PARKING_VISITOR_REQUESTS`): approved + pending cars of the post. */
 export const PARKING_VISITOR_REQUESTS = 'parking/visitor-requests';
+export const PARKING_VISITOR_REQUEST_DECISION = (id: number, decision: 'approve' | 'reject') =>
+  `parking/visitor-requests/${id}/${decision}`;
 /** Barrier (ANPR) camera log (web v2 `PARKING_EVENTS`). */
 export const PARKING_EVENTS = 'parking/events';
 /** `{ total, active, today, never }` — the guest-book stat tiles (web v2). */
 export const VISITORS_SUMMARY = 'visitors/summary';
+/** Guest invitations with a QR pass (web v2 `invitations`). */
+export const INVITATIONS = 'invitations';
+export const INVITATION = (id: number) => `invitations/${id}`;
+export const INVITATION_ACTION = (id: number, action: 'generate-qr' | 'accept' | 'finish') => `invitations/${id}/${action}`;
 export const VISITOR_DETAIL = (id: number) => `visitors/${id}`;
 export const EMPLOYEE_VALIDATE_PHOTO = 'employees/me/validate-photo';
 

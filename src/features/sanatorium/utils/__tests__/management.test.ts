@@ -1,5 +1,5 @@
 import {
-  attentionRoute, ISSUE_KINDS, canSeeManagement, changeText, daysOf, nothingToCompare, knownAttention, managementIsHome, monthLabel, percentOf, splitRows, sumMoney, toMillions,
+  attentionRoute, bookingIssues, ISSUE_KINDS, canSeeManagement, changeText, daysOf, nothingToCompare, knownAttention, managementIsHome, monthLabel, percentOf, splitRows, sumMoney, toMillions,
 } from '../management';
 import type { MgmtChange } from '../../api/management';
 
@@ -16,6 +16,14 @@ describe('management access', () => {
     expect(managementIsHome(u({ sanatorium_management: true, sanatorium_read_only: true }))).toBe(true);
     expect(managementIsHome(u({ sanatorium_management: true }))).toBe(false);
     expect(managementIsHome(u({ sanatorium_read_only: true }))).toBe(false);
+  });
+});
+
+describe('bookingIssues', () => {
+  it('debts are for the registrar (and the view-only account) only', () => {
+    expect(bookingIssues(u({ sanatorium_roles: ['registrar'], sanatorium_read_only: true }))).toContain('left_in_debt');
+    expect(bookingIssues(u({ sanatorium_roles: ['room_keeper'] }))).toEqual(['overstay', 'late_arrival', 'no_doctor']);
+    expect(bookingIssues(u({ sanatorium_roles: ['kitchen'] }))).toEqual([]);
   });
 });
 

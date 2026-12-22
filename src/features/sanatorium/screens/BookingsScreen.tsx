@@ -24,7 +24,7 @@ import { warningText } from '../simple/warnings';
 import { warningsOf } from '../simple/utils';
 import { useSimpleAvailable } from '../simple/useSimpleAvailable';
 import { GUEST_TYPES, type StayFull } from '../types';
-import { canSeeManagement, ISSUE_KINDS } from '../utils/management';
+import { bookingIssues, canSeeManagement } from '../utils/management';
 import { runBulkWithChoice } from '../utils/stayChoice';
 import { useStayChoice } from '../components/StayChoiceSheet';
 import { canSanWrite, fmtDate, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';
@@ -44,7 +44,8 @@ export default function BookingsScreen() {
   const [f, setF] = useState<F>('all');
   // Opened from a number on the management's dashboard: the list holds exactly those stays until the chip is closed.
   const params = useLocalSearchParams<{ issue?: string }>();
-  const [issue, setIssue] = useState<string | null>(() => (canSeeManagement(user) && ISSUE_KINDS.includes(params.issue ?? '') ? params.issue! : null));
+  const issues = bookingIssues(user);
+  const [issue, setIssue] = useState<string | null>(() => (issues.includes(params.issue ?? '') ? params.issue! : null));
   const [term, setTerm] = useState('');
   const [type, setType] = useState<string | null>(null);
   const [roomId, setRoomId] = useState<number | null>(null);
@@ -113,16 +114,31 @@ export default function BookingsScreen() {
         }
       />
       <SearchField testID="bookings-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.guestSearch')} />
-      {issue && (
-        <View style={styles.chips}>
-          <Chip testID="bf-issue" label={`${t(`sanMgmt.attention.${issue}`)} ✕`} selected onPress={() => setIssue(null)} />
-        </View>
-      )}
       <View style={styles.chips}>
         {FILTERS.map((x) => (
-          <Chip key={x} testID={`bf-${x}`} label={t(`sanatorium.filter.${x}`)} selected={f === x} onPress={() => setF(x)} />
+          <Chip
+            key={x}
+            testID={`bf-${x}`}
+            label={t(`sanatorium.filter.${x}`)}
+            selected={f === x}
+            onPress={() => {
+              setF(x);
+              // The left-early view has no attention filter (web resets it too).
+              if (x === 'left_early') setIssue(null);
+            }}
+          />
         ))}
       </View>
+      {!early && issues.length > 0 && (
+        <ChoiceField
+          label={t('sanMgmt.attention.title')}
+          value={issue}
+          noneLabel={t('sanatorium.filter.all')}
+          options={issues.map((k) => ({ value: k, label: t(`sanMgmt.attention.${k}`) }))}
+          onChange={setIssue}
+          testID="bf-issue"
+        />
+      )}
       <ChoiceField
         label={t('sanatorium.guestTypeLabel')}
         value={type}

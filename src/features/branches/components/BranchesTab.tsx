@@ -1,6 +1,6 @@
 // Filiallar tabi (v2 `BranchesTab`): nom bo'yicha qidiruv (mijozda), son, qator → varaq (tafsilot,
-// «Hik'ga yuborish», tahrir, o'chirish). Filial QO'SHISH va O'CHIRISH — faqat sayt master-admini va admin
-// hisobi (`canManageBranches`, server `require_roles`); AKT xodimiga bu tugmalar chizilmaydi.
+// «Hik'ga yuborish», tahrir, o'chirish). Filial QO'SHISH va O'CHIRISH — faqat master-admin va filialga bog'lanmagan
+// admin (`canManageBranchTopology`, server `is_global_admin`); AKT xodimi va filial adminiga chizilmaydi.
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
@@ -15,7 +15,7 @@ import {
   branchName,
   branchRegions,
   branchSubtitle,
-  canManageBranches,
+  canManageBranchTopology,
   filterBranches,
   isSyncQueued,
   type BranchRow,
@@ -35,7 +35,7 @@ export function BranchesTab({
 }) {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
-  const canManage = canManageBranches(user);
+  const canManage = canManageBranchTopology(user);
   const list = useQuery(branchesQuery());
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<Open>(null);
@@ -98,7 +98,13 @@ export function BranchesTab({
         />
       )}
       {open?.kind === 'form' && (
-        <BranchFormSheet key={open.n} row={open.row} branches={list.data ?? []} onClose={() => setOpen(null)} />
+        <BranchFormSheet
+          key={open.n}
+          row={open.row}
+          branches={list.data ?? []}
+          canEditTopology={canManage}
+          onClose={() => setOpen(null)}
+        />
       )}
     </View>
   );

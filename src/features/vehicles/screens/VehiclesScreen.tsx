@@ -18,6 +18,8 @@ import { fleetAccessQuery, requestsCountQuery, vehicleKeys, vehiclesQuery } from
 import { DriverScopesTab } from '../components/DriverScopesTab';
 import { FleetTab } from '../components/FleetTab';
 import { FuelTab } from '../components/FuelTab';
+import { GuestCarsEntry } from '../components/GuestCarsEntry';
+import { canDecideGuestCars } from '../utils/guestCars';
 import { RequestsTab, type RequestTabState } from '../components/RequestsTab';
 import { VehicleFormSheet } from '../components/VehicleFormSheet';
 import { VisitsTab } from '../components/VisitsTab';
@@ -72,6 +74,7 @@ export default function VehiclesScreen() {
   const [form, setForm] = useState<{ vehicle: Vehicle | null; n: number } | null>(null);
 
   const allowed = a?.can_view === true;
+  const canDecideCars = canDecideGuestCars(user);
   const queueVisible = canSeeGps(a);
   // Hooklar tartibi o'zgarmas: plitkalar bugungi ro'yxatdan (FleetTab bilan bir xil kesh kaliti).
   const today = useQuery(vehiclesQuery('', false, { from: day, to: day }, allowed));
@@ -113,9 +116,14 @@ export default function VehiclesScreen() {
     return (
       <Screen>
         {header}
-        <Card>
-          <EmptyState title={t('vehicles.noAccess')} message={t('vehicles.noAccessHint')} pose="sad" />
-        </Card>
+        {/* A barrier manager without fleet rights sees the parking part alone (web `parkingOnly`). */}
+        {canDecideCars ? (
+          <GuestCarsEntry />
+        ) : (
+          <Card>
+            <EmptyState title={t('vehicles.noAccess')} message={t('vehicles.noAccessHint')} pose="sad" />
+          </Card>
+        )}
       </Screen>
     );
   }
@@ -156,6 +164,11 @@ export default function VehiclesScreen() {
     <View style={styles.root}>
       <Screen refreshing={pulling} onRefresh={() => void pull()}>
         {header}
+        {canDecideCars && (
+          <View style={styles.tabs}>
+            <GuestCarsEntry />
+          </View>
+        )}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>
           {TILES.filter((x) => x.key !== 'queue' || queueVisible).map((x) => (
             <StatTile

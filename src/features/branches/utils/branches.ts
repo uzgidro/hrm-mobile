@@ -2,8 +2,8 @@
 // qatori, qidiruv, viloyatlar katalogi, filial va manzil formalarining tekshiruvi/tanasi (v2 bilan aynan).
 //
 // Huquq: sahifa — `canAccessSystemAdmin` (admin hisobi, master-admin, AKT xodimi; katalogda
-// `systemAdmin`). Filial QO'SHISH va O'CHIRISH serverda `require_roles("admin","master-admin")` —
-// AKT xodimiga bu tugmalar chizilmaydi (v2 `canManageBranches`). Tahrir va manzillar AKT ga ham ochiq
+// `systemAdmin`). Filial QO'SHISH/O'CHIRISH va topologiya maydonlari faqat global adminga
+// (`canManageBranchTopology`). Qolgan tahrir va manzillar AKT va filial adminiga ham ochiq
 // (server o'z filialiga toraytiradi).
 import type { User } from '@/types';
 import { isBranchAdmin, isSiteMasterAdmin } from '@/utils/roles';
@@ -37,9 +37,14 @@ export interface LocationRow {
   longitude?: number | null;
 }
 
-/** v2 `canManageBranches`: filial yaratish/o'chirish faqat sayt master-admini va admin hisobiga. */
-export function canManageBranches(user?: User | null): boolean {
-  return isSiteMasterAdmin(user) || isBranchAdmin(user);
+/**
+ * Web v2 `canManageBranchTopology` (server `is_global_admin`): creating or deleting a branch and
+ * changing head office / medical centre / terminal group is allowed to the master admin and to an
+ * admin account that is not bound to a branch. A branch-bound admin gets 403.
+ */
+export function canManageBranchTopology(user?: User | null): boolean {
+  if (isSiteMasterAdmin(user)) return true;
+  return isBranchAdmin(user) && !user?.admin?.organization_branch_id;
 }
 
 export const branchName = (b: Pick<BranchRow, 'id' | 'name'>) => b.name || `#${b.id}`;

@@ -24,6 +24,17 @@ export default {
   orgFallback: 'Tashkilot',
   branchFallback: 'Joriy filial',
 
+  sessions: {
+    title: "Faol sessiyalar",
+    empty: "Faol sessiya topilmadi",
+    current: "Joriy",
+    lastSeen: "Oxirgi faollik {{when}}",
+    close: "Sessiyani yopish",
+    closed: "Sessiya yopildi",
+    closeFailed: "Sessiyani yopib bo‘lmadi",
+    more: "Yana {{count}} ta eski sessiya",
+  },
+
   // Section labels
   sectionAppearance: "Ko'rinish",
   sectionLanguage: 'Til',

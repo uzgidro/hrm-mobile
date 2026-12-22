@@ -112,6 +112,7 @@ export const DETAIL_OWNER: Readonly<Record<string, PageKey>> = {
   '/hisobot': 'reports',
   '/avtomobil': 'vehicles',
   '/nomzod': 'talentReferrals',
+  '/mashina-sorovlari': 'vehicles',
   '/loyiha-detail': 'projects',
   '/loyiha-card-detail': 'projects',
   '/loyiha-form': 'projects',

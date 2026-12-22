@@ -299,6 +299,8 @@ function ThemedNavigation() {
                 <Stack.Screen name="loyiha-form" options={{ animation: 'slide_from_bottom' }} />
                 <Stack.Screen name="change-pin" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="push-diagnostics" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="mashina-sorovlari" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="sessiyalar" options={{ animation: 'slide_from_right' }} />
               </Stack.Protected>
 
               {/* Doctor's desk (staff doctors AND invited doctors). Declared AFTER the shell block:
