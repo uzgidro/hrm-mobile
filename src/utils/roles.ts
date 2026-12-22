@@ -556,7 +556,9 @@ const needsWeekendServer: ModuleGate = () => weekendTabelSupported() === true;
 const needsHealth: ModuleGate = (u) => !!u?.nurse_branch_ids?.length || isSiteMasterAdmin(u) || isMinister(u);
 const needsFleet: ModuleGate = (u) =>
   // The chairman opens the fleet read-only; the server's /vehicles/access `can_view` is the final say.
-  isSiteMasterAdmin(u) || isMinister(u) || !!u?.transport_branch_ids?.length || !!u?.transport_approver_branch_ids?.length;
+  isSiteMasterAdmin(u) || isMinister(u) || !!u?.transport_branch_ids?.length || !!u?.transport_approver_branch_ids?.length ||
+  // The barrier section lives inside Avtopark (web canSeeFleet).
+  u?.can_manage_parking === true;
 
 /** v2 `canSeeReports` — modul darvozasi (server `services/reports/access.py` bilan bir xil). */
 export function reportsGate(user?: User | null): boolean {
