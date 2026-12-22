@@ -315,6 +315,8 @@ export function routeForNotification(data: any): string | null {
   // profilning «Tibbiy» tabiga ochiladi — mobil'da u tab yo'q, joyida qolamiz; qolganlari
   // (kadrga `medical_checkup_due_hr` va h.k.) — reyestr.
   if (type === 'medical_checkup_due' || type === 'medical_result_recorded') return null;
+  // Branch exam requests (new for the desk, answered for the requester) — v2 opens the requests page.
+  if (type.startsWith('medical_exam_request')) return '/tibbiy-sorovlar';
   if (type.startsWith('medical')) return '/tibbiy-korik';
   // Avtopark (v2 notificationRoutes): narx xabarining o'z hujjati yo'q — tasdiqlovchini narxlar
   // tabiga; mashina so'rovlari (safar `letter_id` bilan kelsa yuqorida xatga ochiladi) — navbatga.

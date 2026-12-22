@@ -83,7 +83,7 @@ function RequestForm({ branches, onClose }: { branches: RequestBranch[]; onClose
     if (branchId == null || rangeBad) return;
     setError(null);
     try {
-      await create.mutateAsync({ organization_branch_id: branchId, preferred_from: from, preferred_to: to ?? from, note: opt(note) });
+      await create.mutateAsync({ organization_branch_id: branchId, preferred_from: from, preferred_to: to, note: opt(note) });
       toast.success(t('medicalRequest.sent'));
       onClose();
     } catch (e) {
