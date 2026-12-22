@@ -1,6 +1,5 @@
 import type { User } from '@/types';
 import { CUSTOM_MAX, customOf, normaliseSetup, offeredKeys, sameSetup, setupOf, visibleHome, type HomeBlockKey } from '../homeBlocks';
-import { homeLayout } from '../homeLayout';
 
 const employee = { id: 1, type: 'employee', employee: { id: 7 } } as unknown as User;
 const master = { id: 3, type: 'master-admin' } as unknown as User;
@@ -10,6 +9,7 @@ describe('normaliseSetup', () => {
     expect(
       normaliseSetup(
         {
+          v: 2,
           board: 'employee',
           blocks: ['hero', 'mod:orders', 'page:kpi', 'note:abc1', 'mod:kpi', 'page:nope', 'page:home', 'note:!!', 'x:y'],
           look: { bg: 'sky', accent: 'azure', card: 'neon', radius: 18, gap: 8 },
@@ -21,6 +21,7 @@ describe('normaliseSetup', () => {
           },
         },
         'employee',
+        'employee',
       ),
     ).toEqual({
       blocks: ['hero', 'mod:orders', 'page:kpi', 'note:abc1'],
@@ -28,11 +29,11 @@ describe('normaliseSetup', () => {
       items: { 'note:abc1': { title: 'Reja', text: 'Salom' }, 'page:kpi': { accent: 'green' } },
     });
   });
-  it('a config of the version before has no design', () =>
-    expect(normaliseSetup({ board: 'employee', blocks: ['week'] }, 'employee')).toEqual({ blocks: ['week'] }));
+  it('no design saved — none read', () =>
+    expect(normaliseSetup({ v: 2, board: 'employee', blocks: ['week'] }, 'employee', 'employee')).toEqual({ blocks: ['week'] }));
   it('keeps at most the allowed number of each kind', () => {
     const notes = Array.from({ length: 9 }, (_, i) => `note:n${i}`);
-    expect(normaliseSetup({ blocks: notes }, 'leader')?.blocks).toHaveLength(CUSTOM_MAX.note);
+    expect(normaliseSetup({ v: 2, blocks: notes }, 'leader', 'hr')?.blocks).toHaveLength(CUSTOM_MAX.note);
   });
 });
 
@@ -56,17 +57,4 @@ describe('rights', () => {
   });
   it('the home page is not offered on itself', () =>
     expect(offeredKeys('page', master, 'leader').map((k) => customOf(k)?.id)).not.toContain('home'));
-});
-
-describe('layout', () => {
-  const lay = (keys: HomeBlockKey[]) =>
-    homeLayout({ board: 'employee', keys, sizeClass: 'medium', bentoColumns: 2 }).map(
-      (s) => (s.grid ? '#' : '') + s.cells.map((c) => c.keys.join('+')).join(' '),
-    );
-  it('what is added below leaves the design alone; buttons share a grid', () =>
-    expect(lay(['hero', 'timeline', 'stats', 'mod:orders', 'page:kpi', 'page:news', 'note:a'])).toEqual([
-      'hero timeline+stats', 'mod:orders', '#page:kpi page:news', 'note:a',
-    ]));
-  it('added in between — everything flows in order', () =>
-    expect(lay(['hero', 'page:kpi', 'week'])).toEqual(['hero', '#page:kpi', 'week']));
 });

@@ -3,10 +3,7 @@ import { apiClient } from '@/api/client';
 import {
   TURNSTILE_DAY_BOARD,
   DASHBOARD_EMPLOYEES_BY_CATEGORY,
-  DASHBOARD_EMPLOYEE_COUNT,
-  DASHBOARD_AGE_STATS,
-  DASHBOARD_NATIONALITY_STATS,
-  DASHBOARD_JOB_POSITION_STATS,
+  DASHBOARD_BOARD,
   DASHBOARD_OVERDUE_TASKS,
 } from '@/api/urls';
 import {
@@ -51,11 +48,13 @@ describe('board so\'rovlari (v2 paritet)', () => {
     expect(mock.history.get[0].params).toEqual({});
   });
 
-  it('tarkib: to\'rt manba bitta natijaga yig\'iladi, bittasi xato bersa ham qolganlari', async () => {
-    mock.onGet(DASHBOARD_EMPLOYEE_COUNT).reply(200, { total_count: 147, gender_stats: { male: 115, female: 23, unknown: 9 } });
-    mock.onGet(DASHBOARD_AGE_STATS).reply(200, { stats: { '31-40': 53, '41-50': 35 } });
-    mock.onGet(DASHBOARD_NATIONALITY_STATS).reply(500);
-    mock.onGet(DASHBOARD_JOB_POSITION_STATS).reply(200, [{ job_position_name: 'Bosh mutaxassis', count: 47 }]);
+  it('composition: one request; a section that failed on the server leaves its part empty', async () => {
+    mock.onGet(DASHBOARD_BOARD).reply(200, {
+      employee_count: { total_count: 147, gender_stats: { male: 115, female: 23, unknown: 9 } },
+      age_stats: { stats: { '31-40': 53, '41-50': 35 } },
+      nationality_stats: null,
+      job_position_stats: [{ job_position_name: 'Bosh mutaxassis', count: 47 }],
+    });
     const r = (await (compositionQuery(3).queryFn as () => Promise<unknown>)()) as Record<string, unknown>;
     expect(r).toMatchObject({
       total: 147,
@@ -64,6 +63,7 @@ describe('board so\'rovlari (v2 paritet)', () => {
       nationality: [],
       positions: [{ label: 'Bosh mutaxassis', count: 47 }],
     });
+    expect(mock.history.get.map((g) => [g.url, g.params])).toEqual([[DASHBOARD_BOARD, { organization_branch_id: 3 }]]);
   });
 
   it('muddati o\'tgan topshiriqlar', async () => {
@@ -73,16 +73,13 @@ describe('board so\'rovlari (v2 paritet)', () => {
     expect(mock.history.get[0].params).toEqual({ organization_branch_id: 3 });
   });
 
-  it("tarkib: to'rttala manba xato bersa — xato (0 xodim emas)", async () => {
-    for (const u of [DASHBOARD_EMPLOYEE_COUNT, DASHBOARD_AGE_STATS, DASHBOARD_NATIONALITY_STATS, DASHBOARD_JOB_POSITION_STATS]) mock.onGet(u).reply(500);
+  it('composition: no section at all is an error, not «0 employees»', async () => {
+    mock.onGet(DASHBOARD_BOARD).reply(200, { employee_count: null, age_stats: null, nationality_stats: null, job_position_stats: null });
     await expect((compositionQuery(3).queryFn as () => Promise<unknown>)()).rejects.toBeTruthy();
   });
 
   it("millati yo'q yozuv kaliti null (tarjima UI da), 'Unknown' matni emas", async () => {
-    mock.onGet(DASHBOARD_EMPLOYEE_COUNT).reply(200, { total_count: 1 });
-    mock.onGet(DASHBOARD_AGE_STATS).reply(200, { stats: {} });
-    mock.onGet(DASHBOARD_NATIONALITY_STATS).reply(200, [{ nationality: null, count: 3 }]);
-    mock.onGet(DASHBOARD_JOB_POSITION_STATS).reply(200, []);
+    mock.onGet(DASHBOARD_BOARD).reply(200, { employee_count: { total_count: 1 }, nationality_stats: [{ nationality: null, count: 3 }] });
     const r = (await (compositionQuery(3).queryFn as () => Promise<unknown>)()) as { nationality: { key: string | null }[] };
     expect(r.nationality[0].key).toBeNull();
   });

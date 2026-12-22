@@ -10,19 +10,22 @@ import { CATALOG, type CatalogEntry } from '@/utils/moduleCatalog';
 import type { IconName } from '@/components/Icon';
 import type { ModuleTintKey } from '@/theme/tokens';
 import type { User } from '@/types';
-import { canAccessPage } from '@/utils/roles';
+import { canAccessPage, canSeeLateness, type PageKey } from '@/utils/roles';
 import type { HomeBoard } from '@/utils/homeBoard';
 import { canSeeSanatorium } from '@/features/sanatorium/utils/sanatorium';
 import { isFacePage } from '../faces/faceQueries';
+import { PERSONA_HOME, quickActions, type HomePersona } from './homePersona';
 import { readBlockLook, readLook, type BlockLook, type HomeLook } from './homeLook';
 
 /** The boards a person can arrange; the other `HomeBoard`s live on other screens. */
 export type HomeBoardKind = Extract<HomeBoard, 'employee' | 'leader'>;
 
 export const HOME_BLOCK_KEYS = [
-  'sanatorium', 'health', 'trip', 'leaves',
-  'hero', 'timeline', 'stats', 'week',
-  'tiles', 'live', 'status', 'quiz', 'birthdays', 'composition', 'discipline',
+  'sanatorium', 'doctor', 'health', 'trip',
+  'agenda', 'signing', 'desk', 'leaves', 'request', 'today', 'quick', 'system',
+  'hero', 'myday', 'timeline', 'stats', 'week',
+  'presence', 'pulse', 'late', 'tiles', 'live', 'status',
+  'quiz', 'birthdays', 'news', 'composition', 'discipline',
 ] as const;
 export type BuiltinKey = (typeof HOME_BLOCK_KEYS)[number];
 export type CustomKind = 'mod' | 'page' | 'note';
@@ -53,6 +56,10 @@ const hasCard = (user: User | null | undefined) => !!user?.employee?.id;
 /** «My day» blocks: the employee board always; elsewhere only with an employee card. */
 const mine: HomeBlockDef['available'] = (user, board) => board === 'employee' || hasCard(user);
 const apparatus: HomeBlockDef['available'] = (_user, board) => board === 'leader';
+const anyPage = (...pages: PageKey[]): HomeBlockDef['available'] => (user) => pages.some((p) => canAccessPage(user, p));
+
+export const TODAY_PAGES = ['zoom', 'chrono', 'chairman'] as const satisfies readonly PageKey[];
+export const SYSTEM_PAGES = ['registrations', 'terminals', 'sysHealth', 'auditLog'] as const satisfies readonly PageKey[];
 
 export const HOME_BLOCKS: Record<BuiltinKey, HomeBlockDef> = {
   sanatorium: {
@@ -80,6 +87,36 @@ export const HOME_BLOCKS: Record<BuiltinKey, HomeBlockDef> = {
     tint: 'orange',
     available: (u) => !!u?.employee && canAccessPage(u, 'requests'),
   },
+  doctor: { titleKey: 'dashboard.blocks.doctor', icon: 'qr', tint: 'drop', available: anyPage('doctorDesk') },
+  agenda: { titleKey: 'dashboard.blocks.agenda', icon: 'calendar', tint: 'violet', available: anyPage('chairman') },
+  signing: { titleKey: 'dashboard.blocks.signing', icon: 'orders', tint: 'orange', available: anyPage('orders') },
+  desk: {
+    titleKey: 'dashboard.blocks.desk',
+    hintKey: 'dashboard.blocks.deskHint',
+    icon: 'inbox',
+    tint: 'orange',
+    available: () => true,
+  },
+  request: {
+    titleKey: 'dashboard.blocks.request',
+    hintKey: 'dashboard.blocks.requestHint',
+    icon: 'checklist',
+    tint: 'pink',
+    available: (u) => hasCard(u) && canAccessPage(u, 'requests'),
+  },
+  today: { titleKey: 'dashboard.blocks.today', icon: 'checklist', tint: 'cyan', available: anyPage(...TODAY_PAGES) },
+  quick: { titleKey: 'dashboard.blocks.quick', icon: 'grid', tint: 'drop', available: (u) => quickActions(u).length > 0 },
+  system: { titleKey: 'dashboard.blocks.system', icon: 'settings', tint: 'grey', available: anyPage(...SYSTEM_PAGES) },
+  myday: { titleKey: 'dashboard.blocks.myday', icon: 'user', tint: 'violet', available: mine },
+  presence: { titleKey: 'dashboard.blocks.presence', icon: 'users', tint: 'green', available: apparatus },
+  pulse: { titleKey: 'dashboard.blocks.pulse', icon: 'chart', tint: 'violet', available: apparatus },
+  late: {
+    titleKey: 'dashboard.blocks.late',
+    icon: 'clock',
+    tint: 'amber',
+    available: (u, board) => board === 'leader' && canSeeLateness(u),
+  },
+  news: { titleKey: 'dashboard.blocks.news', icon: 'news', tint: 'orange', available: anyPage('news') },
   hero: { titleKey: 'dashboard.home.myDay', icon: 'user', tint: 'violet', available: mine },
   timeline: { titleKey: 'dashboard.home.todayPath', icon: 'clock', tint: 'violet', available: mine },
   stats: { titleKey: 'dashboard.customise.blockStats', icon: 'grid', tint: 'green', available: mine },
@@ -127,19 +164,42 @@ export function offeredKeys(kind: 'mod' | 'page', user: User | null | undefined,
 /** Blocks drawn from the leader's day board (one pair of requests between them). */
 export const DAY_BLOCKS: readonly HomeBlockKey[] = ['tiles', 'live', 'status'];
 
+/** The designed home, before the administrator or the person changes it. */
+export const builtinHome = (persona: HomePersona): HomeBlockKey[] => [...PERSONA_HOME[persona]];
+
 /**
- * The designed home, before the administrator or the person changes it. It also lists the
- * cards that depend on the account (nurse, sanatorium, trip): a person who becomes a nurse
- * later gets the card where the design puts it.
+ * Puts a block where the design has it: after the nearest block that stands above it in the
+ * design, before the first one below it. A block the design does not hold goes to the end.
  */
-const BUILTIN: Record<HomeBoardKind, readonly HomeBlockKey[]> = {
-  employee: ['sanatorium', 'health', 'trip', 'hero', 'timeline', 'stats', 'week', 'quiz', 'birthdays'],
-  leader: [
-    'sanatorium', 'health', 'trip', 'leaves',
-    'tiles', 'live', 'status', 'quiz', 'birthdays', 'composition', 'discipline',
-  ],
-};
-export const builtinHome = (board: HomeBoardKind): HomeBlockKey[] => [...BUILTIN[board]];
+export function placeByDesign(blocks: readonly HomeBlockKey[], key: HomeBlockKey, persona: HomePersona): HomeBlockKey[] {
+  if (blocks.includes(key)) return [...blocks];
+  const design = builtinHome(persona);
+  const at = design.indexOf(key);
+  if (at < 0) return [...blocks, key];
+  for (let i = at - 1; i >= 0; i--) {
+    const above = blocks.indexOf(design[i]!);
+    if (above >= 0) return [...blocks.slice(0, above + 1), key, ...blocks.slice(above + 1)];
+  }
+  const below = blocks.findIndex((k) => design.indexOf(k) > at);
+  return below < 0 ? [...blocks, key] : [...blocks.slice(0, below), key, ...blocks.slice(below)];
+}
+
+/** Stamped on every saved arrangement: 2 is the first version that knows the blocks below. */
+export const HOME_VERSION = 2;
+/** «You must act on this»: the only blocks an older arrangement receives by itself. */
+const ACT_NOW: readonly BuiltinKey[] = ['agenda', 'doctor', 'signing', 'desk'];
+
+/**
+ * An arrangement saved before these blocks existed never refused them, so the ones its role
+ * must act on take their designed place. Everything else waits in the editor's list. An empty
+ * screen was chosen on purpose and stays empty.
+ */
+function upgraded(blocks: HomeBlockKey[], version: unknown, persona: HomePersona): HomeBlockKey[] {
+  if (blocks.length === 0 || (typeof version === 'number' && version >= HOME_VERSION)) return blocks;
+  return builtinHome(persona)
+    .filter((k) => (ACT_NOW as readonly string[]).includes(k))
+    .reduce((out, k) => placeByDesign(out, k, persona), blocks);
+}
 
 const isKey = (k: unknown): k is HomeBlockKey => {
   if (typeof k !== 'string') return false;
@@ -178,15 +238,6 @@ export function normaliseHome(raw: unknown, board: HomeBoardKind): HomeBlockKey[
 /** Key of a role's mobile standard inside the `dashboard.defaults` system setting. */
 export const roleHomeKey = (role: string) => `mobile:${role}`;
 
-/** The standard of a role: the administrator's, else the designed one. */
-export function standardHome(defaults: unknown, board: HomeBoardKind, role: string): HomeBlockKey[] {
-  const stored =
-    defaults && typeof defaults === 'object' && !Array.isArray(defaults)
-      ? (defaults as Record<string, unknown>)[roleHomeKey(role)]
-      : undefined;
-  return normaliseHome(stored, board) ?? builtinHome(board);
-}
-
 export const isHomeBlockAvailable = (k: HomeBlockKey, user: User | null | undefined, board: HomeBoardKind) =>
   blockDef(k)?.available(user, board) ?? false;
 
@@ -214,17 +265,20 @@ export function setupOf(blocks: HomeBlockKey[], look?: unknown, items?: unknown)
 }
 
 /** A stored config made safe to draw; `null` — see `normaliseHome`. */
-export function normaliseSetup(raw: unknown, board: HomeBoardKind): HomeSetup | null {
+export function normaliseSetup(raw: unknown, board: HomeBoardKind, persona: HomePersona): HomeSetup | null {
   const blocks = normaliseHome(raw, board);
   if (!blocks) return null;
   const r = raw as Record<string, unknown>;
-  return setupOf(blocks, r.look, r.items);
+  return setupOf(upgraded(blocks, r.v, persona), r.look, r.items);
 }
 
-/** The standard of a role with its design. */
-export function standardSetup(defaults: unknown, board: HomeBoardKind, role: string): HomeSetup {
-  const stored = (defaults as Record<string, unknown> | null | undefined)?.[roleHomeKey(role)];
-  return normaliseSetup(stored, board) ?? { blocks: builtinHome(board) };
+/** The standard of a role with its design: the administrator's, else the designed one. */
+export function standardSetup(defaults: unknown, board: HomeBoardKind, role: string, persona: HomePersona): HomeSetup {
+  const stored =
+    defaults && typeof defaults === 'object' && !Array.isArray(defaults)
+      ? (defaults as Record<string, unknown>)[roleHomeKey(role)]
+      : undefined;
+  return normaliseSetup(stored, board, persona) ?? { blocks: builtinHome(persona) };
 }
 
 export const sameSetup = (a: HomeSetup, b: HomeSetup) => JSON.stringify(a) === JSON.stringify(b);
