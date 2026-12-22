@@ -102,6 +102,7 @@ export default {
       military: 'Военный документ',
       other: 'Другое',
     },
+  },
   account: {
     password: 'Обновить пароль',
     passwordQuestion: 'Обновить пароль сотрудника {{name}}?',

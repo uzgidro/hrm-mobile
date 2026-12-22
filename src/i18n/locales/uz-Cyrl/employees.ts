@@ -101,6 +101,7 @@ export default {
       military: 'Ҳарбий ҳужжат',
       other: 'Бошқа',
     },
+  },
   account: {
     password: 'Паролни янгилаш',
     passwordQuestion: '{{name}} паролини янгилайсизми?',

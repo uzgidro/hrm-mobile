@@ -115,6 +115,7 @@ export default {
       military: 'Harbiy hujjat',
       other: 'Boshqa',
     },
+  },
   account: {
     password: 'Parolni yangilash',
     passwordQuestion: '{{name}} parolini yangilaysizmi?',

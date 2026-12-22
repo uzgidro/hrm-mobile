@@ -101,6 +101,7 @@ export default {
       military: 'Military document',
       other: 'Other',
     },
+  },
   account: {
     password: 'Renew password',
     passwordQuestion: 'Renew the password of {{name}}?',
