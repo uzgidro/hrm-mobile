@@ -4,10 +4,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { getApiErrorMessage } from '@/api/errors';
 import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
-import { completeCard, uncompleteCard, rejectCard } from '../api/mutations';
+import { rejectCard } from '../api/mutations';
 import { projectKeys } from '../api/queries';
 
-// Card status workflow for the card-detail screen — mirrors useLetterActions 1:1:
+// Reject workflow for the card-detail screen (done/undone is the optimistic toggle) — mirrors useLetterActions 1:1:
 //   setBusy(true) → await fn() → invalidate projectKeys.all + refetch → toast
 //   catch → getApiErrorMessage → toast.error (surfaces the backend's
 //           assignee-only 403 message cleanly, no special handling)
@@ -39,9 +39,6 @@ export function useCardActions(cardId: number, refetch: () => void) {
     [qc, refetch, t]
   );
 
-  const complete = useCallback(() => run(() => completeCard(cardId), t('projects.completed')), [run, cardId, t]);
-  const uncomplete = useCallback(() => run(() => uncompleteCard(cardId), t('projects.uncompleted')), [run, cardId, t]);
-
   const reject = useCallback(async () => {
     const ok = await confirm({
       title: t('projects.rejectConfirmTitle'),
@@ -55,5 +52,5 @@ export function useCardActions(cardId: number, refetch: () => void) {
     run(() => rejectCard(cardId), t('projects.rejected'));
   }, [run, cardId, t]);
 
-  return { busy, complete, uncomplete, reject };
+  return { busy, reject };
 }

@@ -1,48 +1,56 @@
 import { useState } from 'react';
-import {
-  View,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  ActivityIndicator,
-  Linking,
-  Image,
-} from 'react-native';
-import { Text, TextInput } from '@/ui/scaled';
-import { useQuery } from '@tanstack/react-query';
+import { StyleSheet, View } from 'react-native';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '@/store/authStore';
-import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
-import type { ThemeColors } from '@/theme/palettes';
-import { ff } from '@/theme/typography';
-import { Icon } from '@/components/Icon';
-import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
-import { LoadingView, ErrorState } from '@/components/StateViews';
-import type { CardAttachment, CardComment } from '@/types';
-import { cardDetailQuery, cardCommentsQuery } from '../api/queries';
-import { useCardActions } from '../hooks/useCardActions';
-import { useCreateCardComment } from '../api/mutations';
-import { cardStatus, canActOnCard } from '../cardStatus';
+import { getApiErrorMessage } from '@/api/errors';
+import { FormInput } from '@/components/FormInput';
 import { KeyboardAvoider } from '@/components/KeyboardAvoider';
+import { confirm } from '@/lib/confirm';
+import { goBackOr } from '@/lib/goBack';
+import { toast } from '@/lib/toast';
+import { useAuthStore } from '@/store/authStore';
+import type { CardComment, WorkspaceCardFull } from '@/types';
+import { Avatar, Badge, Button, Card, ErrorState, ListRow, LoadingView, PageHeader, Screen, Text } from '@/ui';
+import { cardDetailQuery, cardCommentsQuery, columnQuery, workspaceDetailQuery } from '../api/queries';
+import { useCardActions } from '../hooks/useCardActions';
+import { useCreateCardComment, useDeleteCard, useToggleCardComplete } from '../api/mutations';
+import { cardStatus } from '../cardStatus';
+import { cardRights } from '../permissions';
+import { AttachmentsCard } from '../components/AttachmentsCard';
+import { CardEditSheet } from '../components/CardEditSheet';
+import { CardLabelsSheet, CardMembersSheet } from '../components/CardPeopleSheets';
+import { ChecklistCard } from '../components/ChecklistCard';
+import { MoveCardSheet } from '../components/MoveCardSheet';
+import { ColorDot } from '../components/Swatches';
 
-// Read-only card detail + status actions (complete / uncomplete / reject).
-// Description, dates, members, labels, attachments come nested from GET /cards/{id};
-// comments are a separate query. Files open via Linking (presigned MinIO URL).
+type OpenSheet = null | 'edit' | 'move' | 'members' | 'labels';
+
 export default function CardDetailScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const cardId = Number(id);
-  const { user } = useAuthStore();
-  const employeeId = user?.employee?.id;
-  const { colors } = useTheme();
-  const styles = useThemedStyles(makeStyles);
+  const user = useAuthStore((s) => s.user);
+  const [sheet, setSheet] = useState<OpenSheet>(null);
+  const remove = useDeleteCard();
 
-  const { data: card, isLoading, isError, refetch } = useQuery(cardDetailQuery(cardId));
-  const { data: comments = [] } = useQuery(cardCommentsQuery(cardId));
-  const { busy, complete, uncomplete, reject } = useCardActions(cardId, refetch);
+  // A deleted card must not be fetched again by this still-mounted screen.
+  const { data: card, isLoading, isError, refetch } = useQuery({
+    ...cardDetailQuery(cardId),
+    enabled: !!cardId && !remove.isSuccess,
+  });
+  const comments = useQuery({ ...cardCommentsQuery(cardId), enabled: !!cardId && !remove.isSuccess });
+  // Kept while a move is in flight, so the pickers do not blink.
+  const column = useQuery({ ...columnQuery(card?.column_id ?? 0), placeholderData: keepPreviousData });
+  const workspaceId = column.data?.workspace_id ?? 0;
+  const workspace = useQuery(workspaceDetailQuery(workspaceId));
+  const columns = (workspace.data?.columns ?? []).filter((c) => !c.is_archived);
+  const currentColumn = columns.find((c) => c.id === card?.column_id) ?? column.data;
+
+  const rights = cardRights(card, user);
+  const { busy, reject } = useCardActions(cardId, refetch);
+  const toggle = useToggleCardComplete();
 
   const [commentText, setCommentText] = useState('');
   const createComment = useCreateCardComment(cardId);
@@ -52,216 +60,176 @@ export default function CardDetailScreen() {
     createComment.mutate(text, { onSuccess: () => setCommentText('') });
   };
 
+  const toggleDone = (current: WorkspaceCardFull) =>
+    toggle.mutate(
+      { card: current, columnId: current.column_id ?? 0 },
+      { onError: (e) => toast.error(getApiErrorMessage(e, t('projects.toggleError'))) }
+    );
+
+  const onDelete = async () => {
+    const ok = await confirm({
+      title: t('projects.cardDeleteTitle'),
+      message: t('projects.removeMessage', { name: card?.title ?? '' }),
+      confirmLabel: t('common.delete'),
+      cancelLabel: t('common.cancel'),
+      icon: 'trash',
+      destructive: true,
+    });
+    if (!ok) return;
+    remove.mutate(cardId, {
+      onSuccess: () => {
+        toast.success(t('projects.cardDeleted'));
+        goBackOr('/loyihalar');
+      },
+      onError: (e) => toast.error(getApiErrorMessage(e, t('projects.actionError'))),
+    });
+  };
+
   const status = card ? cardStatus(card) : 'active';
-  const canAct = card ? canActOnCard(card, employeeId) : false;
-
   const statusMeta = {
-    active: { label: t('projects.statusActive'), color: colors.primaryLight },
-    completed: { label: t('projects.statusCompleted'), color: colors.present },
-    rejected: { label: t('projects.statusRejected'), color: colors.error },
-  }[status];
+    active: { label: t('projects.statusActive'), tone: 'brand' },
+    completed: { label: t('projects.statusCompleted'), tone: 'success' },
+    rejected: { label: t('projects.statusRejected'), tone: 'danger' },
+  } as const;
 
-  // Status action bar — only for creator/assignee (backend also enforces).
-  // `card` is undefined while loading/erroring, so canAct is already false in
-  // those states — this stays undefined until the card is loaded and actable.
-  const actionBar = canAct ? (
-    <View style={styles.actionBar}>
-      {status !== 'completed' && (
-        <TouchableOpacity style={[styles.actionBtn, styles.completeBtn]} onPress={complete} disabled={busy} activeOpacity={0.8}>
-          {busy ? <ActivityIndicator color="#fff" /> : <><Icon name="check" size={18} color="#fff" /><Text style={styles.actionBtnText}>{t('projects.complete')}</Text></>}
-        </TouchableOpacity>
-      )}
-      {status === 'completed' && (
-        <TouchableOpacity style={[styles.actionBtn, styles.uncompleteBtn]} onPress={uncomplete} disabled={busy} activeOpacity={0.8}>
-          {busy ? <ActivityIndicator color={colors.text} /> : <Text style={[styles.actionBtnText, { color: colors.text }]}>{t('projects.uncomplete')}</Text>}
-        </TouchableOpacity>
-      )}
-      {status !== 'rejected' && (
-        <TouchableOpacity style={[styles.actionBtn, styles.rejectBtn]} onPress={reject} disabled={busy} activeOpacity={0.8}>
-          <Icon name="close" size={18} color={colors.error} /><Text style={[styles.actionBtnText, { color: colors.error }]}>{t('projects.reject')}</Text>
-        </TouchableOpacity>
-      )}
-    </View>
-  ) : undefined;
+  const body = () => {
+    // After a delete the query is gone; show loading, not an error, while the screen closes.
+    if (isLoading || remove.isSuccess) return <LoadingView />;
+    if (isError || !card) return <ErrorState title={t('projects.cardLoadError')} onRetry={() => refetch()} />;
+    return (
+      <View style={styles.list}>
+        <Card>
+          <View style={styles.block}>
+            <Badge label={statusMeta[status].label} tone={statusMeta[status].tone} />
+            <Text variant="title">{card.title || t('projects.taskFallback')}</Text>
+            {!!card.description && <Text variant="body" tone="muted">{card.description}</Text>}
+            {!!card.priority && (
+              <Text variant="label" tone="muted">{`${t('projects.priority')}: ${t(`projects.priority${card.priority as 1}`)}`}</Text>
+            )}
+            {!!card.start_date && (
+              <Text variant="label" tone="muted">{`${t('projects.startDate')}: ${dayjs(card.start_date).format('DD.MM.YYYY')}`}</Text>
+            )}
+            {!!card.end_date && (
+              <Text variant="label" tone="muted">{`${t('projects.endDate')}: ${dayjs(card.end_date).format('DD.MM.YYYY')}`}</Text>
+            )}
+            {rights.edit && (
+              <Button testID="card-edit" variant="soft" icon="edit" label={t('common.edit')} onPress={() => setSheet('edit')} />
+            )}
+          </View>
+        </Card>
+
+        {!!currentColumn && (
+          <Card title={t('projects.columnFallback')} icon="board">
+            <ListRow
+              testID="card-column"
+              title={currentColumn.name || t('projects.columnFallback')}
+              titleLines={2}
+              left={<ColorDot color={currentColumn.color} />}
+              subtitle={rights.work ? t('projects.moveCard') : undefined}
+              chevron={rights.work}
+              onPress={rights.work && columns.length > 0 ? () => setSheet('move') : undefined}
+            />
+          </Card>
+        )}
+
+        {(rights.edit || (card.members?.length ?? 0) > 0) && (
+          <Card title={t('projects.assignees')} icon="users">
+            {(card.members ?? []).map((m) => (
+              <ListRow
+                key={m.id ?? m.member?.id}
+                title={m.member?.legal_name ?? t('projects.memberFallback')}
+                titleLines={2}
+                left={<Avatar name={m.member?.legal_name ?? ''} uri={m.member?.photo_path} thumb={m.member?.photo_thumb_path} size={32} />}
+              />
+            ))}
+            {rights.edit && (
+              <Button testID="card-members" variant="soft" size="md" icon="users" label={t('projects.changeAssignees')} disabled={!workspace.data} onPress={() => setSheet('members')} />
+            )}
+          </Card>
+        )}
+
+        {(rights.edit || (card.labels?.length ?? 0) > 0) && (
+          <Card title={t('projects.labels')} icon="filter">
+            {(card.labels ?? []).map((l, i) => (
+              <ListRow key={l.label?.id ?? i} title={l.label?.name ?? ''} titleLines={2} left={<ColorDot color={l.label?.color} />} />
+            ))}
+            {rights.edit && (
+              <Button testID="card-labels" variant="soft" size="md" icon="edit" label={t('projects.changeLabels')} disabled={!workspace.data} onPress={() => setSheet('labels')} />
+            )}
+          </Card>
+        )}
+
+        <ChecklistCard card={card} canWork={rights.work} />
+        <AttachmentsCard card={card} canWork={rights.work} />
+
+        <Card title={t('projects.commentsTitle')} icon="doc">
+          {comments.isError ? (
+            <ErrorState title={t('projects.commentsLoadError')} onRetry={() => comments.refetch()} />
+          ) : (comments.data ?? []).length === 0 ? (
+            <Text variant="body" tone="subtle">{t('projects.commentsEmpty')}</Text>
+          ) : (
+            (comments.data ?? []).map((c: CardComment) => (
+              <View key={c.id} style={styles.comment}>
+                <Text variant="label">{c.author?.legal_name ?? '—'}</Text>
+                <Text variant="body" tone="muted">{c.text ?? ''}</Text>
+                {!!c.created_at && <Text variant="caption" tone="subtle">{dayjs(c.created_at).format('DD.MM.YYYY HH:mm')}</Text>}
+              </View>
+            ))
+          )}
+          <FormInput testID="comment-input" label={t('projects.commentPlaceholder')} value={commentText} onChangeText={setCommentText} multiline />
+          <Button testID="comment-send" variant="soft" icon="arrowUp" label={t('projects.sendComment')} loading={createComment.isPending} disabled={!commentText.trim()} onPress={sendComment} />
+        </Card>
+
+        {rights.status && (
+          <View style={styles.block}>
+            <Button
+              testID="card-done"
+              full
+              variant={status === 'completed' ? 'soft' : 'primary'}
+              icon={status === 'completed' ? undefined : 'check'}
+              label={t(status === 'completed' ? 'projects.uncomplete' : 'projects.complete')}
+              loading={toggle.isPending}
+              disabled={busy}
+              onPress={() => toggleDone(card)}
+            />
+            {status !== 'rejected' && (
+              <Button testID="card-reject" full variant="dangerGhost" icon="close" label={t('projects.reject')} disabled={busy || toggle.isPending} onPress={reject} />
+            )}
+          </View>
+        )}
+        {rights.edit && (
+          <Button testID="card-delete" full variant="dangerGhost" icon="trash" label={t('projects.cardDeleteTitle')} loading={remove.isPending} onPress={() => void onDelete()} />
+        )}
+      </View>
+    );
+  };
+
+  const close = () => setSheet(null);
 
   return (
-    <Screen edges={['top', 'bottom']} overlay={actionBar}>
-      <ScreenHeader
-        title={card?.title || t('projects.taskFallback')}
-        subtitle={t('projects.cardDetailSubtitle')}
-      />
-
-      {isLoading ? (
-        <LoadingView />
-      ) : isError || !card ? (
-        <ErrorState title={t('projects.cardLoadError')} onRetry={() => refetch()} />
-      ) : (
-        <KeyboardAvoider>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-            {/* Status + title */}
-            <View style={styles.card}>
-              <View style={[styles.statusPill, { backgroundColor: statusMeta.color }]}>
-                <Text style={styles.statusText}>{statusMeta.label}</Text>
-              </View>
-              <Text style={styles.title}>{card.title || t('projects.taskFallback')}</Text>
-              {!!card.description && <Text style={styles.description}>{card.description}</Text>}
-
-              {(!!card.start_date || !!card.end_date) && (
-                <View style={styles.datesRow}>
-                  {!!card.start_date && (
-                    <View style={styles.dateItem}>
-                      <Icon name="calendar" size={14} color={colors.textMuted} />
-                      <Text style={styles.dateText}>{dayjs(card.start_date).format('DD.MM.YYYY')}</Text>
-                    </View>
-                  )}
-                  {!!card.end_date && (
-                    <View style={styles.dateItem}>
-                      <Icon name="calendar" size={14} color={colors.error} />
-                      <Text style={styles.dateText}>{dayjs(card.end_date).format('DD.MM.YYYY')}</Text>
-                    </View>
-                  )}
-                </View>
-              )}
-
-              {(card.labels?.length ?? 0) > 0 && (
-                <View style={styles.labelsRow}>
-                  {card.labels!.map((l) => (
-                    <View key={l.id ?? l.label?.id} style={[styles.labelChip, { backgroundColor: l.label?.color || colors.primarySoft }]}>
-                      <Text style={styles.labelText}>{l.label?.name ?? '—'}</Text>
-                    </View>
-                  ))}
-                </View>
-              )}
-            </View>
-
-            {/* Members */}
-            {(card.members?.length ?? 0) > 0 && (
-              <View style={styles.card}>
-                <View style={styles.sectionTitleRow}><Icon name="users" size={16} color={colors.textSecondary} /><Text style={styles.sectionTitle}>{t('projects.membersTitle')}</Text></View>
-                {card.members!.map((m) => (
-                  <View key={m.id ?? m.member?.id} style={styles.memberRow}>
-                    {m.member?.photo_path ? (
-                      <Image source={{ uri: m.member.photo_path }} style={styles.avatar} />
-                    ) : (
-                      <View style={[styles.avatar, styles.avatarFallback]}><Icon name="user" size={16} color={colors.textMuted} /></View>
-                    )}
-                    <Text style={styles.memberName} numberOfLines={1} grow>{m.member?.legal_name ?? '—'}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
-
-            {/* Attachments (read-only, open via Linking) */}
-            <View style={styles.card}>
-              <View style={styles.sectionTitleRow}><Icon name="folder" size={16} color={colors.textSecondary} /><Text style={styles.sectionTitle}>{t('projects.attachmentsTitle')}</Text></View>
-              {(card.attachments?.length ?? 0) === 0 ? (
-                <Text style={styles.emptyText}>{t('projects.attachmentsEmpty')}</Text>
-              ) : (
-                card.attachments!.map((a: CardAttachment) => (
-                  <TouchableOpacity
-                    key={a.id}
-                    style={styles.fileRow}
-                    activeOpacity={0.7}
-                    onPress={() => a.attachment_path && Linking.openURL(a.attachment_path)}
-                    disabled={!a.attachment_path}
-                  >
-                    <Icon name="doc" size={18} color={colors.primaryLight} />
-                    <Text style={styles.fileName} numberOfLines={1}>{a.original_filename ?? t('projects.fileFallback')}</Text>
-                    <Icon name="chevronRight" size={16} color={colors.textMuted} />
-                  </TouchableOpacity>
-                ))
-              )}
-            </View>
-
-            {/* Comments — read the thread, post a new one (backend enforces access). */}
-            <View style={styles.card}>
-              <View style={styles.sectionTitleRow}><Icon name="doc" size={16} color={colors.textSecondary} /><Text style={styles.sectionTitle}>{t('projects.commentsTitle')}</Text></View>
-              {comments.length === 0 ? (
-                <Text style={styles.emptyText}>{t('projects.commentsEmpty')}</Text>
-              ) : (
-                comments.map((c: CardComment) => (
-                  <View key={c.id} style={styles.commentRow}>
-                    <Text style={styles.commentAuthor}>{c.author?.legal_name ?? '—'}</Text>
-                    <Text style={styles.commentText}>{c.text ?? ''}</Text>
-                    {!!c.created_at && <Text style={styles.commentDate}>{dayjs(c.created_at).format('DD.MM.YYYY HH:mm')}</Text>}
-                  </View>
-                ))
-              )}
-              <View style={styles.commentComposer}>
-                <TextInput
-                  style={styles.commentInput}
-                  placeholder={t('projects.commentPlaceholder')}
-                  placeholderTextColor={colors.textMuted}
-                  value={commentText}
-                  onChangeText={setCommentText}
-                  multiline
-                  textAlignVertical="top"
-                />
-                <TouchableOpacity
-                  style={[styles.commentSendBtn, (!commentText.trim() || createComment.isPending) && styles.commentSendBtnDisabled]}
-                  onPress={sendComment}
-                  disabled={!commentText.trim() || createComment.isPending}
-                  activeOpacity={0.8}
-                >
-                  {createComment.isPending
-                    ? <ActivityIndicator size="small" color={colors.onPrimary} />
-                    : <Icon name="arrowUp" size={18} color={colors.onPrimary} />}
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            <View style={{ height: canAct ? 96 : 24 }} />
-          </ScrollView>
-        </KeyboardAvoider>
+    <KeyboardAvoider>
+      <Screen edges={['top', 'bottom', 'left', 'right']} persistTaps maxWidth={720}>
+        <PageHeader title={t('projects.cardDetailSubtitle')} subtitle={workspace.data?.name} />
+        {body()}
+      </Screen>
+      {!!card && sheet === 'edit' && <CardEditSheet card={card} onClose={close} />}
+      {!!card && sheet === 'move' && <MoveCardSheet card={card} columns={columns} user={user} onClose={close} />}
+      {!!card && sheet === 'members' && (
+        <CardMembersSheet
+          card={card}
+          candidates={(workspace.data?.members ?? []).flatMap((m) => (m.member ? [m.member] : []))}
+          onClose={close}
+        />
       )}
-    </Screen>
+      {!!card && sheet === 'labels' && (
+        <CardLabelsSheet card={card} labels={workspace.data?.labels ?? []} workspaceId={workspaceId} onClose={close} />
+      )}
+    </KeyboardAvoider>
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
-  StyleSheet.create({
-    content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 },
-
-    card: { backgroundColor: c.card, borderRadius: 16, padding: 16, marginTop: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder },
-    statusPill: { alignSelf: 'flex-start', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 10 },
-    statusText: { fontSize: 12, ...ff('900'), color: '#fff' },
-    title: { fontSize: 18, ...ff('900'), color: c.text },
-    description: { fontSize: 14, color: c.textSecondary, marginTop: 8, lineHeight: 20, ...ff('700') },
-
-    datesRow: { flexDirection: 'row', gap: 16, marginTop: 12 },
-    dateItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    dateText: { fontSize: 13, color: c.textSecondary, ...ff('700') },
-
-    labelsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
-    labelChip: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
-    labelText: { fontSize: 12, ...ff('800'), color: '#fff' },
-
-    sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-    sectionTitle: { fontSize: 15, ...ff('800'), color: c.text },
-    emptyText: { color: c.textMuted, fontSize: 14, paddingVertical: 4, ...ff('700') },
-
-    memberRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-    avatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: c.bg },
-    avatarFallback: { alignItems: 'center', justifyContent: 'center' },
-    memberName: { flex: 1, fontSize: 14, ...ff('700'), color: c.text },
-
-    fileRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: 2, borderTopColor: c.cardBorder },
-    fileName: { flex: 1, fontSize: 14, color: c.text, ...ff('700') },
-
-    commentRow: { paddingVertical: 8, borderTopWidth: 2, borderTopColor: c.cardBorder },
-    commentAuthor: { fontSize: 13, ...ff('800'), color: c.text },
-    commentText: { fontSize: 14, color: c.textSecondary, marginTop: 2, lineHeight: 19, ...ff('700') },
-    commentDate: { fontSize: 11, color: c.textMuted, marginTop: 4, ...ff('700') },
-
-    commentComposer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, marginTop: 12, borderTopWidth: 2, borderTopColor: c.cardBorder, paddingTop: 12 },
-    commentInput: { flex: 1, minHeight: 40, maxHeight: 120, backgroundColor: c.bg, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, color: c.text, ...ff('700') },
-    commentSendBtn: { width: 40, height: 40, borderRadius: 10, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
-    commentSendBtnDisabled: { opacity: 0.5 },
-
-    actionBar: { position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, backgroundColor: c.card, borderTopWidth: 2, borderTopColor: c.cardBorder },
-    actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 48, borderRadius: 12 },
-    completeBtn: { backgroundColor: c.present },
-    uncompleteBtn: { backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder },
-    rejectBtn: { backgroundColor: c.errorSoft },
-    actionBtnText: { fontSize: 15, ...ff('800'), color: '#fff' },
-  });
+const styles = StyleSheet.create({
+  list: { gap: 12 },
+  block: { gap: 8 },
+  comment: { gap: 2, paddingVertical: 8 },
+});
