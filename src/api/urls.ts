@@ -108,6 +108,8 @@ export const CHAIRMAN_TASK_DETAIL = (id: number) => `chairman-tasks/${id}`;
 export const NOTIFICATIONS_LIST = 'notifications';
 export const NOTIFICATION_READ = (id: number) => `notifications/${id}/read`;
 export const NOTIFICATIONS_READ_ALL = 'notifications/read-all';
+/** DELETE removes every notification already read. */
+export const NOTIFICATIONS_DELETE_READ = 'notifications/read';
 // Menyudagi QIZIL raqamlar: foydalanuvchining AMALINI kutayotgan hujjatlar soni
 // bo'limlar kesimida ({letters, orders, support, projects, fleet, documents}).
 // Backend 60s keshlaydi; web chap menyuda AYNAN shu manbadan foydalanadi.
