@@ -704,6 +704,7 @@ export interface Workspace {
   created_by_id?: number;
   members?: WorkspaceMember[];
   columns?: WorkspaceColumn[];
+  labels?: WorkspaceLabel[];
   columns_count?: number;
   cards_count?: number;
   members_count?: number;
@@ -724,8 +725,28 @@ export interface WorkspaceCard {
   start_date?: string;
   end_date?: string;
   column_id?: number;
+  position?: number | null;
+  /** 1 urgent, 2 high, 3 normal, 4 low; null when not set. */
+  priority?: number | null;
   is_completed?: boolean;
+  created_by_id?: number | null;
   members?: { id?: number; member_id?: number; member?: Employee }[];
+  checklist?: ChecklistItem[] | null;
+}
+
+export interface WorkspaceLabel {
+  id: number;
+  name?: string | null;
+  color?: string | null;
+  workspace_id?: number | null;
+}
+
+export interface ChecklistItem {
+  id: number;
+  card_id?: number;
+  title?: string | null;
+  is_done?: boolean | null;
+  position?: number | null;
 }
 
 // Card label (nested `{ label }` per backend CardLabelRead).
@@ -760,7 +781,6 @@ export interface CardComment {
 // rejected_at != null; there is no separate status enum. "Assignee" = being in
 // members[] (or created_by_id) — the backend enforces who may act (403 otherwise).
 export interface WorkspaceCardFull extends WorkspaceCard {
-  position?: number;
   completed_at?: string | null;
   rejected_at?: string | null;
   completed_by_id?: number | null;

@@ -69,7 +69,8 @@ describe('xatoni o\'zi ko\'rsatadigan mutatsiyalar global toastni o\'chiradi', (
     ]],
     ['src/features/projects/api/mutations.ts', [
       'useCreateWorkspace', 'useUpdateWorkspace', 'useDeleteWorkspace', 'useCreateColumn',
-      'useCreateCard', 'useToggleCardComplete',
+      'useCreateCard', 'useToggleCardComplete', 'useTickChecklistItem', 'useMoveCard',
+      'useReorderCards', 'useDeleteCard', 'useDeleteColumn',
     ]],
     ['src/features/profile/api/mutations.ts', ['useUpdateMyProfile']],
     ['src/features/visitors/api/mutations.ts', ['useCreateVisitor', 'useUpdateVisitor', 'useDeleteVisitor']],

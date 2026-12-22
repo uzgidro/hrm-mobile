@@ -13,17 +13,20 @@ import { useBreakpoint } from '@/utils/responsive';
 import { ScreenHeader, HeaderAction } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
-import { LoadingView, EmptyState } from '@/components/StateViews';
+import { LoadingView, EmptyState, ErrorState } from '@/components/StateViews';
 import { EmployeeAvatar } from '@/components/EmployeeAvatar';
-import { isMasterAdmin } from '@/utils/roles';
 import { getApiErrorMessage } from '@/api/errors';
 import { confirm } from '@/lib/confirm';
-import type { Workspace, WorkspaceCard } from '@/types';
+import type { Workspace, WorkspaceCard, WorkspaceColumn } from '@/types';
 import { workspaceDetailQuery, columnCardsQuery } from '../api/queries';
 import {
   useCreateColumn, useCreateCard, useToggleCardComplete, useDeleteWorkspace,
 } from '../api/mutations';
 import { toast } from '@/lib/toast';
+import { IconButton } from '@/ui';
+import { canCreateCard, cardRights, isBoardOwner } from '../permissions';
+import { checklistProgress } from '../boardRules';
+import { ColumnSheet } from '../components/ColumnSheet';
 import { goBackOr } from '@/lib/goBack';
 
 export default function LoyihaDetailScreen() {
@@ -46,6 +49,7 @@ export default function LoyihaDetailScreen() {
   // Save error stays INSIDE the open modal (a toast renders beneath an RN Modal).
   const [modalError, setModalError] = useState<string | null>(null);
 
+  const [editingColumn, setEditingColumn] = useState<WorkspaceColumn | null>(null);
   const createColumn = useCreateColumn(workspaceId);
   const createCard = useCreateCard();
   const toggleCard = useToggleCardComplete();
@@ -55,7 +59,7 @@ export default function LoyihaDetailScreen() {
   // this still-mounted screen must not re-create and refetch it (404 → a stray
   // error toast, QA 2026-10-05). The last data stays while the stack pops.
   const deleted = deleteWs.isSuccess;
-  const { data: ws, isLoading } = useQuery({
+  const { data: ws, isLoading, isError, refetch } = useQuery({
     ...workspaceDetailQuery(workspaceId),
     enabled: !!workspaceId && !deleted,
     placeholderData: deleted ? (prev: Workspace | undefined) => prev : undefined,
@@ -68,7 +72,8 @@ export default function LoyihaDetailScreen() {
   });
 
   const members = ws?.members ?? [];
-  const canDelete = ws?.created_by_id === user?.employee?.id || isMasterAdmin(user);
+  const owner = isBoardOwner(ws, user);
+  const canAddCard = canCreateCard(user);
 
   const openColumn = () => { setField1(''); setModalError(null); setModal({ type: 'column' }); };
   const openCard = (columnId: number) => { setField1(''); setField2(''); setModalError(null); setModal({ type: 'card', columnId }); };
@@ -132,13 +137,27 @@ export default function LoyihaDetailScreen() {
           <View style={[styles.colDot, { backgroundColor: col.color || colors.primary }]} />
           <Text style={styles.columnName} numberOfLines={1} grow>{col.name || t('projects.columnFallback')}</Text>
           <Text style={styles.columnCount}>{cards.length}</Text>
+          {owner && (
+            <IconButton testID={`column-edit-${col.id}`} icon="edit" accessibilityLabel={t('projects.editColumn')} onPress={() => setEditingColumn(col)} />
+          )}
         </View>
-        {loading ? (
+        {cardQueries[idx]?.isError ? (
+          <ErrorState title={t('projects.cardsLoadError')} onRetry={() => cardQueries[idx]?.refetch()} />
+        ) : loading ? (
           <ActivityIndicator style={{ marginVertical: 12 }} color={colors.primary} />
         ) : (
           cards.map((cd) => (
             <View key={cd.id} style={[styles.taskCard, cd.is_completed && styles.taskDone]}>
-              <TouchableOpacity onPress={() => toggleComplete(cd, col.id)} disabled={toggleCard.isPending} hitSlop={8} style={[styles.checkbox, cd.is_completed && styles.checkboxOn]}>
+              <TouchableOpacity
+                testID={`card-toggle-${cd.id}`}
+                onPress={() => toggleComplete(cd, col.id)}
+                disabled={toggleCard.isPending || !cardRights(cd, user).status}
+                hitSlop={12}
+                accessibilityRole="checkbox"
+                accessibilityLabel={cd.title || t('projects.taskFallback')}
+                accessibilityState={{ checked: !!cd.is_completed }}
+                style={[styles.checkbox, cd.is_completed && styles.checkboxOn]}
+              >
                 {cd.is_completed && <Icon name="check" size={13} color={colors.onPrimary} />}
               </TouchableOpacity>
               <TouchableOpacity
@@ -150,20 +169,32 @@ export default function LoyihaDetailScreen() {
                   {cd.title || t('projects.taskFallback')}
                 </Text>
                 {!!cd.description && <Text style={styles.taskDesc} numberOfLines={2}>{cd.description}</Text>}
-                {!!cd.end_date && (
+                {(!!cd.end_date || !!cd.checklist?.length) && (
                   <View style={styles.taskMeta}>
-                    <Icon name="calendar" size={12} color={colors.textMuted} />
-                    <Text style={styles.taskDate}>{dayjs(cd.end_date).format('DD.MM.YYYY')}</Text>
+                    {!!cd.end_date && (
+                      <>
+                        <Icon name="calendar" size={12} color={colors.textMuted} />
+                        <Text style={styles.taskDate}>{dayjs(cd.end_date).format('DD.MM.YYYY')}</Text>
+                      </>
+                    )}
+                    {!!cd.checklist?.length && (
+                      <>
+                        <Icon name="checklist" size={12} color={colors.textMuted} />
+                        <Text style={styles.taskDate}>{`${checklistProgress(cd.checklist).done}/${cd.checklist.length}`}</Text>
+                      </>
+                    )}
                   </View>
                 )}
               </TouchableOpacity>
             </View>
           ))
         )}
-        <TouchableOpacity style={styles.addCardBtn} onPress={() => openCard(col.id)} activeOpacity={0.8}>
-          <Icon name="plus" size={15} color={colors.textSecondary} />
-          <Text style={styles.addCardText}>{t('projects.taskAdd')}</Text>
-        </TouchableOpacity>
+        {canAddCard && (
+          <TouchableOpacity style={styles.addCardBtn} onPress={() => openCard(col.id)} activeOpacity={0.8}>
+            <Icon name="plus" size={15} color={colors.textSecondary} />
+            <Text style={styles.addCardText}>{t('projects.taskAdd')}</Text>
+          </TouchableOpacity>
+        )}
       </View>
     );
   };
@@ -173,13 +204,17 @@ export default function LoyihaDetailScreen() {
       <ScreenHeader
         title={ws?.name || t('projects.nameFallback')}
         right={
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <HeaderAction icon="edit" onPress={() => router.push({ pathname: '/loyiha-form', params: { id: String(workspaceId) } })} />
-            {canDelete && <HeaderAction icon="trash" onPress={onDelete} color={colors.error} disabled={deleteWs.isPending} accessibilityLabel={t('projects.deleteTitle')} />}
-          </View>
+          owner ? (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <HeaderAction icon="edit" accessibilityLabel={t('projects.editTitle')} onPress={() => router.push({ pathname: '/loyiha-form', params: { id: String(workspaceId) } })} />
+              <HeaderAction icon="trash" onPress={onDelete} color={colors.error} disabled={deleteWs.isPending} accessibilityLabel={t('projects.deleteTitle')} />
+            </View>
+          ) : undefined
         }
       />
-      {isLoading || !ws ? (
+      {isError && !ws ? (
+        <ErrorState title={t('projects.boardLoadError')} onRetry={() => refetch()} />
+      ) : isLoading || !ws ? (
         <LoadingView />
       ) : (
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -205,10 +240,12 @@ export default function LoyihaDetailScreen() {
 
           <View style={styles.colHeaderRow}>
             <Text style={styles.sectionLabel}>{t('projects.columnsTitle')}</Text>
-            <TouchableOpacity style={styles.addColBtn} onPress={openColumn} activeOpacity={0.8}>
-              <Icon name="plus" size={15} color={colors.primary} />
-              <Text style={styles.addColText}>{t('projects.columnAdd')}</Text>
-            </TouchableOpacity>
+            {owner && (
+              <TouchableOpacity style={styles.addColBtn} onPress={openColumn} activeOpacity={0.8} hitSlop={8}>
+                <Icon name="plus" size={15} color={colors.primary} />
+                <Text style={styles.addColText}>{t('projects.columnAdd')}</Text>
+              </TouchableOpacity>
+            )}
           </View>
 
           {columns.length === 0 ? (
@@ -231,6 +268,8 @@ export default function LoyihaDetailScreen() {
           <View style={{ height: 24 }} />
         </ScrollView>
       )}
+
+      {editingColumn && <ColumnSheet column={editingColumn} onClose={() => setEditingColumn(null)} />}
 
       {/* Add column / card modal */}
       <Modal visible={!!modal} transparent animationType="fade" onRequestClose={() => setModal(null)}>
