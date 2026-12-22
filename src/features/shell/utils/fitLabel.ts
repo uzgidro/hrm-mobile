@@ -25,6 +25,14 @@ export function fitLabelFontSize(
   return Math.max(min, Math.min(base, fit));
 }
 
+/** One size for every label of a bar: the largest up to `max` at which they all fit side by side. */
+export function tabLabelSize(labels: string[], total: number, max: number, min = 8.5, em = 0.62): number {
+  const chars = labels.reduce((n, l) => n + [...l].length, 0);
+  if (chars === 0 || total <= 0) return max;
+  const fit = Math.floor(((total - labels.length * 4) / (chars * em)) * 4) / 4;
+  return Math.max(min, Math.min(max, fit));
+}
+
 /**
  * Widths of the tabs of one bar. Equal while every label fits its share at `size`; otherwise a
  * long word («Посещаемость») takes room from the short ones, so all labels keep one size.

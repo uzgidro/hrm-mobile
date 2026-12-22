@@ -1,4 +1,4 @@
-import { tabWidths, fitLabelFontSize, longestWord } from '../utils/fitLabel';
+import { tabWidths, fitLabelFontSize, longestWord, tabLabelSize } from '../utils/fitLabel';
 
 describe('fitLabel — uzun ruscha yorliqlar so‘z o‘rtasidan bo‘linmasin', () => {
   it('eng uzun so‘z', () => {
@@ -46,5 +46,18 @@ describe('tabWidths', () => {
 
   it('falls back to equal tabs when nothing can fit', () => {
     expect(tabWidths(['Посещаемость', 'Посещаемость'], 100, 11)).toEqual([50, 50]);
+  });
+});
+
+describe('tabLabelSize', () => {
+  const ru = ['Главная', 'Посещаемость', 'Документы', 'Модули', 'Профиль'];
+  it('gives all labels one size that fits the bar, even at the largest text', () => {
+    const size = tabLabelSize(ru, 320, 13.2);
+    expect(size).toBeGreaterThan(11);
+    expect(tabWidths(ru, 320, size).every((w, i) => w >= ru[i].length * size * 0.62)).toBe(true);
+  });
+  it('keeps the wished size when there is room or no width yet', () => {
+    expect(tabLabelSize(ru, 440, 11)).toBe(11);
+    expect(tabLabelSize(ru, 0, 11)).toBe(11);
   });
 });

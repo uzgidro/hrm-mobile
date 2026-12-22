@@ -17,7 +17,7 @@ import { RoundAction } from '@/ui/Fab';
 import { TAB_BAR_HEIGHT, tabBarBottom, useFabSlots } from '@/ui/shellStore';
 import { TAB_META, type TabKey } from '@/utils/tabs';
 import { useTextScale } from '@/store/textSizeStore';
-import { fitLabelFontSize, tabWidths } from '../utils/fitLabel';
+import { tabLabelSize, tabWidths } from '../utils/fitLabel';
 
 const LABEL_SIZE = 11;
 const PAD = 4;
@@ -44,7 +44,10 @@ export function TabBar({
   const typing = useTyping();
   const [barWidth, setBarWidth] = useState(0);
   const labels = visible.map((key) => t(TAB_META[key].labelKey));
-  const widths = tabWidths(labels, barWidth - PAD * 2, LABEL_SIZE * Math.min(textScale, 1.2));
+  // The size on screen; `Text` multiplies by the person's text size, so that is taken out below.
+  const labelSize = tabLabelSize(labels, barWidth - PAD * 2, LABEL_SIZE * Math.min(textScale, 1.2));
+  const widths = tabWidths(labels, barWidth - PAD * 2, labelSize);
+  const fontSize = labelSize / textScale;
   const places = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
   const layoutKey = widths.join();
   const mark = useAnimatedStyle(() => {
@@ -69,7 +72,6 @@ export function TabBar({
             const focused = active === key;
             const badge = badges?.[key];
             const label = labels[i];
-            const fontSize = fitLabelFontSize(label, (widths[i] - 4) / textScale, { base: LABEL_SIZE, min: 8.5, em: 0.6 });
             const color = focused ? c.brandStrong : c.fg;
             return (
               <Pressable
