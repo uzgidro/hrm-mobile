@@ -12,4 +12,7 @@ export default {
   callTitle: 'Қайси рақамга қўнғироқ қилинсин?',
   phoneInternal: 'Ички рақам',
   phonePersonal: 'Шахсий рақам',
+  editPhonesOf: '{{name}} телефон рақамларини ўзгартириш',
+  phoneSaved: 'Телефон рақами сақланди',
+  phoneSaveError: 'Телефон рақами сақланмади',
 } as const;

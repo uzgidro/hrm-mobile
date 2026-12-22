@@ -12,4 +12,7 @@ export default {
   callTitle: 'На какой номер позвонить?',
   phoneInternal: 'Внутренний номер',
   phonePersonal: 'Личный номер',
+  editPhonesOf: 'Изменить телефоны: {{name}}',
+  phoneSaved: 'Телефон сохранён',
+  phoneSaveError: 'Не удалось сохранить телефон',
 } as const;
