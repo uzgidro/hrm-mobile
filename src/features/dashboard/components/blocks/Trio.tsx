@@ -36,27 +36,30 @@ export function Trio({
   const large = useLargeText();
   return (
     <View style={[styles.row, large && styles.column]} testID={testID}>
-      <Card
-        padded={false}
-        onPress={onPress}
-        accessibilityLabel={[value, unit, caption].filter(Boolean).join(' ')}
-        style={[styles.main, !large && styles.half]}
-        testID={testID && `${testID}-main`}
-      >
-        <Ring value={share} size={large ? 160 : 128} stroke={13}>
-          <Text variant="title" numberOfLines={1} adjustsFontSizeToFit style={styles.value}>
-            {value}
-          </Text>
-          {!!unit && (
-            <Text variant="label" tone="muted" numberOfLines={1}>
-              {unit}
+      {/* The half is a wrapper: the padding of the card itself would widen it past its half. */}
+      <View style={!large && styles.half}>
+        <Card
+          padded={false}
+          onPress={onPress}
+          accessibilityLabel={[value, unit, caption].filter(Boolean).join(' ')}
+          style={styles.main}
+          testID={testID && `${testID}-main`}
+        >
+          <Ring value={share} size={large ? 184 : 128} stroke={13}>
+            <Text variant="title" numberOfLines={1} adjustsFontSizeToFit style={styles.value}>
+              {value}
             </Text>
-          )}
-        </Ring>
-        <Text variant="label" tone="muted" numberOfLines={2} style={styles.caption}>
-          {caption}
-        </Text>
-      </Card>
+            {!!unit && (
+              <Text variant="label" tone="muted" numberOfLines={1}>
+                {unit}
+              </Text>
+            )}
+          </Ring>
+          <Text variant="label" tone="muted" numberOfLines={2} style={styles.caption}>
+            {caption}
+          </Text>
+        </Card>
+      </View>
       <View style={[styles.sides, !large && styles.half]}>
         {sides.map((s) => (
           <StatTile
@@ -95,7 +98,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 12 },
   column: { flexDirection: 'column' },
   half: { flex: 1, minWidth: 0 },
-  main: { minHeight: 184, padding: 14, alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  main: { flexGrow: 1, minHeight: 184, padding: 14, alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   value: { maxWidth: 96, textAlign: 'center' },
   caption: { textAlign: 'center' },
   sides: { gap: 12 },

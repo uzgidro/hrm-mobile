@@ -89,7 +89,7 @@ function Near({
           {keys.map((k) => (
             <View key={k} testID={`home-later-${k}`} />
           ))}
-          <Skeleton height={150} radius={30} />
+          <Skeleton height={220} radius={30} />
         </>
       )}
     </View>
@@ -145,12 +145,13 @@ export function HomeBlocks({
   const gap = look?.gap ?? DEFAULT_GAP;
   const below = { marginBottom: gap };
 
-  const draw = (key: HomeBlockKey, small = false): React.ReactElement => (
+  /** `small` — half of a row, `alone` — the whole width of the screen. */
+  const draw = (key: HomeBlockKey, small = false, alone = false): React.ReactElement => (
     <SilenceProvider value={reports.get(key)!}>
-      <BlockTint accent={items[key]?.accent}>{drawBlock(key, small)}</BlockTint>
+      <BlockTint accent={items[key]?.accent}>{drawBlock(key, small, alone)}</BlockTint>
     </SilenceProvider>
   );
-  const drawBlock = (key: HomeBlockKey, small: boolean): React.ReactElement | null => {
+  const drawBlock = (key: HomeBlockKey, small: boolean, alone: boolean): React.ReactElement | null => {
     const custom = customOf(key);
     if (custom) {
       const own = items[key];
@@ -198,11 +199,11 @@ export function HomeBlocks({
       case 'presence':
         return <PresenceBlock branchId={activeBranchId} />;
       case 'pulse':
-        return <PulseBlock branchId={activeBranchId} columns={sizeClass === 'medium' ? 4 : 2} />;
+        return <PulseBlock branchId={activeBranchId} columns={alone && sizeClass !== 'compact' ? 4 : 2} />;
       case 'late':
         return <LateBlock branchId={activeBranchId} />;
       case 'tiles':
-        return <TilesBlock branchId={activeBranchId} columns={sizeClass === 'medium' ? 4 : 2} />;
+        return <TilesBlock branchId={activeBranchId} columns={alone && sizeClass !== 'compact' ? 4 : 2} />;
       case 'live':
         return <LiveBlock branchId={activeBranchId} />;
       case 'status':
@@ -221,9 +222,9 @@ export function HomeBlocks({
     }
   };
 
-  const block = (k: HomeBlockKey, small = false) => (
+  const block = (k: HomeBlockKey, small = false, alone = false) => (
     <View key={k} testID={`home-block-${k}`} style={small && styles.half}>
-      {draw(k, small)}
+      {draw(k, small, alone)}
     </View>
   );
   const body = (s: HomeSection) => {
@@ -242,7 +243,7 @@ export function HomeBlocks({
     }
     const cells = s.cells.map((cell) => ({
       id: cell.keys.join('+'),
-      node: cell.keys.length > 1 ? <View style={[styles.pair, { gap }]}>{cell.keys.map((k) => block(k, true))}</View> : block(cell.keys[0]!),
+      node: cell.keys.length > 1 ? <View style={[styles.pair, { gap }]}>{cell.keys.map((k) => block(k, true))}</View> : block(cell.keys[0]!, false, s.cells.length === 1),
     }));
     if (cells.length === 1) return cells[0]!.node;
     return (

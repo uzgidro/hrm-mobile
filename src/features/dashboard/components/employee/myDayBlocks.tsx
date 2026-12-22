@@ -18,7 +18,6 @@ import { myScorecardQuery } from '@/features/kpi/api/queries';
 import { OUTCOME_LABEL_KEY, kpiOutcome } from '@/features/kpi/utils';
 import { canAccessPage } from '@/utils/roles';
 import { leaveStatusGroup } from '@/utils/leaveStatus';
-import { timeRange } from '@/utils/timeText';
 import { homeAttendanceQuery, homeMyCalendarQuery, homeMyLeavesQuery } from '../../api/queries';
 import { dayTimeline, weekSummary } from '../../utils/dayTimeline';
 import { isExitEvent } from '../../utils/attendanceBoard';
@@ -101,7 +100,7 @@ export function HeroBlock() {
   ];
   if (kpi) sides.push({ key: 'kpi', icon: 'target', value: kpi, label: t('dashboard.facts.kpiMonth'), onPress: go('/kpi') });
   else if (sides[0]!.key === 'team') sides.push(days);
-  else if (start && end) sides.push({ key: 'hours', icon: 'clock', value: timeRange(start, end), label: t('dashboard.home.workTime') });
+  else if (start && end) sides.push({ key: 'hours', icon: 'clock', value: end.slice(0, 5), label: t('dashboard.facts.dayEnd') });
 
   return (
     <Trio
@@ -134,7 +133,7 @@ export function MyDayBlock() {
   const w = timeline.workedMinutes;
   const tiles = [
     { key: 'work', label: t('dashboard.facts.atWork'), value: timeline.firstIn ? `${Math.floor(w / 60)}:${String(w % 60).padStart(2, '0')}` : '—', sub: timeline.firstIn ? t('dashboard.facts.since', { time: timeline.firstIn }) : undefined, href: '/(tabs)/attendance' },
-    { key: 'days', label: t('dashboard.facts.thisMonth'), value: t('dashboard.facts.days', { count: daysAt(events, monthStart) }), sub: undefined, href: '/(tabs)/attendance' },
+    { key: 'days', label: t('dashboard.facts.monthTile'), value: t('dashboard.facts.days', { count: daysAt(events, monthStart) }), sub: undefined, href: '/(tabs)/attendance' },
     ...(kpi ? [{ key: 'kpi', label: t('modules.labels.kpi'), value: kpi, sub: undefined, href: '/kpi' }] : []),
   ];
   return (
@@ -142,7 +141,7 @@ export function MyDayBlock() {
       <SectionHeader title={title} />
       <View style={[styles.tiles, large && styles.column]}>
         {tiles.map((x) => (
-          <StatTile key={x.key} testID={`myday-${x.key}`} size="sm" label={x.label} value={x.value} sub={x.sub} onPress={go(x.href)} style={styles.tile} />
+          <StatTile key={x.key} testID={`myday-${x.key}`} size="sm" label={x.label} value={x.value} sub={x.sub} onPress={go(x.href)} style={large ? undefined : styles.tile} />
         ))}
       </View>
     </View>
@@ -179,16 +178,18 @@ function WeekSmall() {
   const { t } = useTranslation();
   const { q, events } = useMyEvents();
   if (q.isLoading) return <Skeleton height={158} radius={30} />;
+  if (q.isError) return <BlockError title={t('dashboard.facts.thisWeek')} onRetry={() => void q.refetch()} small />;
   const minutes = weekMinutes(events);
   const total = minutes.reduce((a, b) => a + b, 0);
-  const hours = q.isError ? '—' : t('dashboard.facts.hours', { n: Math.round(total / 60) });
+  const hours = t('dashboard.facts.hours', { n: Math.round(total / 60) });
   return (
     <Card padded={false} onPress={go('/(tabs)/attendance')} accessibilityLabel={`${t('dashboard.facts.thisWeek')}: ${hours}`} style={styles.small} testID="card-week-small">
       <View>
         <Text variant="label" tone="muted">{t('dashboard.facts.thisWeek')}</Text>
         <Text variant="heading">{hours}</Text>
       </View>
-      <MiniBars values={minutes} height={58} />
+      {/* The days still to come stand as low stubs, so the bars always read as a week. */}
+      <MiniBars values={[...minutes, ...Array<number>(7 - minutes.length).fill(0)]} active={minutes.length - 1} height={58} />
     </Card>
   );
 }

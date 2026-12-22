@@ -1,9 +1,12 @@
 // What every home block shares: it can say it has nothing to say (then it takes no room), and
 // it shows its own failure without touching the blocks around it.
 import React, { createContext, useContext, useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useLargeText } from '@/store/textSizeStore';
 import { Button, Card, Skeleton, Text } from '@/ui';
+
+const NARROW = 380;
 
 const Silence = createContext<(silent: boolean) => void>(() => {});
 export const SilenceProvider = Silence.Provider;
@@ -14,9 +17,36 @@ export function useSilent(silent: boolean) {
   useEffect(() => report(silent), [report, silent]);
 }
 
+/**
+ * Where a row puts its tag: at the right end, or under the text when the row has no room for
+ * both (enlarged text; a narrow phone with a `long` tag). The title must stay readable.
+ */
+export function useTagPlace(long = false): (tag: React.ReactNode) => { right?: React.ReactNode; below?: React.ReactNode } {
+  const { width } = useWindowDimensions();
+  const large = useLargeText();
+  const under = large || (long && width < NARROW);
+  return (tag) => (!tag ? {} : under ? { below: <View style={styles.under}>{tag}</View> } : { right: tag });
+}
+
 /** Small error of one block: what failed and a way to try again. */
-export function BlockError({ title, onRetry }: { title: string; onRetry: () => void }) {
+export function BlockError({ title, onRetry, small = false }: { title: string; onRetry: () => void; small?: boolean }) {
   const { t } = useTranslation();
+  // Half of a row has no room for a button beside the words: the whole card is the button.
+  if (small) {
+    return (
+      <Card testID="block-error" onPress={onRetry} accessibilityLabel={`${title}: ${t('common.retry')}`} style={styles.small}>
+        <Text variant="label" weight="600" numberOfLines={2}>
+          {title}
+        </Text>
+        <Text variant="label" tone="muted">
+          {t('dashboard.faces.loadFailed')}
+        </Text>
+        <Text variant="label" weight="600" tone="brand">
+          {t('common.retry')}
+        </Text>
+      </Card>
+    );
+  }
   return (
     <Card title={title} testID="block-error">
       <View style={styles.row}>
@@ -49,6 +79,8 @@ export function RowsSkeleton({ title, rows = 3 }: { title: string; rows?: number
 }
 
 const styles = StyleSheet.create({
+  small: { flex: 1, minHeight: 158, gap: 8 },
+  under: { alignSelf: 'flex-start', marginTop: 4 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
   rows: { gap: 14 },
   lines: { flex: 1, gap: 8 },

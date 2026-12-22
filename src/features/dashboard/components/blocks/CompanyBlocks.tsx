@@ -5,18 +5,18 @@ import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router, type Href } from 'expo-router';
-import { EmployeeAvatar } from '@/components/EmployeeAvatar';
 import type { IconName } from '@/components/Icon';
 import { menuBadgesQuery } from '@/lib/menuBadges';
 import { useAuthStore } from '@/store/authStore';
-import { Badge, CountBadge, GroupedList, IconCircle, ListRow, Skeleton, StatTile } from '@/ui';
+import { useLargeText } from '@/store/textSizeStore';
+import { Avatar, Badge, CountBadge, GroupedList, IconCircle, ListRow, Skeleton, StatTile } from '@/ui';
 import { ijroSummaryQuery } from '@/features/ijro/api/queries';
 import { terminalSummaryQuery } from '@/features/terminals/api/queries';
 import { canAccessPage } from '@/utils/roles';
 import { lateTodayQuery, pendingRegistrationsQuery, tileStatsQuery } from '../../api/roleQueries';
 import { entryOf, type SYSTEM_PAGES } from '../../board/homeBlocks';
 import { ijroRate, presenceOf } from '../../utils/homeFacts';
-import { BlockError, RowsSkeleton } from '../blockState';
+import { BlockError, RowsSkeleton, useTagPlace } from '../blockState';
 import { Trio, TrioSkeleton } from './Trio';
 
 type Branch = { branchId: number | undefined };
@@ -52,6 +52,8 @@ export function PresenceBlock({ branchId }: Branch) {
 }
 
 export function PulseBlock({ branchId, columns }: Branch & { columns: 2 | 4 }) {
+  // A half-width tile with a ring would cut an enlarged number («2…» for 296).
+  const large = useLargeText();
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const link = useAttendanceLink();
@@ -63,7 +65,7 @@ export function PulseBlock({ branchId, columns }: Branch & { columns: 2 | 4 }) {
     return (
       <View style={styles.tiles} testID="block-loading">
         {[0, 1, 2, 3].map((i) => (
-          <View key={i} style={{ flexBasis: columns === 4 ? '22%' : '46%', flexGrow: 1 }}>
+          <View key={i} style={{ flexBasis: columns === 4 ? '22%' : large ? '100%' : '46%', flexGrow: 1 }}>
             <Skeleton height={128} radius={30} />
           </View>
         ))}
@@ -75,18 +77,18 @@ export function PulseBlock({ branchId, columns }: Branch & { columns: 2 | 4 }) {
   const rate = ijroRate(ijro.data);
   const waits = (n: number | undefined) => ({ value: n ?? '—', tone: n ? ('warning' as const) : ('neutral' as const) });
   const tiles = [
-    <StatTile key="p" testID="pulse-presence" label={t('dashboard.facts.arrived')} value={p.arrived} sub={t('dashboard.facts.ofTotal', { total: p.total })} ring={p.pct / 100} onPress={link('present')} />,
-    can.orders && <StatTile key="o" testID="pulse-orders" label={t('modules.labels.orders')} {...waits(badges.data?.orders)} sub={t('dashboard.facts.waitsYou')} icon="orders" onPress={go('/documents?seg=orders')} />,
-    can.letters && <StatTile key="l" testID="pulse-letters" label={t('modules.labels.letters')} {...waits(badges.data?.letters)} sub={t('dashboard.facts.waitsYou')} icon="mail" onPress={go('/documents?seg=letters')} />,
+    <StatTile key="p" style={styles.fill} testID="pulse-presence" label={t('dashboard.facts.arrived')} value={p.arrived} sub={t('dashboard.facts.ofTotal', { total: p.total })} ring={p.pct / 100} onPress={link('present')} />,
+    can.orders && <StatTile key="o" style={styles.fill} testID="pulse-orders" label={t('modules.labels.orders')} {...waits(badges.data?.orders)} sub={t('dashboard.facts.waitsYou')} icon="orders" onPress={go('/documents?seg=orders')} />,
+    can.letters && <StatTile key="l" style={styles.fill} testID="pulse-letters" label={t('modules.labels.letters')} {...waits(badges.data?.letters)} sub={t('dashboard.facts.waitsYou')} icon="mail" onPress={go('/documents?seg=letters')} />,
     // Without closed tasks there is no share: the tile would be a guess.
     can.ijro && rate != null && (
-      <StatTile key="i" testID="pulse-ijro" label={t('modules.labels.ijro')} value={rate} unit="%" sub={t('dashboard.facts.ijroOnTime')} ring={rate / 100} onPress={go('/ijro')} />
+      <StatTile key="i" style={styles.fill} testID="pulse-ijro" label={t('dashboard.facts.ijro')} value={rate} unit="%" sub={t('dashboard.facts.ijroOnTime')} ring={rate / 100} onPress={go('/ijro')} />
     ),
   ].filter((x) => !!x);
   return (
     <View style={styles.tiles} testID="card-pulse">
       {tiles.map((x) => (
-        <View key={x.key} style={{ flexBasis: columns === 4 ? '22%' : '46%', flexGrow: 1 }}>
+        <View key={x.key} style={{ flexBasis: columns === 4 ? '22%' : large ? '100%' : '46%', flexGrow: 1 }}>
           {x}
         </View>
       ))}
@@ -100,6 +102,7 @@ export function LateBlock({ branchId }: Branch) {
   const link = useAttendanceLink();
   const q = useQuery(lateTodayQuery(branchId));
   const title = t('dashboard.blocks.late');
+  const place = useTagPlace();
   if (q.isPending) return <RowsSkeleton title={title} />;
   if (q.isError) return <BlockError title={title} onRetry={() => void q.refetch()} />;
   const rows = [...q.data].sort((a, b) => b.late_minutes - a.late_minutes);
@@ -116,8 +119,8 @@ export function LateBlock({ branchId }: Branch) {
           key={r.employee_id}
           title={r.employee?.legal_name ?? '—'}
           subtitle={r.employee?.job_position?.name ?? r.employee?.department?.name ?? undefined}
-          left={<EmployeeAvatar emp={r.employee ?? {}} size={42} />}
-          right={<Badge label={t('dashboard.facts.lateBy', { n: r.late_minutes })} tone="warning" />}
+          left={<Avatar name={r.employee?.legal_name ?? ''} uri={r.employee?.photo_path} thumb={r.employee?.photo_thumb_path} size={42} />}
+          {...place(<Badge label={t('dashboard.facts.lateBy', { n: r.late_minutes })} tone="warning" />)}
         />
       ))}
     </GroupedList>
@@ -164,4 +167,5 @@ export function SystemBlock() {
   );
 }
 
-const styles = StyleSheet.create({ tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 } });
+const styles = StyleSheet.create({
+  fill: { flexGrow: 1 }, tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 } });

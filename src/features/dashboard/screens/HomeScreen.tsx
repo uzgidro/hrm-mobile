@@ -71,7 +71,7 @@ export default function HomeScreen() {
           blocks={home.visible}
           look={home.config.look}
           items={home.config.items}
-          reach={scrolled + height * 1.5}
+          reach={scrolled + height * 1.2}
           onCustomise={() => router.push('/home-customise' as Href)}
         />
       ) : (

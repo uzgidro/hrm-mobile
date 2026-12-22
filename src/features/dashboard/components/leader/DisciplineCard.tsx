@@ -5,8 +5,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { moduleTint, radii } from '@/theme/tokens';
-import { Card, ErrorState, ListRow, Skeleton, Text } from '@/ui';
+import { Card, ListRow, Skeleton, Text } from '@/ui';
 import { overdueSummaryQuery } from '../../api/queries';
+import { BlockError } from '../blockState';
 
 export function DisciplineCard({ branchId }: { branchId: number | undefined }) {
   const { t } = useTranslation();
@@ -14,12 +15,11 @@ export function DisciplineCard({ branchId }: { branchId: number | undefined }) {
   const q = useQuery(overdueSummaryQuery(branchId));
   const pink = moduleTint(c, 'pink');
   const rows = (q.data?.by_department ?? []).slice().sort((a, b) => b.count - a.count).slice(0, 5);
+  if (q.isError) return <BlockError title={t('dashboard.home.discipline')} onRetry={() => void q.refetch()} />;
   return (
     <Card title={t('dashboard.home.discipline')} icon="checklist" tint="pink" testID="card-discipline">
       {q.isPending ? (
         <Skeleton height={100} />
-      ) : q.isError ? (
-        <ErrorState onRetry={() => q.refetch()} />
       ) : (
         <>
           <View style={[styles.total, { backgroundColor: pink.wash }]}>

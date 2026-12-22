@@ -6,8 +6,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
-import { Card, Donut, ErrorState, ProgressBar, Segmented, Skeleton, Text } from '@/ui';
+import { Card, Donut, ProgressBar, Segmented, Skeleton, Text } from '@/ui';
 import { compositionQuery } from '../../api/queries';
+import { BlockError } from '../blockState';
 
 type Tab = 'age' | 'nationality' | 'position';
 
@@ -18,14 +19,15 @@ export function CompositionCard({ branchId }: { branchId: number | undefined }) 
   const [tab, setTab] = useState<Tab>('age');
   const ring = [c.chart4, c.chart2, c.chart1, c.chart3, c.chart5, c.chart6];
 
+  if (q.isError) return <BlockError title={t('dashboard.home.composition')} onRetry={() => void q.refetch()} />;
+
   const body = () => {
-    if (q.isPending) return <Skeleton height={200} />;
-    if (q.isError || !q.data) return <ErrorState onRetry={() => q.refetch()} />;
+    if (!q.data) return <Skeleton height={200} />;
     const d = q.data;
     const gTotal = d.gender.male + d.gender.female + d.gender.unknown;
     const genders = [
       { label: t('dashboard.home.male'), n: d.gender.male, color: c.chart4 },
-      { label: t('dashboard.home.female'), n: d.gender.female, color: c.chart3 },
+      { label: t('dashboard.home.female'), n: d.gender.female, color: c.chart2 },
       { label: t('dashboard.home.unknownGender'), n: d.gender.unknown, color: c.chart6 },
     ];
     const slices = tab === 'age' ? d.age : tab === 'nationality' ? d.nationality : [];

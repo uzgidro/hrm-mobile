@@ -94,7 +94,6 @@ export function DoctorBlock() {
           actions={[
             { label: t('dashboard.facts.doctorCard'), onPress: go({ pathname: '/doctor-patient', params: { id: String(now.employee.id) } } as Href), testID: 'doctor-patient' },
             scan,
-            desk,
           ]}
         />
       ) : (

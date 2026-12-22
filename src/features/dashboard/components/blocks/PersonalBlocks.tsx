@@ -7,6 +7,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router, type Href } from 'expo-router';
 import { useAuthStore } from '@/store/authStore';
+import { useLargeText } from '@/store/textSizeStore';
 import { dayMonth } from '@/i18n/dates';
 import { Badge, Card, GroupedList, IconCircle, ListRow, QuickActions, SectionHeader, Skeleton, Text } from '@/ui';
 import { encodeMediaUrl } from '@/features/media/mediaParam';
@@ -17,7 +18,7 @@ import { faceQuery } from '../../faces/faceQueries';
 import { agendaOf, todayItems, type TodayItem } from '../../utils/homeFacts';
 import { homeQuizTopQuery } from '../../api/queries';
 import { QuizTopCard } from '../shared/QuizTopCard';
-import { BlockError, RowsSkeleton, useSilent } from '../blockState';
+import { BlockError, RowsSkeleton, useSilent, useTagPlace } from '../blockState';
 
 const go = (href: string | Href) => () => router.push(href as Href);
 
@@ -39,6 +40,7 @@ export function TodayBlock({ agendaShown }: { agendaShown: boolean }) {
   const failed = all.filter((q) => q.isError);
   useSilent(!loading && failed.length === 0 && items.length === 0);
   const title = t('dashboard.blocks.today');
+  const place = useTagPlace(true);
   if (loading) return <RowsSkeleton title={title} rows={2} />;
   // One source down: the others are still worth showing.
   if (items.length === 0) return failed.length > 0 ? <BlockError title={title} onRetry={() => failed.forEach((q) => void q.refetch())} /> : null;
@@ -67,10 +69,10 @@ export function TodayBlock({ agendaShown }: { agendaShown: boolean }) {
           key={i.key}
           testID={`today-${i.key}`}
           title={i.title}
-          titleLines={2}
+          titleLines={3}
           subtitle={say(i)}
           left={<IconCircle icon={i.kind === 'task' ? 'checklist' : i.kind === 'meeting' ? 'camera' : 'calendar'} />}
-          right={tag(i)}
+          {...place(tag(i))}
           onPress={go(i.href)}
         />
       ))}
@@ -81,11 +83,16 @@ export function TodayBlock({ agendaShown }: { agendaShown: boolean }) {
 export function QuickBlock() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
+  const large = useLargeText();
+  const items = quickActions(user).map((a) => ({ key: a.key, icon: a.icon, label: t(a.labelKey), onPress: go(a.route), testID: `quick-${a.key}` }));
+  // Enlarged words do not fit a quarter of the width: two rows of two.
+  const rows = large && items.length > 2 ? [items.slice(0, 2), items.slice(2)] : [items];
   return (
-    <QuickActions
-      testID="card-quick"
-      items={quickActions(user).map((a) => ({ key: a.key, icon: a.icon, label: t(a.labelKey), onPress: go(a.route), testID: `quick-${a.key}` }))}
-    />
+    <View testID="card-quick" style={styles.quick}>
+      {rows.map((row) => (
+        <QuickActions key={row[0]?.key ?? 'none'} items={row} />
+      ))}
+    </View>
   );
 }
 
@@ -118,7 +125,7 @@ export function NewsBlock() {
   return (
     <View testID="card-news">
       <SectionHeader title={title} actionLabel={t('common.all')} onAction={go('/news')} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelf}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.shelfRoom} contentContainerStyle={styles.shelf}>
         {items.map((n) => (
           <NewsCard key={n.id} item={n} />
         ))}
@@ -159,7 +166,10 @@ function NewsCard({ item }: { item: CompanyNews }) {
 }
 
 const styles = StyleSheet.create({
-  shelf: { gap: 12, paddingBottom: 4 },
+  quick: { gap: 12 },
+  // Room for the shadows of the cards: a scroll view cuts them at its own edge.
+  shelfRoom: { marginHorizontal: -12, marginBottom: -20 },
+  shelf: { gap: 12, paddingHorizontal: 12, paddingBottom: 24 },
   news: { width: 230, overflow: 'hidden' },
   cover: { width: '100%', height: 118 },
   newsText: { padding: 14, gap: 6 },

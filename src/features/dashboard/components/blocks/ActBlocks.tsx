@@ -20,7 +20,7 @@ import { faceQuery } from '../../faces/faceQueries';
 import { entryOf } from '../../board/homeBlocks';
 import { agendaOf, deskRows, type DeskRow } from '../../utils/homeFacts';
 import { givenName } from '../../utils/shiftProgress';
-import { BlockError, RowsSkeleton, useSilent } from '../blockState';
+import { BlockError, RowsSkeleton, useSilent, useTagPlace } from '../blockState';
 
 const go = (href: string | Href) => () => router.push(href as Href);
 
@@ -155,6 +155,7 @@ export function RequestBlock() {
   const rows = (q.data ?? []).filter((l) => leaveStatusGroup(l.status) === 'pending').slice(0, 2);
   useSilent(!q.isLoading && !q.isError && rows.length === 0);
   const title = t('dashboard.blocks.request');
+  const place = useTagPlace(true);
   if (q.isLoading) return <RowsSkeleton title={title} rows={1} />;
   if (q.isError) return <BlockError title={title} onRetry={() => void q.refetch()} />;
   if (rows.length === 0) return null;
@@ -167,7 +168,7 @@ export function RequestBlock() {
           title={l.type ? leaveTypeLabel(t, l.type) : t('leaves.typeFallback')}
           subtitle={leaveRangeText(l.start_date, l.end_date, 'D MMM')}
           left={<IconCircle icon="clock" />}
-          right={<Badge label={t('dashboard.status.pending')} tone="warning" />}
+          {...place(<Badge label={t('dashboard.status.pending')} tone="warning" />)}
           onPress={go({ pathname: '/leave-detail', params: { id: l.id } } as Href)}
         />
       ))}
