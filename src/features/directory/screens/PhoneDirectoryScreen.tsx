@@ -21,6 +21,8 @@ import type { PhoneDirectoryEntry } from '@/types';
 import { formatUzPhone, telUrl } from '@/utils/phone';
 import { phoneDirectoryQuery, directoryBranchesQuery } from '../api/queries';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
+import { IconButton } from '@/ui';
+import { PhoneEditSheet } from '../components/PhoneEditSheet';
 
 type Scope = 'exec' | 'system';
 
@@ -103,6 +105,7 @@ export default function PhoneDirectoryScreen() {
    * Endi ikkalasi ham bo'lsa bosish tanlov oynasini ochadi. Bitta raqam
    * bo'lsa eski xulq: to'g'ridan-to'g'ri qo'ng'iroq, ortiqcha bosish yo'q. */
   const [picker, setPicker] = useState<PhoneDirectoryEntry | null>(null);
+  const [editing, setEditing] = useState<PhoneDirectoryEntry | null>(null);
   const onPhonePress = (entry: PhoneDirectoryEntry) => {
     const nums = phoneNumbers(entry);
     if (nums.length === 1) dial(nums[0].value);
@@ -159,10 +162,12 @@ export default function PhoneDirectoryScreen() {
             {cols === 1 && !isSearching && groupLabel(item, rows[index - 1], branchName, multiBranch) ? (
               <Text style={styles.groupHeader} numberOfLines={2}>{groupLabel(item, rows[index - 1], branchName, multiBranch)}</Text>
             ) : null}
-            <DirectoryRow entry={item} styles={styles} colors={colors} onPress={onPhonePress} t={t} grid={cols > 1} />
+            <DirectoryRow entry={item} styles={styles} colors={colors} onPress={onPhonePress} onEdit={setEditing} t={t} grid={cols > 1} />
           </>
         )}
       />
+
+      {editing && <PhoneEditSheet key={editing.id} entry={editing} onClose={() => setEditing(null)} />}
 
       <PhonePicker
         entry={picker}
@@ -251,12 +256,13 @@ function PhonePicker({
 }
 
 function DirectoryRow({
-  entry, styles, colors, onPress, t, grid,
+  entry, styles, colors, onPress, onEdit, t, grid,
 }: {
   entry: PhoneDirectoryEntry;
   styles: Styles;
   colors: ThemeColors;
   onPress: (entry: PhoneDirectoryEntry) => void;
+  onEdit: (entry: PhoneDirectoryEntry) => void;
   t: TFunction;
   grid?: boolean;
 }) {
@@ -283,6 +289,14 @@ function DirectoryRow({
         </TouchableOpacity>
       ) : (
         <Text style={styles.noPhone}>{t('directory.noPhone')}</Text>
+      )}
+      {entry.can_edit === true && (
+        <IconButton
+          icon="edit"
+          accessibilityLabel={t('directory.editPhonesOf', { name: entry.legal_name ?? '' })}
+          onPress={() => onEdit(entry)}
+          testID={`phone-edit-${entry.id}`}
+        />
       )}
     </View>
   );

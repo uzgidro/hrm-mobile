@@ -12,4 +12,7 @@ export default {
   callTitle: 'Qaysi raqamga qo\'ng\'iroq qilinsin?',
   phoneInternal: 'Ichki raqam',
   phonePersonal: 'Shaxsiy raqam',
+  editPhonesOf: '{{name}} telefon raqamlarini o‘zgartirish',
+  phoneSaved: 'Telefon raqami saqlandi',
+  phoneSaveError: 'Telefon raqami saqlanmadi',
 } as const;

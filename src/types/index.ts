@@ -654,6 +654,8 @@ export interface PhoneDirectoryEntry {
   job_position_razryad?: number | null;
   department_name?: string | null;
   branch_id?: number | null;
+  /** Server verdict: may the caller edit this row's phones (HR, admin, `phone_editor`). */
+  can_edit?: boolean;
 }
 
 export interface EmployeeBirthday {

@@ -12,4 +12,7 @@ export default {
   callTitle: 'Which number should we call?',
   phoneInternal: 'Internal number',
   phonePersonal: 'Personal number',
+  editPhonesOf: 'Edit phone numbers of {{name}}',
+  phoneSaved: 'Phone number saved',
+  phoneSaveError: 'Could not save the phone number',
 } as const;

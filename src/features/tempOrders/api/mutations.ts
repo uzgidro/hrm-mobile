@@ -2,7 +2,13 @@
 // Buyruq tabelni o'zgartiradi — davomat keshlari ham yangilanadi (v2 `done`).
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
-import { WORK_LEAVES_HR_BULK_CREATE, WORK_LEAVES_HR_CREATE, WORK_LEAVE_DETAIL } from '@/api/urls';
+import {
+  WORK_LEAVES_HR_BULK_CREATE,
+  WORK_LEAVES_HR_CREATE,
+  WORK_LEAVE_APPROVE_TRANSFER,
+  WORK_LEAVE_DETAIL,
+  WORK_LEAVE_REJECT_TRANSFER,
+} from '@/api/urls';
 import { tempOrderKeys } from './queries';
 
 export const createTempOrder = (body: Record<string, unknown>) =>
@@ -55,6 +61,41 @@ export function useBulkTrip() {
   return useMutation({
     meta: { skipErrorToast: true },
     mutationFn: (body: Record<string, unknown>) => createBulkTrip(body),
+    onSuccess,
+  });
+}
+
+export const approveTransfer = (id: number, body: { department_id: number; job_position_id: number }) =>
+  apiClient.post(WORK_LEAVE_APPROVE_TRANSFER(id), body).then((r) => r.data);
+export const rejectTransfer = (id: number, reason: string) =>
+  apiClient.post(WORK_LEAVE_REJECT_TRANSFER(id), { reason: reason.trim() || null }).then((r) => r.data);
+
+/** An accepted transfer also moves the person between branches. */
+function useInvalidateTransfer() {
+  const qc = useQueryClient();
+  const base = useInvalidate();
+  return () => {
+    base();
+    void qc.invalidateQueries({ queryKey: ['team-employees-all'] });
+    void qc.invalidateQueries({ queryKey: ['phone-directory'] });
+  };
+}
+
+export function useApproveTransfer() {
+  const onSuccess = useInvalidateTransfer();
+  return useMutation({
+    meta: { skipErrorToast: true },
+    mutationFn: ({ id, ...body }: { id: number; department_id: number; job_position_id: number }) =>
+      approveTransfer(id, body),
+    onSuccess,
+  });
+}
+
+export function useRejectTransfer() {
+  const onSuccess = useInvalidateTransfer();
+  return useMutation({
+    meta: { skipErrorToast: true },
+    mutationFn: ({ id, reason }: { id: number; reason: string }) => rejectTransfer(id, reason),
     onSuccess,
   });
 }

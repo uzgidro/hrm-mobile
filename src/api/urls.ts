@@ -95,6 +95,10 @@ export const WORK_LEAVE_REJECT = (id: number) => `work-leaves/${id}/reject`;
 export const WORK_LEAVES_MY_APPROVERS = 'work-leaves/my-approvers';
 /** Form limits the server enforces: `{ max_days_back, exempt }`. */
 export const WORK_LEAVES_RULES = 'work-leaves/rules';
+// Permanent transfers waiting for the receiving branch's HR.
+export const WORK_LEAVES_TRANSFERS_INCOMING = 'work-leaves/transfers/incoming';
+export const WORK_LEAVE_APPROVE_TRANSFER = (id: number) => `work-leaves/${id}/approve-transfer`;
+export const WORK_LEAVE_REJECT_TRANSFER = (id: number) => `work-leaves/${id}/reject-transfer`;
 /** Active entries of an HR-managed dictionary (e.g. `leave_request_reasons`). */
 export const DICTIONARY_OPTIONS = (code: string) => `dictionaries/${code}/options`;
 /** System settings (`{ values, schema }`); `values['nav.modules']` is the web v2 module matrix. */
@@ -135,6 +139,13 @@ export const MANUAL_ATTENDANCE = 'manual-attendance';
 export const MANUAL_ATTENDANCE_META = 'manual-attendance/meta';
 export const MANUAL_ATTENDANCE_DETAIL = (id: number) => `manual-attendance/${id}`;
 export const ATTENDANCE_LOCKS = 'attendance-locks';
+// Credentials and turnstile push of one employee (web v2 EmployeesPage).
+export const EMPLOYEE_SET_PASSWORD = (id: number) => `employees/${id}/set-password`;
+export const EMPLOYEE_PASSWORD_EMAIL_STATUS = (id: number) => `employees/${id}/password-email-status`;
+export const EMPLOYEE_SYNC_TURNSTILE = (id: number) => `employees/${id}/sync-turnstile`;
+export const EMPLOYEES_TURNSTILE_UNSYNCED = 'employees/turnstile-unsynced';
+// Inline phone edit from the phone directory.
+export const EMPLOYEE_PHONES = (id: number) => `employees/${id}/phones`;
 /** «Eng zukko xodimlar» — daily quiz (quiz.uge.uz) top ten via the API; Gidro and BFD only. */
 export const DASHBOARD_QUIZ_TOP = 'dashboard/quiz-top';
 // Company phone book — light, no PII, served to every role without scoping.
