@@ -4,6 +4,7 @@ import { Text } from '@/ui/scaled';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
+import { pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -138,10 +139,10 @@ const makeStyles = (c: ThemeColors) =>
     content: { paddingHorizontal: 16, paddingBottom: 32, gap: 4 },
     label: { fontSize: 13, ...ff('700'), color: c.textSecondary, marginBottom: 8, marginTop: 4 },
     chips: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-    chip: { flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: 'center', backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder },
+    chip: { flex: 1, paddingVertical: 10, borderRadius: 22, alignItems: 'center', ...pill(c) },
     chipActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
     chipText: { fontSize: 13, ...ff('700'), color: c.textSecondary },
-    chipTextActive: { color: c.primary },
-    submitBtn: { marginTop: 16, backgroundColor: c.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center', borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+    chipTextActive: { color: c.brandStrong },
+    submitBtn: { marginTop: 16, backgroundColor: c.primary, borderRadius: 26, paddingVertical: 15, alignItems: 'center' },
     submitText: { color: c.onPrimary, fontSize: 15, ...ff('800') },
   });

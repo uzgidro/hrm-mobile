@@ -1,14 +1,12 @@
-// v3 Modullar tabi: web v2 katalogi (visibleCatalog → canAccessPage + nav.modules)
-// v2 bo'limlari bo'yicha, oxirida mobil-faqat plitkalar (tug'ilgan kunlar,
-// bildirishnomalar, yordamchi, QR kirish). Oylik — yo'q: v2 da bunday sahifa yo'q. Plitka — «Tomchi × v2»: rangli ikonka
-// kvadrati + yozuv, 1.5px chegara + pastki lab (bosiladigan).
+// Menu tab: the web v2 catalogue (visibleCatalog → canAccessPage + nav.modules) by its sections,
+// each a glass card of round icons; last the pages only the phone has (birthdays,
+// notifications, assistant, QR sign-in). Salary is not here: v2 has no such page.
 import React, { useMemo, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
-import { LIP, moduleTint, radii, type ModuleTintKey } from '@/theme/tokens';
 import { useAuthStore } from '@/store/authStore';
 import { useNavSettings } from '@/lib/navSettings';
 import { menuBadgesQuery, type MenuBadges } from '@/lib/menuBadges';
@@ -18,12 +16,13 @@ import { catalogBySection, visibleCatalog } from '@/utils/moduleCatalog';
 import { useBreakpoint } from '@/utils/responsive';
 import { useLargeText, useTextScale } from '@/store/textSizeStore';
 import { fitLabelFontSize } from '../utils/fitLabel';
-import { EmptyState, Screen, SearchField, Text } from '@/ui';
+import { Card, CountBadge, EmptyState, Screen, SearchField, Text } from '@/ui';
 
-type Tile = { key: string; label: string; icon: IconName; tint: ModuleTintKey; route: string; badge?: number };
+type Tile = { key: string; label: string; icon: IconName; route: string; badge?: number };
 type Group = { title: string; tiles: Tile[] };
 
-const GAP = 10;
+const GAP = 4;
+const CARD_PAD = 10;
 
 function badgeFor(page: string, b: MenuBadges | undefined): number | undefined {
   if (!b) return undefined;
@@ -72,18 +71,17 @@ export default function ModulesScreen() {
         key: m.page,
         label: t(m.labelKey),
         icon: m.icon,
-        tint: m.tint,
-        route: m.route,
+                route: m.route,
         badge: badgeFor(m.page, badges),
       })),
     }));
     // Mobil-faqat sahifalar (v2 menyusida yo'q).
     const extras: (Tile & { page: PageKey })[] = [
-      { page: 'birthdays', key: 'birthdays', label: t('modules.labels.birthdays'), icon: 'gift', tint: 'pink', route: '/birthdays' },
-      { page: 'notifications', key: 'notifications', label: t('modules.labels.notifications'), icon: 'bell', tint: 'amber', route: '/notifications', badge: badgeFor('notifications', badges) },
-      { page: 'assistant', key: 'assistant', label: t('modules.labels.assistant'), icon: 'target', tint: 'violet', route: '/assistant' },
+      { page: 'birthdays', key: 'birthdays', label: t('modules.labels.birthdays'), icon: 'gift', route: '/birthdays' },
+      { page: 'notifications', key: 'notifications', label: t('modules.labels.notifications'), icon: 'bell', route: '/notifications', badge: badgeFor('notifications', badges) },
+      { page: 'assistant', key: 'assistant', label: t('modules.labels.assistant'), icon: 'target', route: '/assistant' },
       ...(Platform.OS !== 'web'
-        ? [{ page: 'profile' as PageKey, key: 'qrLogin', label: t('qrLogin.menu'), icon: 'qr' as IconName, tint: 'drop' as ModuleTintKey, route: '/qr-scan' }]
+        ? [{ page: 'profile' as PageKey, key: 'qrLogin', label: t('qrLogin.menu'), icon: 'qr' as IconName, route: '/qr-scan' }]
         : []),
     ];
     const other = extras.filter((x) => canAccessPage(user, x.page));
@@ -101,13 +99,13 @@ export default function ModulesScreen() {
 
   // Enlarged text gets wider tiles: in a narrow one the longest word would shrink it back.
   const large = useLargeText();
-  const cols = sizeClass === 'expanded' ? (large ? 5 : 6) : sizeClass === 'medium' ? (large ? 3 : 4) : large ? 2 : 3;
-  const tileW = width > 0 ? Math.floor((width - GAP * (cols - 1)) / cols) : 0;
+  const cols = sizeClass === 'expanded' ? (large ? 6 : 8) : sizeClass === 'medium' ? (large ? 4 : 6) : large ? 3 : 4;
+  const tileW = width > 0 ? Math.floor((width - CARD_PAD * 2 - GAP * (cols - 1)) / cols) : 0;
 
   return (
     <Screen>
       <View style={styles.header}>
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="display" accessibilityRole="header" style={styles.title}>
           {t('modules.screenTitle')}
         </Text>
         <SearchField value={query} onChangeText={setQuery} placeholder={t('modules.searchPlaceholder')} />
@@ -117,16 +115,16 @@ export default function ModulesScreen() {
           <EmptyState title={t('modules.searchEmpty')} action={{ label: t('modules.searchClear'), onPress: () => setQuery('') }} />
         ) : (
           filtered.map((g) => (
-            <View key={g.title} style={styles.group}>
-              <Text variant="label" tone="subtle" style={styles.groupTitle}>
+            <Card key={g.title} padded={false} style={styles.group}>
+              <Text variant="heading" accessibilityRole="header" style={styles.groupTitle}>
                 {g.title}
               </Text>
-              <View style={[styles.grid, { gap: GAP }]}>
+              <View style={styles.grid}>
                 {g.tiles.map((tile) => (
                   <ModuleTile key={tile.key} tile={tile} width={tileW} />
                 ))}
               </View>
-            </View>
+            </Card>
           ))
         )}
       </View>
@@ -134,51 +132,32 @@ export default function ModulesScreen() {
   );
 }
 
-const TILE_LABEL_SIZE = 13;
-const TILE_PAD_X = 8;
+const TILE_LABEL_SIZE = 12;
 
 function ModuleTile({ tile, width }: { tile: Tile; width: number }) {
   const { colors: c } = useTheme();
-  const tint = moduleTint(c, tile.tint);
   const textScale = useTextScale();
-  // Uzun so'z («Интерактивные», «Техподдержка») qatorga butun sig'sin — so'z
-  // o'rtasidan bo'linmasin; 2 qatorgacha so'zlar bo'yicha o'raladi.
-  const fontSize = fitLabelFontSize(tile.label, (width - 2 * TILE_PAD_X - 3) / textScale, { base: TILE_LABEL_SIZE, min: 9 });
+  // A long word («Интерактивные») shrinks to fit the tile rather than break in the middle.
+  const fontSize = fitLabelFontSize(tile.label, (width - 2) / textScale, { base: TILE_LABEL_SIZE, min: 9, em: 0.6 });
   return (
     <Pressable
       testID={`module-${tile.key}`}
       accessibilityRole="button"
-      accessibilityLabel={tile.label}
+      accessibilityLabel={tile.badge ? `${tile.label}, ${tile.badge}` : tile.label}
       onPress={() => router.push(tile.route as Href)}
       style={width ? { width } : styles.tileFallback}
     >
       {({ pressed }) => (
-        <View
-          style={[
-            styles.tile,
-            {
-              backgroundColor: c.surface,
-              borderColor: c.border,
-              borderBottomWidth: pressed ? 1.5 : 1.5 + LIP,
-              marginTop: pressed ? LIP : 0,
-            },
-          ]}
-        >
-          <View style={[styles.iconBox, { backgroundColor: tint.wash }]}>
-            <Icon name={tile.icon} size={24} color={tint.fg} />
+        <View style={[styles.tile, pressed && styles.pressed]}>
+          <View style={[styles.circle, { backgroundColor: c.brand }]}>
+            <Icon name={tile.icon} size={26} color={c.fgOnBrand} />
             {!!tile.badge && tile.badge > 0 && (
-              <View style={[styles.badge, { backgroundColor: c.dangerMark, borderColor: c.surface }]}>
-                <Text variant="caption" tone="onBrand" style={styles.badgeText}>
-                  {tile.badge > 9 ? '9+' : String(tile.badge)}
-                </Text>
+              <View style={styles.badge}>
+                <CountBadge count={tile.badge} />
               </View>
             )}
           </View>
-          <Text
-            variant="label"
-            numberOfLines={2}
-            style={[styles.tileLabel, fontSize < TILE_LABEL_SIZE && { fontSize, lineHeight: Math.ceil(fontSize * 1.35) }]}
-          >
+          <Text variant="caption" weight="600" numberOfLines={2} style={[styles.tileLabel, { fontSize, lineHeight: Math.ceil(fontSize * 1.27) }]}>
             {tile.label}
           </Text>
         </View>
@@ -188,33 +167,15 @@ function ModuleTile({ tile, width }: { tile: Tile; width: number }) {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: 12, paddingTop: 8, paddingBottom: 8 },
-  group: { marginTop: 12 },
-  groupTitle: { textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  tileFallback: { width: '30%' },
-  tile: {
-    borderWidth: 1.5,
-    borderRadius: radii.lg,
-    paddingVertical: 14,
-    paddingHorizontal: TILE_PAD_X,
-    alignItems: 'center',
-    gap: 8,
-    minHeight: 108,
-  },
-  iconBox: { width: 48, height: 48, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center' },
-  tileLabel: { textAlign: 'center', fontWeight: '600', alignSelf: 'stretch' },
-  badge: {
-    position: 'absolute',
-    top: -6,
-    right: -8,
-    minWidth: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    paddingHorizontal: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeText: { fontSize: 10, lineHeight: 12, fontWeight: '800' },
+  header: { gap: 10, paddingTop: 8, paddingBottom: 14 },
+  title: { paddingHorizontal: 4 },
+  group: { marginBottom: 14, paddingHorizontal: CARD_PAD, paddingTop: 14, paddingBottom: 12 },
+  groupTitle: { paddingHorizontal: 12, marginBottom: 12 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 14 },
+  tileFallback: { width: '24%' },
+  tile: { alignItems: 'center', gap: 7 },
+  pressed: { transform: [{ scale: 0.95 }] },
+  circle: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  tileLabel: { textAlign: 'center', letterSpacing: 0, alignSelf: 'stretch' },
+  badge: { position: 'absolute', top: -4, right: -6 },
 });

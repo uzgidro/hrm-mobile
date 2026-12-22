@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { Text } from '@/ui/scaled';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -45,7 +46,7 @@ export function ExistingDocuments({
       <Text style={styles.fieldLabel}>{label}</Text>
       {documents.map((d) => (
         <View key={d.id} style={styles.docRow}>
-          <Icon name="doc" size={16} color={colors.primary} />
+          <Icon name="doc" size={16} color={colors.brandStrong} />
           <Text style={styles.docName} numberOfLines={1}>{d.document_objectname || fallbackName}</Text>
         </View>
       ))}
@@ -85,14 +86,14 @@ const makeStyles = (c: ThemeColors) =>
     fieldLabel: { fontSize: 13, ...ff('800'), color: c.textSecondary, marginBottom: 8 },
     req: { color: c.error },
 
-    selector: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 12, borderWidth: 2, borderColor: c.cardBorder, paddingHorizontal: 14, paddingVertical: 13, gap: 8 },
+    selector: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder, paddingHorizontal: 14, paddingVertical: 13, gap: 8 },
     selectorText: { flex: 1, fontSize: 14, color: c.text, ...ff('700') },
     selectorPlaceholder: { flex: 1, fontSize: 14, color: c.textMuted, ...ff('700') },
     errorText: { marginTop: 6, fontSize: 12, color: c.error, ...ff('700') },
 
     docRow: {
       flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8,
-      backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, borderRadius: 10,
+      ...glass(c, { soft: true }), borderRadius: 24,
       paddingHorizontal: 12, paddingVertical: 10,
     },
     docName: { flex: 1, fontSize: 13, color: c.text, ...ff('700') },

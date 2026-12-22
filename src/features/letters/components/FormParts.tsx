@@ -55,7 +55,7 @@ const makeStyles = (c: ThemeColors) =>
     fieldLabel: { fontSize: 13, ...ff('800'), color: c.textSecondary, marginBottom: 8 },
     req: { color: c.error },
     selectorDisabled: { opacity: 0.55 },
-    selector: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 12, borderWidth: 2, borderColor: c.cardBorder, paddingHorizontal: 14, paddingVertical: 13, gap: 8 },
+    selector: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder, paddingHorizontal: 14, paddingVertical: 13, gap: 8 },
     selectorText: { flex: 1, fontSize: 14, color: c.text, ...ff('700') },
     selectorPlaceholder: { flex: 1, fontSize: 14, color: c.textMuted, ...ff('700') },
   });

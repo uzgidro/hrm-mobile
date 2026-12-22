@@ -7,7 +7,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useTheme } from '@/theme/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
 import { useNavSettings } from '@/lib/navSettings';
 import { menuBadgesQuery } from '@/lib/menuBadges';
@@ -15,7 +14,6 @@ import { Segmented, Text } from '@/ui';
 import { docSegments, pickSegment, type DocSegment } from '../utils/docSegments';
 
 export default function DocumentsTabScreen({ renderSegment }: { renderSegment: (seg: DocSegment) => React.ReactNode }) {
-  const { colors: c } = useTheme();
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const navOverrides = useNavSettings();
@@ -53,9 +51,9 @@ export default function DocumentsTabScreen({ renderSegment }: { renderSegment: (
   };
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.root, { backgroundColor: c.bg }]}>
+    <SafeAreaView edges={['top']} style={styles.root}>
       <View style={styles.header}>
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="display" accessibilityRole="header" style={styles.title}>
           {t('tabs.documents')}
         </Text>
         {available.length > 1 && (
@@ -75,7 +73,8 @@ export default function DocumentsTabScreen({ renderSegment }: { renderSegment: (
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, gap: 12 },
+  header: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, gap: 10 },
   segments: {},
+  title: { paddingHorizontal: 4 },
   body: { flex: 1 },
 });

@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -130,7 +131,7 @@ export function VisitorDetailView({ id, embedded = false }: { id: number; embedd
                 hitSlop={8}
                 style={[styles.headerAction, { backgroundColor: colors.primarySoft }]}
               >
-                <Icon name="edit" size={20} color={colors.primary} />
+                <Icon name="edit" size={20} color={colors.brandStrong} />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={onDelete}
@@ -174,7 +175,7 @@ export function VisitorDetailView({ id, embedded = false }: { id: number; embedd
               {!!v.card_no && <Text style={styles.cardNo}>{t('visitors.cardNo', { value: v.card_no })}</Text>}
               <View style={styles.qrActions}>
                 <TouchableOpacity style={styles.qrBtn} activeOpacity={0.85} onPress={() => { if (isHttpUrl(v.qr_path)) void Linking.openURL(v.qr_path); }}>
-                  <Icon name="arrowDown" size={17} color={colors.primary} />
+                  <Icon name="arrowDown" size={17} color={colors.brandStrong} />
                   <Text style={styles.qrBtnText}>{t('visitors.qrDownload')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -182,7 +183,7 @@ export function VisitorDetailView({ id, embedded = false }: { id: number; embedd
                   activeOpacity={0.85}
                   onPress={() => Share.share({ message: `${t('visitors.qrShareMessage', { name: v.legal_name || t('visitors.nameFallback') })}\n${v.qr_path}`, url: v.qr_path! })}
                 >
-                  <Icon name="mail" size={17} color={colors.primary} />
+                  <Icon name="mail" size={17} color={colors.brandStrong} />
                   <Text style={styles.qrBtnText}>{t('visitors.qrShare')}</Text>
                 </TouchableOpacity>
               </View>
@@ -219,8 +220,8 @@ export function VisitorDetailView({ id, embedded = false }: { id: number; embedd
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    safe: { flex: 1, backgroundColor: c.bg },
-    embeddedRoot: { flex: 1, backgroundColor: c.bg },
+    safe: { flex: 1 },
+    embeddedRoot: { flex: 1 },
 
     header: {
       flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, gap: 4,
@@ -239,15 +240,15 @@ const makeStyles = (c: ThemeColors) =>
     badge: { marginTop: 10, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 10 },
     badgeText: { fontSize: 12, ...ff('800') },
 
-    qrCard: { backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, padding: 16, alignItems: 'center', marginBottom: 12, gap: 10 },
+    qrCard: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, alignItems: 'center', marginBottom: 12, gap: 10 },
     qr: { width: 180, height: 180, backgroundColor: 'white', borderRadius: 8 },
     cardNo: { fontSize: 13, color: c.textSecondary, ...ff('700') },
     qrActions: { flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 4 },
     qrBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 11, borderRadius: 12, backgroundColor: c.primarySoft, borderWidth: 1, borderColor: c.primary },
-    qrBtnText: { fontSize: 14, ...ff('800'), color: c.primary },
+    qrBtnText: { fontSize: 14, ...ff('800'), color: c.brandStrong },
 
     sectionLabel: { fontSize: 12, ...ff('800'), color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 8, marginLeft: 4 },
-    card: { backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, paddingHorizontal: 14, marginBottom: 12 },
+    card: { ...glass(c, { soft: true }), borderRadius: 24, paddingHorizontal: 14, marginBottom: 12 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     rowIcon: { width: 26, alignItems: 'center' },
     rowLabel: { fontSize: 11, color: c.textMuted, ...ff('700') },

@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
-import { LIP } from '@/theme/tokens';
+import { glass } from '@/theme/tokens';
 import { Icon } from '@/components/Icon';
 import { PIN_LENGTH } from '@/auth/lockPolicy';
 
@@ -126,7 +126,6 @@ export function PinPad({
   );
 }
 
-// «Tomchi × v2» klavishi: oq yuza + 1.5px chegara + pastki lab; bosilganda tushadi.
 function PadKey({
   id,
   label,
@@ -156,10 +155,7 @@ function PadKey({
       {({ pressed }) => (
         <View
           testID={`pin-face-${id}`}
-          style={[
-            styles.key,
-            plain ? styles.keyPlain : pressed ? styles.keyPressed : null,
-          ]}
+          style={[plain ? styles.keyPlain : styles.key, pressed && styles.keyPressed]}
         >
           {children}
         </View>
@@ -195,25 +191,15 @@ const makeStyles = (c: ThemeColors) =>
       color: c.danger,
       textAlign: 'center',
       marginTop: 4, ...ff('700') },
-    keypad: { marginTop: 32, gap: 18 },
+    keypad: { marginTop: 32, gap: 16 },
     keyRow: {
       flexDirection: 'row',
       justifyContent: 'center',
-      gap: 28,
+      gap: 24,
     },
-    key: {
-      width: 72,
-      height: 72,
-      borderRadius: 36,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: c.surface,
-      borderWidth: 1.5,
-      borderBottomWidth: 1.5 + LIP,
-      borderColor: c.border,
-    },
-    keyPressed: { borderBottomWidth: 1.5, marginTop: LIP },
-    keyPlain: { backgroundColor: 'transparent', borderWidth: 0, borderBottomWidth: 0 },
-    keySpacer: { width: 72, height: 72 },
-    keyText: { fontSize: 28, ...ff('800'), color: c.fg, fontVariant: ['tabular-nums'] },
+    key: { ...glass(c, { soft: true }), width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center' },
+    keyPressed: { transform: [{ scale: 0.93 }], backgroundColor: c.press },
+    keyPlain: { width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center' },
+    keySpacer: { width: 76, height: 76 },
+    keyText: { fontSize: 32, ...ff('500'), color: c.fg, fontVariant: ['tabular-nums'] },
   });

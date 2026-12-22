@@ -2,6 +2,7 @@ import React from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { useTranslation } from 'react-i18next';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -54,12 +55,12 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     header: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-      paddingHorizontal: 12, paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: c.cardBorder,
+      paddingHorizontal: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder,
     },
     backBtn: { width: 40, height: 40, justifyContent: 'center' },
     headerTitle: { fontSize: 17, ...ff('800'), color: c.text },
 
-    section: { backgroundColor: c.card, borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 2, borderColor: c.cardBorder },
+    section: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 12 },
     sectionTitle: { fontSize: 12, ...ff('900'), color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 10 },
 
     kvRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, gap: 12 },

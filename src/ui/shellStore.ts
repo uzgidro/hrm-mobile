@@ -37,3 +37,13 @@ export const setFabSlot = (tab: string, action: FabAction | undefined) =>
 
 /** Name of the tab this screen belongs to; `null` outside the tabs. */
 export const TabName = createContext<string | null>(null);
+
+/** Side rail of tablets: open with labels, or folded. `null` — the person has not chosen. */
+const useRail = create<{ open: boolean | null }>(() => ({ open: null }));
+export const RAIL_MARGIN = 12;
+const RAIL_WIDTH = { open: 252, folded: 92 } as const;
+
+export function useRailState(openByDefault: boolean): { open: boolean; width: number; toggle: () => void } {
+  const open = useRail((s) => s.open) ?? openByDefault;
+  return { open, width: RAIL_WIDTH[open ? 'open' : 'folded'], toggle: () => useRail.setState({ open: !open }) };
+}

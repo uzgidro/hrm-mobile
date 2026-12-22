@@ -7,6 +7,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useAuthStore } from '@/store/authStore';
 import { usePrefsStore } from '@/store/prefsStore';
+import { pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -148,26 +149,26 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     searchWrapper: {
       paddingHorizontal: 16, paddingVertical: 10, flexShrink: 0,
-      borderBottomWidth: 2, borderBottomColor: c.cardBorder,
+      borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder,
     },
 
-    filtersWrap: { paddingTop: 8, flexShrink: 0, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    filtersWrap: { paddingTop: 8, flexShrink: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     chipRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8, alignItems: 'center' },
-    chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, maxWidth: 240 },
+    chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 22, ...pill(c), maxWidth: 240 },
     chipActive: { backgroundColor: c.primary, borderColor: c.primary },
     chipText: { fontSize: 12, ...ff('800'), color: c.textSecondary },
     chipTextActive: { color: c.onPrimary },
-    chipSubtle: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, maxWidth: 240 },
+    chipSubtle: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 22, ...pill(c), maxWidth: 240 },
     chipSubtleActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
     chipSubtleText: { fontSize: 12, ...ff('700'), color: c.textSecondary },
-    chipSubtleTextActive: { color: c.primary },
+    chipSubtleTextActive: { color: c.brandStrong },
 
     list: { paddingHorizontal: 0, paddingTop: 4, paddingBottom: 32 },
     separator: { height: 1, backgroundColor: c.cardBorder, marginLeft: 76 },
 
-    empRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: c.bg },
+    empRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
     gridRow: { gap: 12, paddingHorizontal: 16 },
-    empRowGrid: { flex: 1, marginHorizontal: 0, borderRadius: 14, borderWidth: 2, borderColor: c.cardBorder },
+    empRowGrid: { flex: 1, marginHorizontal: 0, borderRadius: 14, borderWidth: 1, borderColor: c.cardBorder },
     empInfo: { flex: 1 },
     empName: { fontSize: 14, ...ff('800'), color: c.text },
     empSub: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },

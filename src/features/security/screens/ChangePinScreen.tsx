@@ -147,9 +147,9 @@ export default function ChangePinScreen() {
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
+const makeStyles = () =>
   StyleSheet.create({
-    safe: { flex: 1, backgroundColor: c.bg },
+    safe: { flex: 1 },
     body: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 },
     padColumn: { width: '100%', maxWidth: 360 },
   });

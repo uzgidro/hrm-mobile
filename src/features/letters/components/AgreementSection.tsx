@@ -182,7 +182,7 @@ export function AgreementSection({
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: 2, borderTopColor: c.cardBorder },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder },
     name: { fontSize: 14, ...ff('700'), color: c.text },
     comment: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
     state: { fontSize: 12, ...ff('700') },
@@ -193,7 +193,7 @@ const makeStyles = (c: ThemeColors) =>
     btnAgreeText: { color: c.onPrimary, fontSize: 14, ...ff('800') },
     btnDecline: { backgroundColor: c.errorSoft },
     btnDeclineText: { color: c.error, fontSize: 14, ...ff('800') },
-    input: { minHeight: 90, borderWidth: 2, borderColor: c.cardBorder, borderRadius: 10, padding: 12, color: c.text, fontSize: 14, ...ff('700') },
+    input: { minHeight: 90, borderWidth: 1, borderColor: c.cardBorder, borderRadius: 10, padding: 12, color: c.text, fontSize: 14, ...ff('700') },
     inputError: { borderColor: c.error },
     errorText: { fontSize: 12, color: c.error, ...ff('700') },
   });

@@ -63,7 +63,7 @@ const makeStyles = (c: ThemeColors) =>
       alignItems: 'center',
       gap: 6,
       backgroundColor: c.primarySoft,
-      borderWidth: 2,
+      borderWidth: 1,
       borderColor: c.cardBorder,
       borderRadius: 999,
       paddingVertical: 5,

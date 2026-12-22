@@ -2,6 +2,7 @@ import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { Toggle } from '@/ui';
 import { useTranslation } from 'react-i18next';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -36,7 +37,7 @@ export function ApproversEditor({
       <View style={styles.approversHead}>
         <Text style={styles.fieldLabel}>{t('orders.approversLabel')}</Text>
         <TouchableOpacity style={styles.addApproverBtn} onPress={onAdd} activeOpacity={0.8}>
-          <Icon name="plus" size={14} color={colors.primary} />
+          <Icon name="plus" size={14} color={colors.brandStrong} />
           <Text style={styles.addApproverText}>{t('common.add')}</Text>
         </TouchableOpacity>
       </View>
@@ -82,9 +83,9 @@ const makeStyles = (c: ThemeColors) =>
     errorText: { marginTop: 6, fontSize: 12, color: c.error, ...ff('700') },
     approversHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 22, marginBottom: 8 },
     addApproverBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.primarySoft, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 14 },
-    addApproverText: { color: c.primary, fontSize: 12, ...ff('800') },
+    addApproverText: { color: c.brandStrong, fontSize: 12, ...ff('800') },
     emptyApprovers: { color: c.textMuted, fontSize: 13, ...ff('700') },
-    approverCard: { backgroundColor: c.card, borderRadius: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, padding: 10, marginBottom: 8, gap: 8 },
+    approverCard: { ...glass(c, { soft: true }), borderRadius: 24, padding: 10, marginBottom: 8, gap: 8 },
     approverRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     removeApprover: { width: 40, height: 44, backgroundColor: c.errorSoft, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
     editRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 },

@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import dayjs from 'dayjs';
+import { pill, glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -162,14 +163,14 @@ const makeStyles = (c: ThemeColors) =>
 
     searchWrap: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
     chipRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 8, alignItems: 'center' },
-    chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder },
+    chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 22, ...pill(c) },
     chipActive: { backgroundColor: c.primary, borderColor: c.primary },
     chipText: { fontSize: 12, ...ff('800'), color: c.textSecondary },
     chipTextActive: { color: c.onPrimary },
 
     card: {
       flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, marginBottom: 10,
-      backgroundColor: c.card, borderRadius: 14, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      ...glass(c, { soft: true }), borderRadius: 24,
     },
     cardGrid: { flex: 1 },
     name: { fontSize: 15, ...ff('800'), color: c.text },

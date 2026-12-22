@@ -6,6 +6,7 @@ import { useLocalSearchParams } from 'expo-router';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -179,7 +180,7 @@ export default function SupportDetailScreen() {
                   activeOpacity={0.7}
                   onPress={() => a.file_url && Linking.openURL(a.file_url)}
                 >
-                  <Icon name="doc" size={16} color={colors.primary} />
+                  <Icon name="doc" size={16} color={colors.brandStrong} />
                   <Text style={styles.fileName} numberOfLines={1}>{a.original_filename || t('support.attachmentsTitle')}</Text>
                 </TouchableOpacity>
               ))}
@@ -241,24 +242,24 @@ function KV({ k, v }: { k: string; v: string }) {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 32, gap: 12 },
-    card: { backgroundColor: c.card, borderRadius: 16, padding: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16 },
     rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
     priority: { fontSize: 14, ...ff('800'), color: c.textSecondary },
     badge: { backgroundColor: c.primarySoft, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
-    badgeText: { fontSize: 12, ...ff('800'), color: c.primary },
+    badgeText: { fontSize: 12, ...ff('800'), color: c.brandStrong },
     description: { fontSize: 15, color: c.text, lineHeight: 22, ...ff('700') },
     sectionTitle: { fontSize: 15, ...ff('800'), color: c.text, marginBottom: 10 },
     kv: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5 },
     kvKey: { fontSize: 13, color: c.textMuted, ...ff('700') },
     kvVal: { fontSize: 13, color: c.text, ...ff('700'), flexShrink: 1, textAlign: 'right', marginLeft: 12 },
-    fileRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: 2, borderTopColor: c.cardBorder },
+    fileRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder },
     flex: { flex: 1 },
     fileName: { flex: 1, fontSize: 14, color: c.text, ...ff('700') },
     actions: { flexDirection: 'row', gap: 10 },
     actionBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 12, paddingVertical: 14 },
-    rateBtn: { backgroundColor: c.primary, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
-    reopenBtn: { backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder },
+    rateBtn: { backgroundColor: c.primary },
+    reopenBtn: { ...pill(c) },
     rateBtnText: { color: c.onPrimary, fontSize: 14, ...ff('800') },
     stars: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
-    input: { backgroundColor: c.bg, borderRadius: 10, borderWidth: 2, borderColor: c.cardBorder, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: c.text, minHeight: 60, ...ff('700') },
+    input: { backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: c.text, minHeight: 60, ...ff('700') },
   });

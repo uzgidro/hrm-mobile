@@ -3,8 +3,8 @@
 //
 //   <ScreenHeader title="So'rovlar" right={<HeaderAction icon="plus" onPress={...} />} />
 //
-// v3 «Tomchi × v2»: 44dp dumaloq orqaga tugmasi (a11y yorlig'i bilan), sarlavha
-// Nunito (display), izoh Inter; sanoq — yumshoq pill (e'tibor — warning).
+// A fixed row: glass back button, title with an optional count and a second line, actions.
+// Screens built on ui/Screen use PageHeader instead (large title that collapses).
 
 import React from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
@@ -13,8 +13,9 @@ import { useTranslation } from 'react-i18next';
 import { useTheme, useThemedStyles } from '../theme/ThemeProvider';
 import type { ThemeColors } from '../theme/palettes';
 import { ff } from '../theme/typography';
-import { radii } from '../theme/tokens';
+import { barGlass, pill, radii } from '../theme/tokens';
 import { Text } from '../ui/Text';
+import { IconButton } from '../ui/IconButton';
 import { Icon, IconName } from './Icon';
 import { useIsTabRoot } from './TabRoot';
 
@@ -35,7 +36,6 @@ export function ScreenHeader({
   right?: React.ReactNode;
   onBack?: () => void;
 }) {
-  const { colors } = useTheme();
   const { t } = useTranslation();
   const styles = useThemedStyles(makeStyles);
   // Tab ildizida (Davomat, Profil…) orqaga yo'q — navigatsiya tab bar / NavRail'da.
@@ -44,19 +44,11 @@ export function ScreenHeader({
   return (
     <View style={styles.header}>
       {!tabRoot && (
-        <Pressable
-          onPress={onBack ?? (() => router.back())}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          hitSlop={6}
-          style={({ pressed }) => [styles.backBtn, pressed && { backgroundColor: colors.surface2 }]}
-        >
-          <Icon name="chevronLeft" size={24} color={colors.fg} />
-        </Pressable>
+        <IconButton icon="chevronLeft" onPress={onBack ?? (() => router.back())} accessibilityLabel={t('common.back')} />
       )}
       <View style={styles.titleCol}>
         <View style={styles.titleRow}>
-          <Text variant="title" style={styles.title} numberOfLines={1} accessibilityRole="header">
+          <Text variant="title" style={tabRoot ? styles.titleRoot : styles.title} numberOfLines={1} accessibilityRole="header">
             {title}
           </Text>
           {count != null && count > 0 && (
@@ -68,7 +60,7 @@ export function ScreenHeader({
           )}
         </View>
         {subtitle != null && (
-          <Text variant="caption" tone="muted" numberOfLines={1} style={styles.subtitle}>
+          <Text variant="label" weight="400" tone="muted" numberOfLines={1}>
             {subtitle}
           </Text>
         )}
@@ -108,38 +100,24 @@ export function HeaderAction({
         borderRadius: radii.pill,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: colors.brandSoft,
+        ...barGlass(colors),
       })}
     >
-      <Icon name={icon} size={20} color={color ?? colors.brandStrong} />
+      <Icon name={icon} size={21} color={color ?? colors.brandStrong} />
     </Pressable>
   );
 }
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      paddingHorizontal: 8,
-      paddingVertical: 8,
-      gap: 4,
-    },
-    backBtn: { width: 44, height: 44, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
-    titleCol: { flex: 1, justifyContent: 'center', paddingLeft: 2 },
+    header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, minHeight: 56, gap: 10 },
+    titleCol: { flex: 1, minWidth: 0, justifyContent: 'center', paddingLeft: 2 },
     titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    title: { fontSize: 20, lineHeight: 26, flexShrink: 1 },
-    subtitle: { marginTop: 1 },
-    countBadge: {
-      backgroundColor: c.surface2,
-      borderRadius: radii.pill,
-      paddingHorizontal: 8,
-      paddingVertical: 1,
-      minWidth: 22,
-      alignItems: 'center',
-    },
+    title: { fontSize: 22, lineHeight: 28, flexShrink: 1 },
+    titleRoot: { fontSize: 30, lineHeight: 36, letterSpacing: -0.5, flexShrink: 1, paddingLeft: 4 },
+    countBadge: { ...pill(c), borderRadius: radii.tag, paddingHorizontal: 9, paddingVertical: 3, minWidth: 26, alignItems: 'center' },
     countBadgeAttention: { backgroundColor: c.warningSoft },
-    countBadgeText: { color: c.fgMuted, ...ff('700', 'text') },
+    countBadgeText: { color: c.fg, ...ff('700', 'text') },
     countBadgeTextAttention: { color: c.warning },
-    rightSlot: { minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
+    rightSlot: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   });

@@ -8,6 +8,7 @@ import { router } from 'expo-router';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -292,7 +293,7 @@ export function OrderDetailView({ id, embedded = false }: { id: number; embedded
                 })
               }
             >
-              <Icon name="doc" size={16} color={colors.primary} />
+              <Icon name="doc" size={16} color={colors.brandStrong} />
               <Text style={styles.docBtnText}>{t('orders.openDocument')}</Text>
             </TouchableOpacity>
           )}
@@ -332,7 +333,7 @@ export function OrderDetailView({ id, embedded = false }: { id: number; embedded
             onPress={() => router.push({ pathname: '/create-order', params: { id: String(orderId) } })}
             testID="decree-edit"
           >
-            <Icon name="edit" size={16} color={colors.primary} />
+            <Icon name="edit" size={16} color={colors.brandStrong} />
             <Text style={styles.editBtnText}>{t('orders.editAction')}</Text>
           </TouchableOpacity>
         )}
@@ -345,8 +346,8 @@ export function OrderDetailView({ id, embedded = false }: { id: number; embedded
             disabled={assignFam.isPending}
           >
             {assignFam.isPending
-              ? <ActivityIndicator size="small" color={colors.primary} />
-              : <Icon name="users" size={16} color={colors.primary} />}
+              ? <ActivityIndicator size="small" color={colors.brandStrong} />
+              : <Icon name="users" size={16} color={colors.brandStrong} />}
             <Text style={styles.famBtnText}>{t('orders.assignFamiliarizersTitle')}</Text>
           </TouchableOpacity>
         )}
@@ -447,20 +448,20 @@ export function OrderDetailView({ id, embedded = false }: { id: number; embedded
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    safe: { flex: 1, backgroundColor: c.bg },
-    embeddedRoot: { flex: 1, backgroundColor: c.bg },
+    safe: { flex: 1 },
+    embeddedRoot: { flex: 1 },
 
     content: { paddingHorizontal: 16, paddingTop: 14 },
 
-    card: { backgroundColor: c.card, borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, gap: 8 },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 12, gap: 8 },
     badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
     badgeText: { fontSize: 12, ...ff('800') },
     bigTitle: { fontSize: 18, ...ff('900'), color: c.text },
     subMeta: { fontSize: 13, color: c.textMuted, ...ff('700') },
     docBtn: { marginTop: 6, backgroundColor: c.primarySoft, borderRadius: 12, paddingVertical: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-    docBtnText: { color: c.primary, fontSize: 14, ...ff('800') },
+    docBtnText: { color: c.brandStrong, fontSize: 14, ...ff('800') },
     famBtn: { backgroundColor: c.primarySoft, borderRadius: 12, paddingVertical: 13, marginBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-    famBtnText: { color: c.primary, fontSize: 14, ...ff('800') },
+    famBtnText: { color: c.brandStrong, fontSize: 14, ...ff('800') },
 
     bodyText: { fontSize: 14, color: c.text, lineHeight: 21, ...ff('700') },
 
@@ -470,6 +471,6 @@ const makeStyles = (c: ThemeColors) =>
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
       backgroundColor: c.primarySoft, borderRadius: 12, paddingVertical: 14, marginBottom: 12,
     },
-    editBtnText: { color: c.primary, fontSize: 14, ...ff('800') },
+    editBtnText: { color: c.brandStrong, fontSize: 14, ...ff('800') },
     rejectText: { fontSize: 13, color: c.text, lineHeight: 19, ...ff('700') },
   });

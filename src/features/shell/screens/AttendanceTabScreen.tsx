@@ -6,7 +6,6 @@ import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { useTheme } from '@/theme/ThemeProvider';
 import { Segmented, Text } from '@/ui';
 
 export type AttendanceSegment = 'mine' | 'team';
@@ -16,7 +15,6 @@ export default function AttendanceTabScreen({
 }: {
   renderSegment: (seg: AttendanceSegment) => React.ReactNode;
 }) {
-  const { colors: c } = useTheme();
   const { t } = useTranslation();
   const { seg: requested } = useLocalSearchParams<{ seg?: string }>();
   const [chosen, setChosen] = useState<AttendanceSegment | null>(null);
@@ -28,9 +26,9 @@ export default function AttendanceTabScreen({
   };
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.root, { backgroundColor: c.bg }]}>
+    <SafeAreaView edges={['top']} style={styles.root}>
       <View style={styles.header}>
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="display" accessibilityRole="header" style={styles.title}>
           {t('tabs.attendance')}
         </Text>
         <Segmented
@@ -50,6 +48,7 @@ export default function AttendanceTabScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, gap: 12 },
+  header: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, gap: 10 },
+  title: { paddingHorizontal: 4 },
   body: { flex: 1 },
 });

@@ -11,8 +11,8 @@ export function Edge({ side, height }: { side: 'top' | 'bottom'; height: number 
   const clear = `${c.edge}00`;
   return (
     <LinearGradient
-      colors={side === 'top' ? [solid, solid, clear] : [clear, solid, solid]}
-      locations={side === 'top' ? [0, 0.55, 1] : [0, 0.45, 1]}
+      colors={side === 'top' ? [solid, solid, clear] : [clear, solid, c.edge]}
+      locations={side === 'top' ? [0, 0.55, 1] : [0, 0.42, 0.8]}
       style={[styles.edge, side === 'top' ? styles.top : styles.bottom, { height }]}
     />
   );

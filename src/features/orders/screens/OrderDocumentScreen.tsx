@@ -54,8 +54,8 @@ export default function OrderDocumentScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    safe: { flex: 1, backgroundColor: c.bg },
+    safe: { flex: 1 },
 
-    center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: c.bg },
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
     hint: { fontSize: 14, color: c.textMuted, ...ff('700') },
   });

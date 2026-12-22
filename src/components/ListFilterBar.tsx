@@ -7,8 +7,9 @@ import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
-import { radii } from "@/theme/tokens";
+import { pill, radii } from "@/theme/tokens";
 import { Button, Chip, Sheet, Text } from "@/ui";
+import { CountBadge } from "@/ui/CountBadge";
 import { Icon } from "./Icon";
 import { SearchBox } from "./SearchBox";
 
@@ -67,27 +68,16 @@ export function ListFilterBar({
               ? t("common.filtersCount", { count: active.length })
               : t("common.filters")
           }
-          style={[
-            styles.btn,
-            {
-              backgroundColor: active.length ? c.brandSoft : c.inputBg,
-              borderColor: active.length ? c.brand : c.border,
-            },
-          ]}
+          style={[styles.btn, active.length ? { backgroundColor: c.brandSoft } : pill(c)]}
         >
           <Icon
             name="filter"
             size={20}
-            color={active.length ? c.brandStrong : c.fgMuted}
+            color={active.length ? c.brandStrong : c.fg}
           />
           {active.length > 0 && (
-            <View style={[styles.badge, { backgroundColor: c.brand }]}>
-              <Text
-                variant="caption"
-                style={{ color: c.fgOnBrand, fontWeight: "800" }}
-              >
-                {active.length}
-              </Text>
+            <View style={styles.badge}>
+              <CountBadge count={active.length} />
             </View>
           )}
         </Pressable>
@@ -241,33 +231,16 @@ const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   flex: { flex: 1 },
-  btn: {
-    width: 44,
-    minHeight: 44,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  badge: {
-    position: "absolute",
-    top: -6,
-    right: -6,
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 4,
-    borderRadius: 9,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  btn: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
+  badge: { position: "absolute", top: -6, right: -6 },
   activeScroll: { flexGrow: 0 },
   activeRow: { gap: 6, alignItems: "center" },
   activeChip: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 14,
+    minHeight: 38,
     borderRadius: radii.pill,
     maxWidth: 260,
   },

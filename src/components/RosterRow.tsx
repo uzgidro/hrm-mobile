@@ -26,13 +26,13 @@ export const RosterRow = React.memo(function RosterRow({ row, colors: c, showBor
   const openable = useCanOpenPerson()(row.employee.id);
   return (
     <TouchableOpacity
-      style={[styles.empRow, showBorder && { borderBottomWidth: 1, borderBottomColor: c.cardBorder }]}
+      style={[styles.empRow, showBorder && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder }]}
       onPress={() => router.push({ pathname: '/profile-detail', params: { id: row.employee.id } })}
       disabled={!openable}
       activeOpacity={0.7}
     >
       <View style={[styles.statusStripe, { backgroundColor: sectionColor(row.status, c) }]} />
-      <EmployeeAvatar emp={row.employee} size={48} />
+      <EmployeeAvatar emp={row.employee} size={44} />
       <View style={styles.empInfo}>
         <Text style={[styles.empName, { color: c.text }]} numberOfLines={1} grow>{row.employee.legal_name}</Text>
         <Text style={[styles.empPosition, { color: c.textMuted }]} numberOfLines={1} grow>
@@ -53,12 +53,12 @@ export const RosterRow = React.memo(function RosterRow({ row, colors: c, showBor
 });
 
 const styles = StyleSheet.create({
-  empRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
+  empRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 9, minHeight: 62 },
   statusStripe: { width: 4, alignSelf: 'stretch', borderRadius: 2, marginRight: -2 },
   empInfo: { flex: 1 },
-  empName: { fontSize: 14, fontWeight: '600' },
-  empPosition: { fontSize: 12, marginTop: 2 },
+  empName: { fontSize: 17, fontWeight: '600' },
+  empPosition: { fontSize: 15 },
   timeTag: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  timeTagText: { fontSize: 13, fontWeight: '700' },
+  timeTagText: { fontSize: 15, fontVariant: ['tabular-nums'], fontWeight: '700' },
   leaveTag: { fontSize: 11, fontWeight: '600', maxWidth: 90, textAlign: 'right' },
 });

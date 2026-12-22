@@ -5,6 +5,7 @@ import { useQueries } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -151,20 +152,20 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     content: { paddingHorizontal: 16, paddingTop: 12, gap: 12 },
     statRow: { flexDirection: 'row', gap: 10 },
-    stat: { flex: 1, backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderColor: c.cardBorder, paddingVertical: 14, alignItems: 'center' },
+    stat: { flex: 1, ...glass(c, { soft: true }), borderRadius: 30, paddingVertical: 14, alignItems: 'center' },
     statValue: { fontSize: 22, ...ff('900') },
     statLabel: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
-    card: { backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, padding: 16 },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16 },
     cardTitle: { fontSize: 14, ...ff('800'), color: c.text, marginBottom: 10 },
     enrollRow: { flexDirection: 'row', gap: 10 },
     enrollItem: { flex: 1, alignItems: 'center' },
     enrollValue: { fontSize: 18, ...ff('800') },
-    filterBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 11, borderRadius: 12, borderWidth: 2, borderColor: c.cardBorder, backgroundColor: c.card },
+    filterBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 11, borderRadius: 22, ...pill(c) },
     filterBtnOn: { backgroundColor: c.error, borderColor: c.error },
     filterText: { fontSize: 13, ...ff('700'), color: c.text },
     filterTextOn: { color: c.onPrimary },
     device: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11 },
-    deviceBorder: { borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    deviceBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     dot: { width: 10, height: 10, borderRadius: 5 },
     deviceName: { fontSize: 14, ...ff('700'), color: c.text },
     deviceMeta: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },

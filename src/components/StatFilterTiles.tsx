@@ -1,5 +1,4 @@
-// Web v2 «stat tiles that double as filters» (GuestsPage, support inbox) in the
-// design-I chrome: 2px outline + 4px lip, a coloured icon box, a big number.
+// Stat tiles that double as filters (guests, the support inbox).
 // Tapping a tile selects its filter; tapping the active one clears it.
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -8,7 +7,9 @@ import { useThemedStyles } from '../theme/ThemeProvider';
 import type { ThemeColors } from '../theme/palettes';
 import { ff } from '../theme/typography';
 import type { Tone } from '../theme/tones';
-import { Icon, type IconName } from './Icon';
+import { glass, radii } from '../theme/tokens';
+import { IconCircle } from '../ui/IconCircle';
+import type { IconName } from './Icon';
 
 export type StatTile<K extends string> = {
   key: K;
@@ -46,9 +47,7 @@ export function StatFilterTiles<K extends string>({
             accessibilityLabel={`${tile.label}: ${tile.value ?? '—'}`}
             testID={testID ? `${testID}-${tile.key}` : undefined}
           >
-            <View style={[styles.iconBox, { backgroundColor: tile.tone.fill, borderBottomColor: tile.tone.lip }]}>
-              <Icon name={tile.icon} size={18} color="#FFFFFF" strokeWidth={2.3} />
-            </View>
+            <IconCircle icon={tile.icon} size={38} />
             <View style={styles.texts}>
               <Text style={styles.label} numberOfLines={1} grow>{tile.label}</Text>
               <Text style={styles.value}>{tile.value ?? '—'}</Text>
@@ -64,29 +63,19 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     tile: {
+      ...glass(c, { soft: true }),
       flexGrow: 1,
       flexBasis: '46%',
       flexDirection: 'row',
       alignItems: 'center',
       gap: 10,
+      minHeight: 68,
       paddingVertical: 10,
-      paddingHorizontal: 12,
-      borderRadius: 16,
-      borderWidth: 2,
-      borderBottomWidth: 4,
-      borderColor: c.cardBorder,
-      backgroundColor: c.card,
+      paddingHorizontal: 13,
+      borderRadius: radii.lg,
     },
-    tileOn: { borderColor: c.tabBarActiveBorder, backgroundColor: c.primarySoft },
-    iconBox: {
-      width: 36,
-      height: 36,
-      borderRadius: 11,
-      borderBottomWidth: 3,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
+    tileOn: { outlineWidth: 2, outlineColor: c.brandStrong, outlineStyle: 'solid' },
     texts: { flex: 1, minWidth: 0 },
-    label: { fontSize: 12.5, color: c.textSecondary, ...ff('800') },
-    value: { fontSize: 20, lineHeight: 24, color: c.text, ...ff('900') },
+    label: { fontSize: 13, color: c.textSecondary, ...ff('800') },
+    value: { fontSize: 22, lineHeight: 27, color: c.text, ...ff('900'), fontVariant: ['tabular-nums'] },
   });

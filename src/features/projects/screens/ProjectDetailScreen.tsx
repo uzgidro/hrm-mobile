@@ -6,6 +6,7 @@ import { useQuery, useQueries } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { useAuthStore } from '@/store/authStore';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -144,7 +145,7 @@ export default function LoyihaDetailScreen() {
         {cardQueries[idx]?.isError ? (
           <ErrorState title={t('projects.cardsLoadError')} onRetry={() => cardQueries[idx]?.refetch()} />
         ) : loading ? (
-          <ActivityIndicator style={{ marginVertical: 12 }} color={colors.primary} />
+          <ActivityIndicator style={{ marginVertical: 12 }} color={colors.brandStrong} />
         ) : (
           cards.map((cd) => (
             <View key={cd.id} style={[styles.taskCard, cd.is_completed && styles.taskDone]}>
@@ -242,7 +243,7 @@ export default function LoyihaDetailScreen() {
             <Text style={styles.sectionLabel}>{t('projects.columnsTitle')}</Text>
             {owner && (
               <TouchableOpacity style={styles.addColBtn} onPress={openColumn} activeOpacity={0.8} hitSlop={8}>
-                <Icon name="plus" size={15} color={colors.primary} />
+                <Icon name="plus" size={15} color={colors.brandStrong} />
                 <Text style={styles.addColText}>{t('projects.columnAdd')}</Text>
               </TouchableOpacity>
             )}
@@ -314,34 +315,34 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24 },
 
-    card: { backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, padding: 16, marginBottom: 12 },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 12 },
     desc: { fontSize: 14, color: c.textSecondary, lineHeight: 20, ...ff('700') },
 
     sectionLabel: { fontSize: 12, ...ff('800'), color: c.textMuted, textTransform: 'uppercase', letterSpacing: 0.6, marginLeft: 4 },
     colHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, marginTop: 4 },
     addColBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.primarySoft, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
-    addColText: { fontSize: 13, color: c.primary, ...ff('800') },
+    addColText: { fontSize: 13, color: c.brandStrong, ...ff('800') },
 
     memberWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    memberChip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.bg, borderRadius: 20, paddingVertical: 4, paddingHorizontal: 4, paddingRight: 12, borderWidth: 2, borderColor: c.cardBorder },
+    memberChip: { flexDirection: 'row', alignItems: 'center', gap: 6, ...pill(c), borderRadius: 20, paddingVertical: 4, paddingHorizontal: 4, paddingRight: 12 },
     memberName: { fontSize: 12, color: c.text, ...ff('700'), maxWidth: 130 },
 
     // Tablet-landscape board row: tracks sit side by side and scroll
     // horizontally instead of stacking full-width down the screen.
     boardRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingBottom: 12 },
 
-    column: { backgroundColor: c.card, borderRadius: 16, borderWidth: 2, borderColor: c.cardBorder, padding: 12, marginBottom: 12 },
+    column: { ...glass(c, { soft: true }), borderRadius: 24, padding: 12, marginBottom: 12 },
     // Fixed, wider track width so 2-3+ columns are visible at once on a
     // landscape tablet without shrinking to fit the whole board.
     columnLandscape: { width: 320, marginBottom: 0 },
     columnHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
     colDot: { width: 10, height: 10, borderRadius: 5 },
     columnName: { flex: 1, fontSize: 15, ...ff('800'), color: c.text },
-    columnCount: { fontSize: 12, ...ff('800'), color: c.textMuted, backgroundColor: c.bg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+    columnCount: { fontSize: 12, ...ff('800'), color: c.textMuted, backgroundColor: c.segTrack, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
 
-    taskCard: { flexDirection: 'row', gap: 10, backgroundColor: c.bg, borderRadius: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, padding: 12, marginTop: 8 },
+    taskCard: { flexDirection: 'row', gap: 10, ...glass(c, { soft: true }), borderRadius: 24, padding: 12, marginTop: 8 },
     taskDone: { opacity: 0.7 },
-    checkbox: { width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: c.cardBorder, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+    checkbox: { width: 22, height: 22, borderRadius: 7, borderWidth: 1, borderColor: c.cardBorder, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
     checkboxOn: { backgroundColor: c.success, borderColor: c.success },
     taskTitle: { fontSize: 14, ...ff('700'), color: c.text },
     taskTitleDone: { textDecorationLine: 'line-through', color: c.textSecondary },
@@ -349,18 +350,18 @@ const makeStyles = (c: ThemeColors) =>
     taskMeta: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8 },
     taskDate: { fontSize: 12, color: c.textMuted, ...ff('700') },
 
-    addCardBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, marginTop: 8, borderRadius: 10, borderWidth: 2, borderColor: c.cardBorder, borderStyle: 'dashed' },
+    addCardBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 10, marginTop: 8, borderRadius: 10, borderWidth: 1, borderColor: c.cardBorder, borderStyle: 'dashed' },
     addCardText: { fontSize: 13, color: c.textSecondary, ...ff('700') },
 
     modalOverlay: { flex: 1, backgroundColor: c.overlay, justifyContent: 'center', paddingHorizontal: 28 },
     modalCard: { backgroundColor: c.card, borderRadius: 18, padding: 18 },
     modalTitle: { fontSize: 17, ...ff('900'), color: c.text, marginBottom: 14 },
     modalError: { fontSize: 13, color: c.error, marginBottom: 10, ...ff('700') },
-    modalInput: { minHeight: 46, backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: c.text, marginBottom: 10, ...ff('700') },
+    modalInput: { minHeight: 46, backgroundColor: c.field, borderWidth: 1, borderColor: c.fieldBorder, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: c.text, marginBottom: 10, ...ff('700') },
     modalMultiline: { minHeight: 80, textAlignVertical: 'top' },
     modalActions: { flexDirection: 'row', gap: 10, marginTop: 4 },
-    modalCancel: { flex: 1, paddingVertical: 13, borderRadius: 12, backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder, alignItems: 'center' },
+    modalCancel: { flex: 1, paddingVertical: 13, borderRadius: 24, ...glass(c, { soft: true }), alignItems: 'center' },
     modalCancelText: { fontSize: 15, ...ff('800'), color: c.textSecondary },
-    modalSave: { flex: 1, paddingVertical: 13, borderRadius: 12, backgroundColor: c.primary, alignItems: 'center' },
+    modalSave: { flex: 1, paddingVertical: 13, borderRadius: 26, backgroundColor: c.primary, alignItems: 'center' },
     modalSaveText: { fontSize: 15, ...ff('800'), color: c.onPrimary },
   });

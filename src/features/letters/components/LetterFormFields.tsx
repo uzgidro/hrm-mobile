@@ -2,6 +2,7 @@ import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Text, TextInput } from '@/ui/scaled';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -249,21 +250,19 @@ export function LetterFormFields(props: {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     vehicleBox: {
-      marginTop: 16, padding: 14, borderRadius: 12,
-      borderWidth: 2, borderColor: c.cardBorder, backgroundColor: c.card, gap: 10,
+      marginTop: 16, padding: 14, borderRadius: 30, ...glass(c, { soft: true }), gap: 10,
     },
     vehicleTitle: { fontSize: 13, ...ff('800'), color: c.textSecondary },
     vehicleModes: { flexDirection: 'row', gap: 8 },
     vehicleMode: {
-      paddingHorizontal: 16, paddingVertical: 9, borderRadius: 10,
-      borderWidth: 2, borderColor: c.cardBorder, backgroundColor: c.bg,
+      paddingHorizontal: 16, paddingVertical: 9, borderRadius: 24, ...glass(c, { soft: true }),
     },
     vehicleModeActive: { backgroundColor: c.primary, borderColor: c.primary },
     vehicleModeText: { fontSize: 13, color: c.textSecondary, ...ff('700') },
     vehicleModeTextActive: { color: c.onPrimary },
     vehicleHint: { fontSize: 11, color: c.textMuted, lineHeight: 16, ...ff('700') },
-    input: { backgroundColor: c.card, borderRadius: 12, borderWidth: 2, borderColor: c.cardBorder, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: c.text, ...ff('700') },
-    textArea: { backgroundColor: c.card, borderRadius: 12, borderWidth: 2, borderColor: c.cardBorder, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: c.text, minHeight: 100, ...ff('700') },
+    input: { backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: c.text, ...ff('700') },
+    textArea: { backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder, paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: c.text, minHeight: 100, ...ff('700') },
     hintBox: { marginTop: 14, backgroundColor: c.primarySoft, borderRadius: 10, padding: 12 },
     hintText: { fontSize: 12, color: c.textSecondary, lineHeight: 17, ...ff('700') },
 

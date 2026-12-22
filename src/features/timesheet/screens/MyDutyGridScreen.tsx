@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
+import { pill, glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -318,21 +319,21 @@ const makeStyles = (c: ThemeColors) =>
     content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 },
 
     tabsRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-    tab: { flex: 1, paddingVertical: 10, borderRadius: 10, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, alignItems: 'center' },
+    tab: { flex: 1, paddingVertical: 10, borderRadius: 22, ...pill(c), alignItems: 'center' },
     tabActive: { backgroundColor: c.primarySoft, borderColor: c.primaryLight },
     tabText: { fontSize: 13, ...ff('700'), color: c.textSecondary, paddingHorizontal: 8 },
     tabTextActive: { color: c.primaryLight },
 
     hint: { color: c.textMuted, fontSize: 14, paddingVertical: 12, textAlign: 'center', ...ff('700') },
 
-    gridScroll: { backgroundColor: c.card, borderRadius: 12, borderWidth: 2, borderColor: c.cardBorder, overflow: 'hidden' },
+    gridScroll: { ...glass(c, { soft: true }), borderRadius: 24, overflow: 'hidden' },
     gridRow: { flexDirection: 'row', alignItems: 'stretch' },
-    headerCell: { backgroundColor: c.bg, height: ROW_HEIGHT },
-    nameCell: { width: NAME_COL_WIDTH, height: ROW_HEIGHT, paddingHorizontal: 8, paddingVertical: 8, justifyContent: 'center', borderRightWidth: 2, borderRightColor: c.cardBorder, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    headerCell: { backgroundColor: c.surface2, height: ROW_HEIGHT },
+    nameCell: { width: NAME_COL_WIDTH, height: ROW_HEIGHT, paddingHorizontal: 8, paddingVertical: 8, justifyContent: 'center', borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.cardBorder, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     nameText: { fontSize: 12, ...ff('700'), color: c.text },
     gridHeaderText: { fontSize: 12, ...ff('800'), color: c.textSecondary, textAlign: 'center' },
     weekendText: { color: c.primaryLight },
-    dayCell: { width: CELL_WIDTH, height: ROW_HEIGHT, alignItems: 'center', justifyContent: 'center', paddingVertical: 6, borderRightWidth: 2, borderRightColor: c.cardBorder, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    dayCell: { width: CELL_WIDTH, height: ROW_HEIGHT, alignItems: 'center', justifyContent: 'center', paddingVertical: 6, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.cardBorder, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     cellChip: { minWidth: 28, borderRadius: 6, paddingHorizontal: 4, paddingVertical: 3, alignItems: 'center' },
     blockedCell: { backgroundColor: c.bg },
     lockedChip: { alignItems: 'center', gap: 1 },

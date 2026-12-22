@@ -9,31 +9,32 @@
 import { useState } from 'react';
 import {
   View,
-  TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
 } from 'react-native';
-import { Text, TextInput } from '@/ui/scaled';
+import { Text } from '@/ui/scaled';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { apiClient } from '@/api/client';
 import { AUTH_ME_PASSWORD } from '@/api/urls';
 import { getApiErrorMessage } from '@/api/errors';
 import { useAuthStore } from '@/store/authStore';
-import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
+import { glass } from '@/theme/tokens';
+import { useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
-import { Icon } from '@/components/Icon';
 import { PasswordStrengthMeter } from '@/components/PasswordStrengthMeter';
 import { checkPassword } from '@/lib/passwordStrength';
 import { toast } from '@/lib/toast';
+import { Button } from '@/ui/Button';
+import { IconCircle } from '@/ui/IconCircle';
+import { PasswordInput } from '@/ui/PasswordInput';
+import { Wallpaper } from '@/ui/Wallpaper';
 
 export default function PasswordGateOverlay() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
@@ -71,12 +72,13 @@ export default function PasswordGateOverlay() {
   };
 
   return (
-    <View style={[StyleSheet.absoluteFill, styles.fill, { backgroundColor: colors.bg }]}>
+    <View style={[StyleSheet.absoluteFill, styles.fill]}>
+      <Wallpaper />
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
             <View style={styles.badge}>
-              <Icon name="lock" size={30} color={colors.primary} />
+              <IconCircle icon="lock" size={68} />
             </View>
             <Text style={styles.title}>{t('password.mustChangeTitle')}</Text>
             <Text style={styles.subtitle}>
@@ -85,56 +87,42 @@ export default function PasswordGateOverlay() {
 
             <View style={styles.form}>
               <Text style={styles.label}>{t('password.current')}</Text>
-              <TextInput
-                style={styles.input}
+              <PasswordInput
                 value={current}
                 onChangeText={setCurrent}
                 placeholder="••••••••"
-                placeholderTextColor={colors.textMuted}
-                secureTextEntry
-                autoCapitalize="none"
+                accessibilityLabel={t('password.current')}
                 textContentType="password"
               />
 
+              {/* The new password and its repeat are shown together: they are compared by eye. */}
               <Text style={styles.label}>{t('password.new')}</Text>
-              <View style={styles.row}>
-                <TextInput
-                  style={[styles.input, styles.grow]}
-                  value={next}
-                  onChangeText={setNext}
-                  placeholder="••••••••"
-                  placeholderTextColor={colors.textMuted}
-                  secureTextEntry={!show}
-                  autoCapitalize="none"
-                  textContentType="newPassword"
-                />
-                <TouchableOpacity style={styles.eyeBtn} onPress={() => setShow((v) => !v)} accessibilityLabel={t('password.toggleShow')}>
-                  <Icon name={show ? 'eyeOff' : 'eye'} size={20} color={colors.textMuted} />
-                </TouchableOpacity>
-              </View>
+              <PasswordInput
+                value={next}
+                onChangeText={setNext}
+                visible={show}
+                onVisibleChange={setShow}
+                placeholder="••••••••"
+                accessibilityLabel={t('password.new')}
+                textContentType="newPassword"
+              />
               <PasswordStrengthMeter value={next} username={user?.username} loginName={user?.login_name} />
 
               <Text style={styles.label}>{t('password.confirm')}</Text>
-              <TextInput
-                style={styles.input}
+              <PasswordInput
                 value={confirm}
                 onChangeText={setConfirm}
+                visible={show}
+                onVisibleChange={setShow}
                 placeholder="••••••••"
-                placeholderTextColor={colors.textMuted}
-                secureTextEntry={!show}
-                autoCapitalize="none"
+                accessibilityLabel={t('password.confirm')}
                 textContentType="newPassword"
               />
 
               {error && <Text style={styles.error}>{error}</Text>}
 
-              <TouchableOpacity style={[styles.primaryBtn, busy && styles.disabled]} onPress={submit} disabled={busy} activeOpacity={0.85}>
-                {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>{t('password.save')}</Text>}
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.ghostBtn} onPress={() => void logout()} disabled={busy} activeOpacity={0.7}>
-                <Icon name="logout" size={16} color={colors.textSecondary} />
-                <Text style={styles.ghostBtnText}>{t('password.logout')}</Text>
-              </TouchableOpacity>
+              <Button label={t('password.save')} onPress={submit} loading={busy} size="lg" full style={styles.save} />
+              <Button label={t('password.logout')} icon="logout" variant="neutral" onPress={() => void logout()} disabled={busy} full />
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -147,28 +135,12 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     fill: { zIndex: 1000, elevation: 1000 },
     safe: { flex: 1 },
-    scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 24 },
-    badge: {
-      alignSelf: 'center', width: 72, height: 72, borderRadius: 24,
-      backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16,
-    },
-    title: { fontSize: 22, ...ff('900'), color: c.text, textAlign: 'center', marginBottom: 8 },
-    subtitle: { fontSize: 14, color: c.textSecondary, textAlign: 'center', lineHeight: 20, marginBottom: 24, ...ff('700') },
-    form: { gap: 8 },
-    label: { fontSize: 13, ...ff('700'), color: c.textSecondary, marginTop: 6 },
-    input: {
-      backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, borderRadius: 12,
-      paddingHorizontal: 16, paddingVertical: 14, fontSize: 15, color: c.text, ...ff('700') },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    grow: { flex: 1 },
-    eyeBtn: {
-      width: 52, height: 52, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder,
-      borderRadius: 12, alignItems: 'center', justifyContent: 'center',
-    },
-    error: { color: c.error, fontSize: 13, marginTop: 4, ...ff('700') },
-    primaryBtn: { backgroundColor: c.primary, borderRadius: 12, paddingVertical: 16, alignItems: 'center', marginTop: 12, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
-    primaryBtnText: { color: '#fff', fontSize: 16, ...ff('800') },
-    disabled: { opacity: 0.7 },
-    ghostBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12 },
-    ghostBtnText: { color: c.textSecondary, fontSize: 14, ...ff('700') },
+    scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 24, width: '100%', maxWidth: 520, alignSelf: 'center' },
+    badge: { alignSelf: 'center', marginBottom: 14 },
+    title: { fontSize: 28, lineHeight: 34, ...ff('900'), color: c.text, textAlign: 'center', marginBottom: 6 },
+    subtitle: { fontSize: 17, lineHeight: 22, color: c.textSecondary, textAlign: 'center', marginBottom: 20 },
+    form: { ...glass(c), borderRadius: 30, padding: 18, gap: 8 },
+    label: { fontSize: 15, ...ff('800'), color: c.text, marginTop: 6, marginLeft: 4 },
+    error: { color: c.error, fontSize: 15, marginTop: 4, ...ff('700') },
+    save: { marginTop: 12 },
   });

@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -307,7 +308,7 @@ export function LetterDetailView({ id, embedded = false }: { id: number; embedde
               onPress={() => openDoc('main')}
               testID="letter-open-document"
             >
-              <Icon name="doc" size={16} color={colors.primary} />
+              <Icon name="doc" size={16} color={colors.brandStrong} />
               <Text style={styles.docBtnText}>{canEditDoc && fullEditor ? t('letters.editDocument') : t('letters.openDocument')}</Text>
             </TouchableOpacity>
           )}
@@ -319,7 +320,7 @@ export function LetterDetailView({ id, embedded = false }: { id: number; embedde
               onPress={() => openDoc('guvohnoma')}
               testID="letter-open-guvohnoma"
             >
-              <Icon name="doc" size={16} color={colors.primary} />
+              <Icon name="doc" size={16} color={colors.brandStrong} />
               <Text style={styles.docBtnText}>{t('letters.openGuvohnoma')}</Text>
             </TouchableOpacity>
           )}
@@ -331,7 +332,7 @@ export function LetterDetailView({ id, embedded = false }: { id: number; embedde
               onPress={() => openDoc('attachment')}
               testID="letter-open-attachment"
             >
-              <Icon name="doc" size={16} color={colors.primary} />
+              <Icon name="doc" size={16} color={colors.brandStrong} />
               <Text style={styles.docBtnText} numberOfLines={1}>
                 {letter.attachment_filename ? `${t('letters.openAttachment')} · ${letter.attachment_filename}` : t('letters.openAttachment')}
               </Text>
@@ -460,7 +461,7 @@ export function LetterDetailView({ id, embedded = false }: { id: number; embedde
               onPress={() => openDoc('report')}
               testID="letter-open-report-doc"
             >
-              <Icon name="doc" size={16} color={colors.primary} />
+              <Icon name="doc" size={16} color={colors.brandStrong} />
               <Text style={styles.docBtnText}>{canEditReport && fullEditor ? t('letters.editReportDocument') : t('letters.openReportDocument')}</Text>
             </TouchableOpacity>
           </Section>
@@ -544,7 +545,7 @@ export function LetterDetailView({ id, embedded = false }: { id: number; embedde
             onPress={() => router.push({ pathname: '/create-letter', params: { id: String(letterId) } })}
             testID="letter-edit"
           >
-            <Icon name="edit" size={16} color={colors.primary} />
+            <Icon name="edit" size={16} color={colors.brandStrong} />
             <Text style={styles.editBtnText}>{t('letters.editAction')}</Text>
           </TouchableOpacity>
         )}
@@ -583,7 +584,7 @@ export function LetterDetailView({ id, embedded = false }: { id: number; embedde
             disabled={extendM.isPending}
             testID="letter-extend-trip"
           >
-            <Icon name="calendar" size={16} color={colors.primary} />
+            <Icon name="calendar" size={16} color={colors.brandStrong} />
             <Text style={styles.editBtnText}>{t('letters.extendTripAction')}</Text>
           </TouchableOpacity>
         )}
@@ -703,16 +704,16 @@ export function LetterDetailView({ id, embedded = false }: { id: number; embedde
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    safe: { flex: 1, backgroundColor: c.bg },
-    embeddedRoot: { flex: 1, backgroundColor: c.bg },
+    safe: { flex: 1 },
+    embeddedRoot: { flex: 1 },
     content: { paddingHorizontal: 16, paddingTop: 14 },
-    card: { backgroundColor: c.card, borderRadius: 16, padding: 16, marginBottom: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, gap: 8 },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 12, gap: 8 },
     badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
     badgeText: { fontSize: 12, ...ff('800') },
     bigTitle: { fontSize: 18, ...ff('900'), color: c.text },
     subMeta: { fontSize: 13, color: c.textMuted, ...ff('700') },
     docBtn: { marginTop: 6, backgroundColor: c.primarySoft, borderRadius: 12, paddingVertical: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-    docBtnText: { color: c.primary, fontSize: 14, ...ff('800') },
+    docBtnText: { color: c.brandStrong, fontSize: 14, ...ff('800') },
     bodyText: { fontSize: 14, color: c.text, lineHeight: 21, ...ff('700') },
     warnCard: { backgroundColor: c.warningSoft, borderRadius: 14, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: c.warning },
     warnText: { fontSize: 13, color: c.text, lineHeight: 19, ...ff('700') },
@@ -723,11 +724,11 @@ const makeStyles = (c: ThemeColors) =>
 
     submitTripBtn: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-      backgroundColor: c.primary, borderRadius: 12, paddingVertical: 14, marginBottom: 12, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+      backgroundColor: c.primary, borderRadius: 26, paddingVertical: 14, marginBottom: 12 },
     submitTripText: { color: c.onPrimary, fontSize: 14, ...ff('800') },
     approveBtn: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-      backgroundColor: c.success, borderRadius: 12, paddingVertical: 14, marginBottom: 12,
+      backgroundColor: c.success, borderRadius: 26, paddingVertical: 14, marginBottom: 12,
     },
     approveText: { color: c.onPrimary, fontSize: 14, ...ff('800') },
     reportBody: { marginTop: 8 },
@@ -735,7 +736,7 @@ const makeStyles = (c: ThemeColors) =>
     reportActions: { flexDirection: 'row', gap: 10, marginBottom: 12 },
     reportBtn: {
       flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-      backgroundColor: c.primary, borderRadius: 12, paddingVertical: 14, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+      backgroundColor: c.primary, borderRadius: 26, paddingVertical: 14 },
     reportResetBtn: { flex: 0, paddingHorizontal: 18, backgroundColor: c.errorSoft, borderWidth: 1, borderColor: c.error },
     reportBtnText: { color: c.onPrimary, fontSize: 14, ...ff('800') },
 
@@ -755,11 +756,11 @@ const makeStyles = (c: ThemeColors) =>
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
       backgroundColor: c.primarySoft, borderRadius: 12, paddingVertical: 14, marginBottom: 12,
     },
-    editBtnText: { color: c.primary, fontSize: 14, ...ff('800') },
+    editBtnText: { color: c.brandStrong, fontSize: 14, ...ff('800') },
     inlineBtn: {
       alignSelf: 'flex-end', marginTop: 4, backgroundColor: c.primarySoft,
       borderRadius: 9, paddingHorizontal: 14, paddingVertical: 7,
     },
-    inlineBtnText: { color: c.primary, fontSize: 12, ...ff('800') },
+    inlineBtnText: { color: c.brandStrong, fontSize: 12, ...ff('800') },
 
   });

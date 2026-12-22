@@ -10,6 +10,7 @@ import { Text } from '@/ui/scaled';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -214,17 +215,15 @@ const makeStyles = (c: ThemeColors) =>
       borderColor: c.primaryLight,
       backgroundColor: 'transparent',
     },
-    bottomBar: { padding: 20, gap: 10, backgroundColor: c.bg },
+    bottomBar: { padding: 20, gap: 10 },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 },
     hint: { fontSize: 14, color: c.textSecondary, textAlign: 'center', lineHeight: 20, ...ff('700') },
     doneText: { fontSize: 16, ...ff('800'), color: c.text, marginTop: 8 },
 
     confirmWrap: { flex: 1, padding: 16, justifyContent: 'center' },
     card: {
-      backgroundColor: c.card,
-      borderRadius: 18,
-      borderWidth: 2, borderBottomWidth: 4,
-      borderColor: c.cardBorder,
+      ...glass(c, { soft: true }),
+      borderRadius: 30,
       padding: 20,
       gap: 10,
     },
@@ -236,10 +235,10 @@ const makeStyles = (c: ThemeColors) =>
 
     primaryBtn: {
       backgroundColor: c.primary,
-      borderRadius: 12,
+      borderRadius: 26,
       paddingVertical: 14,
       alignItems: 'center',
-      marginTop: 10, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+      marginTop: 10 },
     btnDisabled: { opacity: 0.7 },
     primaryBtnText: { color: c.onPrimary, fontSize: 15, ...ff('800') },
     ghostBtn: { borderRadius: 12, paddingVertical: 12, alignItems: 'center' },

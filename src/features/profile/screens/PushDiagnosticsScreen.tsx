@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Linking, Platform, ScrollView } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { useTranslation } from 'react-i18next';
+import { glass, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -202,15 +203,15 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 },
     intro: { fontSize: 13, color: c.textSecondary, lineHeight: 19, marginBottom: 12, ...ff('700') },
-    card: { backgroundColor: c.card, borderRadius: 16, padding: 16, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, gap: 14, marginBottom: 16 },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, gap: 14, marginBottom: 16 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     rowIcon: { width: 34, height: 34, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
     rowLabel: { fontSize: 12, color: c.textMuted, ...ff('700') },
     rowValue: { fontSize: 14, ...ff('800'), marginTop: 2 },
     devices: { fontSize: 12, color: c.textMuted, ...ff('700') },
     linkBtn: { alignSelf: 'flex-start', marginLeft: 46, marginTop: -6 },
-    linkText: { fontSize: 13, ...ff('800'), color: c.primary },
-    btn: { paddingVertical: 14, borderRadius: 14, alignItems: 'center', backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, marginBottom: 10 },
+    linkText: { fontSize: 13, ...ff('800'), color: c.brandStrong },
+    btn: { paddingVertical: 14, borderRadius: 22, alignItems: 'center', ...pill(c), marginBottom: 10 },
     btnPrimary: { backgroundColor: c.primary, borderColor: c.primary },
     btnDisabled: { opacity: 0.6 },
     btnText: { fontSize: 14, ...ff('800'), color: c.text },

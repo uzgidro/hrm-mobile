@@ -108,7 +108,7 @@ const makeStyles = (c: ThemeColors) =>
     actionBar: {
       position: 'absolute', left: 0, right: 0, bottom: 0,
       flexDirection: 'row', gap: 10, padding: 16, paddingBottom: 28,
-      backgroundColor: c.card, borderTopWidth: 2, borderTopColor: c.cardBorder,
+      backgroundColor: c.card, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder,
     },
     actBtn: { flex: 1, paddingVertical: 15, borderRadius: 13, alignItems: 'center' },
     actApprove: { backgroundColor: c.primary },

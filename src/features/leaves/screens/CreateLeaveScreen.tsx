@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { getApiErrorMessage } from '@/api/errors';
 import { toast } from '@/lib/toast';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -229,8 +230,8 @@ const makeS = (c: ThemeColors) =>
     content: { paddingHorizontal: 16, paddingTop: 12 },
     label: { fontSize: 13, letterSpacing: 0.3, color: c.textSecondary, marginBottom: 6, marginTop: 18, ...ff('900') },
     selector: {
-      flexDirection: 'row', alignItems: 'center', backgroundColor: c.inputBg, borderRadius: 16,
-      borderWidth: 2, borderColor: c.cardBorder, paddingHorizontal: 14, minHeight: 52,
+      flexDirection: 'row', alignItems: 'center', backgroundColor: c.field, borderRadius: 18,
+      borderWidth: 1, borderColor: c.fieldBorder, paddingHorizontal: 14, minHeight: 52,
     },
     selectorText: { flex: 1, fontSize: 15, color: c.text, ...ff('700') },
     dateTimeRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -243,17 +244,16 @@ const makeS = (c: ThemeColors) =>
     durationText: { fontSize: 13, color: c.primaryLight, ...ff('800') },
     errorText: { fontSize: 13, color: c.error, marginTop: 6, paddingHorizontal: 2, ...ff('700') },
     textarea: {
-      backgroundColor: c.inputBg, borderRadius: 16, borderWidth: 2, borderColor: c.cardBorder,
+      backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder,
       paddingHorizontal: 14, paddingVertical: 12, color: c.text, fontSize: 15, minHeight: 104,
       ...NO_WEB_OUTLINE, ...ff('700'),
     },
     textareaError: { borderColor: c.error },
     routeCard: {
-      flexDirection: 'row', gap: 12, marginTop: 18, padding: 14, borderRadius: 16,
-      borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, backgroundColor: c.card,
+      flexDirection: 'row', gap: 12, marginTop: 18, padding: 14, borderRadius: 30, ...glass(c, { soft: true }),
     },
     routeIcon: {
-      width: 36, height: 36, borderRadius: 12, backgroundColor: c.primarySoft,
+      width: 36, height: 36, borderRadius: 18, backgroundColor: c.primarySoft,
       alignItems: 'center', justifyContent: 'center',
     },
     routeText: { fontSize: 14, lineHeight: 19, color: c.text, ...ff('700') },

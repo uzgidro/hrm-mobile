@@ -77,14 +77,14 @@ function Chip({ value, label, color, styles }: { value: number; label: string; c
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 10 },
-    chip: { flexGrow: 1, minWidth: 70, borderRadius: 12, borderWidth: 1, paddingVertical: 8, paddingHorizontal: 10, alignItems: 'center', backgroundColor: c.bg },
+    chip: { flexGrow: 1, minWidth: 70, borderRadius: 12, borderWidth: 1, paddingVertical: 8, paddingHorizontal: 10, alignItems: 'center', backgroundColor: c.segTrack },
     chipValue: { fontSize: 18, ...ff('900') },
     chipLabel: { fontSize: 11, color: c.textMuted, marginTop: 2, ...ff('700') },
-    dayRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 8, borderTopWidth: 2, borderTopColor: c.cardBorder },
+    dayRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder },
     dayDate: { width: 46, fontSize: 13, ...ff('800'), color: c.text },
     statusPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, maxWidth: 130 },
     statusText: { fontSize: 11, ...ff('800') },
     dayTimes: { flex: 1, fontSize: 12, color: c.textSecondary, textAlign: 'right', ...ff('700') },
     moreBtn: { alignSelf: 'center', paddingVertical: 10 },
-    moreText: { fontSize: 13, ...ff('800'), color: c.primary },
+    moreText: { fontSize: 13, ...ff('800'), color: c.brandStrong },
   });

@@ -6,6 +6,7 @@ import { View, StyleSheet, Modal, TouchableOpacity } from 'react-native';
 import { Text } from '@/ui/scaled';
 import dayjs, { Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import { sheetSurface, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '../theme/ThemeProvider';
 import type { ThemeColors } from '../theme/palettes';
 import { ff } from '@/theme/typography';
@@ -97,16 +98,16 @@ export function DateTimePickerModal({
             <View style={dp.timePicker}>
               <View style={dp.timeRow}>
                 <View style={dp.timeCol}>
-                  <TouchableOpacity style={dp.timeBtn} onPress={() => changeHour(1)}><Icon name="arrowUp" size={20} color={colors.primary} /></TouchableOpacity>
+                  <TouchableOpacity style={dp.timeBtn} onPress={() => changeHour(1)}><Icon name="arrowUp" size={20} color={colors.brandStrong} /></TouchableOpacity>
                   <Text style={dp.timeVal}>{String(selected.hour()).padStart(2, '0')}</Text>
-                  <TouchableOpacity style={dp.timeBtn} onPress={() => changeHour(-1)}><Icon name="arrowDown" size={20} color={colors.primary} /></TouchableOpacity>
+                  <TouchableOpacity style={dp.timeBtn} onPress={() => changeHour(-1)}><Icon name="arrowDown" size={20} color={colors.brandStrong} /></TouchableOpacity>
                   <Text style={dp.timeUnit}>{t('components.hourUnit')}</Text>
                 </View>
                 <Text style={dp.timeSep}>:</Text>
                 <View style={dp.timeCol}>
-                  <TouchableOpacity style={dp.timeBtn} onPress={() => changeMinute(5)}><Icon name="arrowUp" size={20} color={colors.primary} /></TouchableOpacity>
+                  <TouchableOpacity style={dp.timeBtn} onPress={() => changeMinute(5)}><Icon name="arrowUp" size={20} color={colors.brandStrong} /></TouchableOpacity>
                   <Text style={dp.timeVal}>{String(selected.minute()).padStart(2, '0')}</Text>
-                  <TouchableOpacity style={dp.timeBtn} onPress={() => changeMinute(-5)}><Icon name="arrowDown" size={20} color={colors.primary} /></TouchableOpacity>
+                  <TouchableOpacity style={dp.timeBtn} onPress={() => changeMinute(-5)}><Icon name="arrowDown" size={20} color={colors.brandStrong} /></TouchableOpacity>
                   <Text style={dp.timeUnit}>{t('components.minuteUnit')}</Text>
                 </View>
               </View>
@@ -129,18 +130,18 @@ const makeDp = (c: ThemeColors) =>
   StyleSheet.create({
     overlay: { flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' },
     overlayCentered: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24 },
-    sheet: { backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: 28 },
+    sheet: { ...sheetSurface(c), borderRadius: 34, margin: 8, paddingBottom: 28 },
     sheetTablet: {
       width: '100%', maxWidth: 420, borderRadius: 24,
       borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '80%',
     },
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 16, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     title: { fontSize: 16, ...ff('800'), color: c.text },
     cancelText: { fontSize: 14, color: c.textSecondary, ...ff('700') },
-    confirmText: { fontSize: 14, color: c.primary, ...ff('800') },
+    confirmText: { fontSize: 14, color: c.brandStrong, ...ff('800') },
 
     tabs: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 14 },
-    tab: { flex: 1, paddingVertical: 10, borderRadius: 12, backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder, alignItems: 'center', justifyContent: 'center' },
+    tab: { flex: 1, paddingVertical: 10, borderRadius: 22, ...pill(c), alignItems: 'center', justifyContent: 'center' },
     tabRow: { flexDirection: 'row', gap: 6 },
     tabActive: { backgroundColor: c.primary, borderColor: c.primary },
     tabText: { fontSize: 14, ...ff('800'), color: c.textSecondary },
@@ -157,7 +158,7 @@ const makeDp = (c: ThemeColors) =>
     cellToday: { borderWidth: 1, borderColor: c.primary, borderRadius: 12 },
     cellSel: { backgroundColor: c.primary, borderRadius: 12, borderColor: c.primary },
     cellText: { fontSize: 14, color: c.text, ...ff('700') },
-    cellTextToday: { color: c.primary, ...ff('800') },
+    cellTextToday: { color: c.brandStrong, ...ff('800') },
     cellTextSel: { color: c.onPrimary },
 
     timePicker: { paddingTop: 24, paddingBottom: 8, alignItems: 'center', gap: 18 },
@@ -168,8 +169,8 @@ const makeDp = (c: ThemeColors) =>
     timeUnit: { fontSize: 11, color: c.textMuted, marginTop: 2, ...ff('700') },
     timeSep: { fontSize: 36, ...ff('900'), color: c.textMuted, marginBottom: 18 },
     quickMins: { flexDirection: 'row', gap: 8 },
-    quickBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10, backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder },
+    quickBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 22, ...pill(c) },
     quickBtnActive: { backgroundColor: c.primarySoft, borderColor: c.primary },
     quickBtnText: { fontSize: 14, ...ff('800'), color: c.textSecondary },
-    quickBtnTextActive: { color: c.primary },
+    quickBtnTextActive: { color: c.brandStrong },
   });

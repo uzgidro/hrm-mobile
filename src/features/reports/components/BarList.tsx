@@ -29,7 +29,7 @@ export function BarList({
           <Text variant="caption" tone="muted" numberOfLines={1} style={styles.name}>
             {d.name}
           </Text>
-          <View style={[styles.track, { backgroundColor: c.bg }]}>
+          <View style={[styles.track, { backgroundColor: c.track }]}>
             <View
               style={[
                 styles.bar,

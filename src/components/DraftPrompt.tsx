@@ -18,7 +18,7 @@ export function DraftPrompt({ visible, onRestore, onDiscard }: {
   if (!visible) return null;
   return (
     <View style={styles.wrap} accessibilityRole="alert">
-      <Icon name="edit" size={18} color={colors.primary} />
+      <Icon name="edit" size={18} color={colors.brandStrong} />
       <View style={{ flex: 1 }}>
         <Text style={styles.title}>{t('common.draftFoundTitle')}</Text>
         <Text style={styles.msg}>{t('common.draftFoundMessage')}</Text>

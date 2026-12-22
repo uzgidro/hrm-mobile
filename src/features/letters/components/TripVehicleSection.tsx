@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Text, TextInput } from '@/ui/scaled';
 import { useTranslation } from 'react-i18next';
+import { pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -109,7 +110,7 @@ const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     actions: { marginTop: 10, gap: 8 },
     input: {
-      backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder, borderRadius: 10,
+      backgroundColor: c.field, borderWidth: 1, borderColor: c.fieldBorder, borderRadius: 18,
       paddingHorizontal: 12, paddingVertical: 10, color: c.text, fontSize: 14, minHeight: 60,
       textAlignVertical: 'top', ...ff('700') },
     btn: {
@@ -118,6 +119,6 @@ const makeStyles = (c: ThemeColors) =>
     },
     btnPrimary: { backgroundColor: c.primary },
     btnPrimaryText: { color: c.onPrimary, fontSize: 14, ...ff('800') },
-    btnGhost: { backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder },
+    btnGhost: { ...pill(c) },
     btnGhostText: { color: c.textSecondary, fontSize: 14, ...ff('700') },
   });

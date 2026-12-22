@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { useTranslation } from 'react-i18next';
+import { pill } from '@/theme/tokens';
 import { useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -58,8 +59,8 @@ export default function NavbatchilikScreen() {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     tabsRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 12 },
-    tab: { flex: 1, paddingVertical: 10, borderRadius: 10, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, alignItems: 'center' },
+    tab: { flex: 1, paddingVertical: 10, borderRadius: 22, ...pill(c), alignItems: 'center' },
     tabActive: { backgroundColor: c.primarySoft, borderColor: c.primaryLight },
     tabText: { fontSize: 13, ...ff('700'), color: c.textSecondary },
-    tabTextActive: { color: c.primary },
+    tabTextActive: { color: c.brandStrong },
   });

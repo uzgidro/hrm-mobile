@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
+import { pill, glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -197,7 +198,7 @@ export default function MehmonFormScreen() {
           )}
           {!isEdit && mode === 'employee' && (
             <TouchableOpacity style={styles.empPick} onPress={() => setEmpPickerOpen(true)} activeOpacity={0.8}>
-              <Icon name="users" size={18} color={colors.primary} />
+              <Icon name="users" size={18} color={colors.brandStrong} />
               <Text style={[styles.empPickText, !sourceEmployee && { color: colors.textMuted }]} numberOfLines={1} grow>
                 {sourceEmployee?.legal_name || t('visitors.pickEmployee')}
               </Text>
@@ -247,7 +248,7 @@ export default function MehmonFormScreen() {
             <TouchableOpacity style={styles.dateField} onPress={() => setPicker('from')} activeOpacity={0.7}>
               <Text style={styles.dateLabel}>{t('visitors.dateFrom')}</Text>
               <View style={styles.dateValueRow}>
-                <Icon name="calendar" size={15} color={colors.primary} />
+                <Icon name="calendar" size={15} color={colors.brandStrong} />
                 <Text style={styles.dateValue}>{validFrom ? dayjs(validFrom).format('DD.MM.YYYY') : t('visitors.dateUnbounded')}</Text>
               </View>
               {!!validFrom && (
@@ -260,7 +261,7 @@ export default function MehmonFormScreen() {
             <TouchableOpacity style={styles.dateField} onPress={() => setPicker('until')} activeOpacity={0.7}>
               <Text style={styles.dateLabel}>{t('visitors.dateUntil')}</Text>
               <View style={styles.dateValueRow}>
-                <Icon name="calendar" size={15} color={colors.primary} />
+                <Icon name="calendar" size={15} color={colors.brandStrong} />
                 <Text style={styles.dateValue}>{validUntil ? dayjs(validUntil).format('DD.MM.YYYY') : t('visitors.dateUnbounded')}</Text>
               </View>
               {!!validUntil && (
@@ -323,19 +324,19 @@ export default function MehmonFormScreen() {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     modeRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-    modeTab: { flex: 1, paddingVertical: 10, borderRadius: 12, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, alignItems: 'center' },
+    modeTab: { flex: 1, paddingVertical: 10, borderRadius: 22, ...pill(c), alignItems: 'center' },
     modeTabActive: { backgroundColor: c.primary, borderColor: c.primary },
     modeTabText: { fontSize: 13, ...ff('800'), color: c.textSecondary },
     modeTabTextActive: { color: c.onPrimary },
-    empPick: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, marginBottom: 12 },
+    empPick: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 24, ...glass(c, { soft: true }), marginBottom: 12 },
     empPickText: { flex: 1, fontSize: 14, ...ff('700'), color: c.text },
     content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 },
 
     photoRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 18 },
-    photoCircle: { width: 80, height: 80, borderRadius: 40, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+    photoCircle: { width: 80, height: 80, borderRadius: 40, ...glass(c, { soft: true }), alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
     photoImg: { width: 80, height: 80, borderRadius: 40 },
     photoLoading: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
-    photoBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 9 },
+    photoBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', ...pill(c), borderRadius: 22, paddingHorizontal: 14, paddingVertical: 9 },
     photoBtnText: { fontSize: 13, ...ff('800'), color: c.text },
     photoHint: { fontSize: 11, color: c.textMuted, marginTop: 8, ...ff('700') },
 
@@ -345,13 +346,13 @@ const makeStyles = (c: ThemeColors) =>
     // Task 21: 2-column pairing for short fields on tablet (bp.isTablet).
     fieldRow: { flexDirection: 'row', gap: 12 },
     fieldHalf: { flex: 1 },
-    dateField: { flex: 1, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, borderRadius: 12, padding: 12 },
+    dateField: { flex: 1, backgroundColor: c.field, borderWidth: 1, borderColor: c.fieldBorder, borderRadius: 18, padding: 12 },
     dateLabel: { fontSize: 11, color: c.textMuted, marginBottom: 6, ...ff('700') },
     dateValueRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
     dateValue: { fontSize: 14, color: c.text, ...ff('700') },
     dateTime: { fontSize: 14, color: c.textSecondary, ...ff('700') },
     hint: { fontSize: 11, color: c.textMuted, marginTop: 8, ...ff('700') },
 
-    saveBtn: { flexDirection: 'row', gap: 8, backgroundColor: c.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', marginTop: 22, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+    saveBtn: { flexDirection: 'row', gap: 8, backgroundColor: c.primary, borderRadius: 26, paddingVertical: 15, alignItems: 'center', justifyContent: 'center', marginTop: 22 },
     saveText: { color: c.onPrimary, fontSize: 16, ...ff('800') },
   });

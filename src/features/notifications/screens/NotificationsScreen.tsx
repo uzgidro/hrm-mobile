@@ -8,6 +8,7 @@ import dayjs from 'dayjs';
 import { useAuthStore } from '@/store/authStore';
 import { getApiErrorMessage } from '@/api/errors';
 import { routeForNotification, notificationMeta } from '@/services/notifications';
+import { pill, glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -156,7 +157,7 @@ export default function NotificationsScreen() {
         right={
           unread > 0 ? (
             <TouchableOpacity onPress={markAllRead} disabled={markingAll} hitSlop={8} accessibilityLabel={t('notifications.markAllRead')}>
-              <Icon name="checkDouble" size={24} color={colors.primary} />
+              <Icon name="checkDouble" size={24} color={colors.brandStrong} />
             </TouchableOpacity>
           ) : undefined
         }
@@ -271,14 +272,14 @@ const makeStyles = (c: ThemeColors) =>
     filterRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 10 },
     tidyRow: { alignItems: 'flex-end', paddingHorizontal: 16 },
     content: { padding: 16, gap: 10 },
-    moreBtn: { alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 18, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, marginTop: 4 },
-    moreText: { fontSize: 13, ...ff('800'), color: c.primary },
+    moreBtn: { alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 18, ...pill(c), marginTop: 4 },
+    moreText: { fontSize: 13, ...ff('800'), color: c.brandStrong },
     gridRow: { gap: 12 },
-    card: { flexDirection: 'row', gap: 12, backgroundColor: c.card, borderRadius: 14, padding: 14, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder },
+    card: { flexDirection: 'row', gap: 12, ...glass(c, { soft: true }), borderRadius: 30, padding: 14 },
     cardGrid: { flex: 1 },
     cardUnread: { borderColor: c.primary, backgroundColor: c.primarySoft },
-    cardSelected: { borderColor: c.primary, borderWidth: 2 },
-    iconWrap: { width: 40, height: 40, borderRadius: 12, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' },
+    cardSelected: { outlineColor: c.brandStrong, outlineWidth: 2, outlineStyle: 'solid' },
+    iconWrap: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.segTrack, alignItems: 'center', justifyContent: 'center' },
     iconWrapUnread: { backgroundColor: c.card },
     titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary },

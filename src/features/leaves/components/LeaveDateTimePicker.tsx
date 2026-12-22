@@ -6,6 +6,7 @@ import { View, StyleSheet, TouchableOpacity, Modal } from 'react-native';
 import { Text } from '@/ui/scaled';
 import dayjs, { type Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import { sheetSurface, pill } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -111,20 +112,20 @@ export function LeaveDateTimePicker({ value, visible, title, minDate, onConfirm,
 const makeDp = (c: ThemeColors) =>
   StyleSheet.create({
     overlay: { flex: 1, backgroundColor: c.overlay, justifyContent: 'flex-end' },
-    sheet: { backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: 32 },
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    sheet: { ...sheetSurface(c), borderRadius: 34, margin: 8, paddingBottom: 32 },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     cancelText: { fontSize: 15, color: c.textMuted, ...ff('700') },
     title: { fontSize: 16, ...ff('800'), color: c.text },
     confirmText: { fontSize: 15, color: c.primaryLight, ...ff('800') },
     tabs: { flexDirection: 'row', paddingHorizontal: 16, paddingVertical: 10, gap: 8 },
-    tab: { flex: 1, paddingVertical: 9, borderRadius: 10, backgroundColor: c.bg, alignItems: 'center', borderWidth: 2, borderColor: c.cardBorder },
+    tab: { flex: 1, paddingVertical: 9, borderRadius: 22, ...pill(c), alignItems: 'center' },
     tabRow: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
     tabActive: { backgroundColor: c.primary, borderColor: c.primary },
     tabText: { fontSize: 13, color: c.textMuted, ...ff('700') },
     tabTextActive: { color: c.onPrimary },
     calWrap: { paddingHorizontal: 16, paddingBottom: 8 },
     monthNav: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-    navBtn: { width: 36, height: 36, backgroundColor: c.bg, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+    navBtn: { width: 36, height: 36, backgroundColor: c.segTrack, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
     monthLabel: { fontSize: 15, ...ff('800'), color: c.text },
     weekRow: { flexDirection: 'row', marginBottom: 6 },
     weekDay: { flex: 1, textAlign: 'center', fontSize: 11, color: c.textMuted, ...ff('700') },
@@ -139,11 +140,11 @@ const makeDp = (c: ThemeColors) =>
     timePicker: { paddingHorizontal: 16, paddingVertical: 16, alignItems: 'center' },
     timeRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
     timeCol: { alignItems: 'center', gap: 8 },
-    timeBtn: { width: 48, height: 36, backgroundColor: c.bg, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+    timeBtn: { width: 48, height: 36, backgroundColor: c.segTrack, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
     timeVal: { fontSize: 40, ...ff('900'), color: c.text, width: 68, textAlign: 'center' },
     timeSep: { fontSize: 40, ...ff('900'), color: c.text, marginBottom: 8 },
     quickMins: { flexDirection: 'row', gap: 10, marginTop: 20 },
-    quickBtn: { paddingHorizontal: 16, paddingVertical: 8, backgroundColor: c.bg, borderRadius: 10, borderWidth: 2, borderColor: c.cardBorder },
+    quickBtn: { paddingHorizontal: 16, paddingVertical: 8, ...pill(c), borderRadius: 22 },
     quickBtnActive: { backgroundColor: c.primary, borderColor: c.primary },
     quickBtnText: { fontSize: 14, color: c.textMuted, ...ff('700') },
     quickBtnTextActive: { color: c.onPrimary },

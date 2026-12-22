@@ -5,6 +5,7 @@ import { View, StyleSheet, TouchableOpacity, Modal, ScrollView } from 'react-nat
 import { Text } from '@/ui/scaled';
 import { useTranslation } from 'react-i18next';
 import { leaveTypeLabel } from '@/utils/leaveStatus';
+import { sheetSurface } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { Icon } from '@/components/Icon';
@@ -59,11 +60,11 @@ export function LeaveTypeSheet({ visible, selected, onSelect, onClose, options =
 const makeTs = (c: ThemeColors) =>
   StyleSheet.create({
     overlay: { flex: 1, backgroundColor: c.overlay },
-    sheet: { backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 16, paddingBottom: 32 },
+    sheet: { ...sheetSurface(c), borderRadius: 34, margin: 8, paddingHorizontal: 16, paddingBottom: 32 },
     handle: { width: 40, height: 4, backgroundColor: c.cardBorder, borderRadius: 2, alignSelf: 'center', marginTop: 12, marginBottom: 16 },
     title: { fontSize: 18, color: c.text, marginBottom: 8, ...ff('900') },
     list: { maxHeight: 360 },
-    item: { flexDirection: 'row', alignItems: 'center', paddingVertical: 15, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    item: { flexDirection: 'row', alignItems: 'center', paddingVertical: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     itemText: { flex: 1, fontSize: 15, color: c.text, ...ff('700') },
     itemTextActive: { color: c.primaryLight, ...ff('900') },
   });

@@ -117,16 +117,16 @@ export default function BirthdaysScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    searchWrapper: { paddingHorizontal: 16, paddingVertical: 10, flexShrink: 0, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    searchWrapper: { paddingHorizontal: 16, paddingVertical: 10, flexShrink: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
 
     list: { paddingTop: 4, paddingBottom: 32 },
     separator: { height: 1, backgroundColor: c.cardBorder, marginLeft: 76 },
     gridRow: { gap: 12, paddingHorizontal: 16 },
 
-    empRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: c.bg },
+    empRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
     empRowGrid: {
       flex: 1, marginHorizontal: 0, marginBottom: 12,
-      borderRadius: 14, borderWidth: 2, borderColor: c.cardBorder,
+      borderRadius: 14, borderWidth: 1, borderColor: c.cardBorder,
     },
     empInfo: { flex: 1, gap: 2 },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },

@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useLocalSearchParams } from 'expo-router';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -247,7 +248,7 @@ const makeStyles = (c: ThemeColors) =>
     manual: { marginBottom: 12 },
     content: { paddingHorizontal: 16, paddingBottom: 32 },
 
-    card: { backgroundColor: c.card, borderRadius: 16, padding: 16, marginTop: 12, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginTop: 12 },
     cardTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
     cardIcon: { fontSize: 16, ...ff('700') },
     cardTitle: { fontSize: 15, ...ff('800'), color: c.text, flex: 1 },
@@ -260,7 +261,7 @@ const makeStyles = (c: ThemeColors) =>
     dayCellWeekend: { backgroundColor: c.weekend, borderRadius: 10 },
     dayCellAbsent: { backgroundColor: c.errorSoft, borderRadius: 10 },
     dayCellToday: { backgroundColor: c.primary, borderRadius: 10 },
-    dayCellSelected: { borderWidth: 2, borderColor: c.primaryLight, borderRadius: 10 },
+    dayCellSelected: { outlineWidth: 2, outlineStyle: 'solid', outlineColor: c.brandStrong, borderRadius: 10 },
 
     dayText: { fontSize: 14, ...ff('700'), color: c.text },
     dayTextWeekend: { color: c.primaryLight },
@@ -280,7 +281,7 @@ const makeStyles = (c: ThemeColors) =>
     scheduleLabel: { fontSize: 12, color: c.textMuted, marginTop: 4, ...ff('700') },
 
     emptyText: { color: c.textMuted, textAlign: 'center', paddingVertical: 20, fontSize: 14, ...ff('700') },
-    eventRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
+    eventRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     eventTime: { fontSize: 14, ...ff('800'), color: c.text, width: 44 },
     eventDir: { fontSize: 13, color: c.textSecondary, ...ff('700') },
 

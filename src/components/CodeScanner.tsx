@@ -80,7 +80,7 @@ export function CodeScanner({
         <View style={[styles.frame, { borderColor: colors.brand }]} />
         {busy && <ActivityIndicator style={styles.spinner} size="large" color={colors.brand} />}
       </View>
-      <View style={[styles.bottom, { backgroundColor: colors.bg }]}>
+      <View style={styles.bottom}>
         <Text variant="body" tone="muted" style={styles.centerText}>
           {hint}
         </Text>

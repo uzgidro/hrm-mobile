@@ -238,7 +238,7 @@ export default function SubmitReportScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    submitBtn: { minWidth: 80, height: 38, borderRadius: 10, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+    submitBtn: { minWidth: 80, height: 38, borderRadius: 26, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
     submitBtnDisabled: { opacity: 0.5 },
     submitBtnText: { color: c.onPrimary, ...ff('800'), fontSize: 14 },
 
@@ -252,7 +252,7 @@ const makeStyles = (c: ThemeColors) =>
     returnedText: { fontSize: 13, color: c.text, lineHeight: 19, ...ff('700') },
 
     input: {
-      backgroundColor: c.card, borderRadius: 12, borderWidth: 2, borderColor: c.cardBorder,
+      backgroundColor: c.field, borderRadius: 18, borderWidth: 1, borderColor: c.fieldBorder,
       paddingHorizontal: 14, paddingVertical: 12, fontSize: 14, color: c.text, ...ff('700') },
     textArea: { minHeight: 140 },
   });

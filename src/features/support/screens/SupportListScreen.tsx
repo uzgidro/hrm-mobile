@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import dayjs from 'dayjs';
 import { useAuthStore } from '@/store/authStore';
+import { pill, glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -163,19 +164,18 @@ const makeStyles = (c: ThemeColors) =>
     subtitle: { fontSize: 13.5, color: c.textSecondary, paddingHorizontal: 16, marginBottom: 8, ...ff('700') },
     tabsRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 10 },
     tab: {
-      paddingHorizontal: 16, paddingVertical: 8, borderRadius: 14, backgroundColor: c.card,
-      borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      paddingHorizontal: 16, paddingVertical: 8, borderRadius: 22, ...pill(c),
     },
     tabActive: { backgroundColor: c.primarySoft, borderColor: c.tabBarActiveBorder },
     tabText: { fontSize: 13.5, color: c.textSecondary, ...ff('900') },
     tabTextActive: { color: c.primaryLight },
     searchWrap: { paddingHorizontal: 16, paddingBottom: 8 },
     chipRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 10, alignItems: 'center' },
-    chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 14, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder },
+    chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 22, ...pill(c) },
     chipActive: { backgroundColor: c.warningSoft, borderColor: c.warning },
     chipText: { fontSize: 13, color: c.textSecondary, ...ff('800') },
     chipTextActive: { color: c.warning },
-    chipSubtle: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder },
+    chipSubtle: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 22, ...pill(c) },
     chipSubtleActive: { backgroundColor: c.primarySoft, borderColor: c.tabBarActiveBorder },
     chipSubtleText: { fontSize: 13, color: c.textSecondary, ...ff('800') },
     chipSubtleTextActive: { color: c.primaryLight },
@@ -184,8 +184,7 @@ const makeStyles = (c: ThemeColors) =>
     unreadText: { fontSize: 11, color: '#fff', ...ff('900') },
     content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24 },
     card: {
-      padding: 14, marginBottom: 10, backgroundColor: c.card, borderRadius: 16,
-      borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
+      padding: 14, marginBottom: 10, ...glass(c, { soft: true }), borderRadius: 30,
     },
     cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
     priority: { fontSize: 13, color: c.textSecondary, ...ff('900') },

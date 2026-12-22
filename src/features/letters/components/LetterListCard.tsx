@@ -3,6 +3,7 @@ import { Text } from '@/ui/scaled';
 import { router } from 'expo-router';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -81,10 +82,10 @@ export function LetterListCard({
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    card: { backgroundColor: c.card, borderRadius: 16, padding: 16, marginBottom: 10, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder, gap: 8 },
+    card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginBottom: 10, gap: 8 },
     cardAction: { borderColor: c.warning },
     unseenDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary },
-    cardSelected: { borderColor: c.primary, borderWidth: 2 },
+    cardSelected: { outlineColor: c.brandStrong, outlineWidth: 2, outlineStyle: 'solid' },
     cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     cardType: { flex: 1, fontSize: 15, ...ff('800'), color: c.text },
     badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
