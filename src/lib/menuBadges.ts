@@ -21,6 +21,10 @@ export interface MenuBadges {
   unread_notifications?: number;
   /** New branch exam requests waiting for the clinic desk. Absent on an older server. */
   medical_requests?: number;
+  /** Modules added later; absent on an older server. */
+  zoom?: number;
+  services?: number;
+  kpi?: number;
 }
 
 // Under the `['notifications']` prefix on purpose: the push service and the

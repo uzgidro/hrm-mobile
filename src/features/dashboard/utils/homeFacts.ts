@@ -46,10 +46,7 @@ export interface DeskRow {
   count: number;
   href: Href;
 }
-/** Numbers the server adds to the menu badges for the modules that have them. */
-type AllBadges = Partial<MenuBadges> & { zoom?: number; services?: number; kpi?: number };
-
-const DESK: { key: keyof AllBadges; page: PageKey; icon: IconName; tint: ModuleTintKey; href: string }[] = [
+const DESK: { key: keyof MenuBadges; page: PageKey; icon: IconName; tint: ModuleTintKey; href: string }[] = [
   { key: 'orders', page: 'orders', icon: 'orders', tint: 'orange', href: '/documents?seg=orders' },
   { key: 'letters', page: 'letters', icon: 'mail', tint: 'green', href: '/documents?seg=letters' },
   { key: 'leaves', page: 'requests', icon: 'checklist', tint: 'pink', href: '/work-leaves' },
@@ -67,7 +64,7 @@ const DESK: { key: keyof AllBadges; page: PageKey; icon: IconName; tint: ModuleT
  */
 export function deskRows(
   user: User | null | undefined,
-  badges: AllBadges | null | undefined,
+  badges: Partial<MenuBadges> | null | undefined,
   farCheckins: number | undefined,
   shown: readonly string[] = [],
 ): DeskRow[] {

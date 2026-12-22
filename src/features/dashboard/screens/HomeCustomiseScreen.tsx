@@ -187,7 +187,7 @@ function HomeEditor({ board }: { board: HomeBoardKind }) {
                   />
                   {shown.filter((k) => blockDef(k)?.hintKey).map((k) => (
                     <Text key={k} variant="caption" tone="subtle" style={styles.note}>
-                      {`${name(k)} — ${t(blockDef(k)!.hintKey!)}`}
+                      {`${name(k)}: ${t(blockDef(k)!.hintKey!)}`}
                     </Text>
                   ))}
                 </Card>

@@ -14,6 +14,7 @@ import { ff } from '@/theme/typography';
 import { useBreakpoint } from '@/utils/responsive';
 import { ScreenHeader, HeaderAction } from '@/components/ScreenHeader';
 import { Icon } from '@/components/Icon';
+import { ChipScroll } from '@/components/ChipScroll';
 import { Screen } from '@/components/Screen';
 import { LoadingView, EmptyState, ErrorState } from '@/components/StateViews';
 import { EmployeeAvatar } from '@/components/EmployeeAvatar';
@@ -74,6 +75,12 @@ export default function LoyihaDetailScreen() {
   });
 
   const members = ws?.members ?? [];
+  const memberChips = members.map((m, i) => (
+    <View key={m.id ?? i} style={styles.memberChip}>
+      <EmployeeAvatar emp={m.member ?? {}} size={26} />
+      <Text style={styles.memberName} numberOfLines={1} grow>{m.member?.legal_name || t('projects.memberFallback')}</Text>
+    </View>
+  ));
   const owner = isBoardOwner(ws, user);
   const canAddCard = canCreateCard(user);
 
@@ -227,16 +234,7 @@ export default function LoyihaDetailScreen() {
           {members.length > 0 && (
             <>
               <Text style={styles.sectionLabel}>{t('projects.membersTitle', { count: members.length })}</Text>
-              <View style={styles.card}>
-                <View style={styles.memberWrap}>
-                  {members.map((m, i) => (
-                    <View key={m.id ?? i} style={styles.memberChip}>
-                      <EmployeeAvatar emp={m.member ?? {}} size={26} />
-                      <Text style={styles.memberName} numberOfLines={1} grow>{m.member?.legal_name || t('projects.memberFallback')}</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
+              {bp.isTablet ? <View style={styles.memberWrap}>{memberChips}</View> : <ChipScroll contentContainerStyle={styles.memberStrip}>{memberChips}</ChipScroll>}
             </>
           )}
 
@@ -324,9 +322,11 @@ const makeStyles = (c: ThemeColors) =>
     addColBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.primarySoft, borderRadius: 26, paddingHorizontal: 16, minHeight: 44 },
     addColText: { fontSize: 13, color: c.brandStrong, ...ff('800') },
 
-    memberWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    // One line on a phone: the columns below are what the screen is for.
+    memberStrip: { gap: 8, paddingVertical: 8 },
+    memberWrap: { marginTop: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     memberChip: { flexDirection: 'row', alignItems: 'center', gap: 6, ...pill(c), borderRadius: 20, paddingVertical: 4, paddingHorizontal: 4, paddingRight: 12 },
-    memberName: { fontSize: 12, color: c.text, ...ff('700'), maxWidth: 130 },
+    memberName: { fontSize: 12, color: c.text, ...ff('700'), maxWidth: 180 },
 
     // Tablet-landscape board row: tracks sit side by side and scroll
     // horizontally instead of stacking full-width down the screen.

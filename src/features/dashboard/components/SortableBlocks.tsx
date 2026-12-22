@@ -208,6 +208,6 @@ const styles = StyleSheet.create({
   dot: { width: 10, height: 10, borderRadius: 5 },
   textGap: { marginLeft: 4 },
   title: { flexShrink: 1, fontSize: 14, lineHeight: 19 },
-  // The glyphs line up with the card's edge, the 44pt targets reach into its padding.
-  actions: { flexDirection: 'row', marginRight: -12 },
+  // The round buttons reach a little into the card's padding, never past its edge.
+  actions: { flexDirection: 'row', marginRight: -8 },
 });

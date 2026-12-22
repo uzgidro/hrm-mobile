@@ -77,17 +77,19 @@ export default function MedicalRequestsScreen() {
       {user.medical_can_request === true && (
         <Button testID="medreq-new" label={t('medicalRequest.new')} icon="plus" full disabled={!canAsk} onPress={() => setAsking(true)} />
       )}
-      <Segmented<RequestFilter>
-        testID="medreq-filter"
-        value={filter}
-        onChange={setFilter}
-        options={[
-          { value: '', label: t('medicalRequest.filterAll') },
-          { value: 'new', label: t('medicalRequest.status_new') },
-          { value: 'accepted', label: t('medicalRequest.status_accepted') },
-          { value: 'rejected', label: t('medicalRequest.status_rejected') },
-        ]}
-      />
+      <View style={[styles.tabs, user.medical_can_request === true && styles.tabsBelow]}>
+        <Segmented<RequestFilter>
+          testID="medreq-filter"
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: '', label: t('medicalRequest.filterAll') },
+            { value: 'new', label: t('medicalRequest.status_new') },
+            { value: 'accepted', label: t('medicalRequest.status_accepted') },
+            { value: 'rejected', label: t('medicalRequest.status_rejected') },
+          ]}
+        />
+      </View>
       {q.isPending ? (
         <LoadingView />
       ) : q.isError ? (
@@ -111,5 +113,7 @@ export default function MedicalRequestsScreen() {
 }
 
 const styles = StyleSheet.create({
+  tabs: { marginBottom: 12 },
+  tabsBelow: { marginTop: 12 },
   list: { gap: 12, paddingBottom: 24 },
 });
