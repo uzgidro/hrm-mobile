@@ -3,6 +3,7 @@
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
+import { useLargeText } from '@/store/textSizeStore';
 import type { IconName } from '@/components/Icon';
 import { Button } from './Button';
 import { Card } from './Card';
@@ -120,6 +121,23 @@ export function HeroCard({
 function Cols({ cols }: { cols: { value: string | number; label: string }[] }) {
   const { colors: c } = useTheme();
   const line = { borderColor: c.border };
+  // Large text: a third of the card is too narrow for a word, so each pair takes a line.
+  if (useLargeText()) {
+    return (
+      <View style={[styles.lines, line]}>
+        {cols.slice(0, 3).map((x) => (
+          <View key={x.label} style={styles.lineRow}>
+            <Text variant="caption" weight="600" style={styles.flex}>
+              {x.label}
+            </Text>
+            <Text variant="heading" style={styles.colValue}>
+              {String(x.value)}
+            </Text>
+          </View>
+        ))}
+      </View>
+    );
+  }
   return (
     <View style={[styles.cols, line]}>
       {cols.slice(0, 3).map((x, i) => (
@@ -148,6 +166,8 @@ const styles = StyleSheet.create({
   bar: { marginTop: 14 },
   ends: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 7 },
   cols: { flexDirection: 'row', marginTop: 14, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  lines: { gap: 6, marginTop: 14, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  lineRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   col: { flex: 1, minWidth: 0 },
   colNext: { paddingLeft: 12, borderLeftWidth: StyleSheet.hairlineWidth },
   colValue: { fontSize: 20, lineHeight: 25, fontWeight: '700' },
