@@ -3,7 +3,7 @@
 // Which tabs there are is decided by `visibleTabs`.
 import React, { useEffect, useState } from 'react';
 import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -17,7 +17,7 @@ import { RoundAction } from '@/ui/Fab';
 import { TAB_BAR_HEIGHT, tabBarBottom, useFabSlots } from '@/ui/shellStore';
 import { TAB_META, type TabKey } from '@/utils/tabs';
 import { useTextScale } from '@/store/textSizeStore';
-import { fitLabelFontSize } from '../utils/fitLabel';
+import { fitLabelFontSize, tabWidths } from '../utils/fitLabel';
 
 const LABEL_SIZE = 11;
 const PAD = 4;
@@ -43,8 +43,15 @@ export function TabBar({
   const fab = useFabSlots((s) => (active ? s.slots[active] : undefined));
   const typing = useTyping();
   const [barWidth, setBarWidth] = useState(0);
-  const slot = barWidth > 0 ? (barWidth - PAD * 2) / Math.max(1, visible.length) : 0;
-  const mark = useAnimatedStyle(() => ({ transform: [{ translateX: spot.value * slot }] }), [slot]);
+  const labels = visible.map((key) => t(TAB_META[key].labelKey));
+  const widths = tabWidths(labels, barWidth - PAD * 2, LABEL_SIZE * Math.min(textScale, 1.2));
+  const places = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
+  const layoutKey = widths.join();
+  const mark = useAnimatedStyle(() => {
+    if (widths.length < 2) return { left: PAD, width: widths[0] ?? 0 };
+    const at = widths.map((_, i) => i);
+    return { left: PAD + interpolate(spot.value, at, places), width: interpolate(spot.value, at, widths) };
+  }, [layoutKey]);
   const bottom = tabBarBottom(insets.bottom);
   if (typing) return null;
 
@@ -54,15 +61,15 @@ export function TabBar({
       <View style={[styles.line, { paddingBottom: bottom }]}>
         <View accessibilityRole="tablist" onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)} style={[styles.bar, barGlass(c)]}>
           <Blur radius={TAB_BAR_HEIGHT / 2} />
-          {slot > 0 && visible.includes(active as TabKey) && (
-            <Animated.View style={[styles.spot, { width: slot, backgroundColor: c.tabSpot }, mark]} />
+          {barWidth > 0 && visible.includes(active as TabKey) && (
+            <Animated.View style={[styles.spot, { backgroundColor: c.tabSpot }, mark]} />
           )}
-          {visible.map((key) => {
+          {visible.map((key, i) => {
             const meta = TAB_META[key];
             const focused = active === key;
             const badge = badges?.[key];
-            const label = t(meta.labelKey);
-            const fontSize = fitLabelFontSize(label, (slot - 4) / textScale, { base: LABEL_SIZE, min: 8.5, em: 0.6 });
+            const label = labels[i];
+            const fontSize = fitLabelFontSize(label, (widths[i] - 4) / textScale, { base: LABEL_SIZE, min: 8.5, em: 0.6 });
             const color = focused ? c.brandStrong : c.fg;
             return (
               <Pressable
@@ -72,7 +79,7 @@ export function TabBar({
                 accessibilityRole="tab"
                 accessibilityLabel={badge ? `${label}, ${badge}` : label}
                 accessibilityState={{ selected: focused }}
-                style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+                style={({ pressed }) => [styles.item, { flexGrow: widths[i] || 1 }, pressed && styles.pressed]}
               >
                 <View>
                   <Icon name={meta.icon} size={25} color={color} />
@@ -118,8 +125,8 @@ const styles = StyleSheet.create({
   dock: { position: 'absolute', left: 0, right: 0, bottom: 0, pointerEvents: 'box-none' },
   line: { flexDirection: 'row', justifyContent: 'center', gap: 10, paddingHorizontal: 16, pointerEvents: 'box-none' },
   bar: { flex: 1, maxWidth: 460, height: TAB_BAR_HEIGHT, borderRadius: TAB_BAR_HEIGHT / 2, padding: PAD, flexDirection: 'row' },
-  spot: { position: 'absolute', left: PAD, top: PAD, bottom: PAD, borderRadius: (TAB_BAR_HEIGHT - PAD * 2) / 2 },
-  item: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  spot: { position: 'absolute', top: PAD, bottom: PAD, borderRadius: (TAB_BAR_HEIGHT - PAD * 2) / 2 },
+  item: { flexBasis: 0, flexShrink: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 2 },
   pressed: { transform: [{ scale: 0.95 }] },
   label: { alignSelf: 'stretch', textAlign: 'center', fontWeight: '600', letterSpacing: 0 },
   badge: { position: 'absolute', top: -5, left: 15 },

@@ -258,14 +258,14 @@ export default function LeaveDetailScreen() {
         {(leave.assigned_signers?.length ?? 0) > 0 && (
           <View style={s.signersCard}>
             <Text style={s.signersTitle}>{t('leaves.signersTitle')}</Text>
-            {leave.assigned_signers!.map((signer) => {
+            {leave.assigned_signers!.map((signer, i, all) => {
               const hasSigned = leave.signers?.some((sg) => sg.id === signer.id);
               // Web RequestPermissionPage:296 parity: the signer who rejected is marked red.
               const rejected = !hasSigned && (leave.reject_by_id ?? leave.rejected_by?.id) === signer.id;
               const tone = hasSigned ? colors.success : rejected ? colors.error : colors.warning;
               const bg = hasSigned ? colors.successSoft : rejected ? colors.errorSoft : colors.warningSoft;
               return (
-                <View key={signer.id} style={s.signerRow}>
+                <View key={signer.id} style={[s.signerRow, i === all.length - 1 && s.signerRowLast]}>
                   <EmployeeAvatar emp={signer} size={40} />
                   <View style={s.signerInfo}>
                     <Text style={s.signerName}>{signer.legal_name}</Text>
@@ -362,6 +362,7 @@ const makeStyles = (c: ThemeColors) =>
 
     signersCard: { ...glass(c, { soft: true }), borderRadius: 24, paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4, marginBottom: 10 },
     signersTitle: { fontSize: 13, ...ff('800'), color: c.textSecondary, marginBottom: 12 },
+    signerRowLast: { borderBottomWidth: 0, marginBottom: 0 },
     signerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 12, marginBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     signerInfo: { flex: 1 },
     signerName: { fontSize: 13, ...ff('700'), color: c.text },

@@ -187,24 +187,30 @@ export function VisitorDetailView({ id, embedded = false }: { id: number; embedd
           )}
 
           <View style={styles.card}>
+            <View style={styles.rows}>
             <Row icon="phone" label={t('visitors.fieldPhone')} value={formatUzPhone(v.phone_number)} onPress={telUrl(v.phone_number) ? () => { void Linking.openURL(telUrl(v.phone_number)).catch(() => {}); } : undefined} styles={styles} colors={colors} />
             <Row icon="mail" label={t('visitors.fieldTelegram')} value={v.telegram_username ? `@${v.telegram_username.replace(/^@/, '')}` : ''} styles={styles} colors={colors} />
             <Row icon="idcard" label={t('visitors.fieldPin')} value={v.personal_identification_number} styles={styles} colors={colors} />
+            </View>
           </View>
 
           <Text style={styles.sectionLabel}>{t('visitors.hostSection')}</Text>
           <View style={styles.card}>
+            <View style={styles.rows}>
             <Row icon="user" label={t('visitors.fieldHost')} value={v.host_employee_name} styles={styles} colors={colors} />
             <Row icon="phone" label={t('visitors.fieldHostPhone')} value={v.host_employee_internal_phone} styles={styles} colors={colors} />
             <Row icon="building" label={t('visitors.fieldBranch')} value={v.organization_branch?.name} styles={styles} colors={colors} />
+            </View>
           </View>
 
           <Text style={styles.sectionLabel}>{t('visitors.permitSection')}</Text>
           <View style={styles.card}>
+            <View style={styles.rows}>
             <Row icon="calendar" label={t('visitors.fieldValidFrom')} value={v.valid_from ? dayjs(v.valid_from).format('DD.MM.YYYY HH:mm') : ''} styles={styles} colors={colors} />
             <Row icon="calendar" label={t('visitors.fieldValidUntil')} value={v.valid_until ? dayjs(v.valid_until).format('DD.MM.YYYY HH:mm') : ''} styles={styles} colors={colors} />
             <Row icon="clock" label={t('visitors.fieldLastVisit')} value={v.last_visit_time ? dayjs(v.last_visit_time).format('DD.MM.YYYY HH:mm') : ''} styles={styles} colors={colors} />
             <Row icon="checklist" label={t('visitors.fieldVisitCount')} value={v.visit_count != null ? String(v.visit_count) : ''} styles={styles} colors={colors} />
+            </View>
           </View>
           <View style={{ height: 24 }} />
         </ScrollView>
@@ -243,7 +249,9 @@ const makeStyles = (c: ThemeColors) =>
 
     sectionLabel: { fontSize: 15, ...ff('800'), color: c.textMuted, marginBottom: 8, marginLeft: 4 },
     card: { ...glass(c, { soft: true }), borderRadius: 24, paddingHorizontal: 14, marginBottom: 12 },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder, marginTop: -StyleSheet.hairlineWidth },
+    // Cuts the line over the first row, whichever row that is.
+    rows: { overflow: 'hidden' },
     rowIcon: { width: 26, alignItems: 'center' },
     rowLabel: { fontSize: 11, color: c.textMuted, ...ff('700') },
     rowValue: { fontSize: 14, color: c.text, ...ff('700'), marginTop: 1 },

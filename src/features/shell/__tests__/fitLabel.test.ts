@@ -1,4 +1,4 @@
-import { fitLabelFontSize, longestWord } from '../utils/fitLabel';
+import { tabWidths, fitLabelFontSize, longestWord } from '../utils/fitLabel';
 
 describe('fitLabel — uzun ruscha yorliqlar so‘z o‘rtasidan bo‘linmasin', () => {
   it('eng uzun so‘z', () => {
@@ -29,5 +29,22 @@ describe('fitLabel — uzun ruscha yorliqlar so‘z o‘rtasidan bo‘linmasin',
   it('pastki chegara va o‘lchanmagan kenglik', () => {
     expect(fitLabelFontSize('Очень-оченьдлинноеслово', 40, { base: 11, min: 8.5 })).toBe(8.5);
     expect(fitLabelFontSize('Посещаемость', 0, { base: 11, min: 8.5 })).toBe(11);
+  });
+});
+
+describe('tabWidths', () => {
+  it('keeps the tabs equal while the labels fit', () => {
+    expect(tabWidths(['Asosiy', 'Davomat', 'Profil'], 300, 11)).toEqual([100, 100, 100]);
+  });
+
+  it('gives a long word its room and keeps the total', () => {
+    const w = tabWidths(['Главная', 'Посещаемость', 'Документы', 'Модули', 'Профиль'], 320, 11);
+    expect(w[1]).toBeGreaterThan(80);
+    expect(Math.min(...w)).toBeGreaterThanOrEqual(44);
+    expect(w.reduce((a, b) => a + b, 0)).toBeCloseTo(320);
+  });
+
+  it('falls back to equal tabs when nothing can fit', () => {
+    expect(tabWidths(['Посещаемость', 'Посещаемость'], 100, 11)).toEqual([50, 50]);
   });
 });

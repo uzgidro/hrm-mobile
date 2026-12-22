@@ -444,11 +444,11 @@ const makeStyles = (c: ThemeColors) =>
     userName: { fontSize: 18, ...ff('900'), color: c.text },
     userRole: { fontSize: 13, color: c.textSecondary, marginTop: 2, ...ff('700') },
 
-    userActions: { flexDirection: 'row', gap: 10 },
+    userActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     noCard: { fontSize: 13, color: c.textMuted, ...ff('700') },
     actionBtn: {
-      flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-      gap: 8, paddingVertical: 12, borderRadius: 22,
+      flexGrow: 1, flexBasis: 'auto', flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+      gap: 8, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 22,
       ...pill(c),
     },
     actionBtnText: { fontSize: 13, ...ff('800'), color: c.textSecondary },
@@ -474,7 +474,7 @@ const makeStyles = (c: ThemeColors) =>
     // 2×2 grid for the 4 languages (a single row of 4 is too cramped).
     langGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     langOption: {
-      width: '48%', flexGrow: 1, flexDirection: 'row', alignItems: 'center',
+      minWidth: '48%', flexGrow: 1, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center',
       justifyContent: 'center', gap: 8, minHeight: 50, borderRadius: 25,
       ...pill(c),
     },

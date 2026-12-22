@@ -24,3 +24,22 @@ export function fitLabelFontSize(
   const fit = Math.floor((width / (chars * em)) * 2) / 2;
   return Math.max(min, Math.min(base, fit));
 }
+
+/**
+ * Widths of the tabs of one bar. Equal while every label fits its share at `size`; otherwise a
+ * long word («Посещаемость») takes room from the short ones, so all labels keep one size.
+ */
+export function tabWidths(labels: string[], total: number, size: number, em = 0.62): number[] {
+  const n = labels.length;
+  if (n === 0 || total <= 0) return labels.map(() => 0);
+  const need = labels.map((l) => [...l].length * size * em + 4);
+  const sum = need.reduce((a, b) => a + b, 0);
+  if (sum > total || need.every((w) => w <= total / n)) return need.map(() => total / n);
+  // Words wider than the common width keep what they need; the rest is shared equally.
+  let level = total / n;
+  for (let i = 0; i < n; i += 1) {
+    const wide = need.filter((w) => w > level);
+    level = (total - wide.reduce((a, b) => a + b, 0)) / Math.max(1, n - wide.length);
+  }
+  return need.map((w) => Math.max(w, level));
+}

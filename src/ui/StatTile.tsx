@@ -7,6 +7,7 @@ import { heroColors } from '@/theme/palettes';
 import { heroGlass, radii, type ModuleTintKey } from '@/theme/tokens';
 import { useCardLook } from '@/theme/CardLook';
 import type { IconName } from '@/components/Icon';
+import { useTextScale } from '@/store/textSizeStore';
 import { cardGround } from './Card';
 import { useGround } from './cardContext';
 import { IconCircle, type CircleTone } from './IconCircle';
@@ -23,6 +24,12 @@ export function numberSize(text: string, width: number, max = 34, min = 17): num
   const units = Array.from(text).reduce((a, ch) => a + (/[\s.,:'’]/.test(ch) ? 0.3 : 0.62), 0);
   if (!units) return max;
   return Math.max(min, Math.min(max, Math.floor(width / units)));
+}
+
+/** Label size at which its longest word stays whole («Посещаемость» in a half-width tile). */
+function labelSize(label: string, room: number, base: number): number {
+  const chars = label.split(/[\s-]+/).reduce((m, w) => Math.max(m, Array.from(w).length), 0);
+  return room > 0 && chars ? Math.max(11, Math.min(base, Math.floor(room / (chars * 0.63)))) : base;
 }
 
 export function StatTile({
@@ -79,7 +86,11 @@ export function StatTile({
   const [width, setWidth] = useState(0);
   const hero = variant === 'hero';
   const text = String(value);
+  const textScale = useTextScale();
   const room = width > 0 ? width - 28 - (ring !== undefined ? 60 : 0) - (unit ? unit.length * 9 + 4 : 0) : 118;
+  const base = size === 'sm' ? 13 : 15;
+  const headRoom = width > 0 ? width - 31 - (icon && ring === undefined && size !== 'sm' ? 42 : 0) : 0;
+  const fitted = labelSize(label, headRoom / textScale, base);
   const px = numberSize(text, room, size === 'sm' ? 24 : 34);
   const circle: CircleTone = tone === 'neutral' ? 'solid' : tone;
   const toneColor = tone === 'warning' ? c.warningMark : tone === 'danger' ? c.dangerMark : undefined;
@@ -106,7 +117,7 @@ export function StatTile({
     ) : (
       <>
         <View style={styles.head}>
-          <Text variant={size === 'sm' ? 'caption' : 'label'} weight="600" tone="muted" numberOfLines={labelLines} style={styles.flex}>
+          <Text variant={size === 'sm' ? 'caption' : 'label'} weight="600" tone="muted" numberOfLines={labelLines} style={[styles.flex, fitted < base && { fontSize: fitted }]}>
             {label}
           </Text>
           {icon && ring === undefined && size !== 'sm' && <IconCircle icon={icon} tone={circle} size={34} />}
