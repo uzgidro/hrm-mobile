@@ -13,7 +13,7 @@ import { toast } from '@/lib/toast';
 import { confirm } from '@/lib/confirm';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useTheme } from '@/theme/ThemeProvider';
-import { radii } from '@/theme/tokens';
+import { radii, heroGlass } from '@/theme/tokens';
 import {
   Badge,
   Button,
@@ -297,7 +297,7 @@ function ContinueHero({ enrollments, loading, onBrowse }: { enrollments: Learnin
   const pct = clampProgress(last?.progress);
   return (
     <View style={styles.heroWrap}>
-      <View style={[styles.hero, { backgroundColor: c.brandDeep }]} testID="continue-hero">
+      <View style={[styles.hero, heroGlass(c)]} testID="continue-hero">
         {last ? (
           <>
             <Text variant="caption" style={[styles.kicker, { color: c.fgOnBrand }]}>

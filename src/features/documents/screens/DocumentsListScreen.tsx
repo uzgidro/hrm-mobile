@@ -11,6 +11,7 @@ import { ff } from '@/theme/typography';
 import { useBreakpoint } from '@/utils/responsive';
 import { Icon } from '@/components/Icon';
 import { SearchBox } from '@/components/SearchBox';
+import { useTabBarInset } from '@/ui/shellStore';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { LoadingView, EmptyState, ErrorState } from '@/components/StateViews';
@@ -31,6 +32,7 @@ export default function DocumentsListScreen({ embedded = false }: { embedded?: b
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
+  const bottom = useTabBarInset();
   const bp = useBreakpoint();
   const cols = bp.isTablet ? (bp.isLandscape ? 3 : 2) : 1;
   const [search, setSearch] = useState('');
@@ -121,7 +123,7 @@ export default function DocumentsListScreen({ embedded = false }: { embedded?: b
           numColumns={cols}
           columnWrapperStyle={cols > 1 ? styles.gridRow : undefined}
           keyExtractor={(r) => (r.kind === 'folder' ? `d${r.folder.id}` : `f${r.file.id}`)}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, bottom > 0 && { paddingBottom: bottom }]}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl refreshing={isFetching && !isLoading} onRefresh={refetch} tintColor={colors.primary} />
