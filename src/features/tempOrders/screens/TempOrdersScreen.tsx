@@ -8,7 +8,8 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store/authStore';
-import { isHR, isMasterAdmin } from '@/utils/roles';
+import { canCrudEmployees, isHR, isMasterAdmin } from '@/utils/roles';
+import { IncomingTransfers } from '../components/IncomingTransfers';
 import { monthName } from '@/i18n/dates';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { PickerModal } from '@/components/PickerModal';
@@ -77,6 +78,7 @@ export default function TempOrdersScreen() {
     <View style={styles.root}>
       <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
         {header}
+        {canCrudEmployees(user) && <IncomingTransfers branchId={branchId} />}
         <View style={styles.filters}>
           <SearchField
             value={search}

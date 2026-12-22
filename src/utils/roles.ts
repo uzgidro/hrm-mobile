@@ -144,6 +144,14 @@ export function isBranchHr(user: User | null | undefined, branchId?: number | nu
   return isHR(user) && employeeBranchIds(user).includes(Number(branchId));
 }
 
+/**
+ * Backend `_can_crud_employees` / `_require_employee_crud`: HR and the site master-admin only
+ * (not ministr, not `admin`). Also gates passwords, turnstile push and incoming transfers.
+ */
+export function canCrudEmployees(user?: User | null): boolean {
+  return isSiteMasterAdmin(user) || isHR(user);
+}
+
 export function isDeputy(user?: User | null): boolean {
   return hasMultiOrgRole(user, 'deputy');
 }

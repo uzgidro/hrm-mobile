@@ -1,7 +1,7 @@
 // Vaqtinchalik buyruqlar ro'yxati — v2 `useTempOrders` (work-leaves/hr-list).
 import { queryOptions, keepPreviousData } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
-import { WORK_LEAVES_HR_LIST, WORK_LEAVES_PART_TIME_EMPLOYEES } from '@/api/urls';
+import { WORK_LEAVES_HR_LIST, WORK_LEAVES_PART_TIME_EMPLOYEES, WORK_LEAVES_TRANSFERS_INCOMING } from '@/api/urls';
 import type { PartTimeEmployee, ScheduleChange } from '../utils/fullTime';
 
 export type TempOrder = {
@@ -60,6 +60,28 @@ export function partTimeEmployeesQuery(branchId: number | undefined) {
     queryKey: [...tempOrderKeys.all, 'part-time', branchId ?? null] as const,
     queryFn: async (): Promise<PartTimeEmployee[]> => {
       const r = await apiClient.get(WORK_LEAVES_PART_TIME_EMPLOYEES, {
+        params: branchId ? { organization_branch_id: branchId } : {},
+      });
+      return Array.isArray(r.data) ? r.data : [];
+    },
+  });
+}
+
+type Named = { id: number; name?: string | null } | null;
+
+/** A permanent transfer to my branch that waits for my answer (backend `IncomingTransferRead`). */
+export type IncomingTransfer = TempOrder & {
+  transfer_to_branch?: Named;
+  from_branch?: Named;
+  from_department?: Named;
+  from_job_position?: Named;
+};
+
+export function incomingTransfersQuery(branchId: number | undefined) {
+  return queryOptions({
+    queryKey: [...tempOrderKeys.all, 'incoming', branchId ?? null] as const,
+    queryFn: async (): Promise<IncomingTransfer[]> => {
+      const r = await apiClient.get(WORK_LEAVES_TRANSFERS_INCOMING, {
         params: branchId ? { organization_branch_id: branchId } : {},
       });
       return Array.isArray(r.data) ? r.data : [];
