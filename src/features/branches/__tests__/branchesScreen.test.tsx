@@ -225,6 +225,20 @@ describe('BranchesScreen (v2 BranchesPage)', () => {
     expect(await screen.findByPlaceholderText('head-office')).toBeTruthy();
   });
 
+  it('branch-bound admin: no add or delete, topology is read-only', async () => {
+    useAuthStore.setState({
+      user: { id: 4, type: 'admin', admin: { organization_branch_id: 2 } } as never,
+    } as never);
+    await renderWithProviders(<BranchesScreen />);
+    await fireEvent.press(await screen.findByTestId('branch-row-2'));
+    expect(screen.queryByTestId('branch-new')).toBeNull();
+    expect(screen.queryByTestId('branch-delete')).toBeNull();
+    await fireEvent.press(screen.getByTestId('branch-edit'));
+    expect(await screen.findByTestId('branch-form-topology-locked')).toBeTruthy();
+    expect(screen.queryByTestId('branch-form-terminal-group')).toBeNull();
+    expect(screen.getByTestId('branch-form-head-office').props.disabled).toBe(true);
+  });
+
   it("oddiy xodim — «Ruxsat yo'q» (v2 RequireRole)", async () => {
     useAuthStore.setState({ user: { id: 9, type: 'employee', employee: { id: 1 } } as never } as never);
     await renderWithProviders(<BranchesScreen />);

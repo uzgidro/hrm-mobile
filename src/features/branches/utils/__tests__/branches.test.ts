@@ -4,7 +4,7 @@ import {
   branchSubtitle,
   buildBranchBody,
   buildLocationBody,
-  canManageBranches,
+  canManageBranchTopology,
   coordRangeError,
   filterBranches,
   isOutOfScopeError,
@@ -21,12 +21,14 @@ import {
 const u = (x: Record<string, unknown>) => x as unknown as User;
 
 describe('branches utils (v2 BranchesPage)', () => {
-  it("canManageBranches: master-admin va admin hisobi; AKT xodimi va ministr — yo'q", () => {
-    expect(canManageBranches(u({ id: 1, type: 'master-admin' }))).toBe(true);
-    expect(canManageBranches(u({ id: 1, type: 'admin' }))).toBe(true);
-    expect(canManageBranches(u({ id: 1, type: 'employee', akt_branch_ids: [3] }))).toBe(false);
+  it('canManageBranchTopology: master admin or an admin without a branch only', () => {
+    expect(canManageBranchTopology(u({ id: 1, type: 'master-admin' }))).toBe(true);
+    expect(canManageBranchTopology(u({ id: 1, type: 'admin' }))).toBe(true);
+    expect(canManageBranchTopology(u({ id: 1, type: 'admin', admin: { organization_branch_id: null } }))).toBe(true);
+    expect(canManageBranchTopology(u({ id: 1, type: 'admin', admin: { organization_branch_id: 3 } }))).toBe(false);
+    expect(canManageBranchTopology(u({ id: 1, type: 'employee', akt_branch_ids: [3] }))).toBe(false);
     expect(
-      canManageBranches(
+      canManageBranchTopology(
         u({
           id: 1,
           type: 'employee',
@@ -34,7 +36,7 @@ describe('branches utils (v2 BranchesPage)', () => {
         }),
       ),
     ).toBe(false);
-    expect(canManageBranches(null)).toBe(false);
+    expect(canManageBranchTopology(null)).toBe(false);
   });
 
   it("qator osti: asosiy viloyat · manzil, bo'sh — «—»", () => {
