@@ -227,4 +227,16 @@ export default {
   full_time_before_last_change: "An order also changes this employee's schedule on a later date — choose a date after it",
   full_time_changed_since: "The employee's rate or hours were changed again after the order — enter the right values in the employee card",
   transfer_type_locked: "The type of this order cannot be changed — delete it and enter it again",
+  // KPI (server `code` -> text).
+  kpi_task_self_review: 'You cannot confirm your own task',
+  kpi_task_review_forbidden: 'Only a supervisor or HR may review the task',
+  kpi_task_bad_status: 'The task status has changed, refresh the page',
+  kpi_task_grade_frozen: 'The grade of a completed task cannot change',
+  kpi_entry_locked: 'The KPI is done and cannot be changed',
+  kpi_interval_closed: 'The month is closed and cannot be changed',
+  kpi_bad_transition: 'The status changes one step at a time',
+  kpi_bonus_used: 'A KPI with a paid bonus cannot be returned',
+  kpi_performance_locked: 'The score sheet is done',
+  kpi_action_forbidden: 'You have no right to do this',
+  forbidden_kpi_manage: 'You have no right to do this',
 } as const;

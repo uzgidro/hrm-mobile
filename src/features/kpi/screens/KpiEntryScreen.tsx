@@ -14,22 +14,28 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { LoadingView, EmptyState, ErrorState } from '@/components/StateViews';
 import { PickerModal, type PickerOption } from '@/components/PickerModal';
 import { confirm } from '@/lib/confirm';
+import { toast } from '@/lib/toast';
+import { Badge, Button } from '@/ui';
+import { useAuthStore } from '@/store/authStore';
+import { isMasterAdmin } from '@/utils/roles';
 import type { KpiTask } from '@/types';
-import { kpiEntryQuery, entryBonusesQuery, taskStatusesQuery } from '../api/queries';
+import { kpiEntryQuery, entryBonusesQuery, taskStatusesQuery, myPermissionsQuery } from '../api/queries';
 import { KeyboardAvoider } from '@/components/KeyboardAvoider';
 import {
   useAddKpiTask, useUpdateKpiTask, useDeleteKpiTask, useSetTaskStatus, useSetTaskGrade,
+  useSubmitKpiTask, useSetEntryStatus,
 } from '../api/mutations';
-import {
-  isEntryLocked, canAddTaskV2, canEditTask, canGradeTask, canSetStatus,
-  factSum, entryResultDisplay, parseScore,
-} from '../utils';
+import { isEntryLocked, canAddTaskV2, canGradeTask, factSum, entryResultDisplay, parseScore } from '../utils';
+import { taskActions, statusChoices, canEnterFact, entryActions, type EntryAction } from '../permissions';
+import { TaskReviewSheet } from '../components/TaskReviewSheet';
+import { FactSheet } from '../components/FactSheet';
+import { confirmEntryAction, ENTRY_ACTION_KEY, isReturnAction } from '../components/entryStatus';
 
-// KPI entry detail (web EntryTasksPage, Verifix). Permissions come from
-// entry.my_access (filled only on this detail endpoint): edit_access adds/renames/
-// deletes tasks, task_approve/edit grades them, task_approve/status_change moves
-// them through the per-branch status catalog. The fact is the sum of scores in
-// counts_for_fact statuses. Read-only bonuses below.
+// KPI entry detail (web KpiPage `EntryDetail`). Rights come from entry.my_access
+// (filled only on this detail endpoint) plus kpi/my-permissions; the rules live
+// in ../permissions. A task goes two ways, as on the web: the owner submits a
+// draft and a reviewer confirms or rejects it, or whoever holds the status right
+// moves it through the per-branch status catalog.
 export default function KpiEntryScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -59,19 +65,26 @@ export default function KpiEntryScreen() {
   const deleteTask = useDeleteKpiTask();
   const setStatus = useSetTaskStatus();
   const setGrade = useSetTaskGrade();
+  const submitTask = useSubmitKpiTask();
+  const setEntry = useSetEntryStatus(entryId);
+  const master = isMasterAdmin(useAuthStore((s) => s.user));
+  const { data: perms } = useQuery(myPermissionsQuery());
+  const [reviewing, setReviewing] = useState<{ task: KpiTask; approve: boolean } | null>(null);
+  const [factOpen, setFactOpen] = useState(false);
 
   const access = entry?.my_access ?? null;
   const locked = entry ? isEntryLocked(entry) : true;
-  const canEdit = canEditTask(access);
   const canGrade = canGradeTask(access);
-  const canStatus = canSetStatus(access);
+  // Web: the grade of a new task goes to whoever may enter facts, the owner included.
+  const canScoreNew = canGrade || !!access?.is_owner;
+  const moves = entry ? entryActions(entry, perms) : [];
   const tasks = entry?.tasks ?? [];
   const factTotal = factSum(tasks);
   const maxPercent = entry?.indicator?.max_percent;
 
   const statusOptions = useMemo<PickerOption[]>(
-    () => statuses.map((s) => ({ value: s.id, label: s.name })),
-    [statuses],
+    () => statusChoices(statuses, access, master).map((s) => ({ value: s.id, label: s.name })),
+    [statuses, access, master],
   );
 
   const newScoreValid = newScore.trim() === '' || parseScore(newScore) != null;
@@ -107,6 +120,22 @@ export default function KpiEntryScreen() {
       destructive: true,
     });
     if (ok) deleteTask.mutate(task.id);
+  };
+
+  const onSubmitTask = async (task: KpiTask) => {
+    if (submitTask.isPending) return;
+    const ok = await confirm({
+      title: t('kpi.taskSubmit'),
+      message: task.name ?? '',
+      confirmLabel: t('kpi.taskSubmit'),
+      cancelLabel: t('common.cancel'),
+    });
+    if (ok) submitTask.mutate(task.id, { onSuccess: () => toast.success(t('kpi.taskSubmitted')) });
+  };
+
+  const onEntryAction = async (action: EntryAction) => {
+    if (setEntry.isPending || !(await confirmEntryAction(t, action, 1))) return;
+    setEntry.mutate(action, { onSuccess: () => toast.success(t('kpi.statusChanged', { count: 1 })) });
   };
 
   const onPickStatus = (statusId: number) => {
@@ -155,6 +184,29 @@ export default function KpiEntryScreen() {
               </View>
             )}
 
+            {entry.fact_manual != null && Number(entry.fact_manual) !== Number(entry.fact_value ?? 0) && (
+              <Text style={styles.taskSub}>{t('kpi.factManualLabel')}: {Number(entry.fact_manual)}</Text>
+            )}
+
+            {(canEnterFact(entry, perms) || moves.length > 0) && (
+              <View style={styles.entryActions}>
+                {canEnterFact(entry, perms) && (
+                  <Button testID="fact-open" variant="soft" icon="edit" label={t('kpi.factEnter')} onPress={() => setFactOpen(true)} />
+                )}
+                {moves.map((m) => (
+                  <Button
+                    key={m}
+                    testID={`entry-${m}`}
+                    variant={isReturnAction(m) ? 'soft' : 'primary'}
+                    label={t(ENTRY_ACTION_KEY[m])}
+                    loading={setEntry.isPending && setEntry.variables === m}
+                    disabled={setEntry.isPending}
+                    onPress={() => onEntryAction(m)}
+                  />
+                ))}
+              </View>
+            )}
+
             {locked && (
               <View style={styles.lockedNote}>
                 <Icon name="lock" size={13} color={colors.textMuted} />
@@ -179,14 +231,18 @@ export default function KpiEntryScreen() {
                     multiline
                   />
                   <View style={styles.addRow}>
-                    <TextInput
-                      style={[styles.scoreInput, !newScoreValid && styles.inputInvalid]}
-                      placeholder={t('kpi.scorePlaceholder')}
-                      placeholderTextColor={colors.textMuted}
-                      keyboardType="numeric"
-                      value={newScore}
-                      onChangeText={setNewScore}
-                    />
+                    {canScoreNew ? (
+                      <TextInput
+                        style={[styles.scoreInput, !newScoreValid && styles.inputInvalid]}
+                        placeholder={t('kpi.scorePlaceholder')}
+                        placeholderTextColor={colors.textMuted}
+                        keyboardType="numeric"
+                        value={newScore}
+                        onChangeText={setNewScore}
+                      />
+                    ) : (
+                      <View style={{ flex: 1 }} />
+                    )}
                     <TouchableOpacity
                       style={[styles.addBtn, (!newName.trim() || !newScoreValid || addTask.isPending) && { opacity: 0.5 }]}
                       onPress={onAdd}
@@ -206,6 +262,8 @@ export default function KpiEntryScreen() {
                   const isEditingName = editing?.id === task.id;
                   const isGrading = grading?.id === task.id;
                   const pillColor = task.task_status?.color || colors.textMuted;
+                  const can = taskActions(entry, task, master);
+                  const movable = can.status && statusOptions.length > 0;
                   return (
                     <View key={task.id} style={styles.taskCard}>
                       {isEditingName ? (
@@ -223,6 +281,12 @@ export default function KpiEntryScreen() {
                       {!!task.deadline && (
                         <Text style={styles.taskSub}>{t('kpi.taskDeadline', { date: dayjs(task.deadline).format('DD.MM.YYYY') })}</Text>
                       )}
+                      {(task.status === 'submitted' || task.status === 'rejected') && (
+                        <Badge
+                          tone={task.status === 'rejected' ? 'danger' : 'info'}
+                          label={t(task.status === 'rejected' ? 'kpi.taskStateRejected' : 'kpi.taskStateSubmitted')}
+                        />
+                      )}
                       {!!task.review_note && (
                         <Text style={[styles.taskSub, { color: colors.warning }]}>{t('kpi.taskReviewNote', { note: task.review_note })}</Text>
                       )}
@@ -231,7 +295,7 @@ export default function KpiEntryScreen() {
                         {/* Score — tappable for graders, otherwise a plain label */}
                         {/* Verifix keeps the grade of a task already in the
                             «done» (counting) status — the server refuses it. */}
-                        {canGrade && !locked && !task.task_status?.counts_for_fact ? (
+                        {can.grade ? (
                           <TouchableOpacity
                             onPress={() => setGrading({ id: task.id, score: task.score != null ? String(task.score) : '' })}
                             hitSlop={6}
@@ -248,30 +312,52 @@ export default function KpiEntryScreen() {
                         {/* Status pill — tappable for status-setters, opens the catalog picker */}
                         <TouchableOpacity
                           style={[styles.statusPill, { backgroundColor: `${pillColor}22` }]}
-                          disabled={!canStatus || locked || setStatus.isPending}
+                          disabled={!movable || setStatus.isPending}
                           onPress={() => setStatusPickerFor(task.id)}
                           activeOpacity={0.8}
                         >
                           <Text style={[styles.statusPillText, { color: pillColor }]} numberOfLines={1} grow>
                             {task.task_status?.name || t('kpi.statusNone')}
                           </Text>
-                          {canStatus && !locked && <Icon name="chevronRight" size={13} color={pillColor} />}
+                          {movable && <Icon name="chevronRight" size={13} color={pillColor} />}
                         </TouchableOpacity>
 
-                        {canEdit && !locked && (
+                        {(can.rename || can.remove) && (
                           <View style={styles.taskActions}>
-                            {isEditingName ? (
-                              <TaskAction icon="check" color={colors.success} onPress={onSaveEdit} styles={styles} />
+                            {can.rename && (isEditingName ? (
+                              <TaskAction label={t('common.save')} icon="check" color={colors.success} onPress={onSaveEdit} styles={styles} />
                             ) : (
-                              <TaskAction icon="edit" color={colors.textSecondary} onPress={() => setEditing({ id: task.id, name: task.name ?? '' })} styles={styles} />
+                              <TaskAction label={t('common.edit')} icon="edit" color={colors.textSecondary} onPress={() => setEditing({ id: task.id, name: task.name ?? '' })} styles={styles} />
+                            ))}
+                            {can.remove && (
+                              <TaskAction label={t('kpi.deleteAction')} icon="trash" color={colors.error} onPress={() => { if (!deleteTask.isPending) onDeleteTask(task); }} styles={styles} />
                             )}
-                            <TaskAction icon="trash" color={colors.error} onPress={() => { if (!deleteTask.isPending) onDeleteTask(task); }} styles={styles} />
                           </View>
                         )}
                       </View>
 
+                      {(can.submit || can.review) && (
+                        <View style={styles.entryActions}>
+                          {can.submit && (
+                            <Button
+                              testID={`task-submit-${task.id}`}
+                              label={t('kpi.taskSubmit')}
+                              loading={submitTask.isPending && submitTask.variables === task.id}
+                              disabled={submitTask.isPending}
+                              onPress={() => onSubmitTask(task)}
+                            />
+                          )}
+                          {can.review && (
+                            <>
+                              <Button testID={`task-confirm-${task.id}`} label={t('kpi.taskConfirm')} onPress={() => setReviewing({ task, approve: true })} />
+                              <Button testID={`task-reject-${task.id}`} variant="dangerGhost" label={t('kpi.taskReject')} onPress={() => setReviewing({ task, approve: false })} />
+                            </>
+                          )}
+                        </View>
+                      )}
+
                       {/* Inline grade editor */}
-                      {isGrading && canGrade && !locked && (
+                      {isGrading && can.grade && (
                         <View style={styles.gradePanel}>
                           <Text style={styles.fieldLabel}>{t('kpi.scoreLabel')}</Text>
                           <TextInput
@@ -329,6 +415,11 @@ export default function KpiEntryScreen() {
         </KeyboardAvoider>
       )}
 
+      {reviewing && (
+        <TaskReviewSheet task={reviewing.task} approve={reviewing.approve} onClose={() => setReviewing(null)} />
+      )}
+      {factOpen && entry && <FactSheet entry={entry} onClose={() => setFactOpen(false)} />}
+
       <PickerModal
         avatars={false}
         visible={statusPickerFor != null}
@@ -355,10 +446,10 @@ function Summary({ label, value, styles, flex }: { label: string; value: string;
 }
 
 function TaskAction({
-  icon, color, onPress, styles,
-}: { icon: React.ComponentProps<typeof Icon>['name']; color: string; onPress: () => void; styles: Styles }) {
+  icon, color, onPress, styles, label,
+}: { label: string; icon: React.ComponentProps<typeof Icon>['name']; color: string; onPress: () => void; styles: Styles }) {
   return (
-    <TouchableOpacity style={styles.taskActionBtn} onPress={onPress} hitSlop={6} activeOpacity={0.7}>
+    <TouchableOpacity style={styles.taskActionBtn} onPress={onPress} hitSlop={6} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={label}>
       <Icon name={icon} size={17} color={color} />
     </TouchableOpacity>
   );
@@ -420,14 +511,15 @@ const makeStyles = (c: ThemeColors) =>
     editInput: {
       backgroundColor: c.bg, borderRadius: 10, borderWidth: 1, borderColor: c.primary,
       paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, color: c.text, ...ff('700') },
-    taskMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
+    taskMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 10 },
+    entryActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
     taskScore: { fontSize: 14, ...ff('900'), color: c.text, minWidth: 40 },
     taskScoreEditable: { color: c.primary },
     statusPill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8, maxWidth: 150 },
     statusPillText: { fontSize: 11, ...ff('800') },
     taskActions: { flexDirection: 'row', gap: 4, marginLeft: 'auto' },
     taskActionBtn: {
-      width: 32, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center',
+      width: 44, height: 44, borderRadius: 9, alignItems: 'center', justifyContent: 'center',
       backgroundColor: c.bg, borderWidth: 2, borderColor: c.cardBorder,
     },
 

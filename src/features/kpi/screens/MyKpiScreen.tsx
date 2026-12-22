@@ -16,7 +16,10 @@ import { LoadingView, EmptyState, ErrorState } from '@/components/StateViews';
 import { EmployeeAvatar } from '@/components/EmployeeAvatar';
 import { monthName } from '@/i18n/dates';
 import type { KpiEntry } from '@/types';
-import { myScorecardQuery, myTeamQuery } from '../api/queries';
+import { Button } from '@/ui';
+import { myScorecardQuery, myTeamQuery, myPermissionsQuery, employeeEntriesQuery } from '../api/queries';
+import { entryActions } from '../permissions';
+import { EntryStatusSheet } from '../components/EntryStatusSheet';
 import { corporateAccessQuery } from '../corporate/api/queries';
 import { KpiGauge } from '../components/KpiGauge';
 import {
@@ -44,11 +47,12 @@ export default function MyKpiScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
-  const { employeeId } = useLocalSearchParams<{ employeeId?: string }>();
+  const { employeeId, period: periodParam } = useLocalSearchParams<{ employeeId?: string; period?: string }>();
   // Set only when a supervisor opens a direct report's card from the team screen.
   const subordinateId = employeeId ? Number(employeeId) : undefined;
   // Selected period ('YYYY-MM'); '' = the current month.
-  const [period, setPeriod] = useState('');
+  const [period, setPeriod] = useState(periodParam ?? '');
+  const [bulkOpen, setBulkOpen] = useState(false);
   const user = useAuthStore((s) => s.user);
   // v2 KpiPage: «Mening KPI» faqat xodim kartasi bor hisobga (master-admin / admin — 400
   // `not_an_employee`). Bo'ysunuvchining kartasi (`employeeId`) esa har kimga so'raladi.
@@ -76,6 +80,18 @@ export default function MyKpiScreen() {
   const activePeriod = period || data?.period || '';
   const totals = scorecardTotals(entries);
 
+  // Status changes: the scorecard rows carry no rights, the list endpoint does.
+  const ownerId = data?.employee_id ?? subordinateId ?? user?.employee?.id;
+  const from = activePeriod ? `${activePeriod}-01` : '';
+  const to = activePeriod ? dayjs(from).endOf('month').format('YYYY-MM-DD') : '';
+  const listQ = useQuery({
+    ...employeeEntriesQuery(ownerId ?? 0, from, to),
+    enabled: !!ownerId && !!activePeriod && entries.length > 0,
+  });
+  const { data: perms } = useQuery(myPermissionsQuery());
+  const rows = listQ.data ?? [];
+  const canChangeStatus = rows.some((e) => entryActions(e, perms).length > 0);
+
   const statusStyle = (key: ReturnType<typeof entryStatusKey>) =>
     key === 'final'
       ? { backgroundColor: colors.successSoft, color: colors.success }
@@ -102,8 +118,13 @@ export default function MyKpiScreen() {
       <ScreenHeader
         title={subordinateId ? (profile?.legal_name || t('kpi.title')) : t('kpi.title')}
         right={
-          !subordinateId && (hasTeam || corpAccess) ? (
+          !subordinateId ? (
             <View style={{ flexDirection: 'row' }}>
+              <HeaderAction
+                icon="chart"
+                accessibilityLabel={t('kpi.dashTitle')}
+                onPress={() => router.push('/kpi-dashboard')}
+              />
               {corpAccess && (
                 <HeaderAction
                   icon="building"
@@ -111,7 +132,9 @@ export default function MyKpiScreen() {
                   onPress={() => router.push('/kpi-corporate')}
                 />
               )}
-              {hasTeam && <HeaderAction icon="users" onPress={() => router.push('/kpi-team')} />}
+              {hasTeam && (
+                <HeaderAction icon="users" accessibilityLabel={t('kpi.teamTitle')} onPress={() => router.push('/kpi-team')} />
+              )}
             </View>
           ) : undefined
         }
@@ -186,6 +209,9 @@ export default function MyKpiScreen() {
 
           {/* ── Entries ── */}
           <Text style={styles.sectionLabel}>{t('kpi.entriesTitle')}</Text>
+          {canChangeStatus && (
+            <Button testID="bulk-open" variant="soft" label={t('kpi.changeStatus')} onPress={() => setBulkOpen(true)} style={styles.bulkBtn} />
+          )}
 
           {entries.length === 0 ? (
             <EmptyState icon="target" title={t('kpi.emptyPeriod')} />
@@ -253,6 +279,7 @@ export default function MyKpiScreen() {
           <View style={{ height: 24 }} />
         </ScrollView>
       )}
+      {bulkOpen && <EntryStatusSheet entries={rows} perms={perms} onClose={() => setBulkOpen(false)} />}
     </Screen>
   );
 }
@@ -338,6 +365,7 @@ const makeStyles = (c: ThemeColors) =>
       textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 10, marginLeft: 2,
     },
 
+    bulkBtn: { marginBottom: 10 },
     entryCard: {
       backgroundColor: c.card, borderRadius: 14, borderWidth: 2, borderBottomWidth: 4, borderColor: c.cardBorder,
       padding: 14, marginBottom: 10,
