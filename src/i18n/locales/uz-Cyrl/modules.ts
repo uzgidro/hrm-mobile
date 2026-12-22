@@ -17,6 +17,7 @@ export default {
   },
 
   labels: {
+    talentReferrals: 'Номзодлар',
     duty: 'Навбатчилик',
     home: 'Асосий',
     orders: 'Буйруқлар',

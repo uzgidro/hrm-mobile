@@ -86,4 +86,10 @@ export default {
   photoMissing: 'No snapshot',
   mapMissing: 'This location has no coordinates',
   openInMaps: 'Open in maps',
+  dutyAway: 'Order or leave',
+  dutyBlockedCell: '{{reason}}: a shift cannot be set on this day',
+  dutyRemoveTitle: 'Remove shift',
+  dutyRemoveMessage: '{{name}}, {{date}}: {{reason}}. Remove the shift that is set?',
+  dutyBlockedError: 'Could not load leave and order days',
+  dutyBlockedLegend: 'Order or leave days: no shift can be set',
 } as const;

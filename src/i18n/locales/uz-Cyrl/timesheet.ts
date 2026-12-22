@@ -86,4 +86,10 @@ export default {
   photoMissing: 'Сурат йўқ',
   mapMissing: 'Бу жойлашувнинг координатаси киритилмаган',
   openInMaps: 'Харитада очиш',
+  dutyAway: 'Буйруқ ёки таътил',
+  dutyBlockedCell: '{{reason}}: бу кунга смена қўйиб бўлмайди',
+  dutyRemoveTitle: 'Сменани олиб ташлаш',
+  dutyRemoveMessage: '{{name}}, {{date}}: {{reason}}. Қўйилган смена олиб ташлансинми?',
+  dutyBlockedError: 'Таътил ва буйруқ кунларини юклаб бўлмади',
+  dutyBlockedLegend: 'Буйруқ ёки таътил кунлари: смена қўйилмайди',
 } as const;

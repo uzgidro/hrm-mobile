@@ -12,4 +12,9 @@ export default {
   age_one: '{{count}} год',
   age_few: '{{count}} года',
   age_many: '{{count}} лет',
+  greeting: {
+    title: 'С днём рождения!',
+    message: 'Желаем крепкого здоровья, семейного счастья и больших успехов в работе.',
+    thanks: 'Спасибо',
+  },
 } as const;

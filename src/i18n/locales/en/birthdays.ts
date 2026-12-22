@@ -10,4 +10,9 @@ export default {
 
   age_one: '{{count}} year',
   age_other: '{{count}} years',
+  greeting: {
+    title: 'Happy birthday!',
+    message: 'We wish you good health, a happy family and great success at work.',
+    thanks: 'Thank you',
+  },
 } as const;

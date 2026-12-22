@@ -239,4 +239,5 @@ export default {
   full_time_before_last_change: "Xodimning ish grafigi bundan keyingi sanada ham buyruq bilan o'zgargan — keyingi sanani tanlang",
   full_time_changed_since: "Buyruqdan keyin xodimning stavkasi yoki ish vaqti qayta o'zgartirilgan — kerakli qiymatni xodim kartochkasida kiriting",
   transfer_type_locked: "Bu buyruqning turini o'zgartirib bo'lmaydi — o'chirib qayta kiriting",
+  roster_day_blocked: 'Bu kunga smena qo‘yib bo‘lmaydi: xodimda buyruq yoki ta’til bor',
 } as const;

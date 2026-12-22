@@ -17,6 +17,7 @@ export default {
   },
 
   labels: {
+    talentReferrals: 'Кандидаты',
     duty: 'Дежурства',
     home: 'Главная',
     orders: 'Приказы',

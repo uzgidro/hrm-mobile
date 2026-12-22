@@ -17,6 +17,7 @@ export default {
   },
 
   labels: {
+    talentReferrals: 'Candidates',
     duty: 'Duty roster',
     home: 'Home',
     orders: 'Orders',

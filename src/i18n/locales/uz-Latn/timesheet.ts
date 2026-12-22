@@ -93,4 +93,10 @@ export default {
   photoMissing: 'Surat yo\'q',
   mapMissing: 'Bu joylashuvning koordinatasi kiritilmagan',
   openInMaps: 'Xaritada ochish',
+  dutyAway: 'Buyruq yoki ta’til',
+  dutyBlockedCell: '{{reason}}: bu kunga smena qo‘yib bo‘lmaydi',
+  dutyRemoveTitle: 'Smenani olib tashlash',
+  dutyRemoveMessage: '{{name}}, {{date}}: {{reason}}. Qo‘yilgan smena olib tashlansinmi?',
+  dutyBlockedError: 'Ta’til va buyruq kunlarini yuklab bo‘lmadi',
+  dutyBlockedLegend: 'Buyruq yoki ta’til kunlari: smena qo‘yilmaydi',
 } as const;

@@ -227,4 +227,5 @@ export default {
   full_time_before_last_change: "An order also changes this employee's schedule on a later date — choose a date after it",
   full_time_changed_since: "The employee's rate or hours were changed again after the order — enter the right values in the employee card",
   transfer_type_locked: "The type of this order cannot be changed — delete it and enter it again",
+  roster_day_blocked: 'A shift cannot be set on this day: the employee has an order or leave',
 } as const;
