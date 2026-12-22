@@ -6,6 +6,9 @@ export const AUTH_LOGIN = 'auth/login';
 export const USER_INFO = 'auth/me';
 /** Self-hosted image CAPTCHA for the login form (backend core/captcha.py). */
 export const AUTH_CAPTCHA = 'auth/captcha';
+/** Public self-registration (web v2 `REGISTER`); open only when the administrator allows the typed form. */
+export const AUTH_REGISTER = 'auth/register';
+export const AUTH_REGISTER_OPTIONS = 'auth/register/options';
 /** Own sign-ins (web v2 `ProfileSessions`). */
 export const AUTH_SESSIONS = 'sessions';
 export const AUTH_SESSION = (id: number) => `sessions/${id}`;

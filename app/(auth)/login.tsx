@@ -15,6 +15,7 @@ import { Text, TextInput } from '@/ui/scaled';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
 import { useTranslation } from 'react-i18next';
+import { router } from 'expo-router';
 import { apiClient } from '../../src/api/client';
 import { useAuthStore } from '../../src/store/authStore';
 import { useLangStore } from '../../src/store/langStore';
@@ -359,6 +360,8 @@ export default function LoginScreen() {
               </View>
             )}
           </View>
+
+          <Button label={t('regStatus.form.link')} variant="link" onPress={() => router.push('/register')} testID="login-register" />
 
           <View style={styles.footer}>
             <Text style={styles.version}>O&apos;zbekgidroenergo · v{Constants.expoConfig?.version ?? '1.0.0'}</Text>
