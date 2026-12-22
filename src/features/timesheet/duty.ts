@@ -1,5 +1,6 @@
 import type { NavbatchilikShift, WorkScheduleDay } from '@/types';
 import { trimTime, timeRange } from '@/utils/timeText';
+import { tabelCodeMeta } from '@/utils/tabelCodes';
 import type { ThemeColors } from '@/theme/palettes';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -212,4 +213,34 @@ export function nextDeptCellState(current: WorkScheduleDay | undefined): DutyCel
     start: next.start,
     end: next.end,
   };
+}
+
+// ── Days an order or a leave takes (web v2 DutyGrid) ─────────────────────────
+
+/** `reason` is a tabel calendar code for those who manage the roster, plain `away` for the rest. */
+export interface BlockedDay {
+  employee_id: number;
+  date: string;
+  reason: string;
+}
+
+export function blockedDayMap(days: BlockedDay[]): Record<string, BlockedDay> {
+  const map: Record<string, BlockedDay> = {};
+  for (const d of days) map[`${d.employee_id}_${d.date}`] = d;
+  return map;
+}
+
+/**
+ * What a tap on a blocked cell may do. A shift written before the order can only be removed;
+ * everything else is locked (the server refuses it with `roster_day_blocked`).
+ */
+export function blockedCellAction(entry: WorkScheduleDay | undefined): 'clear' | 'locked' {
+  return entry && !entry.is_day_off ? 'clear' : 'locked';
+}
+
+/** i18n key + short tabel letter of a blocked day. */
+export function blockedReason(reason: string): { labelKey: string; letter: string } {
+  if (reason === 'away') return { labelKey: 'timesheet.dutyAway', letter: '×' };
+  const meta = tabelCodeMeta(reason);
+  return { labelKey: meta.labelKey, letter: meta.letter };
 }
