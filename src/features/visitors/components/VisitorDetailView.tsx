@@ -18,6 +18,7 @@ import { formatUzPhone, telUrl } from '@/utils/phone';
 import { confirm } from '@/lib/confirm';
 import { visitorDetailQuery } from '../api/queries';
 import { useDeleteVisitor } from '../api/mutations';
+import { InvitationsSection } from './InvitationsSection';
 import { toast } from '@/lib/toast';
 import { goBackOr } from '@/lib/goBack';
 import type { Visitor } from '@/types';
@@ -208,6 +209,7 @@ export function VisitorDetailView({ id, embedded = false }: { id: number; embedd
             <Row icon="clock" label={t('visitors.fieldLastVisit')} value={v.last_visit_time ? dayjs(v.last_visit_time).format('DD.MM.YYYY HH:mm') : ''} styles={styles} colors={colors} />
             <Row icon="checklist" label={t('visitors.fieldVisitCount')} value={v.visit_count != null ? String(v.visit_count) : ''} styles={styles} colors={colors} />
           </View>
+          <InvitationsSection visitorId={visitorId} visitorName={v.legal_name || t('visitors.nameFallback')} />
           <View style={{ height: 24 }} />
         </ScrollView>
       )}

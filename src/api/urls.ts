@@ -148,6 +148,10 @@ export const PARKING_VISITOR_REQUEST_DECISION = (id: number, decision: 'approve'
 export const PARKING_EVENTS = 'parking/events';
 /** `{ total, active, today, never }` — the guest-book stat tiles (web v2). */
 export const VISITORS_SUMMARY = 'visitors/summary';
+/** Guest invitations with a QR pass (web v2 `invitations`). */
+export const INVITATIONS = 'invitations';
+export const INVITATION = (id: number) => `invitations/${id}`;
+export const INVITATION_ACTION = (id: number, action: 'generate-qr' | 'accept' | 'finish') => `invitations/${id}/${action}`;
 export const VISITOR_DETAIL = (id: number) => `visitors/${id}`;
 export const EMPLOYEE_VALIDATE_PHOTO = 'employees/me/validate-photo';
 
