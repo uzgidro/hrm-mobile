@@ -40,6 +40,13 @@ export default {
   reportDocumentTitle: 'Report',
   guvohnomaDocumentTitle: 'Certificate',
   attachmentDocumentTitle: 'Attachment',
+  editDocument: 'Edit document',
+  editReportDocument: 'Edit report',
+  viewingDocumentTitle: 'Viewing document',
+  editingDocumentTitle: 'Editing document',
+  viewingReportTitle: 'Viewing report',
+  editingReportTitle: 'Editing report',
+  phoneViewOnly: 'On a phone the document opens for viewing only. Use the website to edit it.',
   docOutOfSyncWarning:
     'The form text did not reach the document — it was edited in Word (OnlyOffice) and is in the old (anchorless) format. To apply the changes, open and edit it in Word, or regenerate the document.',
   sectionContent: 'Content',

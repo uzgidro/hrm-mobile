@@ -46,6 +46,13 @@ export default {
   reportDocumentTitle: 'Hisobot',
   guvohnomaDocumentTitle: 'Guvohnoma',
   attachmentDocumentTitle: 'Ilova',
+  editDocument: 'Hujjatni tahrirlash',
+  editReportDocument: 'Hisobotni tahrirlash',
+  viewingDocumentTitle: 'Hujjatni ko‘rish',
+  editingDocumentTitle: 'Hujjatni tahrirlash',
+  viewingReportTitle: 'Hisobotni ko‘rish',
+  editingReportTitle: 'Hisobotni tahrirlash',
+  phoneViewOnly: 'Telefonda hujjat faqat ko‘rish uchun ochildi. Tahrirlash uchun veb-saytdan foydalaning.',
   docOutOfSyncWarning:
     "Formadagi matn hujjatga tushmadi — bu hujjat Word (OnlyOffice)'da tahrirlangan va eski (langarsiz) shaklda. O'zgarishlar hujjatga tushishi uchun Word'da oching va tahrirlang, yoki hujjatni qaytadan yarating.",
   sectionContent: 'Mazmuni',

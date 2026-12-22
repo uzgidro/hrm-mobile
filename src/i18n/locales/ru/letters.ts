@@ -41,6 +41,13 @@ export default {
   reportDocumentTitle: 'Отчёт',
   guvohnomaDocumentTitle: 'Удостоверение',
   attachmentDocumentTitle: 'Приложение',
+  editDocument: 'Редактировать документ',
+  editReportDocument: 'Редактировать отчёт',
+  viewingDocumentTitle: 'Просмотр документа',
+  editingDocumentTitle: 'Редактирование документа',
+  viewingReportTitle: 'Просмотр отчёта',
+  editingReportTitle: 'Редактирование отчёта',
+  phoneViewOnly: 'На телефоне документ открыт только для просмотра. Чтобы редактировать, используйте веб-сайт.',
   docOutOfSyncWarning:
     'Текст из формы не попал в документ — этот документ редактировался в Word (OnlyOffice) и имеет старый (без якорей) формат. Чтобы изменения попали в документ, откройте и отредактируйте его в Word или создайте документ заново.',
   sectionContent: 'Содержание',

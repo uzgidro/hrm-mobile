@@ -40,6 +40,13 @@ export default {
   reportDocumentTitle: 'Ҳисобот',
   guvohnomaDocumentTitle: 'Гувоҳнома',
   attachmentDocumentTitle: 'Илова',
+  editDocument: 'Ҳужжатни таҳрирлаш',
+  editReportDocument: 'Ҳисоботни таҳрирлаш',
+  viewingDocumentTitle: 'Ҳужжатни кўриш',
+  editingDocumentTitle: 'Ҳужжатни таҳрирлаш',
+  viewingReportTitle: 'Ҳисоботни кўриш',
+  editingReportTitle: 'Ҳисоботни таҳрирлаш',
+  phoneViewOnly: 'Телефонда ҳужжат фақат кўриш учун очилди. Таҳрирлаш учун веб-сайтдан фойдаланинг.',
   docOutOfSyncWarning:
     'Формадаги матн ҳужжатга тушмади — бу ҳужжат Word (OnlyOffice)да таҳрирланган ва эски (лангарсиз) шаклда. Ўзгаришлар ҳужжатга тушиши учун Wordда очинг ва таҳрирланг, ёки ҳужжатни қайтадан яратинг.',
   sectionContent: 'Мазмуни',
