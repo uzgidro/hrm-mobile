@@ -347,6 +347,14 @@ export const KPI_TASK_DETAIL = (id: number) => `kpi/tasks/${id}`;
 export const KPI_TASK_SET_STATUS = (id: number) => `kpi/tasks/${id}/set-status`;
 export const KPI_TASK_SET_GRADE = (id: number) => `kpi/tasks/${id}/set-grade`;
 export const KPI_TASK_STATUSES = 'kpi/task-statuses';
+export const KPI_TASK_SUBMIT = (id: number) => `kpi/tasks/${id}/submit`;
+export const KPI_TASK_REVIEW = (id: number) => `kpi/tasks/${id}/review`;
+export const KPI_ENTRIES = 'kpi/entries';
+export const KPI_ENTRY_STATUS = (id: number) => `kpi/entries/${id}/status`;
+export const KPI_ENTRIES_BULK_STATUS = 'kpi/entries/bulk-status';
+export const KPI_MY_PERMISSIONS = 'kpi/my-permissions';
+export const KPI_DASHBOARD_ME = 'kpi/dashboard/me';
+export const KPI_DASHBOARD_MANAGER = 'kpi/dashboard/manager';
 export const KPI_BONUSES = 'kpi/bonuses';
 
 // Corporate KPI («Korporativ KPI») — company/branch indicators evaluated per quarter

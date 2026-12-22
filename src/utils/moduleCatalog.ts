@@ -128,6 +128,7 @@ export const DETAIL_OWNER: Readonly<Record<string, PageKey>> = {
   '/kpi-entry': 'kpi',
   '/kpi-team': 'kpi',
   '/kpi-corporate': 'kpi',
+  '/kpi-dashboard': 'kpi',
   '/navbatchilik-grid': 'duty',
   '/chairman-task-form': 'chairman',
   '/leave-detail': 'requests',

@@ -890,6 +890,14 @@ export interface KpiEntryAccess {
   task_add_access?: boolean;
   task_status_access?: boolean;
   task_grade_access?: boolean;
+  /** The stakeholder row alone (no role or ownership): what the status route lets through. */
+  stakeholder_status_access?: boolean;
+}
+
+/** GET kpi/my-permissions: the Verifix grant matrix of the caller. */
+export interface KpiMyPermissions {
+  roles: string[];
+  grants: Record<string, string[] | null | undefined>;
 }
 
 // One employee × indicator × period plan/fact row. Status carries BOTH legacy
@@ -905,6 +913,8 @@ export interface KpiEntry {
   fact_value?: number | null;
   result_coef?: number | null;
   result_percent?: number | null;
+  /** What a person typed in; the fact itself may be capped by the formula. */
+  fact_manual?: number | null;
   status?: string | null;
   note?: string | null;
   indicator?: KpiIndicator | null;

@@ -253,4 +253,16 @@ export default {
   full_time_before_last_change: "Xodimning ish grafigi bundan keyingi sanada ham buyruq bilan o'zgargan — keyingi sanani tanlang",
   full_time_changed_since: "Buyruqdan keyin xodimning stavkasi yoki ish vaqti qayta o'zgartirilgan — kerakli qiymatni xodim kartochkasida kiriting",
   transfer_type_locked: "Bu buyruqning turini o'zgartirib bo'lmaydi — o'chirib qayta kiriting",
+  // KPI (server `code` -> text).
+  kpi_task_self_review: 'O‘z vazifangizni o‘zingiz tasdiqlay olmaysiz',
+  kpi_task_review_forbidden: 'Vazifani faqat rahbar yoki kadr baholaydi',
+  kpi_task_bad_status: 'Vazifa holati o‘zgargan, sahifani yangilang',
+  kpi_task_grade_frozen: 'Bajarilgan vazifaning bahosi o‘zgartirilmaydi',
+  kpi_entry_locked: 'Ko‘rsatkich yakunlangan, o‘zgartirib bo‘lmaydi',
+  kpi_interval_closed: 'Oy yopilgan, o‘zgartirib bo‘lmaydi',
+  kpi_bad_transition: 'Holat bir qadamdan o‘zgaradi',
+  kpi_bonus_used: 'Bonusi berilgan ko‘rsatkichni qaytarib bo‘lmaydi',
+  kpi_performance_locked: 'Baholash varaqasi yakunlangan',
+  kpi_action_forbidden: 'Bu amal uchun ruxsat yo‘q',
+  forbidden_kpi_manage: 'Bu amal uchun ruxsat yo‘q',
 } as const;

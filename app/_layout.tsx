@@ -203,6 +203,7 @@ function ThemedNavigation() {
                 <Stack.Screen name="kpi-entry" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="kpi-team" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="kpi-corporate" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="kpi-dashboard" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="tabel" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="navbatchilik" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="navbatchilik-grid" options={{ animation: 'slide_from_right' }} />

@@ -1,7 +1,11 @@
 import { queryOptions, keepPreviousData } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
-import { KPI_MY_SCORECARD, KPI_MY_TEAM, KPI_ENTRY_DETAIL, KPI_BONUSES, KPI_TASK_STATUSES } from '@/api/urls';
-import type { KpiScorecard, KpiTeam, KpiEntry, KpiBonus, KpiTaskStatus } from '@/types';
+import {
+  KPI_MY_SCORECARD, KPI_MY_TEAM, KPI_ENTRY_DETAIL, KPI_BONUSES, KPI_TASK_STATUSES,
+  KPI_ENTRIES, KPI_MY_PERMISSIONS, KPI_DASHBOARD_ME, KPI_DASHBOARD_MANAGER,
+} from '@/api/urls';
+import type { KpiScorecard, KpiTeam, KpiEntry, KpiBonus, KpiTaskStatus, KpiMyPermissions } from '@/types';
+import type { ManagerDashboard, MyDashboard } from '../dashboard/types';
 import { isNotAnEmployeeError } from '../utils';
 
 // Hierarchical query keys — invalidating `kpiKeys.all` refreshes the scorecard
@@ -15,6 +19,12 @@ export const kpiKeys = {
   entry: (id: number) => [...kpiKeys.all, 'entry', id] as const,
   bonuses: (entryId: number) => [...kpiKeys.all, 'bonuses', entryId] as const,
   taskStatuses: (branchId?: number) => [...kpiKeys.all, 'task-statuses', branchId ?? null] as const,
+  permissions: () => [...kpiKeys.all, 'my-permissions'] as const,
+  entriesOf: (employeeId: number, from: string, to: string) =>
+    [...kpiKeys.all, 'entries', employeeId, from, to] as const,
+  dashboardMe: () => [...kpiKeys.all, 'dashboard', 'me'] as const,
+  dashboardManager: (month: string, departmentId: number | null) =>
+    [...kpiKeys.all, 'dashboard', 'manager', month, departmentId] as const,
 };
 
 // A scorecard. Without `employeeId` = the caller's own (the backend defaults to
@@ -95,5 +105,60 @@ export function entryBonusesQuery(entryId: number) {
         .get<KpiBonus[]>(KPI_BONUSES, { params: { object_type: 'entry', object_id: entryId } })
         .then((r) => (Array.isArray(r.data) ? r.data : [])),
     enabled: !!entryId,
+  });
+}
+
+export function myPermissionsQuery() {
+  return queryOptions({
+    queryKey: kpiKeys.permissions(),
+    queryFn: () => apiClient.get<KpiMyPermissions>(KPI_MY_PERMISSIONS).then((r) => r.data),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+// One person's entries of a period WITH `my_access` per row (the scorecard rows
+// carry none). A person has a handful per month, so one page is enough.
+export function employeeEntriesQuery(employeeId: number, from: string, to: string) {
+  return queryOptions({
+    queryKey: kpiKeys.entriesOf(employeeId, from, to),
+    queryFn: () =>
+      apiClient
+        .get<{ items?: KpiEntry[] }>(KPI_ENTRIES, {
+          params: { employee_id: employeeId, from, to, page: 1, size: 100 },
+        })
+        .then((r) => r.data.items ?? []),
+  });
+}
+
+// 400 = a login without an employee card, 403 = no access: neither changes on retry.
+export function myDashboardQuery(enabled: boolean) {
+  return queryOptions({
+    enabled,
+    retry: false,
+    queryKey: kpiKeys.dashboardMe(),
+    queryFn: () =>
+      apiClient
+        .get<MyDashboard>(KPI_DASHBOARD_ME, { params: { months: 12, tasks_limit: 10 } })
+        .then((r) => r.data),
+  });
+}
+
+export function managerDashboardQuery(month: string, departmentId: number | null) {
+  return queryOptions({
+    retry: false,
+    queryKey: kpiKeys.dashboardManager(month, departmentId),
+    queryFn: () =>
+      apiClient
+        .get<ManagerDashboard>(KPI_DASHBOARD_MANAGER, {
+          params: {
+            month,
+            months: 12,
+            ...(departmentId ? { department_id: departmentId } : {}),
+            missing_limit: 8,
+            pending_limit: 20,
+          },
+        })
+        .then((r) => r.data),
+    placeholderData: keepPreviousData,
   });
 }
