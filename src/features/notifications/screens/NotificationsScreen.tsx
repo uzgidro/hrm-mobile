@@ -14,7 +14,7 @@ import { ff } from '@/theme/typography';
 import { useBreakpoint } from '@/utils/responsive';
 import type { Notification } from '@/types';
 import { Icon } from '@/components/Icon';
-import { Segmented } from '@/ui';
+import { Button, Segmented } from '@/ui';
 import { SelectItemPlaceholder } from '@/components/SelectItemPlaceholder';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -24,7 +24,9 @@ import { OrderDetailView } from '@/features/orders/components/OrderDetailView';
 import { LetterDetailView } from '@/features/letters/components/LetterDetailView';
 import { notificationKeys, notificationsListQuery, NOTIFICATIONS_PAGE, NOTIFICATIONS_MAX } from '../api/queries';
 import { menuBadgesQuery } from '@/lib/menuBadges';
-import { markNotificationRead, markAllNotificationsRead } from '../api/mutations';
+import { markNotificationRead, markAllNotificationsRead, deleteReadNotifications } from '../api/mutations';
+import { confirm } from '@/lib/confirm';
+import { toast } from '@/lib/toast';
 
 // A tapped notification's route target, resolved once and reused both to
 // decide whether it can be shown inline (split pane) and, if not, where to
@@ -113,6 +115,29 @@ export default function NotificationsScreen() {
     qc.invalidateQueries({ queryKey: notificationKeys.all });
   };
 
+  const [clearing, setClearing] = useState(false);
+  const clearRead = async () => {
+    const ok = await confirm({
+      title: t('notifications.deleteRead'),
+      message: t('notifications.deleteReadConfirm'),
+      confirmLabel: t('notifications.deleteRead'),
+      cancelLabel: t('common.cancel'),
+      icon: 'trash',
+      destructive: true,
+    });
+    if (!ok) return;
+    setClearing(true);
+    try {
+      await deleteReadNotifications();
+      toast.success(t('notifications.readDeleted'));
+    } catch (e) {
+      toast.error(getApiErrorMessage(e, t('errors.generic')));
+    } finally {
+      setClearing(false);
+      void qc.invalidateQueries({ queryKey: notificationKeys.all });
+    }
+  };
+
   const onPressItem = async (n: Notification) => {
     await markRead(n);
     const target = targetForNotification(n);
@@ -150,6 +175,18 @@ export default function NotificationsScreen() {
           testID="notif-filter"
         />
       </View>
+      {items.some((n) => n.is_read) && (
+        <View style={styles.tidyRow}>
+          <Button
+            label={t('notifications.deleteRead')}
+            variant="dangerGhost"
+            icon="trash"
+            loading={clearing}
+            onPress={() => void clearRead()}
+            testID="notif-delete-read"
+          />
+        </View>
+      )}
 
       {isLoading ? (
         <LoadingView />
@@ -232,6 +269,7 @@ function targetEquals(a: Target, b: Target): boolean {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     filterRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 10 },
+    tidyRow: { alignItems: 'flex-end', paddingHorizontal: 16 },
     content: { padding: 16, gap: 10 },
     moreBtn: { alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 18, backgroundColor: c.card, borderWidth: 2, borderColor: c.cardBorder, marginTop: 4 },
     moreText: { fontSize: 13, ...ff('800'), color: c.primary },

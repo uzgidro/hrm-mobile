@@ -118,6 +118,8 @@ export const CHAIRMAN_TASK_DETAIL = (id: number) => `chairman-tasks/${id}`;
 export const NOTIFICATIONS_LIST = 'notifications';
 export const NOTIFICATION_READ = (id: number) => `notifications/${id}/read`;
 export const NOTIFICATIONS_READ_ALL = 'notifications/read-all';
+/** DELETE removes every notification already read. */
+export const NOTIFICATIONS_DELETE_READ = 'notifications/read';
 // Menyudagi QIZIL raqamlar: foydalanuvchining AMALINI kutayotgan hujjatlar soni
 // bo'limlar kesimida ({letters, orders, support, projects, fleet, documents}).
 // Backend 60s keshlaydi; web chap menyuda AYNAN shu manbadan foydalanadi.
@@ -197,6 +199,7 @@ export const EMPLOYEE_SELF_UPDATE = 'employees/me/self-update';
 
 // Order act categories
 export const ORDER_ACT_CATEGORIES = 'order-act-categories';
+export const ORDER_ACT_CATEGORY_DEFAULTS = (id: number) => `order-act-categories/${id}/defaults`;
 // KADR buyrug'i raqamining bandligi — forma YOZILAYOTGANDA tekshiriladi
 // (devonxona qadami yo'q, raqamni KADR o'zi kiritadi). Declared before /{pk}
 // server-side, so it never collides with the detail route.
@@ -290,6 +293,7 @@ export const LETTER_EXTEND_TRIP = (id: number) => `letters/${id}/extend-trip`;
 export const LETTER_APPROVE_EXTENSION = (id: number) => `letters/${id}/approve-extension`;
 export const LETTER_REJECT_EXTENSION = (id: number) => `letters/${id}/reject-extension`;
 export const LETTER_REGISTERED_NUMBER_AVAILABILITY = 'letters/registered-number/availability';
+export const LETTER_DEFAULTS_PREFILL = 'letter-defaults/prefill';
 
 // TRANSPORT (avtopark). `vehicles/access` returns `requester_branch_ids` — the
 // branches whose staff may ask for a car on a trip. The trip form shows the
@@ -345,15 +349,16 @@ export const ORDER_ACT_EDITOR_CONFIG = (id: number) => `order-acts/${id}/editor-
 export const ORDER_ACT_COMMENTS = (id: number) => `order-acts/${id}/comments`;
 export const ORDER_ACT_HISTORY = (id: number) => `order-acts/${id}/history`;
 
-// Documents (Hujjatlar) — files/folders storage, view-only on mobile.
-// Folders are flat (no nesting) and embed their files[] inline. Root (folder-
-// less) files are fetched with ?folder_id=0. File bytes are reachable ONLY via
-// the JWT-signed OnlyOffice editor-config (there is no raw-download endpoint);
-// the config route ignores any `mode` param and decides view/edit server-side
-// (a plain viewer always gets mode:'view').
+// Documents (Hujjatlar): files/folders storage. Folders are flat and embed their
+// files[]; root (folder-less) files are fetched with ?folder_id=0. The
+// editor-config route ignores any `mode` and decides view/edit server-side.
 export const FOLDERS_LIST = 'folders';
 export const FILES_LIST = 'files';
 export const FILE_EDITOR_CONFIG = (id: number) => `files/${id}/editor-config`;
+export const FILE_UPLOAD = 'files/upload';
+export const FILE_ITEM = (id: number) => `files/${id}`;
+export const FILE_SHARE_LINK = (id: number) => `files/${id}/share-link`;
+export const FOLDER_ITEM = (id: number) => `folders/${id}`;
 
 // KPI — the Verifix-style scorecard module (kpi/*). NOT the dashboard's
 // attendance-analytics "employee-kpi" endpoints — those are an unrelated system.

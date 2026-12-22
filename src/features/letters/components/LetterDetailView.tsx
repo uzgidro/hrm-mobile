@@ -1,6 +1,6 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, type ReactNode } from 'react';
-import { View, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, ScrollView, StyleSheet, TouchableOpacity, Platform, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -19,7 +19,8 @@ import {
   getManagementSigners, normalizeLetterType,
 } from '@/utils/letterStatus';
 import { canRejectLetter } from '@/utils/tripStatus';
-import { letterPermissions } from '@/utils/letterPermissions';
+import { letterPermissions, canEditLetterDocument, canEditReportDocument } from '@/utils/letterPermissions';
+import { onlyOfficeEditorType } from '@/utils/onlyOffice';
 import { letterDetailQuery } from '../api/queries';
 import { useLetterActions } from '../hooks/useLetterActions';
 import {
@@ -58,6 +59,7 @@ export function LetterDetailView({ id, embedded = false }: { id: number; embedde
   const letterId = id;
   const { user } = useAuthStore();
   const employeeId = user?.employee?.id;
+  const { width } = useWindowDimensions();
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
 
@@ -180,10 +182,17 @@ export function LetterDetailView({ id, embedded = false }: { id: number; embedde
   const perms = letterPermissions(letter, user, employeeId);
   const { approveTripKind } = perms;
 
-  // Xatning istalgan hujjatini OnlyOffice ko'ruvchisida ochish. Ruxsat va
-  // ko'rish/tahrir rejimini SERVER hal qiladi.
-  const openDoc = (kind: 'main' | 'report' | 'guvohnoma' | 'attachment') =>
-    router.push({ pathname: '/letter-document', params: { id: String(letterId), kind } });
+  const canEditDoc = canEditLetterDocument(letter, user, employeeId);
+  const canEditReport = canEditReportDocument(letter, user, employeeId);
+  // Phone editors are view-only on the server (Community licence), so the button only
+  // promises editing where the full editor runs; the viewer's title reports the real mode.
+  const fullEditor = onlyOfficeEditorType(Platform.OS, width) === 'desktop';
+  // Xatning istalgan hujjatini OnlyOffice'da ochish. Tahrir so'raladi, ruxsatni
+  // baribir SERVER hal qiladi (haqqi bo'lmasa view qaytaradi).
+  const openDoc = (kind: 'main' | 'report' | 'guvohnoma' | 'attachment') => {
+    const edit = (kind === 'main' && canEditDoc) || (kind === 'report' && canEditReport);
+    router.push({ pathname: '/letter-document', params: { id: String(letterId), kind, mode: edit ? 'edit' : 'view' } });
+  };
 
   const closeReason = () => { setReasonModal(null); setReasonText(''); setReasonError(null); };
   const runReason = () => {
@@ -296,9 +305,10 @@ export function LetterDetailView({ id, embedded = false }: { id: number; embedde
               style={styles.docBtn}
               activeOpacity={0.85}
               onPress={() => openDoc('main')}
+              testID="letter-open-document"
             >
               <Icon name="doc" size={16} color={colors.primary} />
-              <Text style={styles.docBtnText}>{t('letters.openDocument')}</Text>
+              <Text style={styles.docBtnText}>{canEditDoc && fullEditor ? t('letters.editDocument') : t('letters.openDocument')}</Text>
             </TouchableOpacity>
           )}
           {/* GUVOHNOMA (safar varaqasi) — mobilда umuman ochib bo'lmasdi. */}
@@ -451,7 +461,7 @@ export function LetterDetailView({ id, embedded = false }: { id: number; embedde
               testID="letter-open-report-doc"
             >
               <Icon name="doc" size={16} color={colors.primary} />
-              <Text style={styles.docBtnText}>{t('letters.openReportDocument')}</Text>
+              <Text style={styles.docBtnText}>{canEditReport && fullEditor ? t('letters.editReportDocument') : t('letters.openReportDocument')}</Text>
             </TouchableOpacity>
           </Section>
         )}

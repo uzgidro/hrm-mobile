@@ -24,6 +24,8 @@ export const Env = Object.freeze({
   webUrl: readUrl(process.env.EXPO_PUBLIC_WEB_URL, 'https://hr.uzgidro.uz'),
   /** Base URL of the HR REST API. */
   apiUrl: readUrl(process.env.EXPO_PUBLIC_API_URL, 'https://hr-api.uzgidro.uz'),
+  /** Web app host: share links open there. */
+  webUrl: readUrl(process.env.EXPO_PUBLIC_WEB_URL, 'https://hr.uzgidro.uz'),
   /** OnlyOffice document server that serves the editor api.js. */
   onlyOfficeUrl: readUrl(
     process.env.EXPO_PUBLIC_ONLYOFFICE_URL,

@@ -156,6 +156,10 @@ export default {
 
   // ── Document screen ─────────────────────────────────────────────────────────
   documentTitle: 'Документ',
+  prefillHint: 'Подставлены стандартные значения филиала.',
+  tplEmployee: 'О ком приказ',
+  tplStart: 'Дата начала',
+  tplEnd: 'Дата окончания',
   documentLoading: 'Документ загружается...',
   documentLoadError: 'Не удалось загрузить документ',
   documentOpenError: 'Ошибка при открытии документа',

@@ -808,6 +808,9 @@ export interface HrmFile {
   share_slug?: string | null;
   created_by_id?: number | null;
   created_by?: Employee | null;
+  /** Server flag (`_can_modify_file`): rename / delete. */
+  can_edit?: boolean | null;
+  editors?: { id: number }[] | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -821,6 +824,12 @@ export interface DocumentFolder {
   organization_branch_id?: number | null;
   created_by_id?: number | null;
   files?: HrmFile[] | null;
+  editors?: { id: number }[] | null;
+  group_can_edit?: boolean | null;
+  shared_branch_ids?: number[] | null;
+  /** Server flags: rename / delete the folder, and upload into it. */
+  can_edit?: boolean | null;
+  can_add_file?: boolean | null;
   created_at?: string;
   updated_at?: string;
 }

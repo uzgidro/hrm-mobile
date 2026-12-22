@@ -1,7 +1,9 @@
 import type { Letter, User } from '../types';
+import { isSiteMasterAdmin } from './roles';
 import {
   canSubmitReport, canResetReport, canChancelleryConfirmRegistration,
   canEditLetter,
+  normalizeLetterType,
 } from './letterStatus';
 import {
   canSubmitTrip, canApproveReport, canApproveGuvohnoma,
@@ -112,4 +114,31 @@ export function letterPermissions(
       || canConfirmRegistration || canReturn || canReturnReport || canCancel
       || canExtend || canDecide || canSetBasis || approveTripKind !== null,
   };
+}
+
+/** Author side of a letter: who may write into its documents (web/backend parity). */
+function isLetterWriter(l: Letter, user?: User | null, employeeId?: number): boolean {
+  if (isSiteMasterAdmin(user)) return true;
+  if (!employeeId) return false;
+  const creatorId = l.creator_employee_id ?? l.creator_employee?.id;
+  return Number(creatorId) === employeeId || Number(l.submitter_id) === employeeId;
+}
+
+/**
+ * Mirrors `OnlyOfficeService._can_edit_letter_document`. It only picks the mode to
+ * ask for and the button label: the server downgrades to view on its own.
+ */
+export function canEditLetterDocument(l: Letter, user?: User | null, employeeId?: number): boolean {
+  if (normalizeLetterType(l.letter_type) === 'business_trip' && (l.signers?.length ?? 0) > 0) return false;
+  if (l.is_stamped) return false;
+  if (['registered', 'rejected', 'cancelled'].includes(l.status ?? '')) return false;
+  if (!l.generated_document_path || l.generated_document_path.endsWith('.pdf')) return false;
+  return isLetterWriter(l, user, employeeId);
+}
+
+/** Mirrors `OnlyOfficeService._can_edit_report_document`. */
+export function canEditReportDocument(l: Letter, user?: User | null, employeeId?: number): boolean {
+  if (!['report_submitted', 'report_returned', 'report_management_review'].includes(l.status ?? '')) return false;
+  if (l.report_filename?.endsWith('.pdf')) return false;
+  return isLetterWriter(l, user, employeeId);
 }

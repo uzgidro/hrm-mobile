@@ -193,3 +193,15 @@ export function canFixReturnDate(l: Letter, user?: User | null, tripBranchIds: n
   if (!l.is_trip_confirmed && !l.actual_return_date) return false;
   return isSiteMasterAdmin(user) || tripBranchIds.some((bid) => isBranchHr(user, bid));
 }
+
+/**
+ * Add a kelish/ketish leg (web `canManageMovements`): master-admin, or the KADR of
+ * the home or any destination branch; a finished trip is closed.
+ */
+export function canAddTripMovement(l: Letter, user?: User | null): boolean {
+  if (l.letter_type !== 'business_trip') return false;
+  if (['report_approved', 'rejected', 'cancelled'].includes(l.status ?? '')) return false;
+  if (isSiteMasterAdmin(user)) return true;
+  return [l.organization_branch_id, l.destination_branch_id, ...(l.destination_branches ?? []).map((b) => b?.id)]
+    .some((bid) => isBranchHr(user, bid));
+}

@@ -155,6 +155,10 @@ export default {
 
   // ── Document screen ─────────────────────────────────────────────────────────
   documentTitle: 'Ҳужжат',
+  prefillHint: 'Филиалнинг стандарт қийматлари қўйилди.',
+  tplEmployee: 'Буйруқ ким ҳақида',
+  tplStart: 'Бошланиш санаси',
+  tplEnd: 'Тугаш санаси',
   documentLoading: 'Ҳужжат юкланмоқда...',
   documentLoadError: 'Ҳужжатни юклаб бўлмади',
   documentOpenError: 'Ҳужжатни очишда хатолик',

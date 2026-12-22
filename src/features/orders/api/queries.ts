@@ -6,6 +6,7 @@ import { unwrapList } from '@/api/response';
 import {
   ORDER_ACTS,
   ORDER_ACT_DETAIL,
+  ORDER_ACT_CATEGORY_DEFAULTS,
   ORDER_ACT_CATEGORIES,
   DEPARTMENTS_LIST,
   EMPLOYEES_LIST,
@@ -271,5 +272,47 @@ export function orderLeadershipQuery(branchId?: number) {
       return base;
     },
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+export interface OrderCategoryDefaults {
+  category_id: number;
+  leadership_employee_ids: number[];
+  approvers: { employee_id: number; can_edit_document: boolean }[];
+  familiarizer_department_ids: number[];
+  text_template: string | null;
+  /** The template rendered with the values passed; unknown ones stay as `{…}`. */
+  text: string | null;
+}
+
+export interface OrderTemplateValues {
+  employee_id?: number | null;
+  start?: string | null;
+  end?: string | null;
+  act_date?: string | null;
+}
+
+export function orderCategoryDefaultsQuery(
+  categoryId: number | null,
+  branchId: number | null | undefined,
+  values: OrderTemplateValues,
+  enabled: boolean,
+) {
+  return queryOptions({
+    queryKey: ['order-category-defaults', categoryId, branchId ?? null, values] as const,
+    enabled: enabled && !!categoryId,
+    queryFn: () =>
+      apiClient
+        .get<OrderCategoryDefaults>(ORDER_ACT_CATEGORY_DEFAULTS(categoryId as number), {
+          params: {
+            organization_branch_id: branchId || undefined,
+            employee_id: values.employee_id || undefined,
+            start: values.start || undefined,
+            end: values.end || undefined,
+            act_date: values.act_date || undefined,
+          },
+        })
+        .then((r) => r.data),
+    staleTime: 30_000,
   });
 }

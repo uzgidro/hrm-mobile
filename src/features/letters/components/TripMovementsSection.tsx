@@ -15,7 +15,9 @@ import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { isSiteMasterAdmin, isBranchHr } from '@/utils/roles';
 import { normalizeLetterType, canConfirmTripReturn } from '@/utils/letterStatus';
-import { canFixReturnDate } from '@/utils/tripStatus';
+import { canFixReturnDate, canAddTripMovement } from '@/utils/tripStatus';
+import { Button } from '@/ui';
+import { AddMovementSheet } from './AddMovementSheet';
 import { Section } from './DetailParts';
 import { tripMovementsQuery } from '../api/queries';
 import { useConfirmReturn, useSelfConfirmReturn, useUpdateReturnDate } from '../api/mutations';
@@ -148,8 +150,11 @@ export function TripMovementsSection({
   const [dateError, setDateError] = useState<string | null>(null);
   const [returnDate, setReturnDate] = useState(dayjs().format('YYYY-MM-DD'));
   const [note, setNote] = useState('');
+  const [adding, setAdding] = useState(false);
 
   if (!isTrip) return null;
+
+  const canAdd = canAddTripMovement(letter, user);
 
   const submitConfirm = () => {
     if (!returnDate.trim()) {
@@ -234,6 +239,11 @@ export function TripMovementsSection({
           </View>
         ))
       )}
+
+      {canAdd && (
+        <Button label={t('letters.addMovement')} icon="plus" variant="soft" onPress={() => setAdding(true)} testID="movement-add" />
+      )}
+      {adding && <AddMovementSheet letterId={letter.id} onClose={() => setAdding(false)} onAdded={onChanged} />}
 
       {canSelfFinish && (
         <>

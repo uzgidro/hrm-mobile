@@ -6,6 +6,7 @@ export default {
 
   attachmentLabel: 'Attachment',
   addFile: 'Add file',
+  prefillClear: 'Clear',
 
   hourUnit: 'hour',
   minuteUnit: 'min',

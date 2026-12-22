@@ -11,6 +11,7 @@ export default {
   // AttachmentField
   attachmentLabel: 'Ilova',
   addFile: "Fayl qo'shish",
+  prefillClear: 'Tozalash',
 
   // DateTimePicker time units
   hourUnit: 'soat',

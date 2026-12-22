@@ -81,7 +81,9 @@ export type ChronoStep = {
   requires_file?: boolean;
   /** A job before it is not accepted yet — a sequential task waits. */
   waiting_turn?: boolean;
-  coexecutors?: { employee?: ChronoPerson | null; reason?: string | null }[];
+  coexecutors?: ChronoCoexecutor[];
+  /** Server flag: the executor adds one, so does the ijro officer. */
+  can_add_coexecutor?: boolean;
   /** Shares its number with the job before it — done at the same time. */
   with_previous?: boolean;
   /** A job with a smaller number on the same job is still open. */
@@ -93,6 +95,20 @@ export type ChronoStep = {
   can_accept?: boolean;
   can_return?: boolean;
 };
+
+export type ChronoCoexecutor = {
+  employee?: ChronoPerson | null;
+  reason?: string | null;
+  added_by?: ChronoPerson | null;
+  can_remove?: boolean;
+  can_reject?: boolean;
+};
+
+/** Who added a co-executor takes him off freely; the ijro officer rejects him with a reason. */
+export function coexecutorAction(c: ChronoCoexecutor): 'remove' | 'reject' | null {
+  if (c.can_remove) return 'remove';
+  return c.can_reject ? 'reject' : null;
+}
 
 export type ChronoHandoffSign = { person?: ChronoPerson | null; done: boolean; at?: string | null; note?: string | null };
 export type ChronoHandoff = {

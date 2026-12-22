@@ -31,6 +31,8 @@ import { DraftPrompt } from '@/components/DraftPrompt';
 import { LetterPickers, type PickerKind, type DateKind } from '../components/LetterPickers';
 import { buildLetterCreatePayload } from './letterCreatePayload';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
+import { useLetterPrefill } from '../hooks/useLetterPrefill';
+import { PrefillHint } from '@/components/PrefillHint';
 
 type LetterType = 'explanatory' | 'application' | 'business_trip';
 // Value/labelKey pairs — the numeric picker values are internal (never sent to
@@ -296,6 +298,19 @@ export default function CreateLetterScreen() {
     ? Number(signerOptions[0].value) : null;
   if (soleAddressee != null) setMainSignerId(soleAddressee);
 
+  const prefill = useLetterPrefill({
+    enabled: !editId,
+    branchId,
+    letterType,
+    addresseeIds: signerOptions.map((o) => o.value),
+    agreerIds: agreementEmps.map((e) => e.id),
+    // The simplified trip has no leadership at all.
+    leaderIds: isSimpleTripForm ? [] : rahbariyatOptions.map((o) => o.value),
+    mainSignerId, setMainSignerId,
+    agreers: ordinarySigners, setAgreers: setOrdinarySigners,
+    leaders: rahbariyatIds, setLeaders: setRahbariyatIds,
+  });
+
   // ── Submit ───────────────────────────────────────────────────────────────────
   async function handleCreate() {
     if (!letterType) { toast.error(t('letters.typeRequired')); return; }
@@ -406,6 +421,13 @@ export default function CreateLetterScreen() {
             />
           </Field>
         </View>
+
+        {prefill.prefilled && (
+          <PrefillHint
+            text={t(prefill.source === 'last_used' ? 'letters.prefillLastUsed' : 'letters.prefillStandard')}
+            onClear={prefill.clear}
+          />
+        )}
 
         <LetterFormFields
           isTrip={isTrip}

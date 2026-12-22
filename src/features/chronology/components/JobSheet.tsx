@@ -8,7 +8,7 @@ import { StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
-import { Avatar, Badge, Button, Sheet, Text } from '@/ui';
+import { Badge, Button, Sheet, Text } from '@/ui';
 import {
   useChronoWrite,
   agreeExtension,
@@ -28,42 +28,16 @@ import {
   rootTone,
   stepTone,
   type ChronoExtension,
-  type ChronoPerson,
   type ChronoStep,
   type ChronoTask,
 } from '../utils/chrono';
+import { CoexecutorsBlock } from './CoexecutorsBlock';
+import { PersonLine } from './PersonLine';
 import { Composer, DateReasonForm, ExtensionHistory, NoteForm, Timeline, runWrite } from './TaskParts';
 
 const fmt = (d?: string | null) => (d ? dayjs(d).format('DD.MM.YYYY') : '—');
 
 type Mode = null | 'submit' | 'comment' | 'extension' | 'approve' | 'reject' | 'agree' | 'deadline' | 'reopen' | 'finalApprove' | 'finalReject';
-
-function PersonLine({ p, note, size = 34 }: { p?: ChronoPerson | null; note?: string | null; size?: number }) {
-  const { t } = useTranslation();
-  if (!p) return <Text tone="subtle">—</Text>;
-  const sub = [p.position_name, p.branch_name].filter(Boolean).join(' · ');
-  return (
-    <View style={styles.person}>
-      <Avatar name={p.legal_name ?? '?'} uri={p.photo_path} thumb={p.photo_thumb_path} size={size} />
-      <View style={styles.flex}>
-        <Text variant="label" numberOfLines={1} grow>
-          {p.legal_name}
-        </Text>
-        {!!sub && (
-          <Text variant="caption" tone="subtle" numberOfLines={1}>
-            {sub}
-          </Text>
-        )}
-        {!!note && (
-          <Text variant="caption" tone="muted" numberOfLines={2}>
-            {note}
-          </Text>
-        )}
-      </View>
-      {!!p.absence && <Badge label={t(`chrono.absence_${p.absence}`)} tone="warning" />}
-    </View>
-  );
-}
 
 /** Who has signed a pending extension, and who still has to (control → main executor → chairman). */
 function ExtensionVotes({ ext }: { ext: ChronoExtension }) {
@@ -144,16 +118,11 @@ export function JobSheet({ task, step, onClose }: { task: ChronoTask; step: Chro
           {step.requires_file && <Badge label={t('chrono.fileRequired')} tone="info" />}
         </View>
         <PersonLine p={step.assignee} />
-        {!!step.coexecutors?.length && (
-          <View style={styles.gap6}>
-            <Text variant="caption" tone="subtle">
-              {t('chrono.coexecutors')}
-            </Text>
-            {step.coexecutors.map((c, i) => (
-              <PersonLine key={c.employee?.id ?? i} p={c.employee} note={c.reason} size={28} />
-            ))}
-          </View>
-        )}
+        <CoexecutorsBlock
+          step={step}
+          busy={write.isPending}
+          run={(req, ok) => runWrite(write.mutateAsync(req), t(ok), t('errors.generic'))}
+        />
         {waiting && (
           <View style={[styles.alert, { backgroundColor: colors.warningSoft }]}>
             <Text variant="caption">{t('chrono.waitingTurnHint')}</Text>
@@ -546,7 +515,6 @@ const styles = StyleSheet.create({
   body: { gap: 12, paddingBottom: 12 },
   flex: { flex: 1 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  person: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 },
   kv: { width: '50%', gap: 2 },
   alert: { gap: 4, borderRadius: 12, padding: 10 },

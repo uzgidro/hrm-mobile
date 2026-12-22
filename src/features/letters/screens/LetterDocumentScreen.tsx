@@ -1,8 +1,9 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEffect } from 'react';
 import { View, StyleSheet, ActivityIndicator, Platform, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { onlyOfficeDeviceParams } from '@/utils/onlyOffice';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { apiClient } from '@/api/client';
@@ -16,6 +17,7 @@ import { ff } from '@/theme/typography';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { ErrorState } from '@/components/StateViews';
 import { OnlyOfficeFrame } from '@/components/OnlyOfficeFrame';
+import { letterKeys } from '../api/queries';
 
 // Xatning QAYSI hujjati ochilyapti. `main` — bildirgi/ariza/safar hujjati;
 // `guvohnoma` — safar varaqasi; `report` — hisobot docx'i; `attachment` —
@@ -35,6 +37,12 @@ const TITLE_KEY: Record<DocKind, string> = {
   report: 'letters.reportDocumentTitle',
   guvohnoma: 'letters.guvohnomaDocumentTitle',
   attachment: 'letters.attachmentDocumentTitle',
+};
+
+// Only these two can ever be edited; their titles say which mode the server granted.
+const MODE_TITLE_KEY: Partial<Record<DocKind, { view: string; edit: string }>> = {
+  main: { view: 'letters.viewingDocumentTitle', edit: 'letters.editingDocumentTitle' },
+  report: { view: 'letters.viewingReportTitle', edit: 'letters.editingReportTitle' },
 };
 
 export default function LetterDocumentScreen() {
@@ -62,9 +70,21 @@ export default function LetterDocumentScreen() {
     gcTime: 0,
   });
 
+  const granted = config?.editorConfig?.mode === 'edit' ? 'edit' : 'view';
+  const title = t(config ? (MODE_TITLE_KEY[kind]?.[granted] ?? TITLE_KEY[kind]) : TITLE_KEY[kind]);
+  const downgraded = !!config && mode === 'edit' && granted === 'view' && deviceParams.device === 'mobile';
+
+  // The document server saves edits back into the letter, so cached copies go stale.
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (granted !== 'edit') return undefined;
+    return () => { void qc.invalidateQueries({ queryKey: letterKeys.all }); };
+  }, [granted, qc]);
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <ScreenHeader title={t(TITLE_KEY[kind])} />
+      <ScreenHeader title={title} />
+      {downgraded && <Text style={styles.notice}>{t('letters.phoneViewOnly')}</Text>}
 
       {isLoading ? (
         <View style={styles.center}>
@@ -74,7 +94,7 @@ export default function LetterDocumentScreen() {
       ) : isError || !config ? (
         <ErrorState title={t('letters.documentLoadError')} onRetry={() => refetch()} />
       ) : (
-        <OnlyOfficeFrame config={config} errorLabel={t('letters.documentOpenError')} title={t(TITLE_KEY[kind])} />
+        <OnlyOfficeFrame config={config} errorLabel={t('letters.documentOpenError')} title={title} />
       )}
     </SafeAreaView>
   );
@@ -85,4 +105,5 @@ const makeStyles = (c: ThemeColors) =>
     safe: { flex: 1, backgroundColor: c.bg },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: c.bg },
     hint: { fontSize: 14, color: c.textMuted, ...ff('700') },
+    notice: { fontSize: 13, color: c.textMuted, paddingHorizontal: 16, paddingBottom: 8, ...ff('700') },
   });

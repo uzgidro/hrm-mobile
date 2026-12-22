@@ -2,7 +2,9 @@ import MockAdapter from 'axios-mock-adapter';
 import { apiClient } from '@/api/client';
 import { fetchChronoCalendar, fetchChronoSummary, fetchChronoTask, fetchChronoTasks } from '../api/queries';
 import {
+  addCoexecutor,
   addFiles,
+  removeCoexecutor,
   agreeExtension,
   buildForm,
   comment,
@@ -19,6 +21,7 @@ import {
   submitTask,
   updateTask,
 } from '../api/mutations';
+import { coexecutorAction } from '../utils/chrono';
 
 let mock: MockAdapter;
 beforeEach(() => {
@@ -145,5 +148,35 @@ describe('writes', () => {
       ['task-chronology/5/final-approve', { note: null }],
       ['task-chronology/5/final-reject', { note: 'Hisobot yo‘q' }],
     ]);
+  });
+});
+
+describe('co-executors', () => {
+  it('adds with the trimmed reason, null when empty', async () => {
+    mock.onPost('task-chronology/steps/3/coexecutors').reply(200, task);
+    await addCoexecutor(3, 12, ' ta’til ');
+    await addCoexecutor(3, 13, '  ');
+    expect(mock.history.post.map((r) => JSON.parse(r.data))).toEqual([
+      { employee_id: 12, reason: 'ta’til' },
+      { employee_id: 13, reason: null },
+    ]);
+  });
+
+  it('removes, sending a reason only for a rejection', async () => {
+    mock.onDelete('task-chronology/steps/3/coexecutors/12').reply(200, task);
+    await removeCoexecutor(3, 12);
+    await removeCoexecutor(3, 12, 'sabab');
+    expect(mock.history.delete.map((r) => r.params)).toEqual([undefined, { reason: 'sabab' }]);
+  });
+
+  it('surfaces a refusal', async () => {
+    mock.onPost('task-chronology/steps/3/coexecutors').reply(403, { detail: 'no' });
+    await expect(addCoexecutor(3, 12, '')).rejects.toBeDefined();
+  });
+
+  it('offers removal to the adder, rejection to the officer, nothing to others', () => {
+    expect(coexecutorAction({ can_remove: true, can_reject: true })).toBe('remove');
+    expect(coexecutorAction({ can_reject: true })).toBe('reject');
+    expect(coexecutorAction({})).toBeNull();
   });
 });
