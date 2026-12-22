@@ -48,6 +48,16 @@ export const submitStep = async (stepId: number, text: string, files: UploadFile
 export const submitTask = async (taskId: number, text: string, files: UploadFile[]) =>
   apiClient.post<ChronoTask>(`${TASK_CHRONOLOGY_ITEM(taskId)}/submit`, await buildForm(text, files), multipart).then(data);
 
+export const addCoexecutor = (stepId: number, employeeId: number, reason: string) =>
+  apiClient
+    .post<ChronoTask>(`${CHRONO_STEP(stepId)}/coexecutors`, { employee_id: employeeId, reason: reason.trim() || null })
+    .then(data);
+/** A reason is required (and kept in the chronology) when it is a rejection. */
+export const removeCoexecutor = (stepId: number, employeeId: number, reason?: string) =>
+  apiClient
+    .delete<ChronoTask>(`${CHRONO_STEP(stepId)}/coexecutors/${employeeId}`, { params: reason ? { reason } : undefined })
+    .then(data);
+
 type Decision = 'approve' | 'reject' | 'reopen';
 // `agree`: the control department / the next number's executor agrees a handed-in job is done.
 export const decideStep = (stepId: number, action: Decision | 'agree', note?: string) =>
