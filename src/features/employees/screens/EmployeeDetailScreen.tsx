@@ -19,6 +19,8 @@ import { formatUzPhone, telUrl } from '@/utils/phone';
 import { employeeDetailQuery, nationalityOptionsQuery } from '../api/queries';
 import { nationalityLabel, timeRange } from '../utils/format';
 import { useSensitiveScreen } from '@/lib/screenPrivacy';
+import { DocumentsCard } from '../components/DocumentsCard';
+import { ManualAttendanceButton } from '../components/ManualAttendanceButton';
 
 export default function EmployeeDetailScreen() {
   // JShShIR / pasport / manzil — skrinshot va ilovalar almashtirgichida yopiq.
@@ -106,6 +108,10 @@ export default function EmployeeDetailScreen() {
           <Icon name="calendar" size={18} color={colors.onPrimary} />
           <Text style={styles.attendanceBtnText}>{t('employees.attendance')}</Text>
         </TouchableOpacity>
+
+        <View style={styles.manual}>
+          <ManualAttendanceButton employee={employee} />
+        </View>
 
         {canViewSensitive && (
           <Section styles={styles} title={t('employees.section.personal')} icon="user">
@@ -200,6 +206,8 @@ export default function EmployeeDetailScreen() {
           </Section>
         )}
 
+        <DocumentsCard employee={employee} />
+
         <View style={{ height: 32 }} />
       </ScrollView>
     </Screen>
@@ -267,6 +275,7 @@ const makeStyles = (c: ThemeColors) =>
     attendanceBtn: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
       gap: 10, backgroundColor: c.primary, borderRadius: 14, paddingVertical: 14, marginBottom: 12, borderBottomWidth: 4, borderBottomColor: c.primaryShadow },
+    manual: { marginBottom: 12 },
     attendanceBtnIcon: { fontSize: 18, ...ff('700') },
     attendanceBtnText: { fontSize: 15, ...ff('800'), color: c.onPrimary },
 

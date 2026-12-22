@@ -253,4 +253,5 @@ export default {
   kpi_performance_locked: 'Баҳолаш варақаси якунланган',
   kpi_action_forbidden: 'Бу амал учун рухсат йўқ',
   forbidden_kpi_manage: 'Бу амал учун рухсат йўқ',
+  roster_day_blocked: 'Бу кунга смена қўйиб бўлмайди: ходимда буйруқ ёки таътил бор',
 } as const;

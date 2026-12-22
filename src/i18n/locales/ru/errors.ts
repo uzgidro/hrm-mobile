@@ -253,4 +253,5 @@ export default {
   kpi_performance_locked: 'Оценочный лист завершён',
   kpi_action_forbidden: 'Нет прав на это действие',
   forbidden_kpi_manage: 'Нет прав на это действие',
+  roster_day_blocked: 'На этот день смену поставить нельзя: у сотрудника приказ или отпуск',
 } as const;

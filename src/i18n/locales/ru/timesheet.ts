@@ -87,4 +87,10 @@ export default {
   photoMissing: 'Снимка нет',
   mapMissing: 'Координаты этого места не заданы',
   openInMaps: 'Открыть на карте',
+  dutyAway: 'Приказ или отпуск',
+  dutyBlockedCell: '{{reason}}: на этот день смену поставить нельзя',
+  dutyRemoveTitle: 'Снять смену',
+  dutyRemoveMessage: '{{name}}, {{date}}: {{reason}}. Снять поставленную смену?',
+  dutyBlockedError: 'Не удалось загрузить дни отпусков и приказов',
+  dutyBlockedLegend: 'Дни приказа или отпуска: смена не ставится',
 } as const;

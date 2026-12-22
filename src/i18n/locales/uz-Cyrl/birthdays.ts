@@ -10,4 +10,9 @@ export default {
 
   age_one: '{{count}} ёш',
   age_other: '{{count}} ёш',
+  greeting: {
+    title: 'Туғилган кунингиз билан!',
+    message: 'Сизга мустаҳкам соғлиқ, оилавий бахт ва ишингизда катта ютуқлар тилаймиз.',
+    thanks: 'Раҳмат',
+  },
 } as const;

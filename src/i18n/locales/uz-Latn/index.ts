@@ -87,6 +87,7 @@ import ijro from './ijro';
 import chrono from './chrono';
 import orderTypes from './orderTypes';
 import tempOrders from './tempOrders';
+import talent from './talent';
 
 export default {
   common,
@@ -175,4 +176,5 @@ export default {
   chrono,
   orderTypes,
   tempOrders,
+  talent,
 } as const;

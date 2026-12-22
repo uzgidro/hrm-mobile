@@ -18,4 +18,9 @@ export default {
   // Age suffix shown after the birth date ("· 30 yosh")
   age_one: '{{count}} yosh',
   age_other: '{{count}} yosh',
+  greeting: {
+    title: 'Tug‘ilgan kuningiz bilan!',
+    message: 'Sizga mustahkam sog‘liq, oilaviy baxt va ishingizda katta yutuqlar tilaymiz.',
+    thanks: 'Rahmat',
+  },
 } as const;

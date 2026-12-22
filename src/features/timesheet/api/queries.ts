@@ -10,10 +10,13 @@ import {
   WORK_SCHEDULE_DAYS,
   WORK_SCHEDULE_DAYS_BY_GROUP,
   WORK_SCHEDULE_DAYS_BY_DEPARTMENT,
+  WORK_SCHEDULE_DAYS_DEPARTMENT_BLOCKED,
+  NAVBATCHILIK_GROUP_BLOCKED_DAYS,
   EMPLOYEES_LIST,
   HOLIDAYS_LIST,
   DUTY_DAYS_LIST,
 } from '@/api/urls';
+import type { BlockedDay } from '../duty';
 import type { AttendanceEvent, DutyDay, Employee, EmployeeAttendance, Holiday, NavbatchilikGroup, WorkScheduleDay } from '@/types';
 
 // Per-feature queryOptions factories for "Мой табель" (Учёт времени, Wave 1).
@@ -41,6 +44,7 @@ export const timesheetKeys = {
   departmentMembers: (deptId?: number) => [...timesheetKeys.all, 'dept-members', deptId ?? null] as const,
   departmentScheduleDays: (month: string, deptId?: number) =>
     [...timesheetKeys.all, 'dept-schedule-days', month, deptId ?? null] as const,
+  blockedDays: (month: string, scope: string) => [...timesheetKeys.all, 'blocked-days', month, scope] as const,
   holidays: (orgBranchId?: number) => [...timesheetKeys.all, 'holidays', orgBranchId ?? null] as const,
   offDayDuty: (orgBranchId?: number) =>
     [...timesheetKeys.all, 'off-day-duty', orgBranchId ?? null] as const,
@@ -195,6 +199,27 @@ export function departmentScheduleDaysQuery(month: string, deptId?: number) {
         })
         .then((r) => unwrapList<WorkScheduleDay>(r.data)),
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+// Member days an order or a leave takes; the grid locks those cells. Department mode wins over
+// group mode, exactly like the grid itself.
+export function blockedDaysQuery(month: string, scope: { groupId?: number; deptId?: number }) {
+  const start = dayjs(`${month}-01`);
+  const { groupId, deptId } = scope;
+  return queryOptions({
+    queryKey: timesheetKeys.blockedDays(month, deptId ? `d${deptId}` : `g${groupId ?? 0}`),
+    enabled: !!(deptId || groupId),
+    queryFn: () =>
+      apiClient
+        .get(deptId ? WORK_SCHEDULE_DAYS_DEPARTMENT_BLOCKED(deptId) : NAVBATCHILIK_GROUP_BLOCKED_DAYS(groupId as number), {
+          params: {
+            date_from: start.format('YYYY-MM-DD'),
+            date_to: start.endOf('month').format('YYYY-MM-DD'),
+          },
+        })
+        .then((r) => unwrapList<BlockedDay>(r.data)),
+    staleTime: 60 * 1000,
   });
 }
 

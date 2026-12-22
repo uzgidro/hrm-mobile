@@ -61,6 +61,9 @@ export const WORK_SCHEDULE_DAYS_BY_GROUP = (groupId: number) => `work-schedule-d
 // The department roster itself comes from EMPLOYEES_LIST?department_id=, mirroring
 // the web NavbatchilikPage.
 export const WORK_SCHEDULE_DAYS_BY_DEPARTMENT = (deptId: number) => `work-schedule-days/department/${deptId}`;
+/** Member days taken by an order or a leave (the duty grid locks them). */
+export const WORK_SCHEDULE_DAYS_DEPARTMENT_BLOCKED = (deptId: number) => `work-schedule-days/department/${deptId}/blocked`;
+export const NAVBATCHILIK_GROUP_BLOCKED_DAYS = (id: number) => `navbatchilik-groups/${id}/blocked-days`;
 // Holidays (Bayramlar) + duty-days (who works through the off-days) — two
 // SEPARATE backend resources; both read-only on mobile (CRUD stays on web).
 export const HOLIDAYS_LIST = 'holidays';
@@ -116,6 +119,13 @@ export const MENU_BADGES = 'notifications/menu-badges';
 // Employees list
 export const EMPLOYEES_LIST = 'employees';
 export const EMPLOYEES_BIRTHDAYS = 'employees/birthdays';
+export const EMPLOYEE_BIRTHDAY_GREETING = 'employees/me/birthday-greeting';
+export const EMPLOYEE_BIRTHDAY_GREETING_SEEN = 'employees/me/birthday-greeting/seen';
+export const EMPLOYEE_DOCUMENTS = (id: number) => `employees/${id}/documents`;
+export const MANUAL_ATTENDANCE = 'manual-attendance';
+export const MANUAL_ATTENDANCE_META = 'manual-attendance/meta';
+export const MANUAL_ATTENDANCE_DETAIL = (id: number) => `manual-attendance/${id}`;
+export const ATTENDANCE_LOCKS = 'attendance-locks';
 /** «Eng zukko xodimlar» — daily quiz (quiz.uge.uz) top ten via the API; Gidro and BFD only. */
 export const DASHBOARD_QUIZ_TOP = 'dashboard/quiz-top';
 // Company phone book — light, no PII, served to every role without scoping.
@@ -593,6 +603,11 @@ export const MULTI_MODAL_USER_SEND_PASSWORD = (id: number) => `multi-modal-users
 export const REGISTRATIONS = 'registrations';
 export const REGISTRATION_APPROVE = (id: number) => `registrations/${id}/approve`;
 export const REGISTRATION_REJECT = (id: number) => `registrations/${id}/reject`;
+// Talent reserve, the department head's side only.
+export const TALENT_ACCESS = 'talent-reserve/access';
+export const TALENT_MY_REFERRALS = 'talent-reserve/referrals/my';
+export const TALENT_REFERRAL_DECISION = (id: number) => `talent-reserve/referrals/${id}/decision`;
+export const TALENT_CANDIDATE = (userId: number) => `talent-reserve/${userId}`;
 // Filiallar va manzillar (web v2 BranchesPage). Ro'yxat har qanday xodimga ochiq; yaratish/o'chirish —
 // `require_roles("admin","master-admin")`, tahrir — filial egaligi; «Hik'ga yuborish» navbatga qo'yiladi.
 // Manzillar — `require_system_admin`, AKT xodimi o'z filiali doirasida (server majburlaydi).

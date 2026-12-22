@@ -253,4 +253,5 @@ export default {
   kpi_performance_locked: 'The score sheet is done',
   kpi_action_forbidden: 'You have no right to do this',
   forbidden_kpi_manage: 'You have no right to do this',
+  roster_day_blocked: 'A shift cannot be set on this day: the employee has an order or leave',
 } as const;

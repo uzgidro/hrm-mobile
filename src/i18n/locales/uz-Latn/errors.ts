@@ -265,4 +265,5 @@ export default {
   kpi_performance_locked: 'Baholash varaqasi yakunlangan',
   kpi_action_forbidden: 'Bu amal uchun ruxsat yo‘q',
   forbidden_kpi_manage: 'Bu amal uchun ruxsat yo‘q',
+  roster_day_blocked: 'Bu kunga smena qo‘yib bo‘lmaydi: xodimda buyruq yoki ta’til bor',
 } as const;

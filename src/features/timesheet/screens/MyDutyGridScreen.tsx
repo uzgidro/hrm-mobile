@@ -11,16 +11,20 @@ import { ff } from '@/theme/typography';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { MonthNavigator } from '@/components/MonthNavigator';
+import { Icon } from '@/components/Icon';
 import { LoadingView, ErrorState, EmptyState } from '@/components/StateViews';
+import { confirm } from '@/lib/confirm';
+import { toast } from '@/lib/toast';
 import type { Employee } from '@/types';
 import {
   myNavbatchilikGroupsQuery, groupMembersQuery, groupScheduleDaysQuery,
-  departmentMembersQuery, departmentScheduleDaysQuery,
+  departmentMembersQuery, departmentScheduleDaysQuery, blockedDaysQuery,
 } from '../api/queries';
 import { useScheduleDayMutations } from '../api/mutations';
 import {
   dutyDayMeta, shiftColor, shiftIndexIn, scheduleDayMap, nextDutyCellState, backendWeekdayToDayjs,
   deptCellLabel, deptCellColorKey, nextDeptCellState,
+  blockedDayMap, blockedCellAction, blockedReason,
 } from '../duty';
 
 // Variant 1 of "дежурства других": a member × day-of-month grid, mirroring the
@@ -71,6 +75,9 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
   const members: Employee[] = rosterQ.data ?? [];
   const dayMap = useMemo(() => scheduleDayMap(daysQ.data ?? []), [daysQ.data]);
 
+  const blockedQ = useQuery(blockedDaysQuery(monthKey, deptMode ? { deptId } : { groupId: selectedGroup?.id }));
+  const blocked = useMemo(() => blockedDayMap(blockedQ.data ?? []), [blockedQ.data]);
+
   const monthDays = useMemo(() => {
     const n = currentMonth.daysInMonth();
     return Array.from({ length: n }, (_, i) => currentMonth.date(i + 1).format('YYYY-MM-DD'));
@@ -95,9 +102,28 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
 
   const onCellPress = useCallback(
     async (emp: Employee, dateStr: string) => {
-      if (isPending || readOnly) return;
+      if (isPending) return;
       if (groupWeekdays.size > 0 && !groupWeekdays.has(dayjs(dateStr).day())) return; // non-group day
       const entry = dayMap[`${emp.id}_${dateStr}`];
+      const away = blocked[`${emp.id}_${dateStr}`];
+      if (away) {
+        const reason = t(blockedReason(away.reason).labelKey);
+        if (readOnly || blockedCellAction(entry) === 'locked' || entry?.id == null) {
+          toast.info(t('timesheet.dutyBlockedCell', { reason }));
+          return;
+        }
+        const ok = await confirm({
+          title: t('timesheet.dutyRemoveTitle'),
+          message: t('timesheet.dutyRemoveMessage', { name: emp.legal_name, date: dayjs(dateStr).format('DD.MM.YYYY'), reason }),
+          confirmLabel: t('common.delete'),
+          cancelLabel: t('common.cancel'),
+          icon: 'trash',
+          destructive: true,
+        });
+        if (ok) await clear(entry.id).catch(() => {});
+        return;
+      }
+      if (readOnly) return;
       const action = deptMode
         ? nextDeptCellState(entry)
         : nextDutyCellState(entry, selectedGroup?.shifts, groupHasDam);
@@ -119,13 +145,16 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
         // The global MutationCache toast already reports it (with the server's
         // reason) — a second local message would only duplicate it. (The OS
         // Alert that used to be here showed nothing on web anyway.)
+        // The refusal may be a leave issued after the grid was loaded.
+        void blockedQ.refetch();
       }
     },
-    [assign, clear, dayMap, deptMode, groupHasDam, groupWeekdays, isPending, readOnly, selectedGroup],
+    [assign, blocked, blockedQ, clear, dayMap, deptMode, groupHasDam, groupWeekdays, isPending, readOnly, selectedGroup, t],
   );
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
+    if (deptMode || selectedGroup) void blockedQ.refetch();
     await Promise.all(
       deptMode
         ? [deptMembersQ.refetch(), deptDaysQ.refetch()]
@@ -136,7 +165,7 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
           ],
     );
     setRefreshing(false);
-  }, [deptMode, deptMembersQ, deptDaysQ, groupsQ, membersQ, groupDaysQ, selectedGroup]);
+  }, [deptMode, deptMembersQ, deptDaysQ, groupsQ, membersQ, groupDaysQ, blockedQ, selectedGroup]);
 
   // In dept mode the roster IS the screen — there are no groups to wait on.
   const isLoading = deptMode ? deptMembersQ.isLoading : groupsQ.isLoading;
@@ -231,9 +260,26 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
                             ? colors.textMuted
                             : sIdx >= 0 ? shiftColor(sIdx, colors) : colors.primaryLight;
                         }
+                        const away = blocked[`${emp.id}_${d}`];
+                        // An order/leave day shows its code; a shift written before it stays visible (and removable).
+                        const awayOnly = !!away && blockedCellAction(entry) === 'locked';
+                        const locked = away ? blockedReason(away.reason) : null;
                         return (
-                          <TouchableOpacity key={d} style={styles.dayCell} activeOpacity={readOnly ? 1 : 0.7} disabled={readOnly} onPress={() => onCellPress(emp, d)}>
-                            {label !== null ? (
+                          <TouchableOpacity
+                            key={d}
+                            testID={`duty-cell-${emp.id}-${d}`}
+                            style={[styles.dayCell, !!away && styles.blockedCell]}
+                            activeOpacity={readOnly || awayOnly ? 1 : 0.7}
+                            disabled={readOnly && !away}
+                            onPress={() => onCellPress(emp, d)}
+                            accessibilityLabel={locked ? `${emp.legal_name}, ${d}, ${t(locked.labelKey)}` : undefined}
+                          >
+                            {awayOnly ? (
+                              <View style={styles.lockedChip}>
+                                <Icon name="lock" size={10} color={colors.textMuted} />
+                                <Text style={styles.lockedText} numberOfLines={1}>{locked!.letter}</Text>
+                              </View>
+                            ) : label !== null ? (
                               <View style={[styles.cellChip, { backgroundColor: bg }]}>
                                 <Text style={styles.cellChipText} numberOfLines={1}>{label}</Text>
                               </View>
@@ -245,6 +291,18 @@ export default function MyDutyGridScreen({ embedded = false }: { embedded?: bool
                   ))}
                 </View>
               </ScrollView>
+            </View>
+          )}
+
+          {blockedQ.isError && (
+            <TouchableOpacity onPress={() => { void blockedQ.refetch(); }} style={styles.blockedRetry} accessibilityRole="button">
+              <Text style={styles.hint}>{t('timesheet.dutyBlockedError')}</Text>
+            </TouchableOpacity>
+          )}
+          {Object.keys(blocked).length > 0 && (
+            <View style={styles.legend}>
+              <Icon name="lock" size={14} color={colors.textMuted} />
+              <Text style={styles.legendText}>{t('timesheet.dutyBlockedLegend')}</Text>
             </View>
           )}
 
@@ -276,5 +334,11 @@ const makeStyles = (c: ThemeColors) =>
     weekendText: { color: c.primaryLight },
     dayCell: { width: CELL_WIDTH, height: ROW_HEIGHT, alignItems: 'center', justifyContent: 'center', paddingVertical: 6, borderRightWidth: 2, borderRightColor: c.cardBorder, borderBottomWidth: 2, borderBottomColor: c.cardBorder },
     cellChip: { minWidth: 28, borderRadius: 6, paddingHorizontal: 4, paddingVertical: 3, alignItems: 'center' },
+    blockedCell: { backgroundColor: c.bg },
+    lockedChip: { alignItems: 'center', gap: 1 },
+    lockedText: { fontSize: 9, ...ff('900'), color: c.textMuted },
+    blockedRetry: { minHeight: 44, justifyContent: 'center' },
+    legend: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
+    legendText: { flex: 1, fontSize: 12, color: c.textMuted, ...ff('700') },
     cellChipText: { fontSize: 9, ...ff('900'), color: '#fff' },
   });

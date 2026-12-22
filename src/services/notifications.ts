@@ -264,6 +264,11 @@ export function routeForNotification(data: any): string | null {
   const chronoTaskId = data.chrono_task_id; // topshiriqlar xronologiyasi (push payload)
 
   if (orderId) return `/order-detail?id=${orderId}`;
+  // A referred candidate (department head). The decision notice goes to HR, who has no screen here.
+  if (type === 'talent_referral') {
+    return data.candidate_user_id ? `/nomzod?id=${data.candidate_user_id}` : '/nomzodlar';
+  }
+  if (type === 'talent_referral_decision') return null;
   // The push carries the task; the in-app row (no id column) opens the list.
   if (type.startsWith('chrono_')) return chronoTaskId ? `/topshiriq?id=${chronoTaskId}` : '/topshiriqlar-xronologiyasi';
   if (letterId) return `/letter-detail?id=${letterId}`;

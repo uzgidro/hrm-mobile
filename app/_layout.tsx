@@ -23,6 +23,7 @@ import { ToastHost } from '../src/components/ToastHost';
 import { PageHeaderAccessory } from '../src/ui/PageHeader';
 import { SanGuideHost } from '../src/features/sanatorium/guide/SanGuideHost';
 import { LoginNameHost } from '../src/features/loginName/LoginNameHost';
+import { BirthdayGreetingHost } from '../src/features/birthdays/components/BirthdayGreetingHost';
 import { VisitOutbox } from '../src/features/sanatorium/components/VisitOutbox';
 import { hasSanRole } from '../src/features/sanatorium/utils/sanatorium';
 import { SanPageHelpButton } from '../src/features/sanatorium/guide/PageHelp';
@@ -286,6 +287,8 @@ function ThemedNavigation() {
                 <Stack.Screen name="lms" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="audit-log" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="foydalanuvchilar" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="nomzodlar" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="nomzod" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="registratsiyalar" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="filiallar" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="turniketlar" options={{ animation: 'slide_from_right' }} />
@@ -315,6 +318,8 @@ function ThemedNavigation() {
       {isAuthenticated && <SanGuideHost />}
       {/* Reminder to add a username (draws nothing once there is one). */}
       {isAuthenticated && <LoginNameHost locked={lockVisible || otaGatePhase !== 'idle'} />}
+      {/* The person's own birthday greeting (draws nothing on any other day). */}
+      {isAuthenticated && !externalDoctor && <BirthdayGreetingHost locked={lockVisible || otaGatePhase !== 'idle'} />}
       {/* Visits that a sanatorium doctor finished without a connection (draws nothing). */}
       {isAuthenticated && sanDoctor && <VisitOutbox />}
       <ToastHost />
