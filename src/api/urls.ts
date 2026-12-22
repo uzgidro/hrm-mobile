@@ -160,6 +160,14 @@ export const CARD_UNCOMPLETE = (id: number) => `cards/${id}/uncomplete`;
 export const CARD_DETAIL = (id: number) => `cards/${id}`;
 export const CARD_REJECT = (id: number) => `cards/${id}/reject`;
 export const CARD_COMMENTS = (id: number) => `cards/${id}/comments`;
+export const CARD_MEMBER = (cardId: number, employeeId: number) => `cards/${cardId}/members/${employeeId}`;
+export const CARD_LABEL = (cardId: number, labelId: number) => `cards/${cardId}/labels/${labelId}`;
+export const CARD_ATTACHMENTS = (cardId: number) => `cards/${cardId}/attachments`;
+export const CARD_ATTACHMENT = (attachmentId: number) => `cards/attachments/${attachmentId}`;
+export const CARD_CHECKLIST = (cardId: number) => `cards/${cardId}/checklist`;
+export const CARD_CHECKLIST_ITEM = (itemId: number) => `cards/checklist/${itemId}`;
+export const COLUMN_DETAIL = (id: number) => `columns/${id}`;
+export const LABELS_LIST = 'labels';
 
 // Employee self update
 export const EMPLOYEE_SELF_UPDATE = 'employees/me/self-update';

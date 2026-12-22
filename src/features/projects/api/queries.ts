@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
-import { WORKSPACES_LIST, WORKSPACE_DETAIL, CARDS_LIST, CARD_DETAIL, CARD_COMMENTS } from '@/api/urls';
-import type { Workspace, WorkspaceCard, WorkspaceCardFull, CardComment } from '@/types';
+import { WORKSPACES_LIST, WORKSPACE_DETAIL, CARDS_LIST, CARD_DETAIL, CARD_COMMENTS, COLUMN_DETAIL } from '@/api/urls';
+import type { Workspace, WorkspaceColumn, WorkspaceCard, WorkspaceCardFull, CardComment } from '@/types';
 
 // Hierarchical query keys — invalidating `projectKeys.all` refreshes the
 // my-workspaces list, any open board detail and its per-column card lists
@@ -13,6 +13,7 @@ export const projectKeys = {
   myWorkspaces: () => [...projectKeys.all, 'mine'] as const,
   detail: (id: number) => [...projectKeys.all, 'detail', id] as const,
   cards: (columnId: number) => [...projectKeys.all, 'cards', columnId] as const,
+  column: (columnId: number) => [...projectKeys.all, 'column', columnId] as const,
   card: (id: number) => [...projectKeys.all, 'card', id] as const,
   cardComments: (id: number) => [...projectKeys.all, 'card', id, 'comments'] as const,
 };
@@ -89,5 +90,14 @@ export function cardCommentsQuery(id: number) {
       }),
     enabled: !!id,
     refetchOnMount: 'always',
+  });
+}
+
+// A card carries no project id; its column does. Needed for the column, member and label pickers.
+export function columnQuery(columnId: number) {
+  return queryOptions({
+    queryKey: projectKeys.column(columnId),
+    queryFn: () => apiClient.get<WorkspaceColumn>(COLUMN_DETAIL(columnId)).then((r) => r.data),
+    enabled: !!columnId,
   });
 }
