@@ -24,7 +24,7 @@ import { warningText } from '../simple/warnings';
 import { warningsOf } from '../simple/utils';
 import { useSimpleAvailable } from '../simple/useSimpleAvailable';
 import { GUEST_TYPES, type StayFull } from '../types';
-import { bookingIssues } from '../utils/management';
+import { bookingIssues, canSeeManagement } from '../utils/management';
 import { runBulkWithChoice } from '../utils/stayChoice';
 import { useStayChoice } from '../components/StayChoiceSheet';
 import { canSanWrite, fmtDate, sanErrorMessage, stayTone, roomLabel } from '../utils/sanatorium';

@@ -20,7 +20,12 @@ describe('BookingsScreen attention filter', () => {
   beforeEach(async () => {
     mockParams = {};
     await i18n.changeLanguage('uz-Latn');
-    mock.onGet(SANATORIUM_STAYS).reply(200, { items: [], total: 0, page: 1, size: 20 });
+    mock.onGet(SANATORIUM_STAYS).reply(200, {
+      items: [{ id: 3, status: 'booked', guest_type: 'employee', planned_from: '2026-12-01', planned_to: '2026-12-10', guest: { full_name: 'Ali Valiyev' } }],
+      total: 1,
+      page: 1,
+      size: 20,
+    });
     mock.onAny().reply(200, []);
   });
   afterEach(() => mock.reset());
@@ -28,6 +33,7 @@ describe('BookingsScreen attention filter', () => {
   it('registrar picks «left in debt»; the left-early view drops the filter', async () => {
     setRoles(['registrar']);
     await renderWithProviders(<BookingsScreen />);
+    expect(await screen.findByText('Ali Valiyev')).toBeTruthy();
     await fireEvent.press(await screen.findByTestId('bf-issue'));
     await fireEvent.press(await screen.findByText('Qarzini to‘lamay ketgan'));
     await waitFor(() => expect(issuesAsked()).toContain('left_in_debt'));
