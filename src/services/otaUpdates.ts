@@ -2,9 +2,9 @@
 //   • applyPendingUpdateOnLaunch() — the SYNCHRONOUS startup gate: check →
 //     fetch → reloadAsync() into the new JS bundle, bounded by a 10s timeout
 //     so a slow network never hangs launch. Called at the very top of
-//     useAuthBootstrap, before hideSplash(). There is no native splash
-//     configured (no `splash` key in app.json) to hold during this, so the
-//     gate also reports its phase to otaGateStore — _layout renders a
+//     useAuthBootstrap, before hideSplash(). The native splash is a
+//     still picture and leaves after SPLASH_MAX_MS, so the gate also
+//     reports its phase to otaGateStore — _layout renders a
 //     dedicated UpdatingOverlay above the navigator while phase !== 'idle' so
 //     the login screen never flashes underneath a pending reload.
 //   • getRunningOtaInfo() — read the running build for the version display.

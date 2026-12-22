@@ -1,10 +1,10 @@
-// Full-screen "applying an OTA update" gate. There is no native splash
-// configured (no `splash` key in app.json), so without this the login screen
-// would render underneath the OTA gate in useAuthBootstrap and then reload
-// out from under the user. _layout mounts this above the navigator (same
-// pattern as LockOverlay) and it self-selects visibility from otaGateStore's
-// phase — 'idle' renders nothing, any other phase covers the screen with the
-// app logo/name and a phase-appropriate message.
+// Full-screen "applying an OTA update" gate. The native splash covers only a
+// quick check (SPLASH_MAX_MS in useAuthBootstrap); without this the login screen
+// would render underneath a longer one and then reload out from under the user.
+// _layout mounts this above the navigator (same pattern as LockOverlay) and it
+// self-selects visibility from otaGateStore's phase — 'idle' renders nothing,
+// any other phase covers the screen with the app logo/name and a
+// phase-appropriate message.
 import { View, StyleSheet, ActivityIndicator } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { useTranslation } from 'react-i18next';

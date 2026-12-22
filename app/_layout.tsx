@@ -320,8 +320,8 @@ function ThemedNavigation() {
       {isAuthenticated && passwordMustChange && <PasswordGateOverlay />}
       {/* Above everything (incl. toasts): the PIN gate covers the whole app. */}
       {lockVisible && <LockOverlay />}
-      {/* Above the PIN gate too: there is no native splash configured (no
-          `splash` key in app.json), so while useAuthBootstrap's OTA gate is
+      {/* Above the PIN gate too: the native splash leaves after a moment
+          (SPLASH_MAX_MS), so while useAuthBootstrap's OTA gate is still
           checking/fetching/reloading, this covers the login screen that would
           otherwise render underneath it. Self-hides on 'idle'. */}
       {otaGatePhase !== 'idle' && <UpdatingOverlay />}

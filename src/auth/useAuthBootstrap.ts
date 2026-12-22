@@ -7,12 +7,10 @@
 // background. With no cache we wait for resolveBootstrap before hiding the
 // splash (there's nothing to show yet).
 //
-// NOTE: app.json has no `splash` key, so there is no native splash image/
-// background configured for preventAutoHideAsync to actually hold — it only
-// suppresses Expo's default blank screen a little longer, it can't show
-// progress. That's why the OTA gate below is covered by an in-app
-// UpdatingOverlay (see src/components/UpdatingOverlay.tsx + otaGateStore)
-// instead of relying on the native splash.
+// The native splash (company logo, app.json `expo-splash-screen`) is a still
+// picture. The OTA gate below can take up to 10s on a slow network, so after
+// SPLASH_MAX_MS the splash gives way to the in-app UpdatingOverlay, which says
+// what is happening (src/components/UpdatingOverlay.tsx + otaGateStore).
 import { useEffect } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
 import { useAuthStore } from '../store/authStore';
@@ -27,9 +25,12 @@ import { applyPendingUpdateOnLaunch } from '../services/otaUpdates';
 import { adoptLegacyDraftsForRestoredSession, cancelLegacyDraftAdoption } from '../lib/formDraft';
 import { QUEUE_KEY } from '../features/checkin/lib/queue';
 
-// Keep the (default, unconfigured) splash up until we've decided the initial
-// auth state. Errors (already hidden, etc.) are non-fatal.
+// Keep the splash up until we've decided the initial auth state. Errors
+// (already hidden, etc.) are non-fatal.
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+/** How long the still logo may cover a running update check. */
+export const SPLASH_MAX_MS = 1500;
 
 export function useAuthBootstrap() {
   const setUser = useAuthStore((s) => s.setUser);
@@ -46,14 +47,15 @@ export function useAuthBootstrap() {
 
     (async () => {
       // Synchronous OTA gate: pull+apply any pending EAS Update before we do
-      // anything else. There is no `splash` key in app.json — preventAutoHideAsync
-      // below has nothing native to hold — so UpdatingOverlay (rendered in
-      // _layout, driven by otaGateStore) is what actually covers the screen
-      // while this runs. On a production build with a pending update this never
-      // resolves — it reloadAsync()es into the new bundle. Otherwise it's a
-      // fast no-op (dev/web) or falls through in ≤10s (slow network), and
-      // bootstrap continues exactly as before.
+      // anything else. A quick check stays under the splash; a slow one shows
+      // UpdatingOverlay (rendered in _layout, driven by otaGateStore). On a
+      // production build with a pending update this never resolves — it
+      // reloadAsync()es into the new bundle. Otherwise it's a fast no-op
+      // (dev/web) or falls through in ≤10s (slow network), and bootstrap
+      // continues exactly as before.
+      const slowCheck = setTimeout(hideSplash, SPLASH_MAX_MS);
       await applyPendingUpdateOnLaunch();
+      clearTimeout(slowCheck);
 
       usePrefsStore.getState().hydrate();
       // Saqlangan faol filial BIRINCHI ekrandan oldin — aks holda global hisob avval butun
