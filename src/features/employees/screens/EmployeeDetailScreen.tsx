@@ -5,7 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { useAuthStore } from '@/store/authStore';
-import { isDeputy, isMasterAdmin, isHR } from '@/utils/roles';
+import { canCrudEmployees, isDeputy, isMasterAdmin, isHR } from '@/utils/roles';
+import { AccountActions } from '../components/AccountActions';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -106,6 +107,15 @@ export default function EmployeeDetailScreen() {
           <Icon name="calendar" size={18} color={colors.onPrimary} />
           <Text style={styles.attendanceBtnText}>{t('employees.attendance')}</Text>
         </TouchableOpacity>
+
+        {canCrudEmployees(user) && (
+          <AccountActions
+            employeeId={employeeId}
+            name={employee.legal_name ?? `#${employeeId}`}
+            email={employee.email}
+            isSelf={isOwnProfile}
+          />
+        )}
 
         {canViewSensitive && (
           <Section styles={styles} title={t('employees.section.personal')} icon="user">

@@ -13,14 +13,15 @@ import { ff } from '@/theme/typography';
 import { useBreakpoint } from '@/utils/responsive';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
-import { ScreenHeader } from '@/components/ScreenHeader';
+import { ScreenHeader, HeaderAction } from '@/components/ScreenHeader';
 import { PagedList, usePagedRows } from '@/components/PagedList';
 import { AccessDenied } from '@/components/AccessDenied';
 import { EmployeeAvatar } from '@/components/EmployeeAvatar';
 import { FilterChip } from '@/components/FilterChip';
 import { SearchBox } from '@/components/SearchBox';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
-import { canAccessPage } from '@/utils/roles';
+import { canAccessPage, canCrudEmployees } from '@/utils/roles';
+import { TurnstileUnsyncedSheet } from '../components/TurnstileUnsyncedSheet';
 import { employeesPagedQuery, departmentsQuery, jobPositionsQuery } from '@/utils/employees';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
 
@@ -40,6 +41,7 @@ export default function EmployeesListScreen() {
   const debouncedSearch = useDebouncedValue(search);
   const [deptFilter, setDeptFilter] = useState<number | 'all'>('all');
   const [posFilter, setPosFilter] = useState<number | 'all'>('all');
+  const [unsyncedOpen, setUnsyncedOpen] = useState(false);
 
   // Server-paged: chips → department_id / job_position_id, "only my team" →
   // supervisor_id, search → server (name/position/department, folded).
@@ -72,7 +74,19 @@ export default function EmployeesListScreen() {
       <ScreenHeader
         title={onlySubordinates ? t('employees.subordinatesTitle') : t('employees.listTitle')}
         count={total ?? 0}
+        right={
+          canCrudEmployees(user) ? (
+            <HeaderAction
+              icon="refresh"
+              accessibilityLabel={t('employees.account.unsyncedTitle')}
+              onPress={() => setUnsyncedOpen(true)}
+            />
+          ) : undefined
+        }
       />
+      {unsyncedOpen && (
+        <TurnstileUnsyncedSheet branchId={orgBranchId ?? undefined} onClose={() => setUnsyncedOpen(false)} />
+      )}
 
       <View style={styles.searchWrapper}>
         <SearchBox value={search} onChangeText={setSearch} placeholder={t('employees.searchPlaceholder')} />
