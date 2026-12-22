@@ -12,6 +12,7 @@ import {
   LETTER_RETURN, LETTER_RETURN_REPORT, LETTER_CANCEL_TRIP, LETTER_DETAIL,
   LETTER_EXTEND_TRIP, LETTER_APPROVE_EXTENSION, LETTER_REJECT_EXTENSION,
   LETTER_BASIS_DECREE,
+  LETTER_TRIP_MOVEMENTS,
   LETTER_TRIP_VEHICLE,
 } from '@/api/urls';
 import { appendFile } from '@/api/formFile';
@@ -475,6 +476,28 @@ export function afterLetterDeleted(qc: QueryClient, id: number): Promise<void> {
   );
 }
 
+
+// ── Manual kelish/ketish leg ─────────────────────────────────────────────────
+export type TripMovementType = 'departed' | 'arrived';
+export interface TripMovementForm {
+  event_type: TripMovementType;
+  event_date: string;
+  branch_id: number | null;
+  note: string | null;
+}
+
+export function addTripMovement(id: number, form: TripMovementForm): Promise<unknown> {
+  return apiClient.post(LETTER_TRIP_MOVEMENTS(id), form).then((r) => r.data);
+}
+
+export function useAddTripMovement(id: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    meta: { skipErrorToast: true },
+    mutationFn: (form: TripMovementForm) => addTripMovement(id, form),
+    onSuccess: () => invalidateAfterAction(qc, letterKeys.all),
+  });
+}
 
 // ── Safarni UZAYTIRISH ───────────────────────────────────────────────────────
 
