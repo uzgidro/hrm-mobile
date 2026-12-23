@@ -10,6 +10,7 @@ import { PagedList } from '@/components/PagedList';
 import { Avatar, Badge, Chip, ListRow, PageHeader, Screen } from '@/ui';
 import { myReferralsQuery, talentAccessQuery } from '../api';
 import { REFERRAL_STATUSES, REFERRAL_TONE, type ReferralRow, type ReferralStatus } from '../utils/referrals';
+import { ChipScroll } from '@/components/ChipScroll';
 
 export default function ReferralsScreen() {
   const { t } = useTranslation();
@@ -34,17 +35,19 @@ export default function ReferralsScreen() {
     <Screen scroll={false} edges={['top', 'bottom']}>
       <PageHeader title={t('talent.title')} />
       <View style={styles.chips}>
-        {REFERRAL_STATUSES.map((s) => (
-          <Chip
-            key={s}
-            testID={`referral-filter-${s}`}
-            label={t(`talent.status.${s}`)}
-            count={s === 'pending' && pending > 0 ? pending : undefined}
-            selected={status === s}
-            onPress={() => setStatus(s)}
-          />
-        ))}
-        <Chip testID="referral-filter-all" label={t('talent.all')} selected={status === ''} onPress={() => setStatus('')} />
+        <ChipScroll bleed>
+          {REFERRAL_STATUSES.map((s) => (
+            <Chip
+              key={s}
+              testID={`referral-filter-${s}`}
+              label={t(`talent.status.${s}`)}
+              count={s === 'pending' && pending > 0 ? pending : undefined}
+              selected={status === s}
+              onPress={() => setStatus(s)}
+            />
+          ))}
+          <Chip testID="referral-filter-all" label={t('talent.all')} selected={status === ''} onPress={() => setStatus('')} />
+        </ChipScroll>
       </View>
       <PagedList
         query={query}
@@ -63,6 +66,6 @@ function Gap() {
 }
 
 const styles = StyleSheet.create({
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 8 },
+  chips: { paddingBottom: 8 },
   gap: { height: 8 },
 });

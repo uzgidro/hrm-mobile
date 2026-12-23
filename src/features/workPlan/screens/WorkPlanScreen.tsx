@@ -29,6 +29,7 @@ import { STATUS_TONE, WorkPlanDetailSheet } from '../components/WorkPlanDetailSh
 import { WorkPlanFormSheet } from '../components/WorkPlanFormSheet';
 import { FILTER_STATUSES, isPlanOverdue } from '../utils/workPlan';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
+import { ChipScroll } from '@/components/ChipScroll';
 
 export default function WorkPlanScreen() {
   const { t } = useTranslation();
@@ -60,7 +61,7 @@ export default function WorkPlanScreen() {
             onChangeText={(v) => reset(() => setSearch(v))}
             placeholder={t('workPlan.searchPlaceholder')}
           />
-          <View style={styles.chips}>
+          <ChipScroll bleed>
             <Chip
               label={t('workPlan.filterAll')}
               count={counts.all}
@@ -78,7 +79,7 @@ export default function WorkPlanScreen() {
                 onPress={() => reset(() => setStatus(status === s ? '' : s))}
               />
             ))}
-          </View>
+          </ChipScroll>
         </View>
         <Card>
           {list.isError ? (
@@ -149,6 +150,5 @@ export default function WorkPlanScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   filters: { gap: 10, marginBottom: 12 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   fabSpace: { height: 72 },
 });

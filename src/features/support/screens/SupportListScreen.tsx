@@ -24,6 +24,7 @@ import {
   ticketsListQuery, supportSummaryQuery,
   type SupportScope, type SupportSort, type SupportStatusFilter, type SupportSummary,
 } from '../api/queries';
+import { Segmented } from '@/ui/Segmented';
 
 const statusColors = (kind: StatusKind, c: ThemeColors): { bg: string; fg: string } => {
   switch (kind) {
@@ -73,16 +74,15 @@ export default function SupportListScreen() {
       />
       {hasQueue ? (
         <View style={styles.tabsRow}>
-          {(['queue', 'mine'] as SupportScope[]).map((key) => {
-            const active = scope === key;
-            return (
-              <TouchableOpacity key={key} style={[styles.tab, active && styles.tabActive]} onPress={() => setScope(key)} activeOpacity={0.8}>
-                <Text style={[styles.tabText, active && styles.tabTextActive]}>
-                  {t(key === 'queue' ? 'support.tabQueue' : 'support.tabMine')}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+          <Segmented<SupportScope>
+            testID="support-scope"
+            options={[
+              { value: 'queue', label: t('support.tabQueue') },
+              { value: 'mine', label: t('support.tabMine') },
+            ]}
+            value={scope}
+            onChange={setScope}
+          />
         </View>
       ) : (
         <Text style={styles.subtitle}>{t('support.subtitle')}</Text>
@@ -164,11 +164,7 @@ export default function SupportListScreen() {
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     subtitle: { fontSize: 13.5, color: c.textSecondary, paddingHorizontal: 16, marginBottom: 8, ...ff('700') },
-    tabsRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 10 },
-    tab: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
-    tabActive: { backgroundColor: c.brand, borderColor: c.brand },
-    tabText: { fontSize: 15, color: c.text, ...ff('800') },
-    tabTextActive: { color: c.fgOnBrand },
+    tabsRow: { paddingHorizontal: 16, paddingBottom: 10 },
     searchWrap: { paddingHorizontal: 16, paddingBottom: 8 },
     chipRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 10, alignItems: 'center' },
     chip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },

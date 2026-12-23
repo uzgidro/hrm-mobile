@@ -3,7 +3,6 @@ import { View, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { Modal } from '@/components/LockAwareModal';
 import { Text } from '@/ui/scaled';
 import { ChipScroll } from '@/components/ChipScroll';
-import { useLargeText } from '@/store/textSizeStore';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -27,6 +26,7 @@ import { phoneDirectoryQuery, directoryBranchesQuery } from '../api/queries';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
 import { IconButton } from '@/ui';
 import { PhoneEditSheet } from '../components/PhoneEditSheet';
+import { Segmented } from '@/ui/Segmented';
 
 type Scope = 'exec' | 'system';
 
@@ -108,7 +108,6 @@ export default function PhoneDirectoryScreen() {
    *
    * Endi ikkalasi ham bo'lsa bosish tanlov oynasini ochadi. Bitta raqam
    * bo'lsa eski xulq: to'g'ridan-to'g'ri qo'ng'iroq, ortiqcha bosish yo'q. */
-  const large = useLargeText();
   const [picker, setPicker] = useState<PhoneDirectoryEntry | null>(null);
   const [editing, setEditing] = useState<PhoneDirectoryEntry | null>(null);
   const onPhonePress = (entry: PhoneDirectoryEntry) => {
@@ -127,11 +126,16 @@ export default function PhoneDirectoryScreen() {
 
       {branches.length > 0 && (
         <View style={styles.filterWrapper}>
-          <View style={[styles.scopeRow, large && styles.scopeColumn]}>
-            <ScopeChip label={t('directory.scopeExec')} active={scope === 'exec'}
-              onPress={() => { setScopeChoice('exec'); setBranchChoice(undefined); }} styles={styles} />
-            <ScopeChip label={t('directory.scopeSystem')} active={scope === 'system'}
-              onPress={() => { setScopeChoice('system'); setBranchChoice(null); }} styles={styles} />
+          <View style={styles.scopeRow}>
+            <Segmented<'exec' | 'system'>
+              testID="directory-scope"
+              options={[
+                { value: 'exec', label: t('directory.scopeExec') },
+                { value: 'system', label: t('directory.scopeSystem') },
+              ]}
+              value={scope === 'exec' ? 'exec' : 'system'}
+              onChange={(v) => { setScopeChoice(v); setBranchChoice(v === 'exec' ? undefined : null); }}
+            />
           </View>
           {scope === 'system' && systemBranches.length > 0 && (
             <ChipScroll contentContainerStyle={styles.branchRow}>
@@ -316,15 +320,6 @@ function DirectoryRow({
   );
 }
 
-function ScopeChip({ label, active, onPress, styles }: { label: string; active: boolean; onPress: () => void; styles: Styles }) {
-  const large = useLargeText();
-  return (
-    <TouchableOpacity style={[styles.scopeChip, large && styles.scopeChipFull, active && styles.scopeChipActive]} onPress={onPress} activeOpacity={0.7}>
-      <Text style={[styles.scopeChipText, active && styles.scopeChipTextActive]} numberOfLines={1} grow>{label}</Text>
-    </TouchableOpacity>
-  );
-}
-
 function BranchChip({ label, active, onPress, styles }: { label?: string | null; active: boolean; onPress: () => void; styles: Styles }) {
   return (
     <TouchableOpacity style={[styles.branchChip, active && styles.branchChipActive]} onPress={onPress} activeOpacity={0.7}>
@@ -342,14 +337,8 @@ const makeStyles = (c: ThemeColors) =>
     },
 
     filterWrapper: { paddingBottom: 4 },
-    scopeRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8 },
+    scopeRow: { paddingHorizontal: 16, paddingBottom: 8 },
     // Large text: one under the other, or «Исполнительный» breaks in the middle.
-    scopeColumn: { flexDirection: 'column' },
-    scopeChipFull: { flex: 0 },
-    scopeChip: { flex: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 22, justifyContent: 'center', ...pill(c) },
-    scopeChipActive: { backgroundColor: c.brand, borderColor: c.brand },
-    scopeChipText: { fontSize: 15, textAlign: 'center', ...ff('800'), color: c.text },
-    scopeChipTextActive: { color: c.fgOnBrand },
     branchRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8, alignItems: 'center' },
     branchChip: { maxWidth: 220, minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
     branchChipActive: { backgroundColor: c.brand, borderColor: c.brand },

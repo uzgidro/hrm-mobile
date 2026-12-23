@@ -30,6 +30,7 @@ import { useEmployeeOptionsPicker } from '@/lib/useInfinitePicker';
 import { toast } from '@/lib/toast';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
 import { ensureMediaLibraryAccess } from '@/lib/mediaLibraryAccess';
+import { Segmented } from '@/ui/Segmented';
 
 export default function MehmonFormScreen() {
   const { t } = useTranslation();
@@ -181,19 +182,15 @@ export default function MehmonFormScreen() {
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {!isEdit && (
             <View style={styles.modeRow}>
-              {(['external', 'employee'] as const).map((m) => (
-                <TouchableOpacity
-                  key={m}
-                  style={[styles.modeTab, mode === m && styles.modeTabActive]}
-                  onPress={() => setMode(m)}
-                  activeOpacity={0.8}
-                  testID={`visitor-mode-${m}`}
-                >
-                  <Text style={[styles.modeTabText, mode === m && styles.modeTabTextActive]}>
-                    {t(m === 'external' ? 'visitors.modeExternal' : 'visitors.modeEmployee')}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+              <Segmented<'external' | 'employee'>
+                testID="visitor-mode"
+                options={[
+                  { value: 'external', label: t('visitors.modeExternal') },
+                  { value: 'employee', label: t('visitors.modeEmployee') },
+                ]}
+                value={mode}
+                onChange={setMode}
+              />
             </View>
           )}
           {!isEdit && mode === 'employee' && (
@@ -323,11 +320,7 @@ export default function MehmonFormScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    modeRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-    modeTab: { flex: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 10, borderRadius: 22, justifyContent: 'center', ...pill(c) },
-    modeTabActive: { backgroundColor: c.brand, borderColor: c.brand },
-    modeTabText: { fontSize: 15, ...ff('800'), color: c.text },
-    modeTabTextActive: { color: c.fgOnBrand },
+    modeRow: { marginBottom: 12 },
     empPick: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 24, ...glass(c, { soft: true }), marginBottom: 12 },
     empPickText: { flex: 1, fontSize: 14, ...ff('700'), color: c.text },
     content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 },

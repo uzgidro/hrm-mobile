@@ -28,6 +28,7 @@ import { InspectionDetailSheet, STATUS_TONE } from '../components/InspectionDeta
 import { InspectionFormSheet } from '../components/InspectionFormSheet';
 import { INSPECTION_OBJECTS, INSPECTION_STATUSES, canCreateInspection } from '../utils/inspections';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
+import { ChipScroll } from '@/components/ChipScroll';
 
 export default function InspectionsScreen() {
   const { t } = useTranslation();
@@ -57,7 +58,7 @@ export default function InspectionsScreen() {
             onChangeText={(v) => reset(() => setSearch(v))}
             placeholder={t('inspections.searchPlaceholder')}
           />
-          <View style={styles.chips}>
+          <ChipScroll bleed>
             {INSPECTION_STATUSES.map((s) => (
               <Chip
                 key={s}
@@ -67,8 +68,8 @@ export default function InspectionsScreen() {
                 onPress={() => reset(() => setStatus(status === s ? '' : s))}
               />
             ))}
-          </View>
-          <View style={styles.chips}>
+          </ChipScroll>
+          <ChipScroll bleed>
             {INSPECTION_OBJECTS.map((o) => (
               <Chip
                 key={o}
@@ -78,7 +79,7 @@ export default function InspectionsScreen() {
                 onPress={() => reset(() => setObjectType(objectType === o ? '' : o))}
               />
             ))}
-          </View>
+          </ChipScroll>
         </View>
         <Card>
           {list.isError ? (
@@ -137,7 +138,6 @@ export default function InspectionsScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   filters: { gap: 10, marginBottom: 12 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   right: { alignItems: 'flex-end', gap: 4 },
   fabSpace: { height: 72 },
 });

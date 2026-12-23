@@ -86,7 +86,8 @@ export function StatTile({
   const { radius, ground } = useCardLook();
   const [width, setWidth] = useState(0);
   const hero = variant === 'hero';
-  const text = String(value);
+  // An older server may leave the figure out.
+  const text = value === undefined || value === null ? '—' : String(value);
   const textScale = useTextScale();
   const room = width > 0 ? width - 28 - (ring !== undefined ? 60 : 0) - (unit ? unit.length * 9 + 4 : 0) : 118;
   const base = size === 'sm' ? 13 : 15;

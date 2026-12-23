@@ -257,10 +257,12 @@ export default function KppScreen({ showBack = false }: { showBack?: boolean } =
     <Screen refreshing={pulling} onRefresh={() => void pull(() => Promise.all([visitorsQ.refetch(), eventsQ.refetch(), ...(canSeeCars && mode === 'cars' ? [carsQ.refetch(), barrierQ.refetch()] : [])]))}>
       <View style={styles.header}>
         {showBack && <IconButton icon="chevronLeft" accessibilityLabel={t('common.back')} onPress={() => router.back()} />}
-        <Text variant="title" accessibilityRole="header" style={styles.flex}>
-          {t('kpp.title')}
-        </Text>
-        <LiveBadge status={live} />
+        <View style={styles.titleBox}>
+          <Text variant="title" accessibilityRole="header" numberOfLines={1}>
+            {t('kpp.title')}
+          </Text>
+          <LiveBadge status={live} />
+        </View>
         <View style={[styles.counter, { backgroundColor: green.wash }]} testID="kpp-entered">
           <Text variant="caption" tone="muted">
             {t('kpp.entered')}
@@ -309,6 +311,7 @@ export default function KppScreen({ showBack = false }: { showBack?: boolean } =
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 8, paddingBottom: 12 },
   flex: { flex: 1 },
+  titleBox: { flex: 1, alignItems: 'flex-start', gap: 4 },
   counter: { borderRadius: radii.md, paddingHorizontal: 12, paddingVertical: 6, alignItems: 'center', minWidth: 64 },
   filter: { marginTop: 10, marginBottom: 6 },
   groupHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 10, marginBottom: 2 },

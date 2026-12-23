@@ -99,7 +99,7 @@ export default function MehmonlarScreen() {
           Guests → back = Modules; as a cold tab it lands on Home). */}
       <ScreenHeader
         title={t('visitors.listTitle')}
-        scope={<BranchSwitcher />}
+        scope={skipBranchParam ? undefined : <BranchSwitcher />}
         count={total ?? 0}
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
         right={<HeaderAction icon="plus" onPress={() => router.push('/mehmon-form')} />}

@@ -27,6 +27,7 @@ import { myServiceRequestsQuery, serviceCatalogQuery, serviceInboxQuery } from '
 import { ServiceCreateSheet } from '../components/ServiceCreateSheet';
 import { STATUS_TONE, ServiceDetailSheet } from '../components/ServiceDetailSheet';
 import { STATUS_CHAIN, TRANSITIONS, type ServiceStatus } from '../utils/services';
+import { ChipScroll } from '@/components/ChipScroll';
 
 type Tab = 'mine' | 'inbox';
 const ALL_STATUSES = Object.keys(TRANSITIONS) as ServiceStatus[];
@@ -81,17 +82,19 @@ export default function ServicesScreen() {
             />
           </View>
         )}
-        <View style={[styles.filters, styles.chips]}>
-          <Chip label={t('services.allStatuses')} selected={!status} onPress={() => reset(() => setStatus(''))} />
-          {ALL_STATUSES.map((s) => (
-            <Chip
-              key={s}
-              testID={`service-status-${s}`}
-              label={t(`services.status_${s}`)}
-              selected={status === s}
-              onPress={() => reset(() => setStatus(status === s ? '' : s))}
-            />
-          ))}
+        <View style={styles.filters}>
+          <ChipScroll bleed>
+            <Chip label={t('services.allStatuses')} selected={!status} onPress={() => reset(() => setStatus(''))} />
+            {ALL_STATUSES.map((s) => (
+              <Chip
+                key={s}
+                testID={`service-status-${s}`}
+                label={t(`services.status_${s}`)}
+                selected={status === s}
+                onPress={() => reset(() => setStatus(status === s ? '' : s))}
+              />
+            ))}
+          </ChipScroll>
         </View>
         <Card>
           {list.isError ? (
@@ -156,6 +159,5 @@ const styles = StyleSheet.create({
   tiles: { gap: 8, marginBottom: 12 },
   tile: { width: '100%' },
   filters: { marginBottom: 12 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   note: { marginTop: 12 },
 });

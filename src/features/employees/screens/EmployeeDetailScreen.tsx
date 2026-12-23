@@ -1,3 +1,4 @@
+import React from 'react';
 import { View, ScrollView, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -126,27 +127,20 @@ export default function EmployeeDetailScreen() {
         {canViewSensitive && (
           <Section styles={styles} title={t('employees.section.personal')} icon="user">
             <InfoRow styles={styles} label={t('employees.field.birthDate')} value={employee.birth_date ? dayjs(employee.birth_date).format('DD.MM.YYYY') : null} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.gender')} value={employee.gender != null ? t(`employees.gender.${employee.gender}`, { defaultValue: '' }) || null : null} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.nationality')} value={nationalityLabel(employee.nationality, nationalities.data)} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.marital')} value={employee.maritial_status ? (t(`employees.marital.${employee.maritial_status}`, { defaultValue: '' }) || employee.maritial_status) : null} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.address')} value={employee.address} />
           </Section>
         )}
 
         <Section styles={styles} title={t('employees.section.contact')} icon="phone">
           <InfoRow styles={styles} label={t('employees.field.phone')} value={formatUzPhone(employee.phone_number)} callable />
-          <Divider styles={styles} />
           <InfoRow styles={styles} label={t('employees.field.internalPhone')} value={employee.internal_phone_number} />
-          <Divider styles={styles} />
           <InfoRow styles={styles} label={t('employees.field.email')} value={employee.email} />
           {/* `undefined` = the server does not know the field yet. */}
           {(employee.login_name || (canViewSensitive && employee.login_name === null)) && (
             <>
-              <Divider styles={styles} />
               <InfoRow styles={styles} label={t('loginName.label')} value={employee.login_name || t('loginName.notSet')} />
             </>
           )}
@@ -155,17 +149,11 @@ export default function EmployeeDetailScreen() {
         {canViewSensitive && (
           <Section styles={styles} title={t('employees.section.work')} icon="briefcase">
             <InfoRow styles={styles} label={t('employees.field.department')} value={employee.department?.name} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.position')} value={employee.job_position?.name} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.hireDate')} value={employee.job_acceptance_date ? dayjs(employee.job_acceptance_date).format('DD.MM.YYYY') : null} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.workHours')} value={timeRange(employee.working_hours_start, employee.working_hours_end)} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.lunch')} value={timeRange(employee.lunch_start_time, employee.lunch_end_time)} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.workDays')} value={workDays || null} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.supervisor')} value={employee.supervisor?.legal_name} />
           </Section>
         )}
@@ -173,24 +161,18 @@ export default function EmployeeDetailScreen() {
         {canViewSensitive && (employee.personal_identification_number || employee.taxpayer_identification_number || employee.pasport_series) && (
           <Section styles={styles} title={t('employees.section.documents')} icon="idcard">
             <InfoRow styles={styles} label={t('employees.field.pinfl')} value={employee.personal_identification_number} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.inn')} value={employee.taxpayer_identification_number} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.passport')} value={employee.pasport_series && employee.pasport_number ? `${employee.pasport_series} ${employee.pasport_number}` : null} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.passportIssuedBy')} value={employee.pasport_issue_by} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.jshshir')} value={employee.pasport_individual_number} />
-            <Divider styles={styles} />
             <InfoRow styles={styles} label={t('employees.field.pensionAccount')} value={employee.individual_accumulative_pension_account_number} />
           </Section>
         )}
 
         {canViewSensitive && (employee.work_experiences?.length ?? 0) > 0 && (
           <Section styles={styles} title={t('employees.section.experience')} icon="building">
-            {employee.work_experiences!.map((exp: WorkExperience, i: number) => (
+            {employee.work_experiences!.map((exp: WorkExperience) => (
               <View key={exp.id} style={styles.historyItem}>
-                {i > 0 && <Divider styles={styles} />}
                 <Text style={styles.historyTitle}>{exp.company_name}</Text>
                 <Text style={styles.historySubtitle}>{exp.position}</Text>
                 <Text style={styles.historyDate}>
@@ -203,9 +185,8 @@ export default function EmployeeDetailScreen() {
 
         {canViewSensitive && (employee.educations?.length ?? 0) > 0 && (
           <Section styles={styles} title={t('employees.section.education')} icon="graduation">
-            {employee.educations!.map((edu: Education, i: number) => (
+            {employee.educations!.map((edu: Education) => (
               <View key={edu.id} style={styles.historyItem}>
-                {i > 0 && <Divider styles={styles} />}
                 <Text style={styles.historyTitle}>{edu.institution_name}</Text>
                 <Text style={styles.historySubtitle}>{edu.faculty_name} — {edu.degree_name}</Text>
                 <Text style={styles.historyDate}>
@@ -224,15 +205,33 @@ export default function EmployeeDetailScreen() {
   );
 }
 
+/** The rows that will really be drawn: a line belongs between two of them, not around an empty one. */
+function shownRows(children: React.ReactNode): React.ReactElement[] {
+  return React.Children.toArray(children).flatMap((child) => {
+    if (!React.isValidElement<{ children?: React.ReactNode; value?: string | null }>(child)) return [];
+    if (child.type === React.Fragment) return shownRows(child.props.children);
+    return child.type === InfoRow && !child.props.value ? [] : [child];
+  });
+}
+
 function Section({ styles, title, icon, children }: { styles: any; title: string; icon: IconName; children: React.ReactNode }) {
   const { colors } = useTheme();
+  const rows = shownRows(children);
+  if (rows.length === 0) return null;
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
         <Icon name={icon} size={18} color={colors.textSecondary} />
         <Text style={styles.sectionTitle}>{title}</Text>
       </View>
-      <View style={styles.sectionBody}>{children}</View>
+      <View style={styles.sectionBody}>
+        {rows.map((row, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <Divider styles={styles} />}
+            {row}
+          </React.Fragment>
+        ))}
+      </View>
     </View>
   );
 }
@@ -305,7 +304,7 @@ const makeStyles = (c: ThemeColors) =>
     infoLabel: { fontSize: 13, color: c.textMuted, flex: 1, ...ff('700') },
     infoValueLink: { color: c.brandStrong },
     infoValue: { fontSize: 13, ...ff('700'), color: c.text, flex: 2, textAlign: 'right' },
-    divider: { height: 1, backgroundColor: c.cardBorder },
+    divider: { height: StyleSheet.hairlineWidth, backgroundColor: c.cardBorder },
 
     historyItem: { paddingVertical: 12 },
     historyTitle: { fontSize: 14, ...ff('800'), color: c.text, marginBottom: 3 },

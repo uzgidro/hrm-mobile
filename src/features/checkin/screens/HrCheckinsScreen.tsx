@@ -24,6 +24,7 @@ import {
 import { hrCheckinsQuery, type HrCheckinFilter } from '../api/queries';
 import { CheckinRow } from './CheckinScreen';
 import { CheckinDetailSheet } from '../components/CheckinDetailSheet';
+import { ChipScroll } from '@/components/ChipScroll';
 
 type Range = 'today' | 'week' | 'month';
 
@@ -65,7 +66,7 @@ export default function HrCheckinsScreen() {
             ]}
           />
           <SearchField value={search} onChangeText={(v) => reset(() => setSearch(v))} placeholder={t('checkin.hr.search')} />
-          <View style={styles.chips}>
+          <ChipScroll bleed>
             {(['', 'active', 'cancelled'] as const).map((s) => (
               <Chip
                 key={s || 'all'}
@@ -81,7 +82,7 @@ export default function HrCheckinsScreen() {
               selected={farOnly}
               onPress={() => reset(() => setFarOnly(!farOnly))}
             />
-          </View>
+          </ChipScroll>
         </View>
         <Card>
           {list.isError ? (
@@ -104,5 +105,4 @@ export default function HrCheckinsScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   filters: { gap: 10, marginBottom: 12 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });

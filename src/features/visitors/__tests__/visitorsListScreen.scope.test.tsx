@@ -24,7 +24,10 @@ describe('VisitorsListScreen — filial parametri', () => {
     useAuthStore.setState({ user, isAuthenticated: true } as never);
     await renderWithProviders(<VisitorsListScreen />);
     await waitFor(() => expect(mock.history.get.length).toBeGreaterThan(0));
-    return mock.history.get[0].params;
+    // The branch chip asks for the branch names too; only the list matters here.
+    const list = () => mock.history.get.find((r) => r.url === VISITORS_LIST);
+    await waitFor(() => expect(list()).toBeTruthy());
+    return list()!.params;
   }
 
   it("KPP uchun filial YUBORILMAYDI (ikkala filial mehmonlari ko'rinsin)", async () => {

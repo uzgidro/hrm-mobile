@@ -1,13 +1,9 @@
 import { useState } from 'react';
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
-import { Text } from '@/ui/scaled';
+import { View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { pill } from '@/theme/tokens';
-import { useThemedStyles } from '@/theme/ThemeProvider';
-import type { ThemeColors } from '@/theme/palettes';
-import { ff } from '@/theme/typography';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { Segmented } from '@/ui/Segmented';
 import MyDutyScreen from './MyDutyScreen';
 import MyDutyGridScreen from './MyDutyGridScreen';
 
@@ -19,7 +15,6 @@ type DutyTab = 'list' | 'grid';
 // The old separate /navbatchilik-grid route still resolves for deep links.
 export default function NavbatchilikScreen() {
   const { t } = useTranslation();
-  const styles = useThemedStyles(makeStyles);
   const [tab, setTab] = useState<DutyTab>('list');
 
   return (
@@ -30,24 +25,15 @@ export default function NavbatchilikScreen() {
       />
 
       <View style={styles.tabsRow}>
-        <TouchableOpacity
-          style={[styles.tab, tab === 'list' && styles.tabActive]}
-          onPress={() => setTab('list')}
-          activeOpacity={0.8}
-        >
-          <Text style={[styles.tabText, tab === 'list' && styles.tabTextActive]}>
-            {t('timesheet.dutyTabList')}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tab, tab === 'grid' && styles.tabActive]}
-          onPress={() => setTab('grid')}
-          activeOpacity={0.8}
-        >
-          <Text style={[styles.tabText, tab === 'grid' && styles.tabTextActive]}>
-            {t('timesheet.dutyTabGrid')}
-          </Text>
-        </TouchableOpacity>
+        <Segmented<DutyTab>
+          testID="duty-view"
+          options={[
+            { value: 'list', label: t('timesheet.dutyTabList') },
+            { value: 'grid', label: t('timesheet.dutyTabGrid') },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
       </View>
 
       {/* Both mounted-on-demand; each owns its own month/group state. */}
@@ -56,11 +42,6 @@ export default function NavbatchilikScreen() {
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
-  StyleSheet.create({
-    tabsRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 12 },
-    tab: { flex: 1, alignItems: 'center', minHeight: 44, paddingHorizontal: 10, borderRadius: 22, justifyContent: 'center', ...pill(c) },
-    tabActive: { backgroundColor: c.brand, borderColor: c.brand },
-    tabText: { fontSize: 15, ...ff('800'), color: c.text },
-    tabTextActive: { color: c.fgOnBrand },
-  });
+const styles = StyleSheet.create({
+  tabsRow: { paddingHorizontal: 16, paddingTop: 12 },
+});

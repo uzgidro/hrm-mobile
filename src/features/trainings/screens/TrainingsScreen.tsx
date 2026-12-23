@@ -30,6 +30,7 @@ import { trainingSummaryQuery, trainingsQuery, type Training } from '../api/quer
 import { ExpiryBadge, STATUS_TONE, TrainingDetailSheet } from '../components/TrainingDetailSheet';
 import { TrainingFormSheet } from '../components/TrainingFormSheet';
 import { TRAINING_STATUSES, TRAINING_TYPES, compactNumber } from '../utils/trainings';
+import { ChipScroll } from '@/components/ChipScroll';
 
 export default function TrainingsScreen() {
   const { t } = useTranslation();
@@ -98,7 +99,7 @@ export default function TrainingsScreen() {
             onChangeText={(v) => reset(() => setSearch(v))}
             placeholder={t('trainings.searchPlaceholder')}
           />
-          <View style={styles.chips}>
+          <ChipScroll bleed>
             <Chip
               testID="training-expiring"
               label={t('trainings.expiringOnly')}
@@ -114,8 +115,8 @@ export default function TrainingsScreen() {
                 onPress={() => reset(() => setStatus(status === x ? '' : x))}
               />
             ))}
-          </View>
-          <View style={styles.chips}>
+          </ChipScroll>
+          <ChipScroll bleed>
             {TRAINING_TYPES.map((x) => (
               <Chip
                 key={x}
@@ -125,7 +126,7 @@ export default function TrainingsScreen() {
                 onPress={() => reset(() => setType(type === x ? '' : x))}
               />
             ))}
-          </View>
+          </ChipScroll>
         </View>
         <Card>
           {list.isError ? (
@@ -190,7 +191,6 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 12 },
   filters: { gap: 10, marginBottom: 12 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   right: { alignItems: 'flex-end', gap: 4 },
   fabSpace: { height: 72 },
 });

@@ -50,6 +50,7 @@ import { StructureFormSheet, formTargetKey, type FormTarget } from '../component
 import { CloseDepartmentSheet } from '../components/CloseDepartmentSheet';
 import { useReopenDepartment } from '../api/mutations';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
+import { ChipScroll } from '@/components/ChipScroll';
 
 type Tab = 'departments' | 'positions' | 'chart';
 
@@ -190,7 +191,7 @@ export default function StructureScreen() {
             </View>
           )}
           {tab === 'positions' && (
-            <View style={styles.chips}>
+            <ChipScroll bleed>
               {JOB_CATEGORIES.map((c) => (
                 <Chip
                   key={c}
@@ -200,7 +201,7 @@ export default function StructureScreen() {
                   onPress={() => reset(() => setCategory(category === c ? '' : c))}
                 />
               ))}
-            </View>
+            </ChipScroll>
           )}
           {tab === 'chart' && (
             <SelectField

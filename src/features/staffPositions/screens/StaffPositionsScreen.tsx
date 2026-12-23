@@ -38,6 +38,7 @@ import { STAFF_CATEGORIES, rowKey } from '../utils/staff';
 import { StaffDetailSheet, stateBadge } from '../components/StaffDetailSheet';
 import { StaffFormSheet } from '../components/StaffFormSheet';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
+import { ChipScroll } from '@/components/ChipScroll';
 
 export default function StaffPositionsScreen() {
   const { t } = useTranslation();
@@ -106,7 +107,7 @@ export default function StaffPositionsScreen() {
           tint: negative ? 'pink' : 'green',
           sub: negative ? t('staff.overstaffed') : undefined,
         },
-        { id: 'rows', label: t('staff.rows'), value: String(s.rows), icon: 'checklist', tint: 'grey' },
+        { id: 'rows', label: t('staff.rows'), value: String(s.rows ?? '—'), icon: 'checklist', tint: 'grey' },
       ] as const)
     : [];
 
@@ -157,7 +158,7 @@ export default function StaffPositionsScreen() {
                 onChangeText={(v) => reset(() => setSearch(v))}
                 placeholder={t('staff.searchPlaceholder')}
               />
-              <View style={styles.chips}>
+              <ChipScroll bleed>
                 {STAFF_CATEGORIES.map((c) => (
                   <Chip
                     key={c}
@@ -172,7 +173,7 @@ export default function StaffPositionsScreen() {
                   selected={includeClosed}
                   onPress={() => reset(() => setIncludeClosed((v) => !v))}
                 />
-              </View>
+              </ChipScroll>
             </>
           )}
         </View>

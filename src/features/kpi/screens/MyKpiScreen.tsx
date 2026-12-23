@@ -174,7 +174,7 @@ export default function MyKpiScreen() {
               <InfoRow
                 icon="calendar"
                 label={t('kpi.period')}
-                value={profile?.period_begin ? `${fmtDate(profile.period_begin)} — ${fmtDate(profile.period_end)}` : undefined}
+                value={profile?.period_begin ? `${fmtDate(profile.period_begin)} – ${fmtDate(profile.period_end)}` : undefined}
                 styles={styles}
                 colors={colors}
               />
@@ -237,9 +237,11 @@ export default function MyKpiScreen() {
                       )}
                       <Text style={styles.entryName}>{e.indicator?.name || '—'}</Text>
                     </View>
-                    <Text style={styles.entryDates}>
-                      {fmtDate(e.period_start)} — {fmtDate(e.period_end)}
-                    </Text>
+                    {(e.period_start || e.period_end) && (
+                      <Text style={styles.entryDates}>
+                        {[e.period_start, e.period_end].filter(Boolean).map((d) => fmtDate(d)).join(' – ')}
+                      </Text>
+                    )}
                     <View style={styles.entryBottom}>
                       <Metric label={t('kpi.plan')} value={String(Number(e.plan_value ?? 0))} styles={styles} />
                       <Metric

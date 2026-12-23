@@ -107,7 +107,7 @@ export default function MonitoringScreen({ showBack = false }: { showBack?: bool
   const header = (
     <View style={styles.header}>
       {showBack && <IconButton icon="chevronLeft" accessibilityLabel={t('common.back')} onPress={() => router.back()} />}
-      <Text variant="title" accessibilityRole="header">
+      <Text variant="title" accessibilityRole="header" numberOfLines={1} style={styles.title}>
         {t('monitoring.title')}
       </Text>
       <LiveBadge status={live} />
@@ -307,6 +307,7 @@ export default function MonitoringScreen({ showBack = false }: { showBack?: bool
 }
 
 const styles = StyleSheet.create({
+  title: { flexShrink: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, paddingBottom: 12 },
   branch: { marginBottom: 12 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
