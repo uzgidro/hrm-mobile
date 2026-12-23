@@ -15,7 +15,7 @@ function Harness() {
       placeholder="Qidirish"
       groups={[
         { key: 'type', title: 'Tur', allValue: 'all', allLabel: 'Barcha turlar', options: [{ value: 'a', label: 'Ariza' }], value: type, onChange: setType },
-        { key: 'status', title: 'Holat', allValue: 'all', allLabel: 'Barcha holatlar', options: [{ value: 'draft', label: 'Qoralama' }], value: status, onChange: setStatus },
+        { key: 'status', title: 'Holat', allValue: 'all', allLabel: 'Barcha holatlar', options: [{ value: 'draft', label: 'Qoralama' }, { value: 'sent', label: 'Yuborilgan' }], value: status, onChange: setStatus },
       ]}
     />
   );
@@ -40,5 +40,34 @@ describe('ListFilterBar — bitta «Filtr» tugmasi (chip qatorlari o\'rniga)', 
     expect(screen.getByLabelText(i18n.t('common.filtersCount', { count: 1 }))).toBeTruthy();
     await fireEvent.press(screen.getByTestId('f-active-status'));
     expect(screen.queryByTestId('f-active-status')).toBeNull();
+  });
+
+  it('a long group opens its own list with a search; a yes/no group is a switch', async () => {
+    const onDept = jest.fn();
+    const onClosed = jest.fn();
+    await renderWithProviders(
+      <ListFilterBar
+        testID="f"
+        search=""
+        onSearch={jest.fn()}
+        placeholder="Qidirish"
+        resultCount={24}
+        groups={[
+          { key: 'dept', title: "Bo'lim", allValue: 'all', options: Array.from({ length: 15 }, (_, i) => ({ value: String(i), label: `Bo‘lim ${i}` })), value: 'all', onChange: onDept },
+          { key: 'closed', title: 'Yopilganlar', allValue: '', options: [{ value: 'on', label: 'Yopilganlar' }], value: '', onChange: onClosed },
+        ]}
+      />,
+    );
+    await fireEvent.press(screen.getByTestId('f-open'));
+    expect(screen.getByText(new RegExp('24'))).toBeTruthy();
+    await fireEvent(screen.getByTestId('f-closed-on'), 'valueChange', true);
+    expect(onClosed).toHaveBeenCalledWith('on');
+    expect(screen.queryByTestId('f-dept-14')).toBeNull();
+    await fireEvent.press(screen.getByTestId('f-dept'));
+    await fireEvent.changeText(screen.getByPlaceholderText(i18n.t('common.search')), '14');
+    expect(screen.queryByTestId('f-dept-3')).toBeNull();
+    await fireEvent.press(screen.getByTestId('f-dept-14'));
+    expect(onDept).toHaveBeenCalledWith('14');
+    expect(screen.getByTestId('f-apply')).toBeTruthy();
   });
 });

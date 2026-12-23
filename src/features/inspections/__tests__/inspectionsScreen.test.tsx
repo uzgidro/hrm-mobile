@@ -62,7 +62,8 @@ describe('InspectionsScreen (v2 InspectionsPage)', () => {
     await renderWithProviders(<InspectionsScreen />);
     expect(await screen.findByText('Davomat auditi')).toBeTruthy();
     expect(screen.getByText(/Kotibiyat/)).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('inspection-status-in_progress'));
+    await fireEvent.press(screen.getByTestId('inspections-filters-open'));
+    await fireEvent.press(screen.getByTestId('inspections-filters-status-in_progress'));
     await waitFor(() => expect(lastParams(mock)).toEqual({ page: 1, size: 20, status: 'in_progress' }));
   });
 

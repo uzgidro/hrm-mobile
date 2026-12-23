@@ -48,6 +48,7 @@ import {
   type MedicalFilters,
   type MedicalRow,
 } from '../utils/medical';
+import { FilterButton } from '@/components/ListFilterBar';
 
 type Picker = null | 'branch' | 'dept' | 'pos';
 
@@ -167,27 +168,25 @@ export default function MedicalScreen() {
         </View>
 
         <View style={styles.filters}>
-          <SearchField
-            value={filters.search}
-            onChangeText={(v) => patch({ search: v })}
-            placeholder={t('medical.searchPlaceholder')}
-          />
-          <View style={styles.chips}>
-            <Chip
-              testID="medical-filters-toggle"
-              label={t('medical.filters')}
-              count={folded || undefined}
-              selected={filtersOpen}
-              onPress={() => setFiltersOpen((o) => !o)}
-            />
-            {active > 0 && (
+          <View style={styles.searchRow}>
+            <View style={styles.searchBox}>
+              <SearchField
+                value={filters.search}
+                onChangeText={(v) => patch({ search: v })}
+                placeholder={t('medical.searchPlaceholder')}
+              />
+            </View>
+            <FilterButton testID="medical-filters-toggle" count={folded} expanded={filtersOpen} onPress={() => setFiltersOpen((o) => !o)} />
+          </View>
+          {active > 0 && (
+            <View style={styles.chips}>
               <Chip
                 testID="medical-filters-reset"
                 label={t('common.clearFilters')}
                 onPress={() => patch({ ...EMPTY_FILTERS, search: filters.search })}
               />
-            )}
-          </View>
+            </View>
+          )}
           {filtersOpen && (
             <Card>
               <View style={styles.panel}>
@@ -348,6 +347,8 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 12 },
   filters: { gap: 10, marginBottom: 12 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  searchBox: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   panel: { gap: 10 },
   right: { alignItems: 'flex-end', gap: 4, maxWidth: '45%' },

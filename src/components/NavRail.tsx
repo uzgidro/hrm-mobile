@@ -24,6 +24,9 @@ import { fitLabelFontSize } from '../utils/fitLabel';
 import { useTextScale } from '../store/textSizeStore';
 import { useNavSettings } from '../lib/navSettings';
 import { menuBadgesQuery } from '../lib/menuBadges';
+import { useWinter } from '@/lib/useWinter';
+import { SnowRim } from '@/ui/winter/SnowRim';
+import { SnowSpot } from '@/ui/winter/SnowSpot';
 
 const PANEL_RADIUS = 36;
 /** Room for a word in the folded rail: its width less the side padding. */
@@ -48,6 +51,7 @@ export function NavRail() {
   const { sizeClass } = useBreakpoint();
   // Landshaft telefonda ham rail chiqadi — notch / status bar / home indicator ostida qolmasin.
   const insets = useSafeAreaInsets();
+  const winter = useWinter();
   const { open: expanded, width, toggle } = useRailState(sizeClass === 'expanded');
   const navOverrides = useNavSettings();
   const { data: badges } = useQuery(menuBadgesQuery());
@@ -87,6 +91,7 @@ export function NavRail() {
         paddingLeft: RAIL_MARGIN + insets.left,
       }}
     >
+      <View style={styles.fill}>
       <View style={[styles.panel, barGlass(c), { width }]}>
       <Blur radius={PANEL_RADIUS} />
       <Pressable
@@ -141,6 +146,8 @@ export function NavRail() {
         ))}
       </ScrollView>
       </View>
+      {winter && <SnowRim width={width} />}
+      </View>
     </View>
   );
 }
@@ -163,6 +170,7 @@ function Row({
   testID: string;
 }) {
   const { colors: c } = useTheme();
+  const winter = useWinter();
   const color = active ? c.brandStrong : c.fg;
   // The longest word stays whole; `Text` multiplies by the person's text size.
   const scale = useTextScale();
@@ -181,6 +189,7 @@ function Row({
         pressed && !active && { backgroundColor: c.press },
       ]}
     >
+      {winter && active && <SnowSpot radius={radii.lg} tiles={expanded ? 3 : 1} />}
       <View style={styles.iconWrap}>
         <Icon name={icon} size={23} color={color} />
         {!!badge && badge > 0 && (
@@ -203,6 +212,7 @@ function Row({
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   panel: { flex: 1, borderRadius: PANEL_RADIUS, paddingTop: 10, overflow: 'hidden' },
   toggle: {
     alignSelf: 'flex-end',

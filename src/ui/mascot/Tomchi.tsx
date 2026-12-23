@@ -18,6 +18,8 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { winterInk } from '@/theme/winter';
+import { useWinter } from '@/lib/useWinter';
 import { canBlink, EYE_LEFT, EYE_RIGHT, LOADING_CYCLE_MS, tomchiPose, type TomchiMood } from './tomchiPose';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -57,6 +59,8 @@ export type TomchiProps = {
 
 export function Tomchi({ mood = 'idle', lookX = 0.5, size = 120 }: TomchiProps) {
   const reduceMotion = useReducedMotion();
+  const winter = useWinter();
+  const w = winterInk(false);
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const pose = tomchiPose(mood, lookX);
 
@@ -277,6 +281,16 @@ export function Tomchi({ mood = 'idle', lookX = 0.5, size = 120 }: TomchiProps) 
           <Ellipse cx={38} cy={89} rx={4.5} ry={2.8} fill="#FF9DB8" opacity={0.9} />
           <Ellipse cx={82} cy={89} rx={4.5} ry={2.8} fill="#FF9DB8" opacity={0.9} />
           <AnimatedPath animatedProps={mouth} fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" />
+
+          {/* A knitted scarf and snow on the helmet in season; the helmet itself stays. */}
+          {winter && (
+            <G>
+              <Path d="M29 97 C45 108 75 108 91 97 L93.5 103 C76 116 44 116 26.5 103 Z" fill={w.bauble} />
+              <Path d="M74 108 L84 105 L89 121 L79 124 Z" fill={w.bauble} />
+              <Path d="M36 102 l-1.5 5.4 M46 105.4 l-0.8 5.8 M60 106.5 v6 M74 105.4 l0.8 5.8 M80.5 118.5 l7 -2.2" stroke={w.shine} strokeWidth={1.8} strokeLinecap="round" opacity={0.85} />
+              <Path d="M36 36 C41 25 50 19.5 60 19.5 C70 19.5 79 25 84 36 C80 34.5 78 31 74 32 C70 33 68 29 63 29.5 C58 30 56 33.5 51 32 C46 30.5 42 37 36 36 Z" fill={w.shine} />
+            </G>
+          )}
 
           {/* qo'llar: sariq ish qo'lqoplari — eng oldingi qatlam, ko'zni yopa oladi */}
           <AnimatedCircle animatedProps={handL} r={9.5} fill={GLOVE} stroke={GLOVE_LINE} strokeWidth={1} />

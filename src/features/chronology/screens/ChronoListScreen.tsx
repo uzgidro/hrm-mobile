@@ -24,7 +24,6 @@ import {
   ListRow,
   ProgressBar,
   Screen,
-  SearchField,
   Segmented,
   Skeleton,
   Text,
@@ -41,6 +40,7 @@ import {
   type ChronoTaskRow,
   type TaskFilter,
 } from '../utils/chrono';
+import { ListFilterBar } from '@/components/ListFilterBar';
 
 type View_ = 'list' | 'calendar';
 
@@ -88,7 +88,19 @@ export default function ChronoListScreen() {
           />
           {view === 'list' && (
             <>
-              <ChipScroll contentContainerStyle={styles.chips}>
+              <ListFilterBar
+                flush
+                testID="chrono-filters"
+                search={search}
+                onSearch={setSearch}
+                placeholder={t('chrono.searchPlaceholder')}
+                groups={
+                  seesAll
+                    ? [{ key: 'scope', title: t('chrono.scopeMine'), allValue: '', options: [{ value: 'mine', label: t('chrono.scopeMine') }], value: mine ? 'mine' : '', onChange: (v) => setMine(v === 'mine') }]
+                    : []
+                }
+              />
+              <ChipScroll bleed>
                 <Chip label={t('chrono.filterAll')} count={s?.all} selected={status === ''} onPress={() => setStatus('')} />
                 {TASK_FILTERS.map((k) => (
                   <Chip
@@ -102,12 +114,11 @@ export default function ChronoListScreen() {
                   />
                 ))}
               </ChipScroll>
-              <SearchField value={search} onChangeText={setSearch} placeholder={t('chrono.searchPlaceholder')} />
             </>
           )}
           {/* Only those who see every task get the switch; for anyone else «all» already IS «mine». */}
-          {seesAll && (
-            <ChipScroll contentContainerStyle={styles.chips}>
+          {seesAll && view === 'calendar' && (
+            <ChipScroll bleed>
               <Chip label={t('chrono.scopeAll')} selected={!mine} onPress={() => setMine(false)} />
               <Chip label={t('chrono.scopeMine')} selected={mine} onPress={() => setMine(true)} />
             </ChipScroll>
@@ -319,7 +330,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, paddingBottom: 8 },
   flex: { flex: 1 },
   filters: { gap: 10, marginBottom: 12 },
-  chips: { gap: 8 },
   right: { alignItems: 'flex-end', gap: 4, maxWidth: 150 },
   below: { gap: 4, marginTop: 6 },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

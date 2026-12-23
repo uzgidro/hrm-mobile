@@ -18,7 +18,6 @@ import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import {
   Badge,
   Card,
-  Chip,
   EmptyState,
   ErrorState,
   Fab,
@@ -26,7 +25,6 @@ import {
   PageHeader,
   Pager,
   Screen,
-  SearchField,
   Segmented,
   Skeleton,
   StatTile,
@@ -38,7 +36,7 @@ import { STAFF_CATEGORIES, rowKey } from '../utils/staff';
 import { StaffDetailSheet, stateBadge } from '../components/StaffDetailSheet';
 import { StaffFormSheet } from '../components/StaffFormSheet';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
-import { ChipScroll } from '@/components/ChipScroll';
+import { ListFilterBar } from '@/components/ListFilterBar';
 
 export default function StaffPositionsScreen() {
   const { t } = useTranslation();
@@ -152,29 +150,17 @@ export default function StaffPositionsScreen() {
             onChange={(v) => reset(() => setTab(v))}
           />
           {tab !== 'muammo' && (
-            <>
-              <SearchField
-                value={search}
-                onChangeText={(v) => reset(() => setSearch(v))}
-                placeholder={t('staff.searchPlaceholder')}
-              />
-              <ChipScroll bleed>
-                {STAFF_CATEGORIES.map((c) => (
-                  <Chip
-                    key={c}
-                    testID={`staff-cat-${c}`}
-                    label={t(`staff.cat_${c}`)}
-                    selected={category === c}
-                    onPress={() => reset(() => setCategory(category === c ? '' : c))}
-                  />
-                ))}
-                <Chip
-                  label={t('staff.includeClosed')}
-                  selected={includeClosed}
-                  onPress={() => reset(() => setIncludeClosed((v) => !v))}
-                />
-              </ChipScroll>
-            </>
+          <ListFilterBar
+            flush
+            testID="staff-filters"
+            search={search}
+            onSearch={(v) => reset(() => setSearch(v))}
+            placeholder={t('staff.searchPlaceholder')}
+            groups={[
+              { key: 'category', title: t('staff.category'), allValue: '', options: STAFF_CATEGORIES.map((x) => ({ value: x, label: t(`staff.cat_${x}`) })), value: category, onChange: (v) => reset(() => setCategory(v as typeof category)) },
+              { key: 'closed', title: t('staff.includeClosed'), allValue: '', options: [{ value: 'on', label: t('staff.includeClosed') }], value: includeClosed ? 'on' : '', onChange: (v) => reset(() => setIncludeClosed(v === 'on')) },
+            ]}
+          />
           )}
         </View>
 

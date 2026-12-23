@@ -14,7 +14,6 @@ import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import {
   Badge,
   Card,
-  Chip,
   EmptyState,
   ErrorState,
   Fab,
@@ -22,7 +21,6 @@ import {
   PageHeader,
   Pager,
   Screen,
-  SearchField,
   Skeleton,
   StatTile,
 } from '@/ui';
@@ -30,7 +28,7 @@ import { trainingSummaryQuery, trainingsQuery, type Training } from '../api/quer
 import { ExpiryBadge, STATUS_TONE, TrainingDetailSheet } from '../components/TrainingDetailSheet';
 import { TrainingFormSheet } from '../components/TrainingFormSheet';
 import { TRAINING_STATUSES, TRAINING_TYPES, compactNumber } from '../utils/trainings';
-import { ChipScroll } from '@/components/ChipScroll';
+import { ListFilterBar } from '@/components/ListFilterBar';
 
 export default function TrainingsScreen() {
   const { t } = useTranslation();
@@ -94,39 +92,19 @@ export default function TrainingsScreen() {
           </View>
         )}
         <View style={styles.filters}>
-          <SearchField
-            value={search}
-            onChangeText={(v) => reset(() => setSearch(v))}
+          <ListFilterBar
+            flush
+            testID="trainings-filters"
+            search={search}
+            onSearch={(v) => reset(() => setSearch(v))}
             placeholder={t('trainings.searchPlaceholder')}
+            resultCount={list.data?.total}
+            groups={[
+              { key: 'status', title: t('trainings.status'), allValue: '', options: TRAINING_STATUSES.map((x) => ({ value: x, label: t(`trainings.status_${x}`) })), value: status, onChange: (v) => reset(() => setStatus(v as typeof status)) },
+              { key: 'type', title: t('trainings.type'), allValue: '', options: TRAINING_TYPES.map((x) => ({ value: x, label: t(`trainings.type_${x}`) })), value: type, onChange: (v) => reset(() => setType(v as typeof type)) },
+              { key: 'expiring', title: t('trainings.expiringOnly'), allValue: '', options: [{ value: 'on', label: t('trainings.expiringOnly') }], value: expiringOnly ? 'on' : '', onChange: (v) => reset(() => setExpiringOnly(v === 'on')) },
+            ]}
           />
-          <ChipScroll bleed>
-            <Chip
-              testID="training-expiring"
-              label={t('trainings.expiringOnly')}
-              tone="warning"
-              selected={expiringOnly}
-              onPress={() => reset(() => setExpiringOnly((v) => !v))}
-            />
-            {TRAINING_STATUSES.map((x) => (
-              <Chip
-                key={x}
-                label={t(`trainings.status_${x}`)}
-                selected={status === x}
-                onPress={() => reset(() => setStatus(status === x ? '' : x))}
-              />
-            ))}
-          </ChipScroll>
-          <ChipScroll bleed>
-            {TRAINING_TYPES.map((x) => (
-              <Chip
-                key={x}
-                testID={`training-type-${x}`}
-                label={t(`trainings.type_${x}`)}
-                selected={type === x}
-                onPress={() => reset(() => setType(type === x ? '' : x))}
-              />
-            ))}
-          </ChipScroll>
         </View>
         <Card>
           {list.isError ? (

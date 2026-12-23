@@ -11,20 +11,18 @@ import dayjs from 'dayjs';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import {
   Card,
-  Chip,
   EmptyState,
   ErrorState,
   PageHeader,
   Pager,
   Screen,
-  SearchField,
   Segmented,
   Skeleton,
 } from '@/ui';
 import { hrCheckinsQuery, type HrCheckinFilter } from '../api/queries';
 import { CheckinRow } from './CheckinScreen';
 import { CheckinDetailSheet } from '../components/CheckinDetailSheet';
-import { ChipScroll } from '@/components/ChipScroll';
+import { ListFilterBar } from '@/components/ListFilterBar';
 
 type Range = 'today' | 'week' | 'month';
 
@@ -65,24 +63,18 @@ export default function HrCheckinsScreen() {
               { value: 'month', label: t('checkin.hr.range_month') },
             ]}
           />
-          <SearchField value={search} onChangeText={(v) => reset(() => setSearch(v))} placeholder={t('checkin.hr.search')} />
-          <ChipScroll bleed>
-            {(['', 'active', 'cancelled'] as const).map((s) => (
-              <Chip
-                key={s || 'all'}
-                testID={`hr-checkins-status-${s || 'all'}`}
-                label={s === '' ? t('checkin.hr.all') : s === 'active' ? t('checkin.statusActive') : t('checkin.statusCancelled')}
-                selected={status === s}
-                onPress={() => reset(() => setStatus(s))}
-              />
-            ))}
-            <Chip
-              testID="hr-checkins-far"
-              label={t('checkin.hr.farOnly')}
-              selected={farOnly}
-              onPress={() => reset(() => setFarOnly(!farOnly))}
-            />
-          </ChipScroll>
+          <ListFilterBar
+            flush
+            testID="hr-checkins-filters"
+            search={search}
+            onSearch={(v) => reset(() => setSearch(v))}
+            placeholder={t('checkin.hr.search')}
+            resultCount={list.data?.total}
+            groups={[
+              { key: 'status', title: t('common.filterStatus'), allValue: '', options: [{ value: 'active', label: t('checkin.statusActive') }, { value: 'cancelled', label: t('checkin.statusCancelled') }], value: status ?? '', onChange: (v) => reset(() => setStatus(v as typeof status)) },
+              { key: 'far', title: t('checkin.hr.farOnly'), allValue: '', options: [{ value: 'on', label: t('checkin.hr.farOnly') }], value: farOnly ? 'on' : '', onChange: (v) => reset(() => setFarOnly(v === 'on')) },
+            ]}
+          />
         </View>
         <Card>
           {list.isError ? (

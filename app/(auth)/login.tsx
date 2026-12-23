@@ -29,6 +29,9 @@ import { NO_WEB_OUTLINE } from '../../src/theme/web';
 import { Icon } from '../../src/components/Icon';
 import { Flag } from '../../src/components/Flag';
 import { Button } from '../../src/ui/Button';
+import { Garland, GARLAND_HEIGHT } from '../../src/ui/winter/Garland';
+import { newYearToWish, daysToNewYear } from '../../src/utils/winter';
+import { useWinter } from '../../src/lib/useWinter';
 import { Badge } from '../../src/ui/Badge';
 import { PasswordInput } from '../../src/ui/PasswordInput';
 import { glass, pill, radii, sheetSurface } from '../../src/theme/tokens';
@@ -205,11 +208,14 @@ export default function LoginScreen() {
     void setupPushNotifications();
   };
 
+  const winter = useWinter();
+  const wishing = winter && newYearToWish(new Date()) !== null;
   const mood = moodForLogin({ focused, passwordVisible: showPass, result });
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <SafeAreaView edges={['top', 'bottom']} style={styles.flex}>
+        {winter && <View style={styles.garland}><Garland /></View>}
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           {/* Logo + language chip. The login screen is the first thing a user
               sees, before the profile switcher is reachable; tapping the chip
@@ -217,7 +223,7 @@ export default function LoginScreen() {
           <View style={styles.topBar}>
             <Image source={require('../../assets/icon.png')} style={styles.logo} accessibilityLabel={t('auth.appName')} />
             <TouchableOpacity
-              style={styles.langButton}
+              style={[styles.langButton]}
               onPress={() => setLangOpen(true)}
               activeOpacity={0.7}
               accessibilityRole="button"
@@ -233,7 +239,7 @@ export default function LoginScreen() {
           <View style={styles.hero}>
             <Tomchi mood={mood} lookX={focused === 'username' ? caretRatio(username) : 0.5} size={112} />
             <View style={styles.bubble} accessibilityLiveRegion="polite">
-              <Text style={[styles.bubbleText, { fontSize: 15 * bubble, lineHeight: 20 * bubble }]}>{t(BUBBLE_KEY[mood])}</Text>
+              <Text style={[styles.bubbleText, { fontSize: 15 * bubble, lineHeight: 20 * bubble }]}>{mood === 'idle' && wishing ? t(daysToNewYear(new Date()) > 0 ? 'common.tomchiNewYearSoon' : 'common.tomchiNewYear') : t(BUBBLE_KEY[mood])}</Text>
             </View>
           </View>
 
@@ -412,6 +418,8 @@ const makeStyles = (c: ThemeColors) =>
     langItemText: { flex: 1, fontSize: 17, color: c.fg, ...ff('500', 'text') },
     langItemTextActive: { color: c.brandStrong, ...ff('700', 'text') },
 
+    // Lights along the top; the page starts right under them.
+    garland: { height: GARLAND_HEIGHT, overflow: 'hidden', pointerEvents: 'none' },
     // Tomchi and its speech bubble.
     hero: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
     bubble: { ...glass(c), flex: 1, borderRadius: radii.lg, paddingVertical: 14, paddingHorizontal: 16 },

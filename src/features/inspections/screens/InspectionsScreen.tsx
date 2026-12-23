@@ -12,7 +12,6 @@ import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import {
   Badge,
   Card,
-  Chip,
   EmptyState,
   ErrorState,
   Fab,
@@ -20,7 +19,6 @@ import {
   PageHeader,
   Pager,
   Screen,
-  SearchField,
   Skeleton,
 } from '@/ui';
 import { inspectionsQuery } from '../api/queries';
@@ -28,7 +26,7 @@ import { InspectionDetailSheet, STATUS_TONE } from '../components/InspectionDeta
 import { InspectionFormSheet } from '../components/InspectionFormSheet';
 import { INSPECTION_OBJECTS, INSPECTION_STATUSES, canCreateInspection } from '../utils/inspections';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
-import { ChipScroll } from '@/components/ChipScroll';
+import { ListFilterBar } from '@/components/ListFilterBar';
 
 export default function InspectionsScreen() {
   const { t } = useTranslation();
@@ -53,33 +51,18 @@ export default function InspectionsScreen() {
       <Screen refreshing={list.isRefetching} onRefresh={() => void list.refetch()}>
         <PageHeader title={t('inspections.title')} subtitle={t('inspections.subtitle')} scope={<BranchSwitcher />} />
         <View style={styles.filters}>
-          <SearchField
-            value={search}
-            onChangeText={(v) => reset(() => setSearch(v))}
+          <ListFilterBar
+            flush
+            testID="inspections-filters"
+            search={search}
+            onSearch={(v) => reset(() => setSearch(v))}
             placeholder={t('inspections.searchPlaceholder')}
+            resultCount={list.data?.total}
+            groups={[
+              { key: 'status', title: t('common.filterStatus'), allValue: '', options: INSPECTION_STATUSES.map((x) => ({ value: x, label: t(`inspections.status_${x}`) })), value: status, onChange: (v) => reset(() => setStatus(v as typeof status)) },
+              { key: 'object', title: t('inspections.objectType'), allValue: '', options: INSPECTION_OBJECTS.map((x) => ({ value: x, label: t(`inspections.object_${x}`) })), value: objectType, onChange: (v) => reset(() => setObjectType(v as typeof objectType)) },
+            ]}
           />
-          <ChipScroll bleed>
-            {INSPECTION_STATUSES.map((s) => (
-              <Chip
-                key={s}
-                testID={`inspection-status-${s}`}
-                label={t(`inspections.status_${s}`)}
-                selected={status === s}
-                onPress={() => reset(() => setStatus(status === s ? '' : s))}
-              />
-            ))}
-          </ChipScroll>
-          <ChipScroll bleed>
-            {INSPECTION_OBJECTS.map((o) => (
-              <Chip
-                key={o}
-                testID={`inspection-object-${o}`}
-                label={t(`inspections.object_${o}`)}
-                selected={objectType === o}
-                onPress={() => reset(() => setObjectType(objectType === o ? '' : o))}
-              />
-            ))}
-          </ChipScroll>
         </View>
         <Card>
           {list.isError ? (

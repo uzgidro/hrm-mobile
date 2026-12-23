@@ -1,32 +1,62 @@
-// Ro'yxat filtrlari — qidiruv + bitta «Filtr» tugmasi (2026-10-06, foydalanuvchi: «Bildirgi va
-// buyruqlarda filterlar odamni chalg'itadi» — ilgari qidiruv ostida IKKI gorizontal aylanadigan chip
-// qatori (tur + holat) turardi, «Menda / Mening / Barchasi» bilan birga 3 qator). Endi tur va holat
-// varaqda tanlanadi; tanlanganlari qidiruv ostida bitta qatorda, ✕ bilan olib tashlanadigan chip
-// bo'lib ko'rinadi — hech narsa tanlanmagan bo'lsa qator yo'q.
+// Filters of a list: the search and one «Filters» button (2026-10-06, the user: rows of chips under
+// the search only confuse). The choices are made in a sheet; what is chosen stands under the search
+// as chips that are removed with a tap. Nothing chosen: no row at all.
+//
+// In the sheet a short group is a set of chips, a yes/no group is a switch, and a long group
+// (departments, order types) is one row that opens its own list with a search (2026-12-23: two long
+// lists in one sheet could not be scrolled past).
 import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
 import { pill, radii } from "@/theme/tokens";
-import { Button, Chip, Sheet, Text } from "@/ui";
+import { Button, Chip, SearchField, Sheet, Text, Toggle } from "@/ui";
 import { CountBadge } from "@/ui/CountBadge";
+import { foldText } from "@/utils/searchFold";
+import { ChipScroll } from "./ChipScroll";
 import { Icon } from "./Icon";
 import { SearchBox } from "./SearchBox";
 
 export type FilterGroup = {
   key: string;
   title: string;
-  /** «Barchasi» qiymati — tanlanmagan holat. */
+  /** The value that means «nothing chosen». */
   allValue: string;
-  allLabel: string;
+  /** «All» by default. */
+  allLabel?: string;
+  /** One option: a switch between `allValue` and it. */
   options: { value: string; label: string }[];
   value: string;
   onChange: (v: string) => void;
 };
 
-/** Variantlar ko'p yoki nomlari uzun bo'lsa — chip emas, ro'yxat. */
-function asList(g: FilterGroup): boolean {
-  return g.options.length > 10 || g.options.some((o) => o.label.length > 28);
+/** Too many options, or names too long, for chips. */
+const isLong = (g: FilterGroup): boolean => g.options.length > 10 || g.options.some((o) => o.label.length > 28);
+/** From here on a list is searched, not read. */
+const SEARCH_FROM = 12;
+
+/** The round button beside a search: tinted and numbered while something is chosen. */
+export function FilterButton({ count, onPress, expanded, testID }: { count: number; onPress: () => void; expanded?: boolean; testID?: string }) {
+  const { t } = useTranslation();
+  const { colors: c } = useTheme();
+  const on = count > 0;
+  return (
+    <Pressable
+      testID={testID}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={on ? t("common.filtersCount", { count }) : t("common.filters")}
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
+      style={({ pressed }) => [styles.btn, on ? { backgroundColor: c.brandSoft } : pill(c), pressed && styles.pressed]}
+    >
+      <Icon name="filter" size={20} color={on ? c.brandStrong : c.fg} />
+      {on && (
+        <View style={styles.badge}>
+          <CountBadge count={count} />
+        </View>
+      )}
+    </Pressable>
+  );
 }
 
 export function ListFilterBar({
@@ -34,194 +64,193 @@ export function ListFilterBar({
   onSearch,
   placeholder,
   groups,
+  resultCount,
+  flush = false,
   testID = "list-filters",
 }: {
   search: string;
   onSearch: (v: string) => void;
   placeholder: string;
+  /** Without groups only the search is drawn. */
   groups: FilterGroup[];
+  /** How many rows the present choice gives: shown on the button that closes the sheet. */
+  resultCount?: number;
+  /** Inside a padded `Screen`: no side margins of its own. */
+  flush?: boolean;
   testID?: string;
 }) {
   const { t } = useTranslation();
   const { colors: c } = useTheme();
   const [open, setOpen] = useState(false);
+  const [inside, setInside] = useState<string | null>(null);
+  const [find, setFind] = useState("");
   const active = groups.filter((g) => g.value !== g.allValue);
-  const labelOf = (g: FilterGroup) =>
-    g.options.find((o) => o.value === g.value)?.label ?? g.value;
+  const allLabel = (g: FilterGroup) => g.allLabel ?? t("common.filterAll");
+  const labelOf = (g: FilterGroup) => g.options.find((o) => o.value === g.value)?.label ?? allLabel(g);
+  const clearAll = () => groups.forEach((g) => g.onChange(g.allValue));
+  const enter = (key: string | null) => {
+    setFind("");
+    setInside(key);
+  };
+  const close = () => {
+    setOpen(false);
+    enter(null);
+  };
+  const long = groups.find((g) => g.key === inside);
+  const needle = foldText(find.trim());
+  const found = long
+    ? [{ value: long.allValue, label: allLabel(long) }, ...long.options].filter((o) => !needle || foldText(o.label).includes(needle))
+    : [];
 
   return (
-    <View style={styles.wrap} testID={testID}>
+    <View style={[styles.wrap, flush && styles.flush]} testID={testID}>
       <View style={styles.row}>
         <View style={styles.flex}>
-          <SearchBox
-            value={search}
-            onChangeText={onSearch}
-            placeholder={placeholder}
-          />
+          <SearchBox value={search} onChangeText={onSearch} placeholder={placeholder} />
         </View>
-        <Pressable
-          testID={`${testID}-open`}
-          onPress={() => setOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel={
-            active.length
-              ? t("common.filtersCount", { count: active.length })
-              : t("common.filters")
-          }
-          style={[styles.btn, active.length ? { backgroundColor: c.brandSoft } : pill(c)]}
-        >
-          <Icon
-            name="filter"
-            size={20}
-            color={active.length ? c.brandStrong : c.fg}
-          />
-          {active.length > 0 && (
-            <View style={styles.badge}>
-              <CountBadge count={active.length} />
-            </View>
-          )}
-        </Pressable>
+        {groups.length > 0 && <FilterButton testID={`${testID}-open`} count={active.length} onPress={() => setOpen(true)} />}
       </View>
 
       {active.length > 0 && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.activeRow}
-          style={styles.activeScroll}
-        >
+        <ChipScroll bleed>
           {active.map((g) => (
             <Pressable
               key={g.key}
               testID={`${testID}-active-${g.key}`}
               onPress={() => g.onChange(g.allValue)}
+              hitSlop={{ top: 4, bottom: 4 }}
               accessibilityRole="button"
-              accessibilityLabel={`${labelOf(g)} — ${t("common.clear")}`}
-              style={[styles.activeChip, { backgroundColor: c.brandSoft }]}
+              accessibilityLabel={`${labelOf(g)}, ${t("common.clear")}`}
+              style={({ pressed }) => [styles.activeChip, { backgroundColor: c.brandSoft }, pressed && styles.pressed]}
             >
-              <Text
-                variant="caption"
-                style={{ color: c.brandStrong, fontWeight: "700" }}
-                numberOfLines={1}
-              >
+              <Text variant="label" weight="600" style={[styles.shrink, { color: c.brandStrong }]} numberOfLines={1}>
                 {labelOf(g)}
               </Text>
-              <Icon
-                name="close"
-                size={12}
-                color={c.brandStrong}
-                strokeWidth={2.6}
-              />
+              <Icon name="close" size={14} color={c.brandStrong} strokeWidth={2.6} />
             </Pressable>
           ))}
-        </ScrollView>
+          {active.length > 1 && (
+            <Pressable testID={`${testID}-clear`} onPress={clearAll} hitSlop={{ top: 4, bottom: 4 }} accessibilityRole="button" style={styles.clear}>
+              <Text variant="label" weight="600" tone="muted">
+                {t("common.clear")}
+              </Text>
+            </Pressable>
+          )}
+        </ChipScroll>
       )}
 
-      <Sheet
-        visible={open}
-        onClose={() => setOpen(false)}
-        title={t("common.filters")}
-      >
-        <View style={styles.sheet}>
-          {/* Varaqda skroll yo'q — 30+ buyruq turida tugmalar ekrandan tushmasin: guruhlar skrollda,
-              tugmalar pastda qotgan. */}
-          <ScrollView
-            style={styles.scroll}
-            contentContainerStyle={styles.groups}
-            keyboardShouldPersistTaps="handled"
-          >
-            {groups.map((g) => (
-              <View key={g.key} style={styles.group}>
-                <Text variant="label" tone="muted">
-                  {g.title}
+      <Sheet visible={open} onClose={long ? () => enter(null) : close} title={long ? long.title : t("common.filters")}>
+        {long ? (
+          <View style={styles.sheet}>
+            {long.options.length >= SEARCH_FROM && <SearchField value={find} onChangeText={setFind} placeholder={t("common.search")} />}
+            <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
+              {found.length === 0 && (
+                <Text tone="muted" style={styles.none}>
+                  {t("common.noMatch")}
                 </Text>
-                {asList(g) ? (
-                  // Ko'p / uzun variantlar (buyruq turlari — 25+ ta, 60 belgigacha) chip bo'lib varaqdan
-                  // chiqib ketardi — belgili vertikal ro'yxat.
-                  <View style={[styles.list, { borderColor: c.border }]}>
-                    {[
-                      { value: g.allValue, label: g.allLabel },
-                      ...g.options,
-                    ].map((o, i) => {
-                      const sel = g.value === o.value;
-                      return (
-                        <Pressable
+              )}
+              {found.map((o, i) => {
+                const sel = long.value === o.value;
+                return (
+                  <Pressable
+                    key={o.value}
+                    testID={`${testID}-${long.key}-${o.value}`}
+                    onPress={() => {
+                      long.onChange(o.value);
+                      enter(null);
+                    }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: sel }}
+                    style={({ pressed }) => [styles.option, i > 0 && [styles.line, { borderTopColor: c.border }], pressed && { backgroundColor: c.press }]}
+                  >
+                    <Text variant="body" weight={sel ? "700" : undefined} style={[styles.flex, sel && { color: c.brandStrong }]}>
+                      {o.label}
+                    </Text>
+                    {sel && <Icon name="check" size={18} color={c.brandStrong} />}
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        ) : (
+          <View style={styles.sheet}>
+            {/* The groups scroll, the buttons stay in place under them. */}
+            <ScrollView style={styles.scroll} contentContainerStyle={styles.groups} keyboardShouldPersistTaps="handled">
+              {groups.map((g) => {
+                if (g.options.length === 1) {
+                  const only = g.options[0]!;
+                  return (
+                    <View key={g.key} style={styles.option}>
+                      <Text variant="body" style={styles.flex}>
+                        {only.label}
+                      </Text>
+                      <Toggle
+                        testID={`${testID}-${g.key}-${only.value}`}
+                        value={g.value === only.value}
+                        onValueChange={(v) => g.onChange(v ? only.value : g.allValue)}
+                        accessibilityLabel={only.label}
+                      />
+                    </View>
+                  );
+                }
+                if (isLong(g)) {
+                  const chosen = g.value !== g.allValue;
+                  return (
+                    <Pressable
+                      key={g.key}
+                      testID={`${testID}-${g.key}`}
+                      onPress={() => enter(g.key)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${g.title}: ${labelOf(g)}`}
+                      style={({ pressed }) => [styles.option, pressed && styles.pressed]}
+                    >
+                      <View style={styles.flex}>
+                        <Text variant="label" tone="muted">
+                          {g.title}
+                        </Text>
+                        <Text variant="body" weight="600" numberOfLines={2} style={chosen && { color: c.brandStrong }}>
+                          {labelOf(g)}
+                        </Text>
+                      </View>
+                      <Icon name="chevronRight" size={18} color={c.fgMuted} />
+                    </Pressable>
+                  );
+                }
+                return (
+                  <View key={g.key} style={styles.group}>
+                    <Text variant="label" tone="muted">
+                      {g.title}
+                    </Text>
+                    <View style={styles.chips}>
+                      {[{ value: g.allValue, label: allLabel(g) }, ...g.options].map((o) => (
+                        <Chip
                           key={o.value}
                           testID={`${testID}-${g.key}-${o.value}`}
+                          label={o.label}
+                          selected={g.value === o.value}
                           onPress={() => g.onChange(o.value)}
-                          accessibilityRole="radio"
-                          accessibilityState={{ selected: sel }}
-                          style={[
-                            styles.option,
-                            i > 0 && {
-                              borderTopWidth: StyleSheet.hairlineWidth,
-                              borderTopColor: c.border,
-                            },
-                          ]}
-                        >
-                          <Text
-                            variant="body"
-                            style={[
-                              styles.flex,
-                              sel && {
-                                color: c.brandStrong,
-                                fontWeight: "700",
-                              },
-                            ]}
-                            numberOfLines={2}
-                          >
-                            {o.label}
-                          </Text>
-                          {sel && (
-                            <Icon
-                              name="check"
-                              size={18}
-                              color={c.brandStrong}
-                            />
-                          )}
-                        </Pressable>
-                      );
-                    })}
+                        />
+                      ))}
+                    </View>
                   </View>
-                ) : (
-                  <View style={styles.chips}>
-                    {[
-                      { value: g.allValue, label: g.allLabel },
-                      ...g.options,
-                    ].map((o) => (
-                      <Chip
-                        key={o.value}
-                        testID={`${testID}-${g.key}-${o.value}`}
-                        label={o.label}
-                        selected={g.value === o.value}
-                        onPress={() => g.onChange(o.value)}
-                      />
-                    ))}
-                  </View>
-                )}
+                );
+              })}
+            </ScrollView>
+            <View style={styles.footer}>
+              <View style={styles.flex}>
+                <Button label={t("common.clear")} variant="ghost" full disabled={!active.length} onPress={clearAll} />
               </View>
-            ))}
-          </ScrollView>
-          <View style={styles.footer}>
-            <View style={styles.flex}>
-              <Button
-                label={t("common.clear")}
-                variant="ghost"
-                full
-                disabled={!active.length}
-                onPress={() => groups.forEach((g) => g.onChange(g.allValue))}
-              />
-            </View>
-            <View style={styles.apply}>
-              <Button
-                testID={`${testID}-apply`}
-                label={t("common.filtersApply")}
-                full
-                onPress={() => setOpen(false)}
-              />
+              <View style={styles.apply}>
+                <Button
+                  testID={`${testID}-apply`}
+                  label={resultCount === undefined ? t("common.filtersApply") : `${t("common.filtersApply")} (${resultCount})`}
+                  full
+                  onPress={close}
+                />
+              </View>
             </View>
           </View>
-        </View>
+        )}
       </Sheet>
     </View>
   );
@@ -229,39 +258,24 @@ export function ListFilterBar({
 
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
+  flush: { paddingHorizontal: 0, paddingBottom: 0 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   flex: { flex: 1 },
+  shrink: { flexShrink: 1 },
   btn: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
+  pressed: { opacity: 0.7 },
   badge: { position: "absolute", top: -6, right: -6 },
-  activeScroll: { flexGrow: 0 },
-  activeRow: { gap: 6, alignItems: "center" },
-  activeChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 14,
-    minHeight: 38,
-    borderRadius: radii.pill,
-    maxWidth: 260,
-  },
+  activeChip: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, minHeight: 38, borderRadius: radii.pill, maxWidth: 260 },
+  clear: { minHeight: 38, justifyContent: "center", paddingHorizontal: 6 },
   sheet: { gap: 12, paddingBottom: 8, flexShrink: 1 },
-  scroll: { flexShrink: 1 },
-  groups: { gap: 16 },
+  // Room for the shadows of the chips, which the scroll view would cut.
+  scroll: { flexShrink: 1, marginHorizontal: -6 },
+  groups: { gap: 16, paddingHorizontal: 6, paddingBottom: 4 },
   group: { gap: 8 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  list: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radii.md,
-    overflow: "hidden",
-  },
-  option: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    minHeight: 44,
-  },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  option: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 8, paddingHorizontal: 6, minHeight: 48 },
+  line: { borderTopWidth: StyleSheet.hairlineWidth },
+  none: { paddingVertical: 24, textAlign: "center" },
   apply: { flex: 2, minWidth: 0 },
   footer: { flexDirection: "row", gap: 10, marginTop: 4 },
 });

@@ -1,6 +1,7 @@
 // Russian translation of the leaves feature strings.
 // See uz-Latn/leaves.ts for the meaning of each key.
 export default {
+  month: 'Месяц',
   createTitle: 'Отправить заявку',
   detailTitle: 'Детали заявки',
   teamTitle: 'Заявки команды',

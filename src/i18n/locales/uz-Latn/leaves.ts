@@ -6,6 +6,7 @@
 // screens, so they are treated as domain identifiers and are NOT translated
 // here — only display-only text (titles, labels, statuses, hints) lives below.
 export default {
+  month: 'Oy',
   // ── Screen titles / headers ─────────────────────────────────────────────────
   createTitle: "So'rov yuborish",
   detailTitle: "So'rov tafsiloti",

@@ -18,7 +18,6 @@ import { ScreenHeader, HeaderAction } from '@/components/ScreenHeader';
 import { PagedList } from '@/components/PagedList';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { EmployeeAvatar } from '@/components/EmployeeAvatar';
-import { SearchBox } from '@/components/SearchBox';
 import { monthName } from '@/i18n/dates';
 import { leaveStatusGroup, leaveStatusKind } from '@/utils/leaveStatus';
 import { statusColor } from '@/utils/orderStatus';
@@ -26,6 +25,7 @@ import { leavesListQuery } from '../api/queries';
 import { leaveTypeLabel } from '../components/LeaveTypeSheet';
 import { canManageLeave } from '@/utils/workLeaveScope';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
+import { ListFilterBar } from '@/components/ListFilterBar';
 
 function statusMeta(status: string, c: ThemeColors, t: TFunction) {
   const group = leaveStatusGroup(status);
@@ -52,8 +52,8 @@ export default function TeamLeavesScreen() {
   const orgBranchId =
     activeBranchId;
   const now = dayjs();
-  const [selectedMonth, setSelectedMonth] = useState(now.month());
-  const [selectedYear] = useState(now.year());
+  const thisMonth = now.format('YYYY-MM');
+  const [month, setMonth] = useState(thisMonth);
   const [search, setSearch] = useState('');
   const [statusF, setStatusF] = useState<StatusGroup>('all');
 
@@ -64,7 +64,6 @@ export default function TeamLeavesScreen() {
   // reports) — or the whole branch for HR / admins. The old role scope sent
   // `assigned_signer=true`, which never matches a request routed to the
   // supervisor without a named signer (QA 2026-10-05: empty list).
-  const month = dayjs().year(selectedYear).month(selectedMonth).format('YYYY-MM');
   const scope = canManageLeave(user) ? 'branch' : 'team';
   const query = useInfiniteQuery({
     ...leavesListQuery({ scope, branchId: orgBranchId, status: statusF, search: debouncedSearch, month }),
@@ -72,12 +71,11 @@ export default function TeamLeavesScreen() {
   });
 
   const monthOptions = useMemo(() => {
-    const result = [];
-    for (let i = 5; i >= 0; i--) {
-      const m = now.subtract(i, 'month');
-      result.push({ month: m.month(), year: m.year(), label: monthName(m.month()) });
-    }
-    return result;
+    // The present month first; the year is part of the choice (in January «December» is last year's).
+    return [0, 1, 2, 3, 4, 5].map((back) => {
+      const m = now.subtract(back, 'month');
+      return { value: m.format('YYYY-MM'), label: m.year() === now.year() ? monthName(m.month()) : `${monthName(m.month())} ${m.year()}` };
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t]);
 
@@ -88,22 +86,13 @@ export default function TeamLeavesScreen() {
         right={<HeaderAction icon="plus" onPress={() => router.push('/create-leave')} color={colors.primaryLight} />}
       />
 
-      <View style={styles.monthFilterWrapper}>
-        <ChipScroll contentContainerStyle={styles.monthRow}>
-          {monthOptions.map((m) => {
-            const active = selectedMonth === m.month && selectedYear === m.year;
-            return (
-              <TouchableOpacity key={`${m.year}-${m.month}`} style={[styles.monthChip, active && styles.monthChipActive]} onPress={() => setSelectedMonth(m.month)} activeOpacity={0.7}>
-                <Text style={[styles.monthChipText, active && styles.monthChipTextActive]}>{m.label}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ChipScroll>
-      </View>
-
-      <View style={styles.searchWrap}>
-        <SearchBox value={search} onChangeText={setSearch} placeholder={t('leaves.searchPlaceholder')} />
-      </View>
+      <ListFilterBar
+        testID="team-leaves-filters"
+        search={search}
+        onSearch={setSearch}
+        placeholder={t('leaves.searchPlaceholder')}
+        groups={[{ key: 'month', title: t('leaves.month'), allValue: thisMonth, allLabel: monthOptions[0]?.label, options: monthOptions.slice(1), value: month, onChange: setMonth }]}
+      />
 
       <View style={styles.statusFilterWrapper}>
         <ChipScroll contentContainerStyle={styles.statusRow}>
@@ -122,8 +111,8 @@ export default function TeamLeavesScreen() {
         <PagedList
           query={query}
           keyExtractor={(l) => String(l.id)}
-          filtersActive={!!search.trim() || statusF !== 'all'}
-          onClearFilters={() => { setSearch(''); setStatusF('all'); }}
+          filtersActive={!!search.trim() || statusF !== 'all' || month !== thisMonth}
+          onClearFilters={() => { setSearch(''); setStatusF('all'); setMonth(thisMonth); }}
           contentContainerStyle={styles.content}
           emptyIcon="checklist"
           emptyTitle={t('leaves.emptyLeaves')}
@@ -170,19 +159,12 @@ export default function TeamLeavesScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    monthFilterWrapper: { flexShrink: 0, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
-    searchWrap: { paddingHorizontal: 16, paddingTop: 10, flexShrink: 0 },
     statusFilterWrapper: { flexShrink: 0 },
     statusRow: { paddingHorizontal: 16, paddingVertical: 10, gap: 8, flexDirection: 'row', alignItems: 'center' },
     statusChip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
     statusChipActive: { backgroundColor: c.brand, borderColor: c.brand },
     statusChipText: { fontSize: 15, ...ff('800'), color: c.text },
     statusChipTextActive: { color: c.fgOnBrand },
-    monthRow: { paddingHorizontal: 16, paddingVertical: 10, gap: 8, flexDirection: 'row', alignItems: 'center' },
-    monthChip: { minHeight: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', ...pill(c) },
-    monthChipActive: { backgroundColor: c.brand, borderColor: c.brand },
-    monthChipText: { fontSize: 15, color: c.text, ...ff('800') },
-    monthChipTextActive: { color: c.fgOnBrand },
 
     content: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 32 },
 
@@ -195,7 +177,6 @@ const makeStyles = (c: ThemeColors) =>
     badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 13 },
     badgeText: { fontSize: 12, ...ff('800') },
     dateRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    dateIcon: { fontSize: 13, ...ff('700') },
     dateText: { fontSize: 13, color: c.textSecondary, flex: 1, ...ff('700') },
     comment: { fontSize: 13, color: c.textMuted, lineHeight: 18, ...ff('700') },
     createdAt: { fontSize: 11, color: c.textMuted, ...ff('700') },

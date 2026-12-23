@@ -1,6 +1,7 @@
 // uz-Cyrl transliteration of the leaves feature strings.
 // See uz-Latn/leaves.ts for the meaning of each key.
 export default {
+  month: 'Ой',
   createTitle: 'Сўров юбориш',
   detailTitle: 'Сўров тафсилоти',
   teamTitle: 'Жамоа сўровлари',

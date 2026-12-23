@@ -53,6 +53,7 @@ import {
   type AuditFilters,
   type AuditLog,
 } from '../utils/auditLog';
+import { FilterButton } from '@/components/ListFilterBar';
 
 type Picker = null | 'user' | 'action' | 'resource' | 'branch' | 'from' | 'to';
 const ALL = -1;
@@ -236,30 +237,28 @@ export default function AuditLogScreen() {
         )}
 
         <View style={styles.filters}>
-          <SearchField
-            value={search}
-            onChangeText={(v) => {
-              setSearch(v);
-              setPage(1);
-            }}
-            placeholder={t('auditLog.searchPlaceholder')}
-          />
-          <View style={styles.chips}>
-            <Chip
-              testID="audit-filters-toggle"
-              label={t('auditLog.filters')}
-              count={folded || undefined}
-              selected={filtersOpen}
-              onPress={() => setFiltersOpen((o) => !o)}
-            />
-            {folded > 0 && (
+          <View style={styles.searchRow}>
+            <View style={styles.searchBox}>
+              <SearchField
+                value={search}
+                onChangeText={(v) => {
+                  setSearch(v);
+                  setPage(1);
+                }}
+                placeholder={t('auditLog.searchPlaceholder')}
+              />
+            </View>
+            <FilterButton testID="audit-filters-toggle" count={folded} expanded={filtersOpen} onPress={() => setFiltersOpen((o) => !o)} />
+          </View>
+          {folded > 0 && (
+            <View style={styles.chips}>
               <Chip
                 testID="audit-filters-reset"
                 label={t('common.clearFilters')}
                 onPress={() => patch(EMPTY_AUDIT_FILTERS)}
               />
-            )}
-          </View>
+            </View>
+          )}
           {filtersOpen && (
             <Card>
               <View style={styles.panel}>
@@ -433,6 +432,8 @@ export default function AuditLogScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   filters: { gap: 10, marginBottom: 12 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  searchBox: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 4 },
   panel: { gap: 10 },
   dates: { flexDirection: 'row', gap: 10 },

@@ -21,7 +21,6 @@ import {
   Badge,
   Button,
   Card,
-  Chip,
   EmptyState,
   ErrorState,
   Fab,
@@ -29,7 +28,6 @@ import {
   PageHeader,
   Pager,
   Screen,
-  SearchField,
   Segmented,
   SelectField,
   Skeleton,
@@ -50,7 +48,7 @@ import { StructureFormSheet, formTargetKey, type FormTarget } from '../component
 import { CloseDepartmentSheet } from '../components/CloseDepartmentSheet';
 import { useReopenDepartment } from '../api/mutations';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
-import { ChipScroll } from '@/components/ChipScroll';
+import { ListFilterBar } from '@/components/ListFilterBar';
 
 type Tab = 'departments' | 'positions' | 'chart';
 
@@ -174,34 +172,19 @@ export default function StructureScreen() {
             onChange={(v) => reset(() => setTab(v))}
           />
           {tab !== 'chart' && (
-            <SearchField
-              value={search}
-              onChangeText={(v) => reset(() => setSearch(v))}
+            <ListFilterBar
+              flush
+              testID="structure-filters"
+              search={search}
+              onSearch={(v) => reset(() => setSearch(v))}
               placeholder={tab === 'departments' ? t('structure.searchDepartment') : t('structure.searchPosition')}
+              resultCount={tab === 'departments' ? depts.data?.total : positions.data?.total}
+              groups={
+                tab === 'departments'
+                  ? [{ key: 'closed', title: t('structure.showClosed'), allValue: '', options: [{ value: 'on', label: t('structure.showClosed') }], value: includeClosed ? 'on' : '', onChange: (v) => reset(() => setIncludeClosed(v === 'on')) }]
+                  : [{ key: 'category', title: t('structure.category'), allValue: '', options: JOB_CATEGORIES.map((x) => ({ value: x, label: t(`structure.cat_${x}`) })), value: category, onChange: (v) => reset(() => setCategory(v as typeof category)) }]
+              }
             />
-          )}
-          {tab === 'departments' && (
-            <View style={styles.chips}>
-              <Chip
-                testID="structure-closed"
-                label={t('structure.showClosed')}
-                selected={includeClosed}
-                onPress={() => reset(() => setIncludeClosed((v) => !v))}
-              />
-            </View>
-          )}
-          {tab === 'positions' && (
-            <ChipScroll bleed>
-              {JOB_CATEGORIES.map((c) => (
-                <Chip
-                  key={c}
-                  testID={`category-${c}`}
-                  label={t(`structure.cat_${c}`)}
-                  selected={category === c}
-                  onPress={() => reset(() => setCategory(category === c ? '' : c))}
-                />
-              ))}
-            </ChipScroll>
           )}
           {tab === 'chart' && (
             <SelectField
@@ -338,5 +321,4 @@ const styles = StyleSheet.create({
   // FAB oxirgi qatorni yopmasin.
   fabSpace: { height: 72 },
   filters: { gap: 10, marginBottom: 12 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });

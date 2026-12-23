@@ -21,6 +21,7 @@ import { userDisplayName } from '@/utils/roles';
 import type { User } from '@/types';
 import { givenName } from '../utils/shiftProgress';
 import { foldText } from '@/utils/searchFold';
+import { NewYearCard } from './NewYearCard';
 
 /** Size of the `title` variant, and the average width of a bold letter as a share of it. */
 const TITLE_SIZE = 22;
@@ -111,6 +112,8 @@ export function HomeHeader() {
           onPress={() => setMode(isDark ? 'light' : 'dark')}
         />
       </View>
+
+      <NewYearCard />
 
       <Sheet scroll visible={searchOpen} onClose={() => setSearchOpen(false)} title={t('dashboard.home.searchTitle')}>
         <SearchField value={query} onChangeText={setQuery} placeholder={t('dashboard.home.searchPlaceholder')} autoFocus />

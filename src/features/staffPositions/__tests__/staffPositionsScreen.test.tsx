@@ -96,7 +96,8 @@ describe('StaffPositionsScreen (v2 StaffPositionsPage)', () => {
     await screen.findByText("Kadrlar bo'limi · Bosh mutaxassis");
     await fireEvent.press(screen.getByText(i18n.t('staff.tab_vakansiya')));
     await waitFor(() => expect(listParams(mock)).toEqual({ page: 1, size: 30, only_vacant: true }));
-    await fireEvent.press(screen.getByTestId('staff-cat-rahbar'));
+    await fireEvent.press(screen.getByTestId('staff-filters-open'));
+    await fireEvent.press(screen.getByTestId('staff-filters-category-rahbar'));
     await waitFor(() => expect(listParams(mock)).toEqual({ page: 1, size: 30, only_vacant: true, category: 'rahbar' }));
   });
 

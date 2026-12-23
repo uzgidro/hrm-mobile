@@ -174,6 +174,10 @@ export default function WorkLeavesScreen() {
         </View>
       )}
 
+      <View style={styles.searchWrap}>
+        <SearchBox value={search} onChangeText={setSearch} placeholder={t('leaves.searchPlaceholder')} />
+      </View>
+
       <View style={styles.filterWrapper}>
         <ChipScroll contentContainerStyle={styles.filterRow}>
           {MY_FILTERS.map((f) => {
@@ -191,10 +195,6 @@ export default function WorkLeavesScreen() {
             );
           })}
         </ChipScroll>
-      </View>
-
-      <View style={styles.searchWrap}>
-        <SearchBox value={search} onChangeText={setSearch} placeholder={t('leaves.searchPlaceholder')} />
       </View>
 
       <View style={{ flex: 1 }}>

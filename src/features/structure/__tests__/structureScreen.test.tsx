@@ -68,7 +68,8 @@ describe('StructureScreen (v2 StructurePage)', () => {
     setUser(employee);
     await renderWithProviders(<StructureScreen />);
     await screen.findByText("Kadrlar bo'limi");
-    await fireEvent.press(screen.getByTestId('structure-closed'));
+    await fireEvent.press(screen.getByTestId('structure-filters-open'));
+    await fireEvent(screen.getByTestId('structure-filters-closed-on'), 'valueChange', true);
     await waitFor(() => expect(last(mock, DEPARTMENTS_LIST)).toEqual({ page: 1, size: 25, include_closed: true }));
   });
 
@@ -77,7 +78,8 @@ describe('StructureScreen (v2 StructurePage)', () => {
     await renderWithProviders(<StructureScreen />);
     await fireEvent.press(await screen.findByText(i18n.t('structure.tabPositions')));
     expect(await screen.findByText('Bosh mutaxassis')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('category-rahbar'));
+    await fireEvent.press(screen.getByTestId('structure-filters-open'));
+    await fireEvent.press(screen.getByTestId('structure-filters-category-rahbar'));
     await waitFor(() => expect(last(mock, JOB_POSITIONS_LIST)).toEqual({ page: 1, size: 25, category: 'rahbar' }));
   });
 

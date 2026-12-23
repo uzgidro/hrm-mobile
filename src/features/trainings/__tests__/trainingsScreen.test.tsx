@@ -71,9 +71,10 @@ describe('TrainingsScreen (v2 TrainingsPage)', () => {
     setUser(emp());
     await renderWithProviders(<TrainingsScreen />);
     await screen.findByText('Attestatsiya 2026');
-    await fireEvent.press(screen.getByTestId('training-expiring'));
+    await fireEvent.press(screen.getByTestId('trainings-filters-open'));
+    await fireEvent(screen.getByTestId('trainings-filters-expiring-on'), 'valueChange', true);
     await waitFor(() => expect(lastParams(mock)).toEqual({ page: 1, size: 20, expiring_only: true }));
-    await fireEvent.press(screen.getByTestId('training-type-course'));
+    await fireEvent.press(screen.getByTestId('trainings-filters-type-course'));
     await waitFor(() => expect(lastParams(mock)).toMatchObject({ training_type: 'course', expiring_only: true }));
   });
 

@@ -10,6 +10,7 @@ import { useAuthStore } from '@/store/authStore';
 import { canSeeTeam, userDisplayName } from '@/utils/roles';
 import type { User } from '@/types';
 import { usePrefsStore } from '@/store/prefsStore';
+import { isWinterSeason } from '@/utils/winter';
 import { useLockStore } from '@/store/lockStore';
 import { authenticateBiometric } from '@/auth/biometrics';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -69,7 +70,7 @@ export default function ProfileScreen() {
   // «Faqat bo'ysunuvchilar» — faqat rahbarga (`is_line_manager`, «Mening jamoam» bilan bir xil).
   const manager = canSeeTeam(user);
   const { mode, setMode } = useTheme();
-  const { onlySubordinates, setOnlySubordinates } = usePrefsStore();
+  const { onlySubordinates, setOnlySubordinates, winterLook, setWinterLook } = usePrefsStore();
   const language = useLangStore((s) => s.language);
   const setLanguage = useLangStore((s) => s.setLanguage);
   // Per-field selectors: the lock store also mutates status/failedAttempts on
@@ -206,6 +207,16 @@ export default function ProfileScreen() {
 
         <SectionHeader title={t('profile.sectionSettings')} />
         <GroupedList inset={68} style={styles.block}>
+          {isWinterSeason(new Date()) && (
+            <ListRow
+              title={t('common.winterLook')}
+              titleLines={2}
+              subtitle={t('common.winterLookHint')}
+              subtitleLines={3}
+              left={<IconCircle icon="snow" tone="soft" />}
+              right={<Toggle testID="winter-look" value={winterLook} onValueChange={setWinterLook} accessibilityLabel={t('common.winterLook')} />}
+            />
+          )}
           {manager && (
             <ListRow
               title={t('profile.onlySubordinates')}

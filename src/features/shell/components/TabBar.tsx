@@ -17,10 +17,14 @@ import { RoundAction } from '@/ui/Fab';
 import { TAB_BAR_HEIGHT, tabBarBottom, useFabSlots } from '@/ui/shellStore';
 import { TAB_META, type TabKey } from '@/utils/tabs';
 import { useTextScale } from '@/store/textSizeStore';
+import { useWinter } from '@/lib/useWinter';
+import { SnowRim } from '@/ui/winter/SnowRim';
+import { SnowSpot } from '@/ui/winter/SnowSpot';
 import { tabLabelSize, tabWidths } from '@/utils/fitLabel';
 
 const LABEL_SIZE = 11;
 const PAD = 4;
+const SPOT_RADIUS = (TAB_BAR_HEIGHT - PAD * 2) / 2;
 
 export function TabBar({
   visible,
@@ -42,6 +46,7 @@ export function TabBar({
   const textScale = useTextScale();
   const fab = useFabSlots((s) => (active ? s.slots[active] : undefined));
   const typing = useTyping();
+  const winter = useWinter();
   const [barWidth, setBarWidth] = useState(0);
   const labels = visible.map((key) => t(TAB_META[key].labelKey));
   // The size on screen; `Text` multiplies by the person's text size, so that is taken out below.
@@ -65,7 +70,9 @@ export function TabBar({
         <View accessibilityRole="tablist" onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)} style={[styles.bar, barGlass(c)]}>
           <Blur radius={TAB_BAR_HEIGHT / 2} />
           {barWidth > 0 && visible.includes(active as TabKey) && (
-            <Animated.View style={[styles.spot, { backgroundColor: c.tabSpot }, mark]} />
+            <Animated.View style={[styles.spot, { backgroundColor: c.tabSpot }, mark]}>
+              {winter && <SnowSpot radius={SPOT_RADIUS} />}
+            </Animated.View>
           )}
           {visible.map((key, i) => {
             const meta = TAB_META[key];
@@ -101,6 +108,7 @@ export function TabBar({
               </Pressable>
             );
           })}
+          {winter && <SnowRim width={barWidth} />}
         </View>
         {fab && <RoundAction {...fab} />}
       </View>
@@ -127,7 +135,7 @@ const styles = StyleSheet.create({
   dock: { position: 'absolute', left: 0, right: 0, bottom: 0, pointerEvents: 'box-none' },
   line: { flexDirection: 'row', justifyContent: 'center', gap: 10, paddingHorizontal: 16, pointerEvents: 'box-none' },
   bar: { flex: 1, maxWidth: 460, height: TAB_BAR_HEIGHT, borderRadius: TAB_BAR_HEIGHT / 2, padding: PAD, flexDirection: 'row' },
-  spot: { position: 'absolute', top: PAD, bottom: PAD, borderRadius: (TAB_BAR_HEIGHT - PAD * 2) / 2 },
+  spot: { position: 'absolute', top: PAD, bottom: PAD, borderRadius: SPOT_RADIUS },
   item: { flexBasis: 0, flexShrink: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 2 },
   pressed: { transform: [{ scale: 0.95 }] },
   label: { alignSelf: 'stretch', textAlign: 'center', fontWeight: '600', letterSpacing: 0 },

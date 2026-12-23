@@ -38,6 +38,8 @@ import { useOtaGateStore } from '../src/store/otaGateStore';
 import { AuthResolvedGate } from '../src/auth/AuthResolvedGate';
 import { NavRail, useRailWidth } from '../src/components/NavRail';
 import { Wallpaper, WallpaperOffset } from '../src/ui/Wallpaper';
+import { Snowfall } from '../src/ui/winter/Snowfall';
+import { useWinter } from '../src/lib/useWinter';
 import { SwipeBack } from '../src/features/shell/components/SwipeBack';
 import { swipeBackAllowed } from '../src/features/shell/utils/swipe';
 import { ModuleGate } from '../src/components/ModuleGate';
@@ -51,6 +53,7 @@ wireBranchScope(queryClient);
 const NAV_THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: 'transparent' } };
 
 function ThemedNavigation() {
+  const winter = useWinter();
   const { isDark } = useTheme();
   const queryClient = useQueryClient();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -172,6 +175,7 @@ function ThemedNavigation() {
               screenLayout={({ route, children }) => (
                 <View style={styles.fill}>
                   <Wallpaper />
+                  {winter && <Snowfall />}
                   <SwipeBack routeName={route.name}>
                     <ModuleGate routeName={route.name}>{children}</ModuleGate>
                   </SwipeBack>

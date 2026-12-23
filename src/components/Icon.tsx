@@ -28,6 +28,7 @@ export type IconName =
   | 'gift'
   | 'calendar'
   | 'sun'
+  | 'snow'
   | 'moon'
   | 'system'
   | 'chevronRight'
@@ -236,6 +237,8 @@ function render(name: IconName, p: any) {
           <Line x1="16" y1="3" x2="16" y2="6.5" {...p} />
         </>
       );
+    case 'snow':
+      return <Path {...p} d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.6 4.6L12 7l2.4-2.4M9.6 19.4L12 17l2.4 2.4M3.6 10.9l3.3-.9-.9-3.3M20.4 13.1l-3.3.9.9 3.3M3.6 13.1l3.3.9-.9 3.3M20.4 10.9l-3.3-.9.9-3.3" />;
     case 'sun':
       return (
         <>

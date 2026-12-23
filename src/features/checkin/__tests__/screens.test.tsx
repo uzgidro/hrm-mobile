@@ -182,7 +182,8 @@ describe('mobil «Keldim»', () => {
     mock.onPost(`${MOBILE_CHECKINS}/21/cancel`).reply(200, { ...row, status: 'cancelled' });
     await renderWithProviders(<HrCheckinsScreen />);
     expect(await screen.findByText(/Karimov Vali/)).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('hr-checkins-far'));
+    await fireEvent.press(screen.getByTestId('hr-checkins-filters-open'));
+    await fireEvent(screen.getByTestId('hr-checkins-filters-far-on'), 'valueChange', true);
     await waitFor(() =>
       expect(mock.history.get.filter((r) => r.url === MOBILE_CHECKINS).at(-1)?.params).toMatchObject({ far_only: true }),
     );

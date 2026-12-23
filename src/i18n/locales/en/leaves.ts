@@ -1,6 +1,7 @@
 // English translation of the leaves feature strings.
 // See uz-Latn/leaves.ts for the meaning of each key.
 export default {
+  month: 'Month',
   createTitle: 'Send request',
   detailTitle: 'Request details',
   teamTitle: 'Team requests',
