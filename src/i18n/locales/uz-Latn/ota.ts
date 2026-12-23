@@ -5,4 +5,5 @@ export default {
   embeddedBuild: "Bazaviy yig'ilma",
   checking: 'Yangilanish tekshirilmoqda…',
   downloading: 'Yangilanish yuklanmoqda…',
+  opening: 'Yuklanmoqda…',
 } as const;

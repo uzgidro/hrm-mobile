@@ -2,15 +2,13 @@
 // authStore. Routing itself is declarative (Stack.Protected on isAuthenticated
 // in the root layout) — this hook only decides WHO the user is, not WHERE to go.
 //
-// Non-blocking startup: if a cached user exists we seed the store and hide the
-// splash immediately, then let resolveBootstrap refresh auth/me in the
-// background. With no cache we wait for resolveBootstrap before hiding the
-// splash (there's nothing to show yet).
+// Non-blocking startup: if a cached user exists we seed the store and open the
+// app immediately, then let resolveBootstrap refresh auth/me in the
+// background. With no cache we wait for resolveBootstrap first (there's nothing to show yet).
 //
-// The native splash (company logo, app.json `expo-splash-screen`) is a still
-// picture. The OTA gate below can take up to 10s on a slow network, so after
-// SPLASH_MAX_MS the splash gives way to the in-app UpdatingOverlay, which says
-// what is happening (src/components/UpdatingOverlay.tsx + otaGateStore).
+// The native splash (app.json `expo-splash-screen`) is a still picture. It goes as soon as
+// the language is known, and LaunchOverlay (mounted by the root layout while
+// `isLoading` or an OTA phase lasts) covers the app from there on.
 import { useEffect } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
 import { useAuthStore } from '../store/authStore';
@@ -22,6 +20,7 @@ import { useTextSizeStore } from '../store/textSizeStore';
 import { resolveBootstrap, readCachedUser } from './bootstrap';
 import { setupPushNotifications } from './push';
 import { applyPendingUpdateOnLaunch } from '../services/otaUpdates';
+import { withTimeout } from '../utils/otaGate';
 import { adoptLegacyDraftsForRestoredSession, cancelLegacyDraftAdoption } from '../lib/formDraft';
 import { QUEUE_KEY } from '../features/checkin/lib/queue';
 
@@ -29,8 +28,8 @@ import { QUEUE_KEY } from '../features/checkin/lib/queue';
 // (already hidden, etc.) are non-fatal.
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-/** How long the still logo may cover a running update check. */
-export const SPLASH_MAX_MS = 1500;
+/** The language read before the first frame may not hold up the update check for longer. */
+const LANG_MAX_MS = 500;
 
 export function useAuthBootstrap() {
   const setUser = useAuthStore((s) => s.setUser);
@@ -46,29 +45,23 @@ export function useAuthBootstrap() {
     };
 
     (async () => {
-      // Synchronous OTA gate: pull+apply any pending EAS Update before we do
-      // anything else. A quick check stays under the splash; a slow one shows
-      // UpdatingOverlay (rendered in _layout, driven by otaGateStore). On a
-      // production build with a pending update this never resolves — it
-      // reloadAsync()es into the new bundle. Otherwise it's a fast no-op
-      // (dev/web) or falls through in ≤10s (slow network), and bootstrap
-      // continues exactly as before.
-      const slowCheck = setTimeout(hideSplash, SPLASH_MAX_MS);
+      // The first visible frame must already be in the right language.
+      await withTimeout(useLangStore.getState().hydrate(), LANG_MAX_MS, undefined);
+      hideSplash();
+
+      // Synchronous OTA gate: pull+apply any pending EAS Update before the rest. With a
+      // pending update this never resolves: it reloadAsync()es into the new bundle.
+      // Otherwise it is a fast no-op (dev/web) or falls through in ≤10s (slow network).
       await applyPendingUpdateOnLaunch();
-      clearTimeout(slowCheck);
 
       usePrefsStore.getState().hydrate();
       // Saqlangan faol filial BIRINCHI ekrandan oldin — aks holda global hisob avval butun
       // tashkilotni so'rab, keyin filialga o'tardi (qotish, 2026-10-07).
       await useBranchStore.getState().hydrate();
 
-      // Resolve the language BEFORE any hideSplash() below, same flash invariant
-      // as the lock: the first visible frame must already be in the right
-      // language. hydrate() never throws (falls back to the default language).
-      await useLangStore.getState().hydrate();
       await useTextSizeStore.getState().hydrate();
 
-      // Resolve the lock state BEFORE any hideSplash() below — the invariant is
+      // Resolve the lock state BEFORE any setLoading(false) below: the invariant is
       // that the first visible frame already carries the PIN gate, so a
       // returning user never glimpses their dashboard before the lock. hydrate()
       // never throws (fail-closed to 'setup-required').
@@ -78,13 +71,12 @@ export function useAuthBootstrap() {
       // «Keldim» navbati unga ko'chiriladi (o'chirilmaydi) — lib/formDraft.
       adoptLegacyDraftsForRestoredSession([QUEUE_KEY]);
 
-      // Fast path: seed a cached user and drop the splash right away so a
+      // Fast path: seed a cached user and open the app right away so a
       // returning user lands on their dashboard without waiting on the network.
       const cached = await readCachedUser();
       if (cached) {
         setUser(cached);
         setLoading(false);
-        hideSplash();
       }
 
       const outcome = await resolveBootstrap();
@@ -99,7 +91,6 @@ export function useAuthBootstrap() {
         await logout({ keepUnsent: true });
         setLoading(false);
       }
-      hideSplash();
     })().catch(() => {
       cancelLegacyDraftAdoption();
       // Never leave startup hanging: the root layout keeps the navigator

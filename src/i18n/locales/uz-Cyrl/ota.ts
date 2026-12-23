@@ -5,4 +5,5 @@ export default {
   embeddedBuild: 'Базавий йиғилма',
   checking: 'Янгиланиш текширилмоқда…',
   downloading: 'Янгиланиш юкланмоқда…',
+  opening: 'Юкланмоқда…',
 } as const;

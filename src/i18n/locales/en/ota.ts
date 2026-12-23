@@ -5,4 +5,5 @@ export default {
   embeddedBuild: 'Base build',
   checking: 'Checking for update…',
   downloading: 'Downloading update…',
+  opening: 'Loading…',
 } as const;

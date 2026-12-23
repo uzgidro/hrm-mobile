@@ -1,10 +1,15 @@
-// The launch picture: ours, not the Expo template's, and it never hides a slow update check.
+// The launch picture: ours, not the Expo template's, and it gives way to the moving one.
 import fs from 'fs';
 import path from 'path';
-import { renderHook, act } from '@testing-library/react-native';
+import { renderHook, act, screen } from '@testing-library/react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import appJson from '../../../app.json';
-import { SPLASH_MAX_MS, useAuthBootstrap } from '../useAuthBootstrap';
+import { useAuthBootstrap } from '../useAuthBootstrap';
+import LaunchOverlay, { LAUNCH_TEXT_MS } from '@/components/LaunchOverlay';
+import { useAuthStore } from '@/store/authStore';
+import { useLangStore } from '@/store/langStore';
+import { useOtaGateStore } from '@/store/otaGateStore';
+import { renderWithProviders } from '@/test/renderWithProviders';
 import { applyPendingUpdateOnLaunch } from '@/services/otaUpdates';
 
 jest.mock('expo-splash-screen', () => ({
@@ -24,6 +29,8 @@ const gate = applyPendingUpdateOnLaunch as jest.Mock;
 beforeEach(() => {
   jest.useFakeTimers();
   hide.mockClear();
+  gate.mockClear();
+  useAuthStore.setState({ isLoading: true });
 });
 afterEach(() => jest.useRealTimers());
 
@@ -36,18 +43,42 @@ test('app.json names our own image; without it the build ships the Expo template
   expect(entry![1].dark.backgroundColor).toBeTruthy();
 });
 
-test('a slow update check: the logo leaves after SPLASH_MAX_MS so the message is seen', async () => {
+test('the still logo gives way before a slow update check, once', async () => {
   gate.mockReturnValue(new Promise(() => {}));
   await renderHook(() => useAuthBootstrap());
-  await act(async () => jest.advanceTimersByTime(SPLASH_MAX_MS - 1));
-  expect(hide).not.toHaveBeenCalled();
-  await act(async () => jest.advanceTimersByTime(1));
+  await act(async () => jest.advanceTimersByTimeAsync(600));
+  expect(gate).toHaveBeenCalledTimes(1);
+  expect(hide).toHaveBeenCalledTimes(1);
+  expect(useAuthStore.getState().isLoading).toBe(true); // LaunchOverlay still covers the app
+});
+
+test('a language read that hangs holds up neither the splash nor the update check', async () => {
+  const hydrate = jest.spyOn(useLangStore.getState(), 'hydrate').mockReturnValue(new Promise(() => {}));
+  gate.mockReturnValue(new Promise(() => {}));
+  await renderHook(() => useAuthBootstrap());
+  await act(async () => jest.advanceTimersByTimeAsync(600));
+  expect(hide).toHaveBeenCalledTimes(1);
+  expect(gate).toHaveBeenCalledTimes(1);
+  hydrate.mockRestore();
+});
+
+test('the app opens once the account is known', async () => {
+  gate.mockResolvedValue(undefined);
+  await renderHook(() => useAuthBootstrap());
+  await act(async () => jest.advanceTimersByTimeAsync(3000));
+  expect(useAuthStore.getState().isLoading).toBe(false);
   expect(hide).toHaveBeenCalledTimes(1);
 });
 
-test('a quick check: the logo stays until the account is known, and hides once', async () => {
-  gate.mockResolvedValue(undefined);
-  await renderHook(() => useAuthBootstrap());
-  await act(async () => jest.advanceTimersByTimeAsync(SPLASH_MAX_MS * 2));
-  expect(hide).toHaveBeenCalledTimes(1);
+test('words appear only on a slow launch, at once for a download', async () => {
+  await renderWithProviders(<LaunchOverlay />);
+  expect(screen.queryByText('Yuklanmoqda…')).toBeNull();
+  await act(async () => useOtaGateStore.getState().setPhase('downloading'));
+  expect(screen.getByText('Yangilanish yuklanmoqda…')).toBeTruthy();
+  await act(async () => useOtaGateStore.getState().setPhase('checking'));
+  expect(screen.queryByText('Yangilanish tekshirilmoqda…')).toBeNull();
+  await act(async () => jest.advanceTimersByTimeAsync(LAUNCH_TEXT_MS));
+  expect(screen.getByText('Yangilanish tekshirilmoqda…')).toBeTruthy();
+  await act(async () => useOtaGateStore.getState().setPhase('idle'));
+  expect(screen.getByText('Yuklanmoqda…')).toBeTruthy();
 });

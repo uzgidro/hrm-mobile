@@ -31,7 +31,7 @@ import { VisitOutbox } from '../src/features/sanatorium/components/VisitOutbox';
 import { hasSanRole } from '../src/features/sanatorium/utils/sanatorium';
 import { SanPageHelpButton } from '../src/features/sanatorium/guide/PageHelp';
 import { ConfirmHost } from '../src/components/ConfirmHost';
-import UpdatingOverlay from '../src/components/UpdatingOverlay';
+import LaunchOverlay from '../src/components/LaunchOverlay';
 import LockOverlay from '../src/features/security/components/LockOverlay';
 import PasswordGateOverlay from '../src/features/security/components/PasswordGateOverlay';
 import { useOtaGateStore } from '../src/store/otaGateStore';
@@ -59,7 +59,7 @@ function ThemedNavigation() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const isLoading = useAuthStore((s) => s.isLoading);
   const lockStatus = useLockStore((s) => s.status);
-  const otaGatePhase = useOtaGateStore((s) => s.phase);
+  const launching = useOtaGateStore((s) => s.phase !== 'idle') || isLoading;
   // Password rotation gate: the server says the password MUST be changed
   // (`/auth/me`, or a 403 `password_expired` caught by the api client).
   const passwordMustChange = useAuthStore((s) => !!s.user?.password_must_change);
@@ -157,8 +157,7 @@ function ThemedNavigation() {
              guard flips, the router lands on the (tabs) anchor — every web deep
              link ended on "/". Rendering a plain canvas until useAuthBootstrap
              settles keeps the initial URL state for the navigator's first mount.
-             Native: the splash still covers this (hideSplash runs after the
-             store is seeded); the PIN overlay below does not depend on it. */}
+             LaunchOverlay covers it meanwhile; the PIN overlay below does not depend on it. */}
           <AuthResolvedGate fallback={<View testID="boot-canvas" style={styles.fill} />}>
             <NavigationTheme value={NAV_THEME}>
             <Stack
@@ -351,9 +350,9 @@ function ThemedNavigation() {
       {/* Sanatorium introduction: the offer and the walk (draws nothing for anyone without a sanatorium role). */}
       {isAuthenticated && <SanGuideHost />}
       {/* Reminder to add a username (draws nothing once there is one). */}
-      {isAuthenticated && <LoginNameHost locked={lockVisible || otaGatePhase !== 'idle'} />}
+      {isAuthenticated && <LoginNameHost locked={lockVisible || launching} />}
       {/* The person's own birthday greeting (draws nothing on any other day). */}
-      {isAuthenticated && !externalDoctor && <BirthdayGreetingHost locked={lockVisible || otaGatePhase !== 'idle'} />}
+      {isAuthenticated && !externalDoctor && <BirthdayGreetingHost locked={lockVisible || launching} />}
       {/* Visits that a sanatorium doctor finished without a connection (draws nothing). */}
       {isAuthenticated && sanDoctor && <VisitOutbox />}
       <ToastHost />
@@ -364,11 +363,9 @@ function ThemedNavigation() {
       {isAuthenticated && passwordMustChange && <PasswordGateOverlay />}
       {/* Above everything (incl. toasts): the PIN gate covers the whole app. */}
       {lockVisible && <LockOverlay />}
-      {/* Above the PIN gate too: the native splash leaves after a moment
-          (SPLASH_MAX_MS), so while useAuthBootstrap's OTA gate is still
-          checking/fetching/reloading, this covers the login screen that would
-          otherwise render underneath it. Self-hides on 'idle'. */}
-      {otaGatePhase !== 'idle' && <UpdatingOverlay />}
+      {/* Above the PIN gate too: the native splash leaves as soon as this can be seen, so
+          it covers everything until the session is known and no update is pending. */}
+      {launching && <LaunchOverlay />}
     </>
   );
 }

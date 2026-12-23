@@ -5,4 +5,5 @@ export default {
   embeddedBuild: 'Базовая сборка',
   checking: 'Проверка обновления…',
   downloading: 'Загрузка обновления…',
+  opening: 'Загрузка…',
 } as const;
