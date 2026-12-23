@@ -61,7 +61,7 @@ export function PageHeader({ title, subtitle, scope, right }: {
   return (
     <View style={[styles.row, tabRoot && styles.rootRow]}>
       {canBack && <IconButton icon="chevronLeft" accessibilityLabel={t('common.back')} onPress={() => router.back()} />}
-      <View style={styles.flex}>
+      <View style={styles.titleBox}>
         <Text variant={canBack ? 'title' : 'display'} accessibilityRole="header">
           {title}
         </Text>
@@ -77,8 +77,9 @@ const styles = StyleSheet.create({
   large: { paddingTop: HEADER_BAR + 4, paddingBottom: 14, paddingHorizontal: 4 },
   inner: { fontSize: 28, lineHeight: 34 },
   sub: { marginTop: 3 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 6, paddingBottom: 12, minHeight: 62 },
+  // Many actions go to a line of their own: beside them the title would break letter by letter.
+  row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, paddingTop: 6, paddingBottom: 12, minHeight: 62 },
   rootRow: { paddingTop: 10, paddingHorizontal: 4, paddingBottom: 14 },
-  flex: { flex: 1, minWidth: 0 },
+  titleBox: { flexGrow: 1, flexShrink: 1, flexBasis: 150 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

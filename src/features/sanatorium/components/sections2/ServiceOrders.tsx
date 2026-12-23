@@ -6,11 +6,13 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { ChipScroll } from '@/components/ChipScroll';
+import { ListFilterBar } from '@/components/ListFilterBar';
 import { FormInput } from '@/components/FormInput';
 import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
-import { Badge, Button, Card, EmptyState, ListRow, SearchField, Sheet, Text } from '@/ui';
+import { Badge, Button, Card, Chip, EmptyState, ListRow, SearchField, Sheet, Text } from '@/ui';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import {
   ordersInfinite, servicesQuery, slotsQuery, useCreateServiceOrder, useDeleteServiceOrder, usePatchServiceOrder,
@@ -21,7 +23,7 @@ import { PagedBlock, useSanReadOnly } from '../common';
 import { ChoiceField, DateField, ErrorLine } from '../forms';
 import { canDeleteOrder, canEditOrder, isPastDay, nextOrderStatuses, orderQuantity, pickText, slotCaption, type OrderStatus } from '../../utils/sections2';
 import { fmtDate, fmtDateTime, fmtMoney, fmtTime, sanErrorMessage, todayIso, roomLabel } from '../../utils/sanatorium';
-import { ChipWrap, FieldLabel, useContentLang } from './kit';
+import { useContentLang } from './kit';
 import type { Tone } from '@/ui/Chip';
 import { useSingleFlight } from '../../simple/useSingleFlight';
 
@@ -224,23 +226,34 @@ export function OrderFilters({
   const { t } = useTranslation();
   const lang = useContentLang();
   const services = useQuery(servicesQuery(true, !!onService));
-  const any = !!status || !!day || !!serviceId;
+  const list = (services.data ?? []).map((x) => ({ value: String(x.id), label: pickText(x as never, 'name', lang) }));
   return (
-    <View>
-      <FieldLabel>{t('sanatorium.statusLabel')}</FieldLabel>
-      <ChipWrap testID="order-status-filter" options={(['requested', 'confirmed', 'done', 'cancelled'] as OrderStatus[]).map((s) => ({ value: s, label: t(`sanatorium.s2.orderStatus.${s}`) }))} isOn={(v) => v === status} onToggle={(v) => onStatus(v === status ? null : v)} />
-      {onService && (
-        <ChoiceField label={t('sanatorium.s2.service')} value={serviceId ?? null} noneLabel={t('sanCatalog.orders.anyService')} options={(services.data ?? []).map((x) => ({ value: x.id, label: pickText(x as never, 'name', lang) }))} onChange={onService} loading={services.isPending} testID="order-service-filter" />
-      )}
-      <DateField label={t('sanatorium.s2.slotDay')} value={day} onChange={onDay} testID="order-day-filter" />
-      {any && <Button testID="order-filters-clear" label={t('sanatorium.clearFilters')} size="sm" variant="ghost" onPress={() => { onStatus(null); onDay(null); onService?.(null); }} />}
-    </View>
+    <ListFilterBar
+      flush
+      testID="order-filters"
+      lead={
+        <ChipScroll>
+          <View style={styles.statuses} testID="order-status-filter">
+            {(['requested', 'confirmed', 'done', 'cancelled'] as OrderStatus[]).map((s) => (
+              <Chip key={s} testID={`order-status-filter-${s}`} label={t(`sanatorium.s2.orderStatus.${s}`)} selected={s === status} onPress={() => onStatus(s === status ? null : s)} />
+            ))}
+          </View>
+        </ChipScroll>
+      }
+      groups={[
+        ...(onService && list.length > 0
+          ? [{ key: 'service', title: t('sanatorium.s2.service'), allValue: '', allLabel: t('sanCatalog.orders.anyService'), value: serviceId ? String(serviceId) : '', options: list, onChange: (v: string) => onService(v ? Number(v) : null) }]
+          : []),
+        { key: 'day', title: t('sanatorium.s2.slotDay'), allValue: '', value: day ?? '', valueLabel: day ? fmtDate(day) : undefined, options: [], onChange: (v) => onDay(v || null), control: <DateField label={t('sanatorium.s2.slotDay')} value={day} onChange={onDay} testID="order-day-filter" /> },
+      ]}
+    />
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   stack: { gap: 10 },
+  statuses: { flexDirection: 'row', gap: 8, paddingVertical: 4, paddingHorizontal: 2 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 },

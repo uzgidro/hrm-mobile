@@ -34,11 +34,12 @@ describe('BookingsScreen attention filter', () => {
     setRoles(['registrar']);
     await renderWithProviders(<BookingsScreen />);
     expect(await screen.findByText('Ali Valiyev')).toBeTruthy();
+    await fireEvent.press(await screen.findByTestId('bf-open'));
     await fireEvent.press(await screen.findByTestId('bf-issue'));
     await fireEvent.press(await screen.findByText('Qarzini to‘lamay ketgan'));
     await waitFor(() => expect(issuesAsked()).toContain('left_in_debt'));
     await fireEvent.press(screen.getByTestId('bf-left_early'));
-    expect(screen.queryByTestId('bf-issue')).toBeNull();
+    expect(screen.queryByTestId('bf-active-issue')).toBeNull();
     await waitFor(() => expect(issuesAsked().at(-1)).toBeUndefined());
   });
 
@@ -46,6 +47,7 @@ describe('BookingsScreen attention filter', () => {
     setRoles(['room_keeper']);
     mockParams = { issue: 'left_in_debt' };
     await renderWithProviders(<BookingsScreen />);
+    await fireEvent.press(await screen.findByTestId('bf-open'));
     await fireEvent.press(await screen.findByTestId('bf-issue'));
     expect(await screen.findByText('Bron qilgan, lekin kelmagan')).toBeTruthy();
     expect(screen.queryByText('Qarzini to‘lamay ketgan')).toBeNull();

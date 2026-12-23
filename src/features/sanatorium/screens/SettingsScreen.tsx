@@ -5,9 +5,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
+import { ListFilterBar } from '@/components/ListFilterBar';
 import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
-import { Badge, Button, Card, EmptyState, ListRow, PageHeader, Screen, SearchField, Segmented, Sheet, Text } from '@/ui';
+import { Badge, Button, Card, EmptyState, ListRow, PageHeader, Screen, Segmented, Sheet, Text } from '@/ui';
 import { useSaveSettings, useSaveSpecialty } from '../api/mutations';
 import { BulkToolbar, SelectBox, useSelection } from '../bulk';
 import { allSpecialtiesQuery, settingsQuery, staffQuery } from '../api/queries';
@@ -15,7 +16,6 @@ import { ChoiceField, ErrorLine, optNull, SwitchRow } from '../components/forms'
 import { Denied, QueryBlock, useSanAccess, useSanReadOnly } from '../components/common';
 import { QueueBoardCard } from '../components/QueueBoardCard';
 import { StaffSheet } from '../components/StaffSheet';
-import { ChipWrap } from '../components/sections2/kit';
 import { hasVisitSettings, VisitSettings } from '../simple/components/VisitSettings';
 import { FeaturesPanel } from './sections1/FeaturesPanel';
 import { PoiField, usePoiOn } from '../components/sections1/PoiField';
@@ -78,18 +78,17 @@ export default function SettingsScreen() {
               const items = filterStaff(all, filter);
               return (
                 <View style={styles.stack}>
-                  <SearchField testID="staff-filter-q" value={filter.q} onChangeText={(q) => setFilter((f) => ({ ...f, q }))} placeholder={t('sanStaff.staff.search')} />
-                  <ChipWrap<string>
-                    testID="staff-filter-role"
-                    options={ROLES.map((r) => ({ value: r, label: t(`sanatorium.role.${r}`) }))}
-                    isOn={(v) => filter.role === v}
-                    onToggle={(v) => setFilter((f) => ({ ...f, role: f.role === v ? '' : (v as SanRole) }))}
-                  />
-                  <ChipWrap<string>
-                    testID="staff-filter-active"
-                    options={[{ value: '1', label: t('sanatorium.active') }, { value: '0', label: t('sanatorium.inactive') }]}
-                    isOn={(v) => filter.active === v}
-                    onToggle={(v) => setFilter((f) => ({ ...f, active: f.active === v ? '' : (v as '1' | '0') }))}
+                  <ListFilterBar
+                    flush
+                    testID="staff-filter"
+                    search={filter.q}
+                    onSearch={(q) => setFilter((f) => ({ ...f, q }))}
+                    placeholder={t('sanStaff.staff.search')}
+                    resultCount={items.length}
+                    groups={[
+                      { key: 'role', title: t('sanatorium.roles'), allValue: '', value: filter.role, options: ROLES.map((r) => ({ value: r as string, label: t(`sanatorium.role.${r}`) })), onChange: (v) => setFilter((f) => ({ ...f, role: v as SanRole | '' })) },
+                      { key: 'active', title: t('sanatorium.statusLabel'), allValue: '', value: filter.active, options: [{ value: '1', label: t('sanatorium.active') }, { value: '0', label: t('sanatorium.inactive') }], onChange: (v) => setFilter((f) => ({ ...f, active: v as '' | '1' | '0' })) },
+                    ]}
                   />
                   {items.length === 0 ? (
                     <EmptyState title={t('sanatorium.noStaff')} />

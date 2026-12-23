@@ -6,20 +6,22 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { ChipScroll } from '@/components/ChipScroll';
 import { Icon } from '@/components/Icon';
+import { ListFilterBar } from '@/components/ListFilterBar';
 import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
-import { Badge, Button, Chip, EmptyState, ListRow, PageHeader, Screen, SearchField, Text } from '@/ui';
+import { Badge, Button, Chip, EmptyState, ListRow, PageHeader, Screen, Text } from '@/ui';
 import { checkIn } from '../api/mutations';
 import { BulkToolbar, useBulkAvailable, useSelection } from '../bulk';
 import { roomsQuery, sanKeys, staysInfinite, type StayFilter } from '../api/queries';
 import { BookingSheet } from '../components/BookingSheet';
 import { StayMoneyLine, TypeBadge } from '../components/GuestParts';
 import { Denied, PagedBlock, useSanAccess } from '../components/common';
-import { ChoiceField, DateField } from '../components/forms';
+import { DateField } from '../components/forms';
 import { warningText } from '../simple/warnings';
 import { warningsOf } from '../simple/utils';
 import { useSimpleAvailable } from '../simple/useSimpleAvailable';
@@ -72,7 +74,6 @@ export default function BookingsScreen() {
   };
   const list = useInfiniteQuery(staysInfinite(filter, allowed));
   if (!allowed) return <Denied />;
-  const filtered = !!(type || roomId || date || issue);
   const rows: StayFull[] = list.data?.pages.flatMap((p) => p.items) ?? [];
   const bookedIds = rows.filter((r) => r.status === 'booked').map((r) => r.id);
 
@@ -113,8 +114,22 @@ export default function BookingsScreen() {
           ) : undefined
         }
       />
-      <SearchField testID="bookings-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.guestSearch')} />
-      <View style={styles.chips}>
+      <ListFilterBar
+        flush
+        testID="bf"
+        search={term}
+        onSearch={setTerm}
+        placeholder={t('sanatorium.guestSearch')}
+        groups={[
+          ...(!early && issues.length > 0
+            ? [{ key: 'issue', title: t('sanMgmt.attention.title'), allValue: '', value: issue ?? '', options: issues.map((k) => ({ value: k as string, label: t(`sanMgmt.attention.${k}`) })), onChange: (v: string) => setIssue(v || null) }]
+            : []),
+          { key: 'type', title: t('sanatorium.guestTypeLabel'), allValue: '', value: type ?? '', options: GUEST_TYPES.map((g) => ({ value: g as string, label: t(`sanatorium.guestType.${g}`) })), onChange: (v) => setType(v || null) },
+          { key: 'room', title: t('sanatorium.room'), allValue: '', value: roomId ? String(roomId) : '', options: (rooms.data ?? []).map((r) => ({ value: String(r.id), label: roomLabel(r) })), onChange: (v) => setRoomId(v ? Number(v) : null) },
+          { key: 'date', title: t('sanatorium.onDate'), allValue: '', value: date ?? '', valueLabel: date ? fmtDate(date) : undefined, options: [], onChange: (v) => setDate(v || null), control: <DateField label={t('sanatorium.onDate')} value={date} onChange={setDate} testID="bf-date" /> },
+        ]}
+      />
+      <ChipScroll bleed contentContainerStyle={styles.chips}>
         {FILTERS.map((x) => (
           <Chip
             key={x}
@@ -128,38 +143,7 @@ export default function BookingsScreen() {
             }}
           />
         ))}
-      </View>
-      {!early && issues.length > 0 && (
-        <ChoiceField
-          label={t('sanMgmt.attention.title')}
-          value={issue}
-          noneLabel={t('sanatorium.filter.all')}
-          options={issues.map((k) => ({ value: k, label: t(`sanMgmt.attention.${k}`) }))}
-          onChange={setIssue}
-          testID="bf-issue"
-        />
-      )}
-      <ChoiceField
-        label={t('sanatorium.guestTypeLabel')}
-        value={type}
-        noneLabel={t('sanatorium.filter.all')}
-        options={GUEST_TYPES.map((g) => ({ value: g as string, label: t(`sanatorium.guestType.${g}`) }))}
-        onChange={setType}
-        testID="bf-type"
-      />
-      <ChoiceField
-        label={t('sanatorium.room')}
-        value={roomId}
-        noneLabel={t('sanatorium.filter.all')}
-        options={(rooms.data ?? []).map((r) => ({ value: r.id, label: roomLabel(r) }))}
-        onChange={setRoomId}
-        loading={rooms.isPending}
-        testID="bf-room"
-      />
-      <DateField label={t('sanatorium.onDate')} value={date} onChange={setDate} testID="bf-date" />
-      {filtered && (
-        <Button testID="bf-clear" label={t('sanatorium.clearFilters')} variant="link" size="sm" onPress={() => { setType(null); setRoomId(null); setDate(null); setIssue(null); }} />
-      )}
+      </ChipScroll>
       {tools && (
         <BulkToolbar
           entity="bookings"
@@ -263,7 +247,7 @@ export default function BookingsScreen() {
 
 const styles = StyleSheet.create({
   headRight: { flexDirection: 'row', gap: 8 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginVertical: 10 },
+  chips: { paddingVertical: 10 },
   stack: { gap: 8, marginTop: 8, marginBottom: 8 },
   selectBar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
   bulk: { gap: 6, marginVertical: 8 },

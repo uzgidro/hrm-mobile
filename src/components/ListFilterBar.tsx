@@ -28,6 +28,9 @@ export type FilterGroup = {
   options: { value: string; label: string }[];
   value: string;
   onChange: (v: string) => void;
+  /** A field of its own instead of the options (a date); `valueLabel` is what its chip says. */
+  control?: React.ReactNode;
+  valueLabel?: string;
 };
 
 /** Too many options, or names too long, for chips. */
@@ -60,17 +63,20 @@ export function FilterButton({ count, onPress, expanded, testID }: { count: numb
 }
 
 export function ListFilterBar({
-  search,
+  search = "",
   onSearch,
-  placeholder,
+  placeholder = "",
+  lead,
   groups,
   resultCount,
   flush = false,
   testID = "list-filters",
 }: {
-  search: string;
-  onSearch: (v: string) => void;
-  placeholder: string;
+  search?: string;
+  onSearch?: (v: string) => void;
+  placeholder?: string;
+  /** What stands beside the button where there is nothing to search: the status chips. */
+  lead?: React.ReactNode;
   /** Without groups only the search is drawn. */
   groups: FilterGroup[];
   /** How many rows the present choice gives: shown on the button that closes the sheet. */
@@ -86,7 +92,7 @@ export function ListFilterBar({
   const [find, setFind] = useState("");
   const active = groups.filter((g) => g.value !== g.allValue);
   const allLabel = (g: FilterGroup) => g.allLabel ?? t("common.filterAll");
-  const labelOf = (g: FilterGroup) => g.options.find((o) => o.value === g.value)?.label ?? allLabel(g);
+  const labelOf = (g: FilterGroup) => g.valueLabel ?? g.options.find((o) => o.value === g.value)?.label ?? allLabel(g);
   const clearAll = () => groups.forEach((g) => g.onChange(g.allValue));
   const enter = (key: string | null) => {
     setFind("");
@@ -106,7 +112,7 @@ export function ListFilterBar({
     <View style={[styles.wrap, flush && styles.flush]} testID={testID}>
       <View style={styles.row}>
         <View style={styles.flex}>
-          <SearchBox value={search} onChangeText={onSearch} placeholder={placeholder} />
+          {onSearch ? <SearchBox value={search} onChangeText={onSearch} placeholder={placeholder} /> : lead}
         </View>
         {groups.length > 0 && <FilterButton testID={`${testID}-open`} count={active.length} onPress={() => setOpen(true)} />}
       </View>
@@ -177,6 +183,7 @@ export function ListFilterBar({
             {/* The groups scroll, the buttons stay in place under them. */}
             <ScrollView style={styles.scroll} contentContainerStyle={styles.groups} keyboardShouldPersistTaps="handled">
               {groups.map((g) => {
+                if (g.control) return <View key={g.key}>{g.control}</View>;
                 if (g.options.length === 1) {
                   const only = g.options[0]!;
                   return (
@@ -260,7 +267,7 @@ const styles = StyleSheet.create({
   wrap: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
   flush: { paddingHorizontal: 0, paddingBottom: 0 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   shrink: { flexShrink: 1 },
   btn: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.7 },

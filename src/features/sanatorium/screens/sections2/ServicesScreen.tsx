@@ -5,10 +5,11 @@ import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { ListFilterBar } from '@/components/ListFilterBar';
 import { FormInput } from '@/components/FormInput';
 import { toast } from '@/lib/toast';
 import { radii } from '@/theme/tokens';
-import { Badge, Button, Card, EmptyState, SearchField, Segmented, Sheet, Text } from '@/ui';
+import { Badge, Button, Card, EmptyState, Segmented, Sheet, Text } from '@/ui';
 import {
   servicesQuery, useDeleteService, useDeleteServicePhoto, useReorderServices, useSaveService, useUploadServicePhoto, type SanService,
 } from '../../api/sections2';
@@ -77,16 +78,19 @@ function Catalog({ q, onEdit }: { q: ReturnType<typeof useQuery<SanService[]>>; 
   const categories = serviceCategories(all);
   return (
     <View style={styles.stack}>
-      <SearchField testID="svc-search" value={f.q} onChangeText={(v) => setF((x) => ({ ...x, q: v }))} placeholder={t('sanCatalog.svc.search')} />
-      <ChoiceField label={t('sanatorium.s2.category')} value={f.category} noneLabel={t('sanCatalog.svc.anyCategory')} options={categories.map((c) => ({ value: c, label: c }))} onChange={(v) => setF((x) => ({ ...x, category: v }))} testID="svc-category-filter" />
-      <ChipWrap
-        testID="svc-active-filter"
-        options={[{ value: 'on', label: t('sanatorium.s2.active') }, { value: 'off', label: t('sanatorium.s2.inactive') }]}
-        isOn={(v) => (v === 'on' ? f.active === true : f.active === false)}
-        onToggle={(v) => setF((x) => ({ ...x, active: v === 'on' ? (x.active === true ? null : true) : x.active === false ? null : false }))}
+      <ListFilterBar
+        flush
+        testID="svc-filters"
+        search={f.q}
+        onSearch={(v) => setF((x) => ({ ...x, q: v }))}
+        placeholder={t('sanCatalog.svc.search')}
+        resultCount={filterServices(all, f).length}
+        groups={[
+          ...(categories.length > 0 ? [{ key: 'category', title: t('sanatorium.s2.category'), allValue: '', allLabel: t('sanCatalog.svc.anyCategory'), value: f.category ?? '', options: categories.map((c) => ({ value: c, label: c })), onChange: (v: string) => setF((x) => ({ ...x, category: v || null })) }] : []),
+          { key: 'active', title: t('sanatorium.statusLabel'), allValue: '', value: f.active === null ? '' : f.active ? 'on' : 'off', options: [{ value: 'on', label: t('sanatorium.s2.active') }, { value: 'off', label: t('sanatorium.s2.inactive') }], onChange: (v) => setF((x) => ({ ...x, active: v ? v === 'on' : null })) },
+        ]}
       />
       <BulkToolbar entity="services" sel={sel} allIds={filterServices(all, f).map((s) => s.id)} filter={{ include_inactive: true }} exportIds={filtering ? filterServices(all, f).map((s) => s.id) : null} />
-      {filtering && <Button testID="svc-filters-clear" label={t('sanatorium.clearFilters')} size="sm" variant="ghost" onPress={() => setF({ q: '', category: null, active: null })} />}
       <QueryBlock query={q}>
         {(data) => {
           const list = filterServices(data, f);
