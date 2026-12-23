@@ -20,5 +20,12 @@ export const winterInk = (isDark: boolean) => ({
   bauble: '#C8453B',
   goldLight: '#FBE3A6',
   shine: '#FFFFFF',
+  /** The snowmen: lit snow (not pure white in the dark), coal, carrot, knitted blue, the helmet. */
+  snowLit: isDark ? '#E6EFF4' : '#FFFFFF',
+  coal: '#27333A',
+  carrot: '#F0812F',
+  knit: '#2B86B8',
+  helmet: '#FFC800',
+  helmetEdge: '#E5A800',
   lights: ['#FF5A5F', '#FFC93C', '#35D07F', '#4CC2FF', '#C08BFF'],
 });

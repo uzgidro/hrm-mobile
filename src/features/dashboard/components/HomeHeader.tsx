@@ -21,6 +21,8 @@ import { userDisplayName } from '@/utils/roles';
 import type { User } from '@/types';
 import { givenName } from '../utils/shiftProgress';
 import { foldText } from '@/utils/searchFold';
+import { useWinter } from '@/lib/useWinter';
+import { SnowFolk } from '@/ui/winter/SnowFolk';
 import { NewYearCard } from './NewYearCard';
 
 /** Size of the `title` variant, and the average width of a bold letter as a share of it. */
@@ -56,6 +58,7 @@ export function HomeHeader() {
   const [width, setWidth] = useState(0);
   const large = useLargeText();
   const textScale = useTextScale();
+  const winter = useWinter();
 
   const now = dayjs();
   const name = greetingName(user) || t('dashboard.userFallback');
@@ -87,7 +90,7 @@ export function HomeHeader() {
   );
 
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, winter && styles.onCards]}>
       {/* Large text: the greeting takes the whole width, the buttons stand beside the date. */}
       {large && title}
       <View style={styles.row}>
@@ -113,6 +116,7 @@ export function HomeHeader() {
         />
       </View>
 
+      {winter && <SnowFolk />}
       <NewYearCard />
 
       <Sheet scroll visible={searchOpen} onClose={() => setSearchOpen(false)} title={t('dashboard.home.searchTitle')}>
@@ -145,6 +149,8 @@ export function HomeHeader() {
 
 const styles = StyleSheet.create({
   header: { paddingTop: 8, paddingBottom: 12 },
+  /** The bank of snow lies on the first cards, so no gap and above them. */
+  onCards: { paddingBottom: 0, zIndex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   text: { flex: 1, minWidth: 0, marginRight: 4 },
   results: { marginTop: 8 },

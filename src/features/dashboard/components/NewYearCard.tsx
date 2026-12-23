@@ -35,7 +35,7 @@ export function NewYearCard() {
 }
 
 const styles = StyleSheet.create({
-  card: { marginTop: 12 },
+  card: { marginBottom: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   text: { flex: 1, gap: 2 },
 });
