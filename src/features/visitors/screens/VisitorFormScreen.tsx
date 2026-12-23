@@ -16,7 +16,11 @@ import { Screen } from '@/components/Screen';
 import { LoadingView } from '@/components/StateViews';
 import { DateTimePickerModal } from '@/components/DateTimePicker';
 import { useBreakpoint } from '@/utils/responsive';
-import { getApiErrorMessage } from '@/api/errors';
+import { getApiErrorMessage, toApiError } from '@/api/errors';
+import { EmployeeAvatar } from '@/components/EmployeeAvatar';
+import { IconButton } from '@/ui/IconButton';
+import type { Visitor } from '@/types';
+import { SavedGuestCard } from '../components/SavedGuestCard';
 import { getVisitor } from '../api/queries';
 import {
   useCreateVisitor,
@@ -31,6 +35,26 @@ import { toast } from '@/lib/toast';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
 import { ensureMediaLibraryAccess } from '@/lib/mediaLibraryAccess';
 import { Segmented } from '@/ui/Segmented';
+
+/** One person waiting to be saved with the others (create mode). */
+interface GuestDraft {
+  key: string;
+  mode: 'external' | 'employee';
+  employee: EmployeeOptionRow | null;
+  legalName: string;
+  orgName: string;
+  jobPosition: string;
+  telegram: string;
+  phone: string;
+  photoBase64: string;
+  photoPreview: string;
+  /** Why the last save refused this person. */
+  error: string;
+}
+
+/** People registered in one go, the same limit as on the web. */
+const MAX_GUESTS = 10;
+let draftSeq = 0;
 
 export default function MehmonFormScreen() {
   const { t } = useTranslation();
@@ -87,6 +111,14 @@ export default function MehmonFormScreen() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [hydrating, setHydrating] = useState(isEdit);
+  // Several guests for one visit (2026-12-23, web v2 parity): the form holds the
+  // person being typed in, `others` the ones added before. Each is posted on
+  // their own, so each gets a QR code, and one refusal does not lose the rest.
+  const [others, setOthers] = useState<GuestDraft[]>([]);
+  const [saved, setSaved] = useState<Visitor[]>([]);
+  const [formKey, setFormKey] = useState(() => `g${++draftSeq}`);
+  const [finished, setFinished] = useState(false);
+  const total = others.length + saved.length + 1;
 
   useEffect(() => {
     if (!isEdit) return;
@@ -128,50 +160,152 @@ export default function MehmonFormScreen() {
     }
   };
 
-  const save = async () => {
-    if (!legalName.trim()) { setError(t('visitors.nameRequired')); return; }
-    if (validFrom && validUntil && dayjs(validFrom).isAfter(dayjs(validUntil))) {
-      toast.error(t('visitors.untilBeforeFrom'));
-      return;
-    }
+  const currentDraft = (): GuestDraft => ({
+    key: formKey, mode, employee: sourceEmployee, legalName, orgName, jobPosition, telegram, phone, photoBase64, photoPreview, error: '',
+  });
+
+  const loadDraft = (d: GuestDraft) => {
+    setFormKey(d.key);
+    setMode(d.mode);
+    setSourceEmployee(d.employee);
+    setLegalName(d.legalName);
+    setOrgName(d.orgName);
+    setJobPosition(d.jobPosition);
+    setTelegram(d.telegram);
+    setPhone(d.phone);
+    setPhotoBase64(d.photoBase64);
+    setPhotoPreview(d.photoPreview);
+    setEmpSearch('');
+    setError(d.error);
+  };
+
+  const blankDraft = (next: GuestDraft['mode'], org = ''): GuestDraft => ({
+    key: `g${++draftSeq}`, mode: next, employee: null, legalName: '', orgName: org, jobPosition: '', telegram: '', phone: '',
+    photoBase64: '', photoPreview: '', error: '',
+  });
+
+  const isBlank = !legalName.trim() && !sourceEmployee && !photoBase64;
+
+  /** The person in the form is complete; says what is missing otherwise. */
+  const formValid = (): boolean => {
     if (!isEdit && mode === 'employee' && !sourceEmployee) {
       toast.error(t('visitors.pickEmployeeFirst'));
-      return;
+      return false;
     }
-    setLoading(true);
-    const orgBranchId =
-      activeBranchId;
+    if (!legalName.trim()) { setError(t('visitors.nameRequired')); return false; }
+    return true;
+  };
+
+  const switchMode = (next: GuestDraft['mode']) => {
+    if (next !== mode) loadDraft({ ...blankDraft(next), key: formKey });
+  };
+
+  const addAnother = (next: GuestDraft['mode']) => {
+    if (!formValid()) return;
+    setOthers((prev) => [...prev, currentDraft()]);
+    // People who come together are usually from one organisation.
+    loadDraft(blankDraft(next, next === 'external' && mode === 'external' ? orgName : ''));
+  };
+
+  /** Tap on a person in the list: they go back into the form, the typed one takes their place. */
+  const editOther = (d: GuestDraft) => {
+    if (!isBlank && !formValid()) return;
+    setOthers((prev) => (isBlank ? prev.filter((x) => x.key !== d.key) : prev.map((x) => (x.key === d.key ? currentDraft() : x))));
+    loadDraft(d);
+  };
+
+  const datesValid = (): boolean => {
+    if (validFrom && validUntil && dayjs(validFrom).isAfter(dayjs(validUntil))) {
+      toast.error(t('visitors.untilBeforeFrom'));
+      return false;
+    }
+    return true;
+  };
+
+  const payloadOf = (d: GuestDraft): VisitorPayload => {
     const payload: VisitorPayload = {
-      legal_name: legalName.trim(),
-      organization_name: orgName.trim(),
-      job_position: jobPosition.trim(),
-      telegram_username: telegram.trim().replace(/^@/, ''),
-      phone_number: phone.trim(),
+      legal_name: d.legalName.trim(),
+      organization_name: d.orgName.trim(),
+      job_position: d.jobPosition.trim(),
+      telegram_username: d.telegram.trim().replace(/^@/, ''),
+      phone_number: d.phone.trim(),
     };
     // Only bounds the user actually has are sent; an open-ended field stays
     // open-ended on the server (the PATCH omits the key).
     if (validFrom) payload.valid_from = validFrom;
     if (validUntil) payload.valid_until = validUntil;
-    if (!isEdit && orgBranchId) payload.organization_branch_id = orgBranchId;
-    if (!isEdit && mode === 'employee' && sourceEmployee) payload.source_employee_id = sourceEmployee.id;
-    if (photoBase64) payload.photo_base64 = photoBase64; // only send when a new photo is picked
+    if (!isEdit && activeBranchId) payload.organization_branch_id = activeBranchId;
+    if (!isEdit && d.mode === 'employee' && d.employee) payload.source_employee_id = d.employee.id;
+    if (d.photoBase64) payload.photo_base64 = d.photoBase64; // only send when a new photo is picked
+    return payload;
+  };
+
+  const saveEdit = async () => {
+    if (!formValid() || !datesValid()) return;
+    setLoading(true);
     try {
-      if (isEdit) {
-        await updateMut.mutateAsync(payload);
-        router.back();
-      } else {
-        const res = await createMut.mutateAsync(payload);
-        // Open the new guest's detail so the auto-generated QR is shown immediately.
-        const newId = (res as any)?.id;
-        if (newId) router.replace({ pathname: '/mehmon-detail', params: { id: String(newId) } });
-        else router.back();
-      }
+      await updateMut.mutateAsync(payloadOf(currentDraft()));
+      router.back();
     } catch (e) {
       toast.error(getApiErrorMessage(e, t('errors.saveFailed')));
     } finally {
       setLoading(false);
     }
   };
+
+  const saveNew = async () => {
+    // An untouched form under a filled list is «add another» left unused.
+    const skipForm = isBlank && others.length > 0;
+    if ((!skipForm && !formValid()) || !datesValid()) return;
+    const queue = skipForm ? others : [...others, currentDraft()];
+    setLoading(true);
+    const done: Visitor[] = [];
+    const failed: GuestDraft[] = [];
+    let lost = false;
+    for (const d of queue) {
+      // After a dead connection the rest would only wait for the same timeout.
+      if (lost) { failed.push(d); continue; }
+      try {
+        done.push(await createMut.mutateAsync(payloadOf(d)));
+      } catch (e) {
+        // No answer at all: the server may still have saved this guest.
+        lost = toApiError(e).status == null;
+        failed.push({ ...d, error: lost ? t('visitors.saveNoAnswer') : getApiErrorMessage(e, t('errors.saveFailed')) });
+      }
+    }
+    setLoading(false);
+    const all = [...saved, ...done];
+    setSaved(all);
+    if (failed.length) {
+      setOthers(failed.slice(1));
+      loadDraft(failed[0]);
+      toast.error(failed[0].error || t('errors.saveFailed'));
+    } else if (all.length === 1) {
+      // One guest: their card, where the QR is shown immediately.
+      router.replace({ pathname: '/mehmon-detail', params: { id: String(all[0].id) } });
+    } else {
+      setOthers([]);
+      setFinished(true);
+    }
+  };
+
+  const save = isEdit ? saveEdit : saveNew;
+
+  if (finished) {
+    return (
+      <Screen edges={['top']} maxWidth={600}>
+        <ScreenHeader title={t('visitors.createdTitle', { count: saved.length })} />
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <Text style={styles.listHint}>{t('visitors.createdHint')}</Text>
+          {saved.map((v) => <SavedGuestCard key={v.id} visitor={v} />)}
+          <TouchableOpacity testID="visitors-done" style={styles.saveBtn} onPress={() => router.back()} activeOpacity={0.85}>
+            <Text style={styles.saveText}>{t('common.close')}</Text>
+          </TouchableOpacity>
+          <View style={{ height: 24 }} />
+        </ScrollView>
+      </Screen>
+    );
+  }
 
   return (
     <Screen edges={['top']} maxWidth={600}>
@@ -180,6 +314,33 @@ export default function MehmonFormScreen() {
         <LoadingView />
       ) : (
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          {saved.map((v) => <SavedGuestCard key={v.id} visitor={v} />)}
+          {others.map((d, i) => (
+            <View key={d.key} style={[styles.otherRow, !!d.error && { borderColor: colors.error }]}>
+              <TouchableOpacity
+                testID={`visitor-other-${i}`}
+                style={styles.otherMain}
+                onPress={() => editOther(d)}
+                disabled={loading || photoChecking}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+              >
+                <EmployeeAvatar emp={{ legal_name: d.legalName, photo_path: d.photoPreview || undefined }} size={38} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.empPickText} numberOfLines={1}>{d.legalName}</Text>
+                  <Text style={[styles.otherSub, !!d.error && { color: colors.error }]} numberOfLines={3}>
+                    {d.error || t(d.mode === 'employee' ? 'visitors.modeEmployee' : 'visitors.modeExternal')}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+              <IconButton
+                icon="trash"
+                accessibilityLabel={t('visitors.guestRemove')}
+                disabled={loading}
+                onPress={() => setOthers((prev) => prev.filter((x) => x.key !== d.key))}
+              />
+            </View>
+          ))}
           {!isEdit && (
             <View style={styles.modeRow}>
               <Segmented<'external' | 'employee'>
@@ -189,7 +350,7 @@ export default function MehmonFormScreen() {
                   { value: 'employee', label: t('visitors.modeEmployee') },
                 ]}
                 value={mode}
-                onChange={setMode}
+                onChange={switchMode}
               />
             </View>
           )}
@@ -238,6 +399,29 @@ export default function MehmonFormScreen() {
             </View>
           </View>
 
+          {!isEdit && (
+            <View style={styles.addBlock}>
+              <View style={styles.fieldRow}>
+                {(['external', 'employee'] as const).map((m) => (
+                  <TouchableOpacity
+                    key={m}
+                    testID={`visitor-add-${m}`}
+                    style={[styles.addBtn, (loading || photoChecking || total >= MAX_GUESTS) && { opacity: 0.5 }]}
+                    disabled={loading || photoChecking || total >= MAX_GUESTS}
+                    onPress={() => addAnother(m)}
+                    activeOpacity={0.8}
+                  >
+                    <Icon name="plus" size={16} color={colors.brandStrong} />
+                    <Text style={styles.addBtnText}>{t(m === 'employee' ? 'visitors.addEmployee' : 'visitors.addExternal')}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <Text style={styles.hint}>
+                {total >= MAX_GUESTS ? t('visitors.addLimit', { count: MAX_GUESTS }) : t('visitors.addHint')}
+              </Text>
+            </View>
+          )}
+
           <Text style={styles.dateGroupLabel}>{t('visitors.dateGroupLabel')}</Text>
           {/* validFrom/validUntil: pre-existing intentional 2-up row (predates
               the tablet adaptive work) — left unconditional on both devices. */}
@@ -275,7 +459,9 @@ export default function MehmonFormScreen() {
             {loading ? <ActivityIndicator color={colors.onPrimary} /> : (
               <>
                 <Icon name="check" size={18} color={colors.onPrimary} />
-                <Text style={styles.saveText}>{t('common.save')}</Text>
+                <Text style={styles.saveText}>
+                  {others.length ? t('visitors.saveN', { count: others.length + (isBlank ? 0 : 1) }) : t('common.save')}
+                </Text>
               </>
             )}
           </TouchableOpacity>
@@ -286,7 +472,7 @@ export default function MehmonFormScreen() {
       <PickerModal
         visible={empPickerOpen}
         title={t('visitors.modeEmployee')}
-        options={empOptions.map((e) => ({
+        options={empOptions.filter((e) => !others.some((o) => o.employee?.id === e.id)).map((e) => ({
           value: e.id,
           label: e.legal_name ?? '',
           subLabel: [e.job_position_name, e.organization_name].filter(Boolean).join(' · '),
@@ -323,6 +509,13 @@ const makeStyles = (c: ThemeColors) =>
     modeRow: { marginBottom: 12 },
     empPick: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 24, ...glass(c, { soft: true }), marginBottom: 12 },
     empPickText: { flex: 1, fontSize: 14, ...ff('700'), color: c.text },
+    otherRow: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderRadius: 24, ...glass(c, { soft: true }), marginBottom: 10 },
+    otherMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+    otherSub: { fontSize: 12, color: c.textSecondary, ...ff('700'), marginTop: 2 },
+    listHint: { fontSize: 13, color: c.textSecondary, ...ff('700'), marginBottom: 12 },
+    addBlock: { marginBottom: 16, marginTop: 2 },
+    addBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, ...pill(c), borderRadius: 22, paddingHorizontal: 10, paddingVertical: 11 },
+    addBtnText: { fontSize: 13, ...ff('800'), color: c.text, flexShrink: 1 },
     content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 },
 
     photoRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 18 },

@@ -100,4 +100,16 @@ export default {
   modeEmployee: 'Сотрудник системы',
   pickEmployee: 'Выберите сотрудника',
   pickEmployeeFirst: 'Сначала выберите сотрудника системы',
+
+  // Several guests in one go
+  addExternal: "Ещё внешний гость",
+  addEmployee: "Ещё сотрудник системы",
+  addHint: "Все записываются на одно время, каждый получает свой QR-код.",
+  addLimit: "За один раз можно добавить не более {{count}} гостей.",
+  saveN: "Сохранить гостей: {{count}}",
+  guestRemove: "Убрать из списка",
+  createdTitle: "Добавлено гостей: {{count}}",
+  createdHint: "Отправьте каждому гостю его QR-код.",
+  qrMissing: "QR-код ещё не готов",
+  saveNoAnswer: "Сервер не ответил. Прежде чем сохранять снова, проверьте, не появился ли гость в списке.",
 } as const;

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { IconButton } from '@/ui/IconButton';
-import { View, ScrollView, StyleSheet, Image, TouchableOpacity, Linking, Share } from 'react-native';
+import { View, ScrollView, StyleSheet, Image, TouchableOpacity, Linking } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -15,11 +15,11 @@ import { Icon, IconName } from '@/components/Icon';
 import { LoadingView, ErrorState, EmptyState } from '@/components/StateViews';
 import { EmployeeAvatar } from '@/components/EmployeeAvatar';
 import { getApiErrorMessage, toApiError } from '@/api/errors';
-import { isHttpUrl } from '@/utils/safeUrl';
 import { formatUzPhone, telUrl } from '@/utils/phone';
 import { confirm } from '@/lib/confirm';
 import { visitorDetailQuery } from '../api/queries';
 import { useDeleteVisitor } from '../api/mutations';
+import { openVisitorQr, shareVisitorQr } from '../utils/qr';
 import { InvitationsSection } from './InvitationsSection';
 import { toast } from '@/lib/toast';
 import { goBackOr } from '@/lib/goBack';
@@ -171,14 +171,14 @@ export function VisitorDetailView({ id, embedded = false }: { id: number; embedd
               <Image source={{ uri: v.qr_path }} style={styles.qr} resizeMode="contain" />
               {!!v.card_no && <Text style={styles.cardNo}>{t('visitors.cardNo', { value: v.card_no })}</Text>}
               <View style={styles.qrActions}>
-                <TouchableOpacity style={styles.qrBtn} activeOpacity={0.85} onPress={() => { if (isHttpUrl(v.qr_path)) void Linking.openURL(v.qr_path); }}>
+                <TouchableOpacity style={styles.qrBtn} activeOpacity={0.85} onPress={() => openVisitorQr(v)}>
                   <Icon name="arrowDown" size={17} color={colors.brandStrong} />
                   <Text style={styles.qrBtnText}>{t('visitors.qrDownload')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.qrBtn}
                   activeOpacity={0.85}
-                  onPress={() => Share.share({ message: `${t('visitors.qrShareMessage', { name: v.legal_name || t('visitors.nameFallback') })}\n${v.qr_path}`, url: v.qr_path! })}
+                  onPress={() => shareVisitorQr(v)}
                 >
                   <Icon name="mail" size={17} color={colors.brandStrong} />
                   <Text style={styles.qrBtnText}>{t('visitors.qrShare')}</Text>

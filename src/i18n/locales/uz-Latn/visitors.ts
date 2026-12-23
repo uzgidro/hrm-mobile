@@ -112,4 +112,16 @@ export default {
   modeEmployee: 'Tizimdagi xodim',
   pickEmployee: 'Xodimni tanlang',
   pickEmployeeFirst: 'Avval tizimdagi xodimni tanlang',
+
+  // Several guests in one go
+  addExternal: "Yana tashqi mehmon",
+  addEmployee: "Yana tizimdagi xodim",
+  addHint: "Hammasi bir vaqtga yoziladi, har biriga alohida QR-kod beriladi.",
+  addLimit: "Bir martada ko'pi bilan {{count}} ta mehmon qo'shiladi.",
+  saveN: "{{count}} ta mehmonni saqlash",
+  guestRemove: "Ro'yxatdan olib tashlash",
+  createdTitle: "{{count}} ta mehmon qo'shildi",
+  createdHint: "Har bir mehmonga o'zining QR-kodini yuboring.",
+  qrMissing: "QR-kod hali tayyor emas",
+  saveNoAnswer: "Serverdan javob kelmadi. Qayta saqlashdan oldin mehmon ro'yxatga tushgan-tushmaganini tekshiring.",
 } as const;

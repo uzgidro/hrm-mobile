@@ -100,4 +100,16 @@ export default {
   modeEmployee: 'System employee',
   pickEmployee: 'Pick an employee',
   pickEmployeeFirst: 'Pick a system employee first',
+
+  // Several guests in one go
+  addExternal: "Another external guest",
+  addEmployee: "Another employee",
+  addHint: "Everyone gets the same visit time and a QR code of their own.",
+  addLimit: "Up to {{count}} guests can be added at once.",
+  saveN: "Save guests: {{count}}",
+  guestRemove: "Remove from the list",
+  createdTitle: "Guests added: {{count}}",
+  createdHint: "Send each guest their own QR code.",
+  qrMissing: "The QR code is not ready yet",
+  saveNoAnswer: "The server did not answer. Before saving again, check whether the guest is already in the list.",
 } as const;

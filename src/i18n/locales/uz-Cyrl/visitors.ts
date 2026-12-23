@@ -98,4 +98,16 @@ export default {
   modeEmployee: 'Тизимдаги ходим',
   pickEmployee: 'Ходимни танланг',
   pickEmployeeFirst: 'Аввал тизимдаги ходимни танланг',
+
+  // Several guests in one go
+  addExternal: "Яна ташқи меҳмон",
+  addEmployee: "Яна тизимдаги ходим",
+  addHint: "Ҳаммаси бир вақтга ёзилади, ҳар бирига алоҳида QR-код берилади.",
+  addLimit: "Бир мартада кўпи билан {{count}} та меҳмон қўшилади.",
+  saveN: "{{count}} та меҳмонни сақлаш",
+  guestRemove: "Рўйхатдан олиб ташлаш",
+  createdTitle: "{{count}} та меҳмон қўшилди",
+  createdHint: "Ҳар бир меҳмонга ўзининг QR-кодини юборинг.",
+  qrMissing: "QR-код ҳали тайёр эмас",
+  saveNoAnswer: "Сервердан жавоб келмади. Қайта сақлашдан олдин меҳмон рўйхатга тушган-тушмаганини текширинг.",
 } as const;

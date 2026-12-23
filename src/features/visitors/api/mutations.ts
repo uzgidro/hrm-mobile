@@ -21,7 +21,8 @@ export interface VisitorPayload {
 
 // ── Request functions (pure data access; unit-testable without React) ────────
 export function createVisitor(payload: VisitorPayload): Promise<Visitor> {
-  return apiClient.post<Visitor>(VISITORS_LIST, payload).then((r) => r.data);
+  // The answer comes after the turnstile servers have been written to.
+  return apiClient.post<Visitor>(VISITORS_LIST, payload, { timeout: 120_000 }).then((r) => r.data);
 }
 
 export function updateVisitor(id: number, payload: VisitorPayload): Promise<Visitor> {
