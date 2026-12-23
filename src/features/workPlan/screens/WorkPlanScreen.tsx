@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { useAuthStore } from '@/store/authStore';
 import { canWriteWorkPlan } from '@/utils/roles';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
@@ -52,7 +53,7 @@ export default function WorkPlanScreen() {
   return (
     <View style={styles.root}>
       <Screen refreshing={list.isRefetching} onRefresh={() => void Promise.all([list.refetch(), summary.refetch()])}>
-        <PageHeader title={t('workPlan.title')} subtitle={t('workPlan.subtitle')} />
+        <PageHeader title={t('workPlan.title')} subtitle={t('workPlan.subtitle')} scope={<BranchSwitcher />} />
         <View style={styles.filters}>
           <SearchField
             value={search}

@@ -10,7 +10,6 @@ import {
   DASHBOARD_TILE_STATS,
   MOBILE_CHECKINS,
   ORDER_ACTS,
-  REGISTRATIONS,
 } from '@/api/urls';
 import type { OrderAct } from '@/types';
 import type { TileStats } from '../utils/homeFacts';
@@ -90,16 +89,6 @@ export function farCheckinsQuery(enabled: boolean) {
   });
 }
 
-/** How many sign-up requests are undecided. */
-export function pendingRegistrationsQuery(enabled: boolean) {
-  return queryOptions({
-    queryKey: ['registrations', 'home', 'pending'] as const,
-    queryFn: () => apiClient.get(REGISTRATIONS, { params: { status: 'pending', page: 1, size: 1 } }).then((r) => totalOf(r.data)),
-    enabled,
-    staleTime: 60_000,
-    ...quiet,
-  });
-}
 
 export interface StaffSections {
   employee_count?: { total_count?: number; gender_stats?: { male?: number; female?: number; unknown?: number } } | null;

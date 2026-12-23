@@ -3,6 +3,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { apiClient } from '@/api/client';
 import { renderWithProviders, screen, fireEvent, waitFor } from '@/test/renderWithProviders';
 import { useAuthStore } from '@/store/authStore';
+import { useBranchStore } from '@/store/branchStore';
 import { confirm } from '@/lib/confirm';
 import i18n from '@/i18n';
 import {
@@ -60,6 +61,7 @@ describe('UsersScreen (v2 UsersPage)', () => {
     await i18n.changeLanguage('uz-Latn');
     (confirm as jest.Mock).mockClear();
     useAuthStore.setState({ user: master as never, isAuthenticated: true } as never);
+    useBranchStore.setState({ userId: master.id, selected: null }); // «all branches»
     mock.onGet(EMPLOYEES_LIST).reply((cfg) =>
       cfg.params?.is_multi_org_user
         ? [
@@ -86,6 +88,12 @@ describe('UsersScreen (v2 UsersPage)', () => {
     mock.onGet(ORGANIZATION_BRANCHES).reply(200, BRANCHES);
   });
   afterEach(() => mock.reset());
+
+  it('opens on the branch chosen in the app', async () => {
+    useBranchStore.setState({ userId: master.id, selected: 7 });
+    await renderWithProviders(<UsersScreen />);
+    await waitFor(() => expect(employeeCalls(mock)[0]?.params).toMatchObject({ organization_branch_id: 7 }));
+  });
 
   it('xodim hisoblari: server sahifalash 25 tadan, holat nishonlari; faolsizlantirish — tasdiq bilan', async () => {
     mock.onPost(EMPLOYEE_DEACTIVATE(21)).reply(200, { id: 21 });

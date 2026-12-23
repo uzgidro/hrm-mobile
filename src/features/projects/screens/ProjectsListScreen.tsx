@@ -2,6 +2,7 @@ import { View, StyleSheet, TouchableOpacity, RefreshControl, FlatList } from 're
 import { Text } from '@/ui/scaled';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { router } from 'expo-router';
 import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
@@ -35,7 +36,7 @@ export default function LoyihalarScreen() {
 
   return (
     <Screen edges={['top']}>
-      <ScreenHeader title={t('projects.title')} right={<HeaderAction icon="plus" onPress={() => router.push('/loyiha-form')} />} />
+      <ScreenHeader title={t('projects.title')} scope={<BranchSwitcher />} right={<HeaderAction icon="plus" onPress={() => router.push('/loyiha-form')} />} />
       {isLoading ? (
         <LoadingView />
       ) : (

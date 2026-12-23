@@ -3,6 +3,8 @@ import { View, StyleSheet, TouchableOpacity, RefreshControl, FlatList, BackHandl
 import { Text } from '@/ui/scaled';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
+import { useNeedsBranchPicker } from '@/lib/useActiveBranch';
 import { router, useFocusEffect } from 'expo-router';
 import { glass } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
@@ -40,6 +42,7 @@ export default function DocumentsListScreen({ embedded = false }: { embedded?: b
   const bottom = useTabBarInset();
   const bp = useBreakpoint();
   const cols = bp.isTablet ? (bp.isLandscape ? 3 : 2) : 1;
+  const hasBranches = useNeedsBranchPicker();
   const [search, setSearch] = useState('');
   const [activeFolder, setActiveFolder] = useState<DocumentFolder | null>(null);
   const [target, setTarget] = useState<ActionTarget | null>(null);
@@ -123,8 +126,14 @@ export default function DocumentsListScreen({ embedded = false }: { embedded?: b
       {/* v3: segment ichida ildizda sarlavhani tab chizadi; papkada — orqaga tugmasi kerak. */}
       {(!embedded || openFolder) && <ScreenHeader
         title={openFolder ? (openFolder.name || t('documents.folderFallback')) : t('documents.title')}
+        scope={openFolder ? undefined : <BranchSwitcher />}
         onBack={() => (openFolder ? goRoot() : router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
       />}
+      {embedded && !openFolder && hasBranches && (
+        <View style={styles.branchRow}>
+          <BranchSwitcher />
+        </View>
+      )}
 
       <View style={styles.searchWrap}>
         <SearchBox value={search} onChangeText={setSearch} placeholder={t('documents.searchPlaceholder')} />
@@ -250,6 +259,7 @@ type TFunc = ReturnType<typeof useTranslation>['t'];
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
+    branchRow: { paddingHorizontal: 20, paddingTop: 10 },
     searchWrap: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
 
     content: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24, flexGrow: 1 },

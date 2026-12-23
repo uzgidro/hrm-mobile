@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { useAuthStore } from '@/store/authStore';
 import { canWriteTrainings } from '@/utils/roles';
 import { useBreakpoint } from '@/utils/responsive';
@@ -55,7 +56,7 @@ export default function TrainingsScreen() {
   return (
     <View style={styles.root}>
       <Screen refreshing={list.isRefetching} onRefresh={() => void Promise.all([list.refetch(), summary.refetch()])}>
-        <PageHeader title={t('trainings.title')} subtitle={t('trainings.subtitle')} />
+        <PageHeader title={t('trainings.title')} subtitle={t('trainings.subtitle')} scope={<BranchSwitcher />} />
         {/* Xulosa xato bersa — plitkalar chizilmaydi («0» lar emas). */}
         {!!s && (
           <View style={styles.tiles}>

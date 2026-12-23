@@ -451,7 +451,7 @@ export type PageKey =
   | 'registrationStatus' | 'orderTypes' | 'tempOrders' | 'staffPositions' | 'structure'
   | 'responsibles' | 'hrQuality' | 'trainings' | 'learning' | 'inspections' | 'reports'
   | 'dictionaries' | 'tabelSettings' | 'monitoring' | 'kpp' | 'videoGuide' | 'users'
-  | 'registrations' | 'auditLog' | 'branches' | 'turnstiles' | 'customFields' | 'sysHealth' | 'lms'
+  | 'auditLog' | 'branches' | 'turnstiles' | 'customFields' | 'sysHealth' | 'lms'
   // 2026-10-06: telefondan «Keldim» belgilari (kadr ro'yxati). v2 bilan bir xil modul kaliti.
   | 'mobileCheckins'
   // Candidates referred to the departments one heads (web v2 talent reserve, `alsoForDeptHeads`).
@@ -669,7 +669,6 @@ const MODULE_FOR_PAGE: Partial<Record<PageKey, ModuleDef>> = {
   kpp: { key: 'kpp', defaultRoles: ['kpp', 'masterAdmin'] },
   videoGuide: { key: 'videoGuide', defaultRoles: ALL },
   users: { key: 'users', defaultRoles: ADMIN_ONLY },
-  registrations: { key: 'registrations', defaultRoles: ADMIN_ONLY, systemAdmin: true },
   auditLog: { key: 'auditLog', defaultRoles: ADMIN_ONLY },
   branches: { key: 'branches', defaultRoles: ADMIN_ONLY, systemAdmin: true },
   turnstiles: { key: 'turnstiles', defaultRoles: ADMIN_ONLY, systemAdmin: true },

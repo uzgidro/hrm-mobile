@@ -4,6 +4,7 @@ import { Text } from '@/ui/scaled';
 import { ChipScroll } from '@/components/ChipScroll';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { router } from 'expo-router';
 import dayjs from 'dayjs';
 import { useAuthStore } from '@/store/authStore';
@@ -66,6 +67,7 @@ export default function SupportListScreen() {
     <Screen edges={['top']}>
       <ScreenHeader
         title={t('support.title')}
+        scope={hasQueue && scope === 'queue' ? <BranchSwitcher /> : undefined}
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
         right={canCreate ? <HeaderAction icon="plus" onPress={() => router.push('/texnik-yordam-form')} /> : undefined}
       />

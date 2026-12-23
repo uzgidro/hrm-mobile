@@ -8,6 +8,7 @@ import dayjs from 'dayjs';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { useAuthStore } from '@/store/authStore';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import {
@@ -61,9 +62,12 @@ export default function IjroScreen() {
       <Screen refreshing={list.isRefetching} onRefresh={() => void Promise.all([list.refetch(), summary.refetch()])}>
         <View style={styles.header}>
           <IconButton icon="chevronLeft" accessibilityLabel={t('common.back')} onPress={() => router.back()} />
-          <Text variant="title" accessibilityRole="header" style={styles.flex}>
-            {t('ijro.title')}
-          </Text>
+          <View style={styles.flex}>
+            <Text variant="title" accessibilityRole="header">
+              {t('ijro.title')}
+            </Text>
+            <BranchSwitcher />
+          </View>
         </View>
         <View style={styles.filters}>
           <Segmented<Filter>

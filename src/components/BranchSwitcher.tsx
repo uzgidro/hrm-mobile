@@ -47,14 +47,14 @@ export function BranchSwitcher() {
         accessibilityRole="button"
         accessibilityLabel={`${t('common.branch')}: ${label}`}
         onPress={() => setOpen(true)}
-        hitSlop={6}
+        hitSlop={10}
         style={({ pressed }) => [styles.chip, { backgroundColor: c.brandSoft }, pressed && styles.pressed]}
       >
-        <Icon name="building" size={13} color={c.brand} />
+        <Icon name="building" size={14} color={c.brandStrong} />
         <Text variant="caption" tone="brand" numberOfLines={1} style={styles.label}>
           {label}
         </Text>
-        <Icon name="chevronRight" size={13} color={c.brand} />
+        <Icon name="chevronRight" size={14} color={c.brandStrong} />
       </Pressable>
       <PickerModal
         visible={open}
@@ -73,7 +73,7 @@ export function BranchSwitcher() {
 }
 
 const styles = StyleSheet.create({
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, marginTop: 4, maxWidth: '100%' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, marginTop: 4, maxWidth: '100%' },
   label: { flexShrink: 1 },
   pressed: { opacity: 0.8 },
 });

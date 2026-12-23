@@ -1,7 +1,7 @@
 import MockAdapter from 'axios-mock-adapter';
 import dayjs from 'dayjs';
 import { apiClient } from '@/api/client';
-import { farCheckinsQuery, lateTodayQuery, pendingRegistrationsQuery, signingQuery, tileStatsQuery } from '../roleQueries';
+import { farCheckinsQuery, lateTodayQuery, signingQuery, tileStatsQuery } from '../roleQueries';
 
 let mock: MockAdapter;
 beforeEach(() => { mock = new MockAdapter(apiClient); });
@@ -32,11 +32,6 @@ it('phone marks far from the place: only the number is asked', async () => {
   expect(await run(farCheckinsQuery(true))).toBe(5);
   expect(sent()[1]).toEqual({ date_from: today, date_to: today, status: 'active', far_only: true, page: 1, size: 1 });
   expect(farCheckinsQuery(false).enabled).toBe(false);
-});
-it('sign-up requests: a bare list is counted', async () => {
-  mock.onGet().reply(200, [{ id: 1 }, { id: 2 }]);
-  expect(await run(pendingRegistrationsQuery(true))).toBe(2);
-  expect(sent()[1]).toMatchObject({ status: 'pending' });
 });
 it.each([tileStatsQuery(1), signingQuery(), lateTodayQuery(1)])('a refusal is the block’s own error: no toast, no retry', async (q) => {
   mock.onGet().reply(403);

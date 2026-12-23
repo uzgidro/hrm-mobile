@@ -76,7 +76,6 @@ export default {
     kpp: 'КПП пости',
     videoGuide: 'Видео қўлланма',
     users: 'Фойдаланувчилар',
-    registrations: 'Рўйхатдан ўтиш',
     auditLog: 'Аудит лог',
     branches: 'Филиаллар',
     turnstiles: 'Турникетлар',

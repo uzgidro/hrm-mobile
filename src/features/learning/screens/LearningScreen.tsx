@@ -8,6 +8,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { getApiErrorMessage } from '@/api/errors';
 import { toast } from '@/lib/toast';
 import { confirm } from '@/lib/confirm';
@@ -99,6 +100,7 @@ export default function LearningScreen() {
         <PageHeader
           title={t('learning.title')}
           subtitle={t('learning.subtitle')}
+          scope={isManager ? <BranchSwitcher /> : undefined}
           right={
             isManager ? (
               <IconButton icon="plus" tone="soft" accessibilityLabel={t('learning.addCourse')} onPress={() => setCreating(true)} testID="learning-add-course" />

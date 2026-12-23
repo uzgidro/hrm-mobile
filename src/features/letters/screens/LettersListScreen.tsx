@@ -4,6 +4,8 @@ import { Text } from '@/ui/scaled';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
+import { useNeedsBranchPicker } from '@/lib/useActiveBranch';
 import { useAuthStore } from '@/store/authStore';
 import { pill } from '@/theme/tokens';
 import { useThemedStyles } from '@/theme/ThemeProvider';
@@ -60,6 +62,7 @@ export default function LettersListScreen({ embedded = false }: { embedded?: boo
   const actionCount = badges?.letters ?? 0;
   const tab: LettersTab = tabChoice ?? (actionCount > 0 ? 'action' : 'all');
   const setTab = setTabChoice;
+  const hasBranches = useNeedsBranchPicker();
 
   const statusOptions = useMemo(() => letterStatusOptions(typeFilter), [typeFilter]);
   // A status chip that does not exist for the picked type reads as "all"
@@ -116,6 +119,13 @@ export default function LettersListScreen({ embedded = false }: { embedded?: boo
         </View>
         {embedded && createBtn}
       </View>
+
+      {/* Only this tab follows the branch: what waits for me and what is mine comes from every branch. */}
+      {tab === 'all' && hasBranches && (
+        <View style={styles.branchRow}>
+          <BranchSwitcher />
+        </View>
+      )}
 
       {/* Tur va holat — bitta «Filtr» tugmasi ortida (ilgari 2 ta aylanadigan chip qatori edi). */}
       <ListFilterBar
@@ -186,6 +196,7 @@ const makeStyles = (c: ThemeColors) =>
     title: { flex: 1, fontSize: 34, ...ff('900'), color: c.text },
     flex1: { flex: 1 },
     tabsRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 12 },
+    branchRow: { paddingHorizontal: 20, paddingBottom: 10 },
     tabsRowEmbedded: { paddingTop: 12 },
     searchWrap: { paddingHorizontal: 16, paddingBottom: 10 },
     chipRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 10, alignItems: 'center' },

@@ -241,7 +241,6 @@ export default {
     ijroOnTime: "o'z vaqtida",
     lateNone: 'Bugun hech kim kechikmadi.',
     lateBy: '+{{n}} daq',
-    sysRegistrations: 'Tasdiqlashni kutayotganlar',
     sysTerminals: 'Davomat qurilmalari',
     sysHealth: 'Xizmatlar va navbatlar',
     sysAudit: "Kim nimani o'zgartirdi",

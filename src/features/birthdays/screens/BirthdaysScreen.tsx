@@ -5,6 +5,7 @@ import { GroupRow } from '@/ui/GroupedList';
 import { glass } from '@/theme/tokens';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { router } from 'expo-router';
 import dayjs from 'dayjs';
 import { useAuthStore, useCanOpenPerson } from '@/store/authStore';
@@ -55,7 +56,7 @@ export default function BirthdaysScreen() {
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <ScreenHeader title={t('birthdays.title')} count={base.length} />
+      <ScreenHeader title={t('birthdays.title')} count={base.length} scope={<BranchSwitcher />} />
 
       <View style={styles.searchWrapper}>
         <SearchBox value={search} onChangeText={setSearch} placeholder={t('common.search')} />

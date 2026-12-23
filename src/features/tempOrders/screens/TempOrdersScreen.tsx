@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { useAuthStore } from '@/store/authStore';
 import { canCrudEmployees, isHR, isMasterAdmin } from '@/utils/roles';
 import { IncomingTransfers } from '../components/IncomingTransfers';
@@ -57,9 +58,12 @@ export default function TempOrdersScreen() {
   const header = (
     <View style={styles.header}>
       <IconButton icon="chevronLeft" accessibilityLabel={t('common.back')} onPress={() => router.back()} />
-      <Text variant="title" accessibilityRole="header" style={styles.flex}>
-        {t('tempOrders.title')}
-      </Text>
+      <View style={styles.flex}>
+        <Text variant="title" accessibilityRole="header">
+          {t('tempOrders.title')}
+        </Text>
+        <BranchSwitcher />
+      </View>
     </View>
   );
 

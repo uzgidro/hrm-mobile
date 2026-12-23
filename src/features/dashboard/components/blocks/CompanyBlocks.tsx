@@ -13,7 +13,7 @@ import { Avatar, Badge, CountBadge, GroupedList, IconCircle, ListRow, Skeleton, 
 import { ijroSummaryQuery } from '@/features/ijro/api/queries';
 import { terminalSummaryQuery } from '@/features/terminals/api/queries';
 import { canAccessPage } from '@/utils/roles';
-import { lateTodayQuery, pendingRegistrationsQuery, tileStatsQuery } from '../../api/roleQueries';
+import { lateTodayQuery, tileStatsQuery } from '../../api/roleQueries';
 import { entryOf, type SYSTEM_PAGES } from '../../board/homeBlocks';
 import { ijroRate, presenceOf } from '../../utils/homeFacts';
 import { BlockError, RowsSkeleton, useTagPlace } from '../blockState';
@@ -128,7 +128,6 @@ export function LateBlock({ branchId }: Branch) {
 }
 
 const SYSTEM: { page: (typeof SYSTEM_PAGES)[number]; icon: IconName; hint: string }[] = [
-  { page: 'registrations', icon: 'user', hint: 'sysRegistrations' },
   { page: 'terminals', icon: 'fingerprint', hint: 'sysTerminals' },
   { page: 'sysHealth', icon: 'chart', hint: 'sysHealth' },
   { page: 'auditLog', icon: 'eye', hint: 'sysAudit' },
@@ -137,12 +136,10 @@ const SYSTEM: { page: (typeof SYSTEM_PAGES)[number]; icon: IconName; hint: strin
 export function SystemBlock() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
-  const pending = useQuery(pendingRegistrationsQuery(canAccessPage(user, 'registrations')));
   const terminals = useQuery({ ...terminalSummaryQuery(), enabled: canAccessPage(user, 'terminals'), retry: false, meta: { skipErrorToast: true } });
   const offline = terminals.data?.devices_offline ?? 0;
   // The rows are links first: a count that did not come leaves the link working.
   const right = (page: string) => {
-    if (page === 'registrations' && pending.data) return <CountBadge count={pending.data} />;
     if (page === 'terminals' && offline > 0) return <Badge label={t('dashboard.facts.offline', { n: offline })} tone="danger" />;
     return undefined;
   };

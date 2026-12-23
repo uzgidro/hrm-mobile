@@ -9,6 +9,7 @@ import dayjs from 'dayjs';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
 import { useAuthStore } from '@/store/authStore';
@@ -75,7 +76,7 @@ export default function HrQualityScreen() {
 
   return (
     <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
-      <PageHeader title={t('hrQuality.title')} subtitle={t('hrQuality.subtitle')} />
+      <PageHeader title={t('hrQuality.title')} subtitle={t('hrQuality.subtitle')} scope={<BranchSwitcher />} />
       {q.isError ? (
         // ⚠️ Xato — «muammo yo'q» EMAS: v2 da 403/500 yashil «hammasi toza» va 0 lar chizardi.
         <ErrorState onRetry={() => q.refetch()} />

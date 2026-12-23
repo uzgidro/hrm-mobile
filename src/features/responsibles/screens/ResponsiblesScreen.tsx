@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useEmployeeListPicker } from '@/lib/useInfinitePicker';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 
 import { getApiErrorMessage } from '@/api/errors';
 import { toast } from '@/lib/toast';
@@ -138,7 +139,7 @@ export default function ResponsiblesScreen() {
 
   return (
     <Screen refreshing={list.isRefetching} onRefresh={() => void list.refetch()}>
-      <PageHeader title={t('responsibles.title')} subtitle={t('responsibles.subtitle')} />
+      <PageHeader title={t('responsibles.title')} subtitle={t('responsibles.subtitle')} scope={<BranchSwitcher />} />
       {!readOnly && <Card>
         <View style={styles.form}>
           <Text variant="label" tone="muted">

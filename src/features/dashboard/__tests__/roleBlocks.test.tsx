@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import MockAdapter from 'axios-mock-adapter';
 import { router } from 'expo-router';
 import { apiClient } from '@/api/client';
-import { CHAIRMAN_TASKS, MENU_BADGES, MOBILE_CHECKINS, ORDER_ACTS, REGISTRATIONS, WORK_LEAVES, ZOOM_MEETINGS } from '@/api/urls';
+import { CHAIRMAN_TASKS, MENU_BADGES, MOBILE_CHECKINS, ORDER_ACTS, WORK_LEAVES, ZOOM_MEETINGS } from '@/api/urls';
 import i18n from '@/i18n';
 import { useAuthStore } from '@/store/authStore';
 import type { User } from '@/types';
@@ -180,11 +180,9 @@ describe('duty', () => {
   });
 });
 
-it('master admin: sign-ups to approve and devices without connection', async () => {
-  mock.onGet(REGISTRATIONS).reply(200, { items: [{}], total: 5 });
+it('master admin: devices without connection', async () => {
   mock.onGet(/hik-monitoring/).reply(200, { devices_offline: 2 });
   await show(MASTER, ['system']);
-  await waitFor(() => expect(screen.getByTestId('system-registrations')).toHaveTextContent(/5/));
   await waitFor(() => expect(screen.getByTestId('system-terminals')).toHaveTextContent(/2/));
 });
 

@@ -72,14 +72,9 @@ export function orderHistoryQuery(id: number) {
 // The list tab — server-paged (30 rows, infinite scroll), every filter a
 // server param. See `ordersListServerParams`.
 //
-// FILIAL parametri ATAYLAB YUBORILMAYDI. Backend (`OrderActService._apply_visibility`)
-// master-admin'дan tashqari HAMMANI baribir "menga tegishli buyruqlar" bilan
-// cheklaydi — muallif / subyekt / kirituvchi / kelishuvchi / rahbar / tanishtiriladigan /
-// bo'lim boshlig'i / o'z filiali devonxonasi. `organization_branch_id` esa bu
-// ro'yxatni YANA filialga qisadi: boshqa filial buyrug'iga imzolovchi qilib
-// belgilangan rahbar uni mobilда UMUMAN ko'rmasdi (webda bu holat uchun
-// leadership tabi `organization_branch_id: null` yuboradi — buildOrdersListParams).
-// Mobil'da filial tanlagichi yo'q, shu bois to'g'ri javob — filtrsiz so'rash.
+// Branch: «all» follows the branch chosen in the chip, like the web header (`api/branchScope` adds the
+// parameter). «action» and «mine» do not: a leader signs orders of other branches too, and those must
+// not disappear with the choice.
 export type OrdersTab = 'action' | 'mine' | 'all';
 
 export interface OrdersListParams {

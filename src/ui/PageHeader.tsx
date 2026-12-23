@@ -16,7 +16,13 @@ import { Text } from './Text';
  */
 export const PageHeaderAccessory = createContext<React.ComponentType | null>(null);
 
-export function PageHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: React.ReactNode }) {
+export function PageHeader({ title, subtitle, scope, right }: {
+  title: string;
+  subtitle?: string;
+  /** What the page is limited to, under the title: the branch chip. */
+  scope?: React.ReactNode;
+  right?: React.ReactNode;
+}) {
   const { t } = useTranslation();
   const tabRoot = useIsTabRoot();
   const Accessory = useContext(PageHeaderAccessory);
@@ -48,6 +54,7 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
           {title}
         </Text>
         {sub}
+        {scope}
       </View>
     );
   }
@@ -59,6 +66,7 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
           {title}
         </Text>
         {sub}
+        {scope}
       </View>
       <View style={styles.actions}>{actions}</View>
     </View>

@@ -235,7 +235,6 @@ export default {
     ijroOnTime: 'в срок',
     lateNone: 'Сегодня никто не опоздал.',
     lateBy: '+{{n}} мин',
-    sysRegistrations: 'Ждут подтверждения',
     sysTerminals: 'Устройства учёта явки',
     sysHealth: 'Службы и очереди',
     sysAudit: 'Кто что изменил',

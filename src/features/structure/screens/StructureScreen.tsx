@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { useAuthStore } from '@/store/authStore';
 import { canManageStructure } from '@/utils/roles';
 import { getApiErrorMessage } from '@/api/errors';
@@ -160,7 +161,7 @@ export default function StructureScreen() {
         refreshing={active.isRefetching}
         onRefresh={() => void (tab === 'chart' ? tree.refetch() : active.refetch())}
       >
-        <PageHeader title={t('structure.title')} subtitle={t('structure.subtitle')} />
+        <PageHeader title={t('structure.title')} subtitle={t('structure.subtitle')} scope={<BranchSwitcher />} />
         <View style={styles.filters}>
           <Segmented<Tab>
             options={[

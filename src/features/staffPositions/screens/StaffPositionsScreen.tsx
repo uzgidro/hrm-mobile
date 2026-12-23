@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { getApiErrorMessage } from '@/api/errors';
 import { toast } from '@/lib/toast';
 import { confirm } from '@/lib/confirm';
@@ -117,7 +118,7 @@ export default function StaffPositionsScreen() {
         refreshing={list.isRefetching}
         onRefresh={() => void Promise.all([summary.refetch(), tab === 'muammo' ? issues.refetch() : list.refetch()])}
       >
-        <PageHeader title={t('staff.title')} subtitle={t('staff.subtitle')} />
+        <PageHeader title={t('staff.title')} subtitle={t('staff.subtitle')} scope={<BranchSwitcher />} />
         {/* Xulosa xato bersa — chiziq ko'rinmaydi (v2), «0» lar chizilmaydi. */}
         {!summary.isError && (
           <View style={styles.tiles}>

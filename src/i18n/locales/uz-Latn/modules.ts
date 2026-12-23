@@ -82,7 +82,6 @@ export default {
     kpp: 'KPP posti',
     videoGuide: "Video qo'llanma",
     users: 'Foydalanuvchilar',
-    registrations: "Ro'yxatdan o'tish",
     auditLog: 'Audit log',
     branches: 'Filiallar',
     turnstiles: 'Turniketlar',

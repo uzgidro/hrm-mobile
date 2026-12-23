@@ -28,6 +28,7 @@ export function ListRow({
   below,
   titleAddon,
   titleLines = 1,
+  selected,
   testID,
 }: {
   title: string;
@@ -45,6 +46,8 @@ export function ListRow({
   titleAddon?: React.ReactNode;
   /** Lines the title may take; more than one for sentences, where a cut title loses its meaning. */
   titleLines?: number;
+  /** One of several answers: a check mark on the chosen row, no chevron. */
+  selected?: boolean;
   testID?: string;
 }) {
   const { colors: c } = useTheme();
@@ -86,13 +89,14 @@ export function ListRow({
       {right}
       </View>
       {!!badge && badge > 0 && <CountBadge count={badge} />}
-      {(chevron ?? ((pressable || grouped) && !!onPress)) && <Icon name="chevronRight" size={16} color={c.chevron} />}
+      {selected && <Icon name="check" size={20} color={c.brandStrong} />}
+      {(chevron ?? ((pressable || grouped) && !!onPress && selected === undefined)) && <Icon name="chevronRight" size={16} color={c.chevron} />}
     </View>
   );
 
   if (!onPress) return <View testID={testID}>{content(false)}</View>;
   return (
-    <Pressable onPress={onPress} testID={testID} accessibilityRole="button" accessibilityLabel={title}>
+    <Pressable onPress={onPress} testID={testID} accessibilityRole={selected === undefined ? 'button' : 'radio'} accessibilityState={selected === undefined ? undefined : { checked: selected }} accessibilityLabel={title}>
       {({ pressed }) => content(pressed)}
     </Pressable>
   );

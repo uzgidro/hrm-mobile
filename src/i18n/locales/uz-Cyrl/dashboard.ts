@@ -229,7 +229,6 @@ export default {
     ijroOnTime: 'ўз вақтида',
     lateNone: 'Бугун ҳеч ким кечикмади.',
     lateBy: '+{{n}} дақ',
-    sysRegistrations: 'Тасдиқлашни кутаётганлар',
     sysTerminals: 'Давомат қурилмалари',
     sysHealth: 'Хизматлар ва навбатлар',
     sysAudit: 'Ким нимани ўзгартирди',

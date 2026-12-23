@@ -22,6 +22,7 @@ import { useIsTabRoot } from './TabRoot';
 export function ScreenHeader({
   title,
   subtitle,
+  scope,
   count,
   countTone = 'neutral',
   right,
@@ -29,6 +30,8 @@ export function ScreenHeader({
 }: {
   title: string;
   subtitle?: string;
+  /** What the page is limited to, under the title: the branch chip. */
+  scope?: React.ReactNode;
   count?: number;
   /** 'neutral' (default) is a plain grey "how many" indicator; 'attention' is
    *  today's orange "needs attention" badge (e.g. pending approvals). */
@@ -64,6 +67,7 @@ export function ScreenHeader({
             {subtitle}
           </Text>
         )}
+        {scope}
       </View>
       <View style={styles.rightSlot}>{right ?? null}</View>
     </View>

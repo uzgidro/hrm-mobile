@@ -10,6 +10,7 @@ import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { useTranslation } from 'react-i18next';
+import { useActiveBranchId } from '@/lib/useActiveBranch';
 import { useBreakpoint } from '@/utils/responsive';
 import { formatTashkentDateTime } from '@/utils/tashkentTime';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
@@ -61,7 +62,9 @@ export default function AuditLogScreen() {
   const { t } = useTranslation();
   const { sizeClass } = useBreakpoint();
   const compact = sizeClass === 'compact';
-  const [filters, setFilters] = useState<AuditFilters>(EMPTY_AUDIT_FILTERS);
+  // Opens on the branch chosen in the app; the filter can widen it to all.
+  const activeBranch = useActiveBranchId() ?? null;
+  const [filters, setFilters] = useState<AuditFilters>(() => ({ ...EMPTY_AUDIT_FILTERS, branchId: activeBranch }));
   const [search, setSearch] = useState('');
   const debounced = useDebouncedValue(search);
   const [page, setPage] = useState(1);

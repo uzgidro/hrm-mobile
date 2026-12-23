@@ -20,7 +20,7 @@ import { homeKeys, useHomeBoard } from '../board/useHomeBoard';
 /** Roots of everything a block may show; only what is mounted is fetched again. */
 const HOME_ROOTS: readonly (readonly string[])[] = [
   dashboardKeys.all, ['attendance'], ['birthdays'], ['work-leaves'], ['mobile-checkins'], ['order-acts'], ['my-team'],
-  ['kpi'], ['ijro'], ['news'], ['quiz-top-pages'], ['registrations'], ['health-checks'], ['sanatorium'], ['medicalExam'], ['hik-monitoring'],
+  ['kpi'], ['ijro'], ['news'], ['quiz-top-pages'], ['health-checks'], ['sanatorium'], ['medicalExam'], ['hik-monitoring'],
 ];
 
 export default function HomeScreen() {

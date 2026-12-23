@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import { View, ScrollView, StyleSheet, Platform } from 'react-native';
 import { TextSizePicker } from '@/components/TextSizePicker';
-import { Text } from '@/ui/scaled';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Toggle } from '@/ui';
+import { Button, Card, GroupedList, IconCircle, ListRow, SectionHeader, Segmented, Text, Toggle } from '@/ui';
+import { useTextSizeStore, scaleOf } from '@/store/textSizeStore';
 import Constants from 'expo-constants';
 import { useAuthStore } from '@/store/authStore';
 import { canSeeTeam, userDisplayName } from '@/utils/roles';
@@ -12,12 +12,8 @@ import type { User } from '@/types';
 import { usePrefsStore } from '@/store/prefsStore';
 import { useLockStore } from '@/store/lockStore';
 import { authenticateBiometric } from '@/auth/biometrics';
-import { glass, pill } from '@/theme/tokens';
-import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
-import type { ThemeColors } from '@/theme/palettes';
-import { ff } from '@/theme/typography';
+import { useTheme } from '@/theme/ThemeProvider';
 import type { ThemeMode } from '@/theme/ThemeProvider';
-import { Icon, IconName } from '@/components/Icon';
 import { WEB_PAN_Y } from '@/ui/webText';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -37,10 +33,10 @@ import { getMyFaceLogin, setMyFaceLogin, type MyFaceLogin } from '@/features/fac
 
 // `labelKey` is a profile.* catalog key; the label is resolved via t() at render
 // so it follows the active language. `key` stays the ThemeMode enum value.
-const THEME_OPTIONS: { key: ThemeMode; labelKey: string; icon: IconName }[] = [
-  { key: 'system', labelKey: 'profile.themeSystem', icon: 'system' },
-  { key: 'light', labelKey: 'profile.themeLight', icon: 'sun' },
-  { key: 'dark', labelKey: 'profile.themeDark', icon: 'moon' },
+const THEME_OPTIONS: { key: ThemeMode; labelKey: string }[] = [
+  { key: 'system', labelKey: 'profile.themeSystem' },
+  { key: 'light', labelKey: 'profile.themeLight' },
+  { key: 'dark', labelKey: 'profile.themeDark' },
 ];
 
 // Xodim kartasi yo'q hisob turining yorlig'i (`profile.accountType.*`). Tur KODI tarjima qilinmaydi.
@@ -72,8 +68,7 @@ export default function ProfileScreen() {
   const typeKey = hasCard ? null : accountTypeKey(user?.type);
   // «Faqat bo'ysunuvchilar» — faqat rahbarga (`is_line_manager`, «Mening jamoam» bilan bir xil).
   const manager = canSeeTeam(user);
-  const { colors, mode, setMode } = useTheme();
-  const styles = useThemedStyles(makeStyles);
+  const { mode, setMode } = useTheme();
   const { onlySubordinates, setOnlySubordinates } = usePrefsStore();
   const language = useLangStore((s) => s.language);
   const setLanguage = useLangStore((s) => s.setLanguage);
@@ -83,6 +78,8 @@ export default function ProfileScreen() {
   const biometricsEnabled = useLockStore((s) => s.biometricsEnabled);
   const setBiometricsEnabled = useLockStore((s) => s.setBiometricsEnabled);
   const isNative = Platform.OS !== 'web';
+  const textScale = scaleOf(useTextSizeStore((st) => st.id));
+  const ota = getRunningOtaInfo();
 
   // Rahbar emas, lekin filtr avval yoqilgan bo'lsa — o'chiriladi: aks holda yashirin sozlama
   // tug'ilgan kunlar kabi ro'yxatlarni jimgina bo'shatib qo'yardi.
@@ -143,376 +140,171 @@ export default function ProfileScreen() {
     <Screen edges={['top']}>
       <ScreenHeader title={t('profile.title')} />
       <ScrollView style={WEB_PAN_Y} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* User card */}
-        <View style={styles.card}>
+        <Card style={styles.block}>
           <View style={styles.userRow}>
-            <EmployeeAvatar emp={employee ?? { legal_name: userDisplayName(user) ?? undefined }} size={60} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.userName} numberOfLines={1} grow>
+            <EmployeeAvatar emp={employee ?? { legal_name: userDisplayName(user) ?? undefined }} size={64} />
+            <View style={styles.flex}>
+              <Text variant="title" numberOfLines={2} grow>
                 {userDisplayName(user) || t('profile.userFallback')}
               </Text>
-              {employee?.job_position?.name ? (
-                <Text style={styles.userRole} numberOfLines={1} grow>
-                  {employee.job_position.name}
+              {(employee?.job_position?.name || typeKey) && (
+                <Text variant="label" weight="400" tone="muted" numberOfLines={2} grow>
+                  {employee?.job_position?.name ?? t(`profile.accountType.${typeKey}`)}
                 </Text>
-              ) : typeKey ? (
-                <Text style={styles.userRole} numberOfLines={1}>
-                  {t(`profile.accountType.${typeKey}`)}
-                </Text>
-              ) : null}
+              )}
             </View>
           </View>
-          {!hasCard ? (
-            <Text style={styles.noCard}>{t('profile.noEmployee')}</Text>
+          {hasCard ? (
+            <View style={styles.userActions}>
+              <Button size="sm" variant="soft" icon="idcard" label={t('profile.reference')} onPress={() => router.push('/profile-detail')} style={styles.action} />
+              <Button size="sm" icon="edit" label={t('common.edit')} onPress={() => router.push('/profile-edit')} style={styles.action} />
+            </View>
           ) : (
-          <View style={styles.userActions}>
-            <TouchableOpacity
-              style={styles.actionBtn}
-              onPress={() => router.push('/profile-detail')}
-              activeOpacity={0.8}
-            >
-              <Icon name="idcard" size={17} color={colors.textSecondary} />
-              <Text style={styles.actionBtnText}>{t('profile.reference')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.actionBtn, styles.actionBtnPrimary]}
-              onPress={() => router.push('/profile-edit')}
-              activeOpacity={0.85}
-            >
-              <Icon name="edit" size={17} color={colors.onPrimary} />
-              <Text style={styles.actionBtnPrimaryText}>{t('common.edit')}</Text>
-            </TouchableOpacity>
-          </View>
+            <Text variant="label" weight="400" tone="muted" style={styles.noCard}>{t('profile.noEmployee')}</Text>
           )}
-        </View>
+        </Card>
 
-        {/* Organization — xodim kartasi bor hisobga */}
         {hasCard && (
-        <View style={styles.card}>
-          <View style={styles.orgRow}>
-            <View style={styles.orgIcon}>
-              <Icon name="building" size={22} color={colors.brandStrong} />
-            </View>
-            <View style={styles.orgInfo}>
-              <Text style={styles.orgName} numberOfLines={1} grow>
-                {employee?.department?.name || t('profile.orgFallback')}
-              </Text>
-              <Text style={styles.orgBranch} numberOfLines={1} grow>
-                {employee?.organization_branches?.[0]?.name || t('profile.branchFallback')}
-              </Text>
-            </View>
-          </View>
-        </View>
+          <GroupedList style={styles.block}>
+            <ListRow
+              title={employee?.department?.name || t('profile.orgFallback')}
+              titleLines={2}
+              subtitle={employee?.organization_branches?.[0]?.name || t('profile.branchFallback')}
+              left={<IconCircle icon="building" tone="soft" />}
+            />
+          </GroupedList>
         )}
 
-        {/* Appearance */}
-        <Text style={styles.sectionLabel}>{t('profile.sectionAppearance')}</Text>
-        <View style={styles.card}>
-          <View style={styles.segmentRow}>
-            {THEME_OPTIONS.map((opt) => {
-              const active = mode === opt.key;
-              return (
-                <TouchableOpacity
-                  key={opt.key}
-                  style={[styles.segment, active && styles.segmentActive]}
-                  onPress={() => setMode(opt.key)}
-                  activeOpacity={0.8}
-                >
-                  <Icon name={opt.icon} size={19} color={active ? colors.fgOnBrand : colors.textSecondary} />
-                  <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
-                    {t(opt.labelKey)}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
+        <SectionHeader title={t('profile.sectionAppearance')} />
+        <Card style={[styles.block, styles.appearance]}>
+          <Segmented
+            testID="theme-mode"
+            options={THEME_OPTIONS.map((o) => ({ value: o.key, label: t(o.labelKey) }))}
+            value={mode}
+            onChange={setMode}
+          />
+          <View style={styles.sizeHead}>
+            <Text variant="heading" style={styles.flex}>{t('profile.textSize')}</Text>
+            <Text variant="label" tone="muted">{`${Math.floor(textScale * 100)}%`}</Text>
           </View>
-          <Text style={styles.textSizeLabel}>{t('profile.textSize')}</Text>
           <TextSizePicker />
-        </View>
+        </Card>
 
-        {/* Language */}
-        <Text style={styles.sectionLabel}>{t('profile.sectionLanguage')}</Text>
-        <View style={styles.card}>
-          <View style={styles.langGrid}>
-            {LANGUAGES.map((lang) => {
-              const active = language === lang;
-              return (
-                <TouchableOpacity
-                  key={lang}
-                  style={[styles.langOption, active && styles.segmentActive]}
-                  onPress={() => setLanguage(lang)}
-                  activeOpacity={0.8}
-                >
-                  <Flag code={LANGUAGE_FLAG[lang]} size={26} />
-                  <Text style={[styles.segmentText, active && styles.segmentTextActive]}>
-                    {LANGUAGE_NATIVE_NAME[lang]}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
-
-        {/* Preferences */}
-        <Text style={styles.sectionLabel}>{t('profile.sectionSettings')}</Text>
-        <View style={styles.card}>
-          {manager && (
-          <View style={[styles.menuItem, styles.menuItemBorder]}>
-            <View style={styles.menuItemLeft}>
-              <View style={styles.menuIcon}><Icon name="users" size={18} color={colors.textSecondary} /></View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.menuLabel}>{t('profile.onlySubordinates')}</Text>
-                <Text style={styles.menuHint}>{t('profile.onlySubordinatesHint')}</Text>
-              </View>
-            </View>
-            <Toggle
-              value={onlySubordinates}
-              onValueChange={setOnlySubordinates}
-              accessibilityLabel={t('profile.onlySubordinates')}
+        <SectionHeader title={t('profile.sectionLanguage')} />
+        <GroupedList inset={56} style={styles.block}>
+          {LANGUAGES.map((lang) => (
+            <ListRow
+              key={lang}
+              testID={`language-${lang}`}
+              title={LANGUAGE_NATIVE_NAME[lang]}
+              left={<Flag code={LANGUAGE_FLAG[lang]} size={28} />}
+              selected={language === lang}
+              onPress={() => setLanguage(lang)}
             />
-          </View>
-          )}
+          ))}
+        </GroupedList>
 
-          {/* QR orqali web'ga kirishni tasdiqlash (TZ 4.2.3) — faqat qurilmada
-              (web varianti kamera ochmaydi). */}
+        <SectionHeader title={t('profile.sectionSettings')} />
+        <GroupedList inset={68} style={styles.block}>
+          {manager && (
+            <ListRow
+              title={t('profile.onlySubordinates')}
+              titleLines={2}
+              subtitle={t('profile.onlySubordinatesHint')}
+              subtitleLines={3}
+              left={<IconCircle icon="users" tone="soft" />}
+              right={<Toggle value={onlySubordinates} onValueChange={setOnlySubordinates} accessibilityLabel={t('profile.onlySubordinates')} />}
+            />
+          )}
+          {/* Confirms a web sign-in by QR; the web build opens no camera. */}
           {isNative && (
-            <TouchableOpacity
-              style={[styles.menuItem, styles.menuItemBorder]}
-              onPress={() => router.push('/qr-scan')}
-              activeOpacity={0.7}
-            >
-              <View style={styles.menuItemLeft}>
-                <View style={styles.menuIcon}><Icon name="idcard" size={18} color={colors.textSecondary} /></View>
-                <Text style={styles.menuLabel}>{t('qrLogin.menu')}</Text>
-              </View>
-              <View style={styles.menuChevron}>
-                <Icon name="chevronRight" size={18} color={colors.textMuted} />
-              </View>
-            </TouchableOpacity>
+            <ListRow title={t('qrLogin.menu')} titleLines={2} left={<IconCircle icon="idcard" tone="soft" />} onPress={() => router.push('/qr-scan')} />
           )}
-
           {/* The sanatorium doctor's own treatments and phrases. */}
           {hasSanRole(user, 'doctor') && (
-            <TouchableOpacity
-              style={[styles.menuItem, styles.menuItemBorder]}
-              onPress={() => router.push('/sanatorium-my-lists')}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              testID="profile-my-lists"
-            >
-              <View style={styles.menuItemLeft}>
-                <View style={styles.menuIcon}><Icon name="checklist" size={18} color={colors.textSecondary} /></View>
-                <Text style={styles.menuLabel}>{t('sanDay.my.title')}</Text>
-              </View>
-              <View style={styles.menuChevron}>
-                <Icon name="chevronRight" size={18} color={colors.textMuted} />
-              </View>
-            </TouchableOpacity>
+            <ListRow title={t('sanDay.my.title')} titleLines={2} left={<IconCircle icon="checklist" tone="soft" />} onPress={() => router.push('/sanatorium-my-lists')} testID="profile-my-lists" />
           )}
-
           {/* The username signing in also accepts. A server that does not know the
               field yet leaves it out of `/auth/me`: no row then. */}
           {user?.login_name !== undefined && user.type !== 'external-doctor' && (
-          <TouchableOpacity
-            style={[styles.menuItem, styles.menuItemBorder]}
-            onPress={() => setLoginNameOpen(true)}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            testID="profile-login-name"
-          >
-            <View style={styles.menuItemLeft}>
-              <View style={styles.menuIcon}><Icon name="user" size={18} color={colors.textSecondary} /></View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.menuLabel}>{t('loginName.label')}</Text>
-                <Text style={styles.menuHint}>{user?.login_name || t('loginName.notSet')}</Text>
-              </View>
-            </View>
-            <View style={styles.menuChevron}>
-              <Icon name="chevronRight" size={18} color={colors.textMuted} />
-            </View>
-          </TouchableOpacity>
+            <ListRow
+              title={t('loginName.label')}
+              subtitle={user.login_name || t('loginName.notSet')}
+              left={<IconCircle icon="user" tone="soft" />}
+              onPress={() => setLoginNameOpen(true)}
+              testID="profile-login-name"
+            />
           )}
-
           {canSeeSessions(user) && (
-            <TouchableOpacity
-              style={[styles.menuItem, styles.menuItemBorder]}
-              onPress={() => router.push('/sessiyalar')}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              testID="profile-sessions"
-            >
-              <View style={styles.menuItemLeft}>
-                <View style={styles.menuIcon}><Icon name="system" size={18} color={colors.textSecondary} /></View>
-                <Text style={styles.menuLabel}>{t('profile.sessions.title')}</Text>
-              </View>
-              <View style={styles.menuChevron}>
-                <Icon name="chevronRight" size={18} color={colors.textMuted} />
-              </View>
-            </TouchableOpacity>
+            <ListRow title={t('profile.sessions.title')} left={<IconCircle icon="system" tone="soft" />} onPress={() => router.push('/sessiyalar')} testID="profile-sessions" />
           )}
-
-          {/* Push diagnostics: permission / device token / server registration /
-              self-test — so a "notification did not arrive" report can be
-              checked on the phone instead of guessed at. */}
-          <TouchableOpacity
-            style={[styles.menuItem, styles.menuItemBorder]}
+          {/* Push diagnostics: a "notification did not arrive" report is checked on the phone, not guessed at. */}
+          <ListRow
+            title={t('profile.pushDiagnostics')}
+            titleLines={2}
+            subtitle={t('profile.pushDiagnosticsHint')}
+            subtitleLines={3}
+            left={<IconCircle icon="bell" tone="soft" />}
             onPress={() => router.push('/push-diagnostics')}
-            activeOpacity={0.7}
             testID="profile-push-diagnostics"
-          >
-            <View style={styles.menuItemLeft}>
-              <View style={styles.menuIcon}><Icon name="bell" size={18} color={colors.textSecondary} /></View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.menuLabel}>{t('profile.pushDiagnostics')}</Text>
-                <Text style={styles.menuHint}>{t('profile.pushDiagnosticsHint')}</Text>
-              </View>
-            </View>
-            <View style={styles.menuChevron}>
-              <Icon name="chevronRight" size={18} color={colors.textMuted} />
-            </View>
-          </TouchableOpacity>
-
+          />
           {isNative && (
-            <TouchableOpacity
-              style={[styles.menuItem, styles.menuItemBorder]}
-              onPress={() => router.push('/change-pin')}
-              activeOpacity={0.7}
-            >
-              <View style={styles.menuItemLeft}>
-                <View style={styles.menuIcon}><Icon name="lock" size={18} color={colors.textSecondary} /></View>
-                <Text style={styles.menuLabel}>{t('profile.changePin')}</Text>
-              </View>
-              <View style={styles.menuChevron}>
-                <Icon name="chevronRight" size={18} color={colors.textMuted} />
-              </View>
-            </TouchableOpacity>
+            <ListRow title={t('profile.changePin')} titleLines={2} left={<IconCircle icon="lock" tone="soft" />} onPress={() => router.push('/change-pin')} />
           )}
-
           {isNative && biometricsSupported && (
-            <View style={[styles.menuItem, faceState?.available && styles.menuItemBorder]}>
-              <View style={styles.menuItemLeft}>
-                <View style={styles.menuIcon}><Icon name="fingerprint" size={18} color={colors.textSecondary} /></View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.menuLabel}>{t('profile.biometrics')}</Text>
-                  <Text style={styles.menuHint}>{t('profile.biometricsHint')}</Text>
-                </View>
-              </View>
-              <Toggle
-                value={biometricsEnabled}
-                onValueChange={handleBiometricsToggle}
-                accessibilityLabel={t('profile.biometrics')}
-              />
-            </View>
+            <ListRow
+              title={t('profile.biometrics')}
+              titleLines={2}
+              subtitle={t('profile.biometricsHint')}
+              subtitleLines={3}
+              left={<IconCircle icon="fingerprint" tone="soft" />}
+              right={<Toggle value={biometricsEnabled} onValueChange={handleBiometricsToggle} accessibilityLabel={t('profile.biometrics')} />}
+            />
           )}
-
           {faceState?.available && (
-            <View style={styles.menuItem} testID="profile-face-login">
-              <View style={styles.menuItemLeft}>
-                <View style={styles.menuIcon}><Icon name="camera" size={18} color={colors.textSecondary} /></View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.menuLabel}>{t('profile.faceLogin')}</Text>
-                  <Text style={styles.menuHint}>
-                    {faceState.eligible ? t('profile.faceLoginHint') : t('profile.faceLoginUnavailable')}
-                  </Text>
-                </View>
-              </View>
-              <Toggle
-                value={faceState.eligible && faceState.enabled}
-                onValueChange={handleFaceToggle}
-                disabled={!faceState.eligible}
-                accessibilityLabel={t('profile.faceLogin')}
-              />
-            </View>
+            <ListRow
+              testID="profile-face-login"
+              title={t('profile.faceLogin')}
+              titleLines={2}
+              subtitle={faceState.eligible ? t('profile.faceLoginHint') : t('profile.faceLoginUnavailable')}
+              subtitleLines={6}
+              left={<IconCircle icon="camera" tone="soft" />}
+              right={
+                <Toggle
+                  value={faceState.eligible && faceState.enabled}
+                  onValueChange={handleFaceToggle}
+                  disabled={!faceState.eligible}
+                  accessibilityLabel={t('profile.faceLogin')}
+                />
+              }
+            />
           )}
+        </GroupedList>
 
-        </View>
+        <Button variant="dangerGhost" icon="logout" label={t('profile.logout')} onPress={handleLogout} full testID="profile-logout" />
 
-        {/* Logout */}
-        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.85}>
-          <Icon name="logout" size={18} color={colors.error} />
-          <Text style={styles.logoutText}>{t('profile.logout')}</Text>
-        </TouchableOpacity>
-
-        <Text style={styles.version}>{t('profile.version', { version: Constants.expoConfig?.version ?? '1.0.0' })}</Text>
-        {(() => {
-          const ota = getRunningOtaInfo();
-          const label =
-            ota.kind === 'ota'
-              ? t('ota.otaBuild', { date: ota.date ?? '', id: ota.shortId ?? '' })
-              : t('ota.embeddedBuild');
-          return <Text style={styles.otaBuild}>{label}</Text>;
-        })()}
+        <Text variant="caption" tone="muted" style={styles.version}>
+          {t('profile.version', { version: Constants.expoConfig?.version ?? '1.0.0' })}
+        </Text>
+        <Text variant="caption" tone="muted" style={styles.build}>
+          {ota.kind === 'ota' ? t('ota.otaBuild', { date: ota.date ?? '', id: ota.shortId ?? '' }) : t('ota.embeddedBuild')}
+        </Text>
       </ScrollView>
       <LoginNameSheet visible={loginNameOpen} onClose={() => setLoginNameOpen(false)} />
     </Screen>
   );
 }
 
-const makeStyles = (c: ThemeColors) =>
-  StyleSheet.create({
-    content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 },
-
-    sectionLabel: { fontSize: 15, ...ff('800'), color: c.textMuted, marginTop: 8, marginBottom: 8, marginLeft: 4 },
-
-    card: {
-      ...glass(c, { soft: true }), borderRadius: 30, padding: 16,
-      marginBottom: 12,
-    },
-
-    userRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 16 },
-    userName: { fontSize: 18, ...ff('900'), color: c.text },
-    userRole: { fontSize: 13, color: c.textSecondary, marginTop: 2, ...ff('700') },
-
-    userActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-    noCard: { fontSize: 13, color: c.textMuted, ...ff('700') },
-    actionBtn: {
-      flexGrow: 1, flexBasis: 'auto', flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-      gap: 8, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 22,
-      ...pill(c),
-    },
-    actionBtnText: { fontSize: 13, ...ff('800'), color: c.textSecondary },
-    actionBtnPrimary: { backgroundColor: c.primary, borderColor: c.primary },
-    actionBtnPrimaryText: { fontSize: 13, ...ff('800'), color: c.onPrimary },
-
-    orgRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    orgIcon: {
-      width: 46, height: 46, borderRadius: 23,
-      backgroundColor: c.primarySoft, alignItems: 'center', justifyContent: 'center',
-    },
-    orgInfo: { flex: 1 },
-    orgName: { fontSize: 15, ...ff('800'), color: c.text },
-    orgBranch: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },
-
-    textSizeLabel: { fontSize: 13, ...ff('700'), color: c.text, marginTop: 14, marginBottom: 8 },
-    segmentRow: { flexDirection: 'row', gap: 8 },
-    segment: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, minHeight: 44, paddingHorizontal: 10, borderRadius: 22, justifyContent: 'center', ...pill(c) },
-    segmentActive: { backgroundColor: c.brand, borderColor: c.brand },
-    segmentText: { fontSize: 15, ...ff('800'), color: c.text },
-    segmentTextActive: { color: c.fgOnBrand },
-
-    // 2×2 grid for the 4 languages (a single row of 4 is too cramped).
-    langGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    langOption: {
-      minWidth: '48%', flexGrow: 1, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center',
-      justifyContent: 'center', gap: 8, minHeight: 50, borderRadius: 25,
-      ...pill(c),
-    },
-
-    menuItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 14 },
-    menuItemBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
-    menuItemLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
-    menuIcon: { width: 26, alignItems: 'center' },
-    menuLabel: { fontSize: 15, color: c.text, ...ff('700') },
-    menuHint: { fontSize: 11, color: c.textMuted, marginTop: 2, ...ff('700') },
-    menuValue: { fontSize: 14, color: c.textSecondary, ...ff('700') },
-    menuChevron: { marginLeft: 8 },
-
-    logoutBtn: {
-      flexDirection: 'row', gap: 8, backgroundColor: c.errorSoft, borderRadius: 26, minHeight: 50,
-      alignItems: 'center', justifyContent: 'center', marginTop: 8,
-    },
-    logoutText: { color: c.error, fontSize: 17, ...ff('800') },
-
-    version: { textAlign: 'center', color: c.textMuted, fontSize: 12, marginTop: 16, ...ff('700') },
-    otaBuild: { textAlign: 'center', color: c.textMuted, fontSize: 11, marginTop: 2, ...ff('700') },
-  });
+const styles = StyleSheet.create({
+  content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40 },
+  flex: { flex: 1, minWidth: 0 },
+  block: { marginBottom: 12 },
+  userRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  userActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 16 },
+  action: { flexGrow: 1 },
+  noCard: { marginTop: 12 },
+  appearance: { gap: 10 },
+  sizeHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
+  version: { textAlign: 'center', marginTop: 16 },
+  build: { textAlign: 'center', marginTop: 2 },
+});

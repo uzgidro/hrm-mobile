@@ -231,7 +231,6 @@ export default {
     ijroOnTime: 'on time',
     lateNone: 'Nobody was late today.',
     lateBy: '+{{n}} min',
-    sysRegistrations: 'Waiting for approval',
     sysTerminals: 'Attendance devices',
     sysHealth: 'Services and queues',
     sysAudit: 'Who changed what',

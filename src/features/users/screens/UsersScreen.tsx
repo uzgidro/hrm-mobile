@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useActiveBranchId } from '@/lib/useActiveBranch';
 import { PageHeader, Screen, Segmented, SelectField } from '@/ui';
 import { usersKeys } from '../api/queries';
 import { AccountsTab } from '../components/AccountsTab';
@@ -25,7 +26,10 @@ export default function UsersScreen() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>('accounts');
-  const [branchId, setBranchId] = useState<number | null>(null);
+  // Opens on the branch chosen in the app; the field below can widen it to all.
+  const active = useActiveBranchId() ?? null;
+  const [picked, setBranchId] = useState<number | null | undefined>(undefined);
+  const branchId = picked === undefined ? active : picked;
   const [picking, setPicking] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const { nameOf } = useBranchName(branchId != null);

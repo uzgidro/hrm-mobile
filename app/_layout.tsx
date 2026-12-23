@@ -13,6 +13,7 @@ import { useLockStore } from '../src/store/lockStore';
 import { createAppQueryClient } from '../src/lib/queryClient';
 import { wireQueryFocusToAppState } from '../src/lib/queryFocus';
 import { wireSessionCleanup } from '../src/lib/sessionCleanup';
+import { wireBranchScope } from '../src/lib/branchScope';
 import { ThemeProvider, useTheme } from '../src/theme/ThemeProvider';
 // Importing the service also installs the foreground notification handler (side effect).
 import { addNotificationListeners } from '../src/services/notifications';
@@ -43,6 +44,8 @@ import { ModuleGate } from '../src/components/ModuleGate';
 import { useBreakpoint } from '../src/utils/responsive';
 
 const queryClient = createAppQueryClient();
+// Before the first render: the first lists already need the branch.
+wireBranchScope(queryClient);
 
 /** Navigators paint their own ground otherwise, and the wallpaper is under them. */
 const NAV_THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: 'transparent' } };
@@ -313,7 +316,6 @@ function ThemedNavigation() {
                 <Stack.Screen name="foydalanuvchilar" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="nomzodlar" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="nomzod" options={{ animation: 'slide_from_right' }} />
-                <Stack.Screen name="registratsiyalar" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="filiallar" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="turniketlar" options={{ animation: 'slide_from_right' }} />
                 <Stack.Screen name="qoshimcha-maydonlar" options={{ animation: 'slide_from_right' }} />

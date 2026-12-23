@@ -184,17 +184,9 @@ describe('modul katalogi — v2 paritet', () => {
     expect(CATALOG.find((e) => e.page === 'users')?.route).toBe('/foydalanuvchilar');
   });
 
-  it("registratsiyalar — v2 ADMIN_ONLY + SYSTEM_ADMIN_KEYS: bosh admin, admin hisobi, AKT xodimi; kadr/xodim/post yo'q; mehmon holati ekrani alohida; route /registratsiyalar", () => {
-    expect(isModuleReady('registrations')).toBe(true);
-    expect(canAccessPage(master, 'registrations')).toBe(true);
-    expect(canAccessPage(u({ id: 5, type: 'admin' }), 'registrations')).toBe(true);
-    expect(canAccessPage(emp({ akt_branch_ids: [1] }), 'registrations')).toBe(true);
-    expect(canAccessPage(emp(), 'registrations')).toBe(false);
-    expect(canAccessPage(hr, 'registrations')).toBe(false);
-    expect(canAccessPage(kppAcc, 'registrations')).toBe(false);
-    expect(canAccessPage(u({ id: 7, type: 'guest' }), 'registrations')).toBe(false);
+  it('sign-up applications have no page: people sign up with OneID and arrive as candidates', () => {
+    expect(CATALOG.some((e) => e.route === '/registratsiyalar')).toBe(false);
     expect(canAccessPage(u({ id: 7, type: 'guest' }), 'registrationStatus')).toBe(true);
-    expect(CATALOG.find((e) => e.page === 'registrations')?.route).toBe('/registratsiyalar');
   });
 
   it("filiallar — v2 ADMIN_ONLY + SYSTEM_ADMIN_KEYS: bosh admin, admin hisobi, AKT xodimi; ministr/kadr/xodim/post yo'q; route /filiallar", () => {
@@ -324,7 +316,6 @@ describe('activeModule — NavRail faol bandi (har sahifada, v2 sidebar kabi)', 
 describe('gatedPageForRoute (root Stack sahifa darvozasi)', () => {
   it('modulning O\'Z route\'i — sahifa kaliti', () => {
     expect(gatedPageForRoute('foydalanuvchilar')).toBe('users');
-    expect(gatedPageForRoute('registratsiyalar')).toBe('registrations');
     expect(gatedPageForRoute('audit-log')).toBe('auditLog');
     expect(gatedPageForRoute('tizim-holati')).toBe('sysHealth');
   });

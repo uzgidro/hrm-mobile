@@ -76,7 +76,6 @@ export default {
     kpp: 'Пост КПП',
     videoGuide: 'Видеоинструкция',
     users: 'Пользователи',
-    registrations: 'Регистрации',
     auditLog: 'Журнал аудита',
     branches: 'Филиалы',
     turnstiles: 'Турникеты',

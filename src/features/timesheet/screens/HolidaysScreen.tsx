@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import {
   Avatar,
   Badge,
@@ -40,7 +41,7 @@ export default function HolidaysScreen() {
 
   return (
     <Screen refreshing={activeQ.isRefetching} onRefresh={() => void activeQ.refetch()}>
-      <PageHeader title={t('timesheet.holidaysTitle')} subtitle={t('timesheet.holidaysSubtitle')} />
+      <PageHeader title={t('timesheet.holidaysTitle')} subtitle={t('timesheet.holidaysSubtitle')} scope={<BranchSwitcher />} />
       <View style={styles.tabs}>
         <Segmented<Tab>
           options={[

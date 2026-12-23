@@ -13,6 +13,7 @@ import React, { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { router } from 'expo-router';
 import dayjs from 'dayjs';
 import { apiClient } from '@/api/client';
@@ -305,7 +306,7 @@ export default function TeamScreen() {
 
   return (
     <Screen refreshing={refreshing} onRefresh={refetchAll}>
-      <PageHeader title={t('modules.labels.team')} />
+      <PageHeader title={t('modules.labels.team')} scope={<BranchSwitcher />} />
       {onlySubordinates && (
         <View style={[styles.notice, { backgroundColor: colors.brandSoft }]}>
           <Icon name="users" size={16} color={colors.brand} />

@@ -76,7 +76,6 @@ export default {
     kpp: 'Checkpoint post',
     videoGuide: 'Video guide',
     users: 'Users',
-    registrations: 'Registrations',
     auditLog: 'Audit log',
     branches: 'Branches',
     turnstiles: 'Turnstiles',

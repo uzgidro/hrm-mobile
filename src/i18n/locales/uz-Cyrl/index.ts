@@ -40,7 +40,6 @@ import dictionaries from './dictionaries';
 import customFields from './customFields';
 import turnstiles from './turnstiles';
 import branches from './branches';
-import registrations from './registrations';
 import users from './users';
 import auditLog from './auditLog';
 import lms from './lms';
@@ -130,7 +129,6 @@ export default {
   customFields,
   turnstiles,
   branches,
-  registrations,
   users,
   auditLog,
   lms,

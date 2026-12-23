@@ -3,6 +3,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { apiClient } from '@/api/client';
 import { renderWithProviders, screen, fireEvent, waitFor } from '@/test/renderWithProviders';
 import { useAuthStore } from '@/store/authStore';
+import { useBranchStore } from '@/store/branchStore';
 import i18n from '@/i18n';
 import { AUDIT_LOGS, AUDIT_LOGS_ONLINE, AUDIT_LOGS_ONLINE_HISTORY, AUDIT_LOGS_STATS, EMPLOYEES_LIST } from '@/api/urls';
 import AuditLogScreen from '../screens/AuditLogScreen';
@@ -53,6 +54,7 @@ describe('AuditLogScreen (v2 AuditLogPage)', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('uz-Latn');
     useAuthStore.setState({ user: master as never, isAuthenticated: true } as never);
+    useBranchStore.setState({ userId: master.id, selected: null }); // «all branches»
     mock.onGet(AUDIT_LOGS).reply(200, { items: ROWS, total: 60, page: 1, size: 25, pages: 3 });
     mock.onGet(AUDIT_LOGS_STATS).reply(200, { total: 60, by_category: { changes: 40, errors: 15, other: 5 } });
     mock
@@ -70,6 +72,12 @@ describe('AuditLogScreen (v2 AuditLogPage)', () => {
     });
   });
   afterEach(() => mock.reset());
+
+  it('opens on the branch chosen in the app', async () => {
+    useBranchStore.setState({ userId: master.id, selected: 7 });
+    await renderWithProviders(<AuditLogScreen />);
+    await waitFor(() => expect(mock.history.get.find((r) => r.url === AUDIT_LOGS)?.params).toMatchObject({ organization_branch_id: 7 }));
+  });
 
   it("ro'yxat: amal yorlig'i, resurs, Toshkent vaqti; noma'lum kod/slug xom kalitsiz; server sahifalash", async () => {
     await renderWithProviders(<AuditLogScreen />);

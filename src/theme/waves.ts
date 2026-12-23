@@ -3,8 +3,9 @@ import { darkColors, lightColors } from './palettes';
 type Pair = readonly [string, string];
 
 /** Ground and the three wave gradients of the wallpaper. */
-const LIGHT: readonly Pair[] = [['#CDEED6', '#9BD9B2'], ['#C9F0DE', '#9FDCC6'], ['#E0F5DC', '#B4E3BC']];
-const DARK: readonly Pair[] = [['#1B4A35', '#123526'], ['#17483F', '#143A33'], ['#1C4630', '#205A3E']];
+// Quiet on purpose: on a real phone stronger waves competed with the text of the cards (2026-12-23).
+const LIGHT: readonly Pair[] = [['#E4F5E9', '#CFECD9'], ['#E2F6EC', '#D0EDE3'], ['#EBF8E8', '#D8F0DB']];
+const DARK: readonly Pair[] = [['#132E21', '#0F241A'], ['#112C26', '#0F2721'], ['#132D1F', '#163626']];
 
 export const waves = (isDark: boolean): { ground: string; pairs: readonly Pair[] } =>
   isDark ? { ground: darkColors.bg, pairs: DARK } : { ground: lightColors.bg, pairs: LIGHT };

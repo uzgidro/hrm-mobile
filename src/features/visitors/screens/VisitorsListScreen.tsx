@@ -3,6 +3,7 @@ import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { router } from 'expo-router';
 import dayjs from 'dayjs';
 import { useAuthStore } from '@/store/authStore';
@@ -98,6 +99,7 @@ export default function MehmonlarScreen() {
           Guests → back = Modules; as a cold tab it lands on Home). */}
       <ScreenHeader
         title={t('visitors.listTitle')}
+        scope={<BranchSwitcher />}
         count={total ?? 0}
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
         right={<HeaderAction icon="plus" onPress={() => router.push('/mehmon-form')} />}

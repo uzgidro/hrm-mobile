@@ -4,6 +4,8 @@ import { Text } from '@/ui/scaled';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
+import { useNeedsBranchPicker } from '@/lib/useActiveBranch';
 import { useAuthStore } from '@/store/authStore';
 import { pill } from '@/theme/tokens';
 import { useThemedStyles } from '@/theme/ThemeProvider';
@@ -53,6 +55,7 @@ export default function OrdersListScreen({ embedded = false }: { embedded?: bool
   const actionCount = badges?.orders ?? 0;
   const tab: OrdersTab = tabChoice ?? (actionCount > 0 ? 'action' : 'all');
   const setTab = setTabChoice;
+  const hasBranches = useNeedsBranchPicker();
 
   // Server-paged; tab/chips/search are server params (see `ordersListServerParams`).
   const query = useInfiniteQuery(
@@ -109,6 +112,13 @@ export default function OrdersListScreen({ embedded = false }: { embedded?: bool
         </View>
         {embedded && createBtn}
       </View>
+
+      {/* Only this tab follows the branch: what waits for me and what is mine comes from every branch. */}
+      {tab === 'all' && hasBranches && (
+        <View style={styles.branchRow}>
+          <BranchSwitcher />
+        </View>
+      )}
 
       {/* Tur va holat — bitta «Filtr» tugmasi ortida (ilgari 2 ta aylanadigan chip qatori edi). */}
       <ListFilterBar
@@ -182,6 +192,7 @@ const makeStyles = (c: ThemeColors) =>
     flex1: { flex: 1 },
 
     tabsRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 12 },
+    branchRow: { paddingHorizontal: 20, paddingBottom: 10 },
     tabsRowEmbedded: { paddingTop: 12 },
 
 

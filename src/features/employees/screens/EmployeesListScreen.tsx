@@ -3,6 +3,7 @@ import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { ChipScroll } from '@/components/ChipScroll';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useAuthStore } from '@/store/authStore';
@@ -75,6 +76,7 @@ export default function EmployeesListScreen() {
     <Screen edges={['top', 'bottom']}>
       <ScreenHeader
         title={onlySubordinates ? t('employees.subordinatesTitle') : t('employees.listTitle')}
+        scope={<BranchSwitcher />}
         count={total ?? 0}
         right={
           canCrudEmployees(user) ? (

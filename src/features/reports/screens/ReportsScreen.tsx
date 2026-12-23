@@ -9,6 +9,7 @@ import { StyleSheet, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { useAuthStore } from '@/store/authStore';
 import { canManageStructure, isDeputy, isMinister } from '@/utils/roles';
 import { PageHeader, Screen, Segmented, Text } from '@/ui';
@@ -47,7 +48,7 @@ export default function ReportsScreen() {
       refreshing={catalog.isRefetching}
       onRefresh={() => void qc.invalidateQueries({ queryKey: reportsKeys.all })}
     >
-      <PageHeader title={t('reports.title')} subtitle={t('reports.subtitle')} />
+      <PageHeader title={t('reports.title')} subtitle={t('reports.subtitle')} scope={<BranchSwitcher />} />
       {tabs.length > 1 && (
         <View style={styles.tabs}>
           <Segmented<Tab> testID="reports-tabs" value={tab} onChange={setRequested} options={tabs} />

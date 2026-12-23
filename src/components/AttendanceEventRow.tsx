@@ -6,7 +6,7 @@ import { Image } from 'expo-image';
 import { WebView } from 'react-native-webview';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
-import { glass, pill } from '@/theme/tokens';
+import { pill, sheetSurface } from '@/theme/tokens';
 import { useTheme, useThemedStyles } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { ff } from '@/theme/typography';
@@ -17,6 +17,19 @@ import { guardWebViewNavigation } from '@/lib/trustedUrl';
 import {
   eventPhotoUrl, eventPlace, isEntryEvent, mapAppUrl, mapViewerUrl,
 } from '@/utils/attendanceEvent';
+
+// The viewer page is made for a full screen. In a preview nobody can touch its buttons, and its open credits
+// cover half of it: hide the first, fold the second (they stay behind the «i», the licence asks for them).
+const QUIET_MAP = `(function(){
+  var s=document.createElement('style');
+  s.textContent='.maplibregl-ctrl-top-left,.maplibregl-ctrl-top-right,.maplibregl-ctrl-group{display:none!important}';
+  document.head.appendChild(s);
+  var n=0,timer=setInterval(function(){
+    var a=document.querySelector('.maplibregl-ctrl-attrib');
+    if(a){a.classList.add('maplibregl-compact');a.classList.remove('maplibregl-compact-show');a.removeAttribute('open');}
+    if(++n>20)clearInterval(timer);
+  },250);
+})();true;`;
 
 // Turniket (keldi-ketdi) hodisasining bitta qatori + tafsilot oynasi.
 //
@@ -168,6 +181,7 @@ export function AttendanceEventDetailModal({
                     style={styles.map}
                     scrollEnabled={false}
                     javaScriptEnabled
+                    injectedJavaScript={QUIET_MAP}
                     domStorageEnabled
                     originWhitelist={['https://*']}
                     onShouldStartLoadWithRequest={guardWebViewNavigation}
@@ -204,8 +218,8 @@ const makeStyles = (c: ThemeColors) =>
     thumb: { width: 38, height: 38, borderRadius: 19, backgroundColor: c.cardBorder },
     thumbEmpty: { alignItems: 'center', justifyContent: 'center' },
 
-    overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center', padding: 18 },
-    card: { width: '100%', maxHeight: '86%', ...glass(c, { soft: true }), borderRadius: 24, overflow: 'hidden' },
+    overlay: { flex: 1, backgroundColor: c.overlay, alignItems: 'center', justifyContent: 'center', padding: 18 },
+    card: { width: '100%', maxHeight: '86%', ...sheetSurface(c), borderRadius: 24, overflow: 'hidden' },
     cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.cardBorder },
     cardTitle: { fontSize: 15, ...ff('800'), color: c.text },
     cardDate: { fontSize: 12, color: c.textMuted, marginTop: 2, ...ff('700') },

@@ -6,6 +6,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import type { TFunction } from 'i18next';
 import { useAuthStore } from '@/store/authStore';
 import { pill, glass } from '@/theme/tokens';
@@ -157,6 +158,7 @@ export default function WorkLeavesScreen() {
     <Screen edges={['top', 'bottom']} overlay={fab}>
       <ScreenHeader
         title={t('leaves.myTitle')}
+        scope={activeScope === 'branch' ? <BranchSwitcher /> : undefined}
         count={pendingCount > 0 ? pendingCount : undefined}
         countTone="attention"
       />

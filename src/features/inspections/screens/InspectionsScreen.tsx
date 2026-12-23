@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { useAuthStore } from '@/store/authStore';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import {
@@ -49,7 +50,7 @@ export default function InspectionsScreen() {
   return (
     <View style={styles.root}>
       <Screen refreshing={list.isRefetching} onRefresh={() => void list.refetch()}>
-        <PageHeader title={t('inspections.title')} subtitle={t('inspections.subtitle')} />
+        <PageHeader title={t('inspections.title')} subtitle={t('inspections.subtitle')} scope={<BranchSwitcher />} />
         <View style={styles.filters}>
           <SearchField
             value={search}

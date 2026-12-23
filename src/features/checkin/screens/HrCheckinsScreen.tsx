@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import dayjs from 'dayjs';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import {
@@ -51,7 +52,7 @@ export default function HrCheckinsScreen() {
   return (
     <View style={styles.root}>
       <Screen refreshing={list.isRefetching} onRefresh={() => void list.refetch()} testID="hr-checkins-screen">
-        <PageHeader title={t('checkin.hr.title')} subtitle={t('checkin.hr.subtitle')} />
+        <PageHeader title={t('checkin.hr.title')} subtitle={t('checkin.hr.subtitle')} scope={<BranchSwitcher />} />
         <View style={styles.filters}>
           <Segmented<Range>
             testID="hr-checkins-range"

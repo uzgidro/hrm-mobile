@@ -59,7 +59,7 @@ const apparatus: HomeBlockDef['available'] = (_user, board) => board === 'leader
 const anyPage = (...pages: PageKey[]): HomeBlockDef['available'] => (user) => pages.some((p) => canAccessPage(user, p));
 
 export const TODAY_PAGES = ['zoom', 'chrono', 'chairman'] as const satisfies readonly PageKey[];
-export const SYSTEM_PAGES = ['registrations', 'terminals', 'sysHealth', 'auditLog'] as const satisfies readonly PageKey[];
+export const SYSTEM_PAGES = ['terminals', 'sysHealth', 'auditLog'] as const satisfies readonly PageKey[];
 
 export const HOME_BLOCKS: Record<BuiltinKey, HomeBlockDef> = {
   sanatorium: {

@@ -9,6 +9,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { useAuthStore } from '@/store/authStore';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -64,7 +65,7 @@ export default function TurnstilesScreen() {
   const serverPages = list.isSuccess && !list.isPlaceholderData ? Math.max(1, list.data.pages) : null;
   if (serverPages != null && pg.key === debounced && pg.n > serverPages) setPg({ key: debounced, n: serverPages });
 
-  const header = <PageHeader title={t('turnstiles.title')} subtitle={t('turnstiles.subtitle')} />;
+  const header = <PageHeader title={t('turnstiles.title')} subtitle={t('turnstiles.subtitle')} scope={<BranchSwitcher />} />;
   if (!allowed) {
     return (
       <Screen>
