@@ -28,10 +28,10 @@ import { Segmented } from '@/ui/Segmented';
 
 const statusColors = (kind: StatusKind, c: ThemeColors): { bg: string; fg: string } => {
   switch (kind) {
-    case 'progress': return { bg: c.primarySoft, fg: c.primary };
+    case 'progress': return { bg: c.warningSoft, fg: c.warning };
     case 'done': return { bg: c.successSoft, fg: c.success };
     case 'rated': return { bg: c.successSoft, fg: c.success };
-    default: return { bg: c.card, fg: c.textMuted };
+    default: return { bg: c.infoSoft, fg: c.info };
   }
 };
 

@@ -3,9 +3,8 @@
 // binary).
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useReducedMotion, type AnimatedRef } from 'react-native-reanimated';
-import type Animated from 'react-native-reanimated';
-import Sortable from 'react-native-sortables';
+import Animated, { useAnimatedStyle, useReducedMotion, type AnimatedRef } from 'react-native-reanimated';
+import Sortable, { useItemContext } from 'react-native-sortables';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/ThemeProvider';
 import { moduleTint, radii } from '@/theme/tokens';
@@ -112,6 +111,17 @@ function useBackgroundEpoch(): number {
   return epoch;
 }
 
+/**
+ * The dragged row passes over the others, so it gets a ground of its own while it is held.
+ * At rest the card shows through: a second colour on glass reads as a patch.
+ */
+function DragGround() {
+  const { colors: c } = useTheme();
+  const { activationAnimationProgress: held } = useItemContext();
+  const shown = useAnimatedStyle(() => ({ opacity: held.value }));
+  return <Animated.View pointerEvents="none" style={[styles.ground, { backgroundColor: c.surface }, shown]} />;
+}
+
 export function BlockRow({
   block,
   height = ROW,
@@ -150,11 +160,11 @@ export function BlockRow({
       testID={`row-${block}`}
       style={[
         styles.row,
-        // The dragged row passes over the others: it needs a ground of its own.
-        { borderTopColor: c.border, backgroundColor: c.surface },
+        { borderTopColor: c.border },
         draggable ? { height } : { minHeight: height },
       ]}
     >
+      {draggable ? <DragGround /> : null}
       {draggable ? (
         <Sortable.Handle>
           {/* Not a stop for a screen reader: the arrows do the same and say so. */}
@@ -198,6 +208,7 @@ export function BlockRow({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 4, borderTopWidth: StyleSheet.hairlineWidth },
+  ground: { ...StyleSheet.absoluteFill, left: -8, right: -8, borderRadius: radii.sm },
   // 44pt wide; its empty start reaches into the card's padding.
   handle: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 2, width: 44, marginLeft: -8 },
   // Narrow enough for the longest word of a title («Исполнительская») next to the handle

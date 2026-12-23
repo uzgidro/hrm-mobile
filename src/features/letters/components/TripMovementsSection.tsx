@@ -308,7 +308,7 @@ export function TripMovementsSection({
                   accessibilityState={{ selected: on }}
                   testID={`self-finish-day-${iso}`}
                 >
-                  <Icon name={on ? 'check' : 'calendar'} size={15} color={on ? colors.primary : colors.textMuted} />
+                  <Icon name={on ? 'check' : 'calendar'} size={15} color={on ? colors.brandStrong : colors.textMuted} />
                   <Text style={[styles.dayOptText, on && styles.dayOptTextOn]}>{dayjs(d).format('DD.MM.YYYY')}</Text>
                 </TouchableOpacity>
               );

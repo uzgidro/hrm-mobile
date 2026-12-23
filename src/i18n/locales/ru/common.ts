@@ -50,7 +50,7 @@ export default {
   winterLookHint: "Снег и новогодние украшения. До 10 января.",
   newYearTitle: "С Новым {{year}} годом!",
   newYearText: "Пусть новый год принесёт здоровье и удачу",
-  newYearSoon: "На пороге Новый {{year}} год!",
+  newYearSoon: "До {{year}} года осталось совсем немного!",
   newYearLeft_one: "Остался {{count}} день",
   newYearLeft_few: "Осталось {{count}} дня",
   newYearLeft_many: "Осталось {{count}} дней",

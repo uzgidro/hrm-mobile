@@ -237,7 +237,7 @@ function LessonView({
       <Card>
         <View style={styles.lessonHead}>
           <View style={[styles.lessonIcon, { backgroundColor: c.brandSoft }]}>
-            <Icon name={lessonIcon(lesson.lesson_type)} size={20} color={c.brand} />
+            <Icon name={lessonIcon(lesson.lesson_type)} size={20} color={c.brandStrong} />
           </View>
           <View style={styles.flex}>
             <Text variant="caption" tone="subtle">

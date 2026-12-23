@@ -1,17 +1,8 @@
-import { darkColors, lightColors } from './palettes';
-import type { waves } from './waves';
-
-/** The winter wallpaper: paler than the usual one, so the text of the cards stays easy to read. */
-export const winterWaves = (isDark: boolean): ReturnType<typeof waves> =>
-  isDark
-    ? { ground: darkColors.bg, pairs: [['#13292A', '#0F2122'], ['#122A2E', '#102427'], ['#14302C', '#122625']] }
-    : { ground: lightColors.bg, pairs: [['#EAF5F3', '#DDEEEE'], ['#E8F4F7', '#DBECF1'], ['#F0F8F6', '#E2F0EF']] };
-
 /** Colours of the drawings only; text and statuses keep the usual tokens. */
 export const winterInk = (isDark: boolean) => ({
   snow: isDark ? '#DCEBFA' : '#FFFFFF',
   // Dim in the dark: a bright flake shows through the glass cards and touches the text.
-  flake: isDark ? '#6F8A94' : '#B4D3DB',
+  flake: isDark ? '#48626B' : '#B4D3DB',
   snowShade: isDark ? '#A9C6D8' : '#C6DEE7',
   /** The snow on a menu: its shaded side, the thin line round it and the shadow it casts. */
   heapShade: isDark ? '#BCD0DC' : '#D5E2E9',

@@ -28,7 +28,7 @@ const FREE_W = 96;
 function cellColors(tone: CellTone, c: ThemeColors): { bg: string; fg: string } {
   if (tone === 'full') return { bg: c.danger, fg: c.fgOnBrand };
   if (tone === 'oos') return { bg: c.surface2, fg: c.fgSubtle };
-  const k = toneColors(c, tone === 'partial' ? 'brand' : 'success');
+  const k = toneColors(c, tone === 'partial' ? 'warning' : 'success');
   return { bg: k.soft, fg: k.fg };
 }
 
@@ -183,7 +183,7 @@ function Occupants({ room, onOpen }: { room: AvailabilityRoom; onOpen: (stayId: 
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  controls: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
+  controls: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, marginBottom: 8 },
   dateBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 6, paddingVertical: 8 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginVertical: 10 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },

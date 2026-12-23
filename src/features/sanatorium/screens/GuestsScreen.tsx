@@ -48,7 +48,9 @@ export default function GuestsScreen() {
         <FamiliesPanel />
       ) : (
         <>
-          <SearchField testID="guests-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.guestSearch')} />
+          <View style={styles.search}>
+            <SearchField testID="guests-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.guestSearch')} />
+          </View>
           <BulkToolbar entity="guests" sel={sel} allIds={(q.data?.pages.flatMap((p) => p.items) ?? []).map((g) => g.id)} filter={{ q: debounced.trim() }} enabled={registrar} />
           {!searchOk ? (
             <View testID="guests-type-hint">
@@ -117,4 +119,4 @@ function GuestRow({ g, registrar, sel }: { g: GuestLite; registrar: boolean; sel
   );
 }
 
-const styles = StyleSheet.create({ stay: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 2 } });
+const styles = StyleSheet.create({ search: { marginTop: 10 }, stay: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 2 } });

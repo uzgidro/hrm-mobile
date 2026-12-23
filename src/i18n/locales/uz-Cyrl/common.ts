@@ -50,7 +50,7 @@ export default {
   winterLookHint: "Қор ва янги йил безаклари. 10-январгача.",
   newYearTitle: "Янги {{year}}-йилингиз муборак!",
   newYearText: "Янги йил соғлиқ ва омад олиб келсин",
-  newYearSoon: "Янги {{year}}-йил остонасида!",
+  newYearSoon: "{{year}}-йилга оз вақт қолди!",
   newYearLeft_one: "{{count}} кун қолди",
   newYearLeft_other: "{{count}} кун қолди",
   tomchiNewYearSoon: "Салом! Янги йил яқин, йил якунини бирга ёпамиз!",

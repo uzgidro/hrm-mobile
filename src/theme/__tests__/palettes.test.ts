@@ -1,7 +1,7 @@
 import { darkColors, heroColors, lightColors, type ThemeColors } from '../palettes';
 import { ACCENTS, withAccent } from '../accents';
 import { gradients, moduleTint, radii } from '../tokens';
-import { waves as wavesOf } from '../waves';
+import { winterInk } from '../winter';
 
 type Rgb = [number, number, number];
 function parse(color: string): { rgb: Rgb; a: number } {
@@ -30,8 +30,8 @@ function contrast(text: string, ground: Rgb): number {
 }
 
 const themes: [string, ThemeColors, string[]][] = [
-  ['light', lightColors, wavesOf(false).pairs.flat()],
-  ['dark', darkColors, wavesOf(true).pairs.flat()],
+  ['light', lightColors, [winterInk(false).wood, winterInk(false).woodSnow]],
+  ['dark', darkColors, [winterInk(true).wood, winterInk(true).woodSnow]],
 ];
 
 describe('palettes', () => {
@@ -62,12 +62,12 @@ describe('palettes', () => {
   });
 });
 
-describe.each(themes)('contrast, %s', (_name, c, waves) => {
+describe.each(themes)('contrast, %s', (_name, c, firs) => {
   const grounds: [string, Rgb][] = [
     ['page', parse(c.bg).rgb],
-    ...waves.map((w): [string, Rgb] => [`wave ${w}`, parse(w).rgb]),
   ];
-  const cards = grounds.map(([n, g]): [string, Rgb] => [`card on ${n}`, over(c.glass, g)]);
+  // The winter firs stand behind the cards.
+  const cards = [...grounds, ...firs.map((w): [string, Rgb] => [`fir ${w}`, parse(w).rgb])].map(([n, g]): [string, Rgb] => [`card on ${n}`, over(c.glass, g)]);
 
   it.each([...grounds, ...cards])('text reads on %s', (_g, ground) => {
     for (const text of [c.fg, c.fgMuted, c.fgSubtle, c.brandStrong]) expect(contrast(text, ground)).toBeGreaterThanOrEqual(4.5);

@@ -104,7 +104,7 @@ export function LessonMaterial({ lesson }: { lesson: LearningLesson }) {
           style={({ pressed }) => [styles.fileRow, { borderColor: c.border, backgroundColor: pressed ? c.surface2 : c.surface }]}
         >
           <View style={[styles.fileIcon, { backgroundColor: c.brandSoft }]}>
-            <Icon name="doc" size={18} color={c.brand} />
+            <Icon name="doc" size={18} color={c.brandStrong} />
           </View>
           <View style={styles.flex}>
             <Text variant="label" numberOfLines={1}>

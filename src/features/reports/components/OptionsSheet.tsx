@@ -134,7 +134,7 @@ export function OptionsSheet({
                   )}
                 </View>
                 {on ? (
-                  <Icon name="check" size={18} color={c.brand} />
+                  <Icon name="check" size={18} color={c.brandStrong} />
                 ) : partial ? (
                   <Text variant="label" tone="brand">
                     –

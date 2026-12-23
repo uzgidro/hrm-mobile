@@ -211,7 +211,7 @@ export default function NotificationsScreen() {
                 onPress={() => onPressItem(item)}
               >
                 <View style={[styles.iconWrap, !item.is_read && styles.iconWrapUnread]}>
-                  <Icon name={meta.icon} size={20} color={item.is_read ? colors.textSecondary : colors.primary} />
+                  <Icon name={meta.icon} size={20} color={item.is_read ? colors.textSecondary : colors.brandStrong} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={styles.titleRow}>
@@ -275,12 +275,12 @@ const makeStyles = (c: ThemeColors) =>
     gridRow: { gap: 12 },
     card: { flexDirection: 'row', gap: 12, ...glass(c, { soft: true }), borderRadius: 30, padding: 14 },
     cardGrid: { flex: 1 },
-    cardUnread: { borderColor: c.primary, backgroundColor: c.primarySoft },
+    cardUnread: { borderColor: c.brandStrong },
     cardSelected: { outlineColor: c.brandStrong, outlineWidth: 2, outlineStyle: 'solid' },
     iconWrap: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.segTrack, alignItems: 'center', justifyContent: 'center' },
-    iconWrapUnread: { backgroundColor: c.card },
+    iconWrapUnread: { backgroundColor: c.brandSoft },
     titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary },
+    dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.brandStrong },
     title: { fontSize: 14, ...ff('800'), color: c.text, flexShrink: 1 },
     body: { fontSize: 13, color: c.textSecondary, marginTop: 4, lineHeight: 18, ...ff('700') },
     date: { fontSize: 11, color: c.textMuted, marginTop: 6, ...ff('700') },

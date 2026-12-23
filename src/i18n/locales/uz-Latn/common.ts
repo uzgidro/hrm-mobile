@@ -52,7 +52,7 @@ export default {
   winterLookHint: "Qor va yangi yil bezaklari. 10-yanvargacha.",
   newYearTitle: "Yangi {{year}}-yilingiz muborak!",
   newYearText: "Yangi yil sog'liq va omad olib kelsin",
-  newYearSoon: "Yangi {{year}}-yil ostonasida!",
+  newYearSoon: "{{year}}-yilga oz vaqt qoldi!",
   newYearLeft_one: "{{count}} kun qoldi",
   newYearLeft_other: "{{count}} kun qoldi",
   tomchiNewYearSoon: "Salom! Yangi yil yaqin, yil yakunini birga yopamiz!",

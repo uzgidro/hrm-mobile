@@ -50,7 +50,7 @@ export default {
   winterLookHint: "Snow and New Year drawings. Until 10 January.",
   newYearTitle: "Happy New Year {{year}}!",
   newYearText: "May the new year bring you health and good luck",
-  newYearSoon: "{{year}} is almost here!",
+  newYearSoon: "{{year}} is just around the corner!",
   newYearLeft_one: "{{count}} day left",
   newYearLeft_other: "{{count}} days left",
   tomchiNewYearSoon: "Hello! The new year is near, let's finish this one together!",

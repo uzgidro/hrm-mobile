@@ -99,5 +99,7 @@ jest.mock('react-native-sortables', () => {
       data.map((item: any, index: number) => React.createElement(React.Fragment, { key: keyExtractor(item, index) }, renderItem({ item, index }))),
     );
   const Handle = ({ children }: any) => children;
-  return { __esModule: true, default: { Grid, Handle } };
+  // No row is ever held here.
+  const useItemContext = () => ({ activationAnimationProgress: { value: 0 } });
+  return { __esModule: true, default: { Grid, Handle }, useItemContext };
 });

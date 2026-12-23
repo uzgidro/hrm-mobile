@@ -19,7 +19,7 @@ import { useWhen } from './parts';
 
 function Tick({ done, now }: { done: boolean; now?: boolean }) {
   const { colors: c } = useTheme();
-  return <Icon name={done ? 'check' : 'clock'} size={18} color={done ? c.success : now ? c.brand : c.fgSubtle} />;
+  return <Icon name={done ? 'check' : 'clock'} size={18} color={done ? c.success : now ? c.brandStrong : c.fgSubtle} />;
 }
 
 /** One line per step: «✓ Xona». */

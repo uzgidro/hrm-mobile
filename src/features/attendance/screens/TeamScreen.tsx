@@ -309,7 +309,7 @@ export default function TeamScreen() {
       <PageHeader title={t('modules.labels.team')} scope={<BranchSwitcher />} />
       {onlySubordinates && (
         <View style={[styles.notice, { backgroundColor: colors.brandSoft }]}>
-          <Icon name="users" size={16} color={colors.brand} />
+          <Icon name="users" size={16} color={colors.brandStrong} />
           <Text variant="label" tone="brand">
             {t('attendance.onlySubordinatesTeam')}
           </Text>

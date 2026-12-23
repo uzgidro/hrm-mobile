@@ -78,14 +78,14 @@ export function FileChips({ files }: { files: ChronoAttachment[] }) {
           onPress={() => openChronoFile(f)}
           style={[styles.fileChip, { borderColor: colors.border, backgroundColor: colors.surface }]}
         >
-          <Icon name={opensInViewer(f.original_filename) ? 'doc' : 'arrowDown'} size={14} color={colors.brand} />
+          <Icon name={opensInViewer(f.original_filename) ? 'doc' : 'arrowDown'} size={14} color={colors.brandStrong} />
           <Text variant="caption" tone="brand" numberOfLines={1} style={styles.shrink}>
             {f.original_filename}
           </Text>
           {/* Opens in the viewer by default; the arrow downloads it instead (2026-11-04). */}
           {opensInViewer(f.original_filename) && !!f.url && (
             <Pressable accessibilityRole="button" accessibilityLabel={`${f.original_filename} ↓`} hitSlop={8} onPress={() => downloadChronoFile(f)}>
-              <Icon name="arrowDown" size={14} color={colors.brand} />
+              <Icon name="arrowDown" size={14} color={colors.brandStrong} />
             </Pressable>
           )}
         </Pressable>
@@ -111,7 +111,7 @@ export function FileList({ files, onAdd, busy }: { files: ChronoFile[]; onAdd?: 
             onPress={() => openChronoFile(f)}
             style={[styles.fileRow, { borderColor: colors.border }]}
           >
-            <Icon name={opensInViewer(f.original_filename) ? 'doc' : 'folder'} size={20} color={colors.brand} />
+            <Icon name={opensInViewer(f.original_filename) ? 'doc' : 'folder'} size={20} color={colors.brandStrong} />
             <View style={styles.shrink}>
               <Text variant="label" numberOfLines={1}>
                 {f.original_filename}

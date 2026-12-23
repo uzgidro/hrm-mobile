@@ -218,7 +218,7 @@ function LessonRow({
     <View style={[styles.lessonRow, { borderTopColor: c.border }]}>
       <Pressable onPress={onOpen} style={styles.lessonMain} testID={`builder-lesson-${lesson.id}`} accessibilityRole="button">
         <View style={[styles.lessonIcon, { backgroundColor: c.brandSoft }]}>
-          <Icon name={lessonIcon(lesson.lesson_type)} size={15} color={c.brand} />
+          <Icon name={lessonIcon(lesson.lesson_type)} size={15} color={c.brandStrong} />
         </View>
         <View style={styles.flex}>
           <Text variant="label" weight="600" numberOfLines={2}>

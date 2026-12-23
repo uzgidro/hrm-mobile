@@ -241,7 +241,7 @@ function HomeEditor({ board }: { board: HomeBoardKind }) {
             </Bento>
             </HomeDesign>
           </Animated.ScrollView>
-          <View style={[styles.footer, !compact && styles.footerRow, { borderTopColor: c.border, paddingBottom: 12 + insets.bottom }]}>
+          <View style={[styles.footer, !compact && styles.footerRow, { borderTopColor: c.border, backgroundColor: c.bg, paddingBottom: 12 + insets.bottom }]}>
             {dirty ? (
               <Text variant="caption" tone="subtle" style={compact && styles.unsaved} testID="customise-unsaved">
                 {t('dashboard.customise.unsaved')}
@@ -284,7 +284,8 @@ const styles = StyleSheet.create({
   side: { gap: 12 },
   adders: { gap: 8, marginTop: 12 },
   note: { paddingVertical: 8 },
-  footer: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12 },
+  // Its own ground: the firs would show through the button.
+  footer: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 12, marginHorizontal: -16, paddingHorizontal: 16 },
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 16 },
   save: { minWidth: 220 },
   unsaved: { textAlign: 'center', marginBottom: 8 },

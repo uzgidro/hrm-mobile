@@ -62,7 +62,7 @@ export default function VideoGuideScreen() {
             >
               <Card>
                 <View style={[styles.thumb, { backgroundColor: colors.brandSoft }]}>
-                  <Icon name="eye" size={34} color={colors.brand} />
+                  <Icon name="eye" size={34} color={colors.brandStrong} />
                   {v.duration_seconds != null && (
                     <View style={styles.duration}>
                       <Text variant="caption" style={{ color: colors.fgOnBrand }}>

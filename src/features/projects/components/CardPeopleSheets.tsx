@@ -71,7 +71,7 @@ export function CardMembersSheet({
               title={p.legal_name}
               titleLines={2}
               left={<Avatar name={p.legal_name} uri={p.photo_path} thumb={p.photo_thumb_path} size={32} />}
-              right={picked.has(p.id) ? <Icon name="check" size={18} color={c.brand} /> : undefined}
+              right={picked.has(p.id) ? <Icon name="check" size={18} color={c.brandStrong} /> : undefined}
               onPress={
                 set.isPending
                   ? undefined
@@ -125,7 +125,7 @@ export function CardLabelsSheet({
             title={l.name ?? ''}
             titleLines={2}
             left={<ColorDot color={l.color} />}
-            right={picked.has(l.id) ? <Icon name="check" size={18} color={c.brand} /> : undefined}
+            right={picked.has(l.id) ? <Icon name="check" size={18} color={c.brandStrong} /> : undefined}
             onPress={
               set.isPending
                 ? undefined
