@@ -193,8 +193,8 @@ export function PickerModal({
                       />
                     )}
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.label, sel && styles.labelActive]} numberOfLines={1}>{item.label}</Text>
-                      {!!item.subLabel && <Text style={styles.subLabel} numberOfLines={1}>{item.subLabel}</Text>}
+                      <Text style={[styles.label, sel && styles.labelActive]} numberOfLines={3}>{item.label}</Text>
+                      {!!item.subLabel && <Text style={styles.subLabel} numberOfLines={2}>{item.subLabel}</Text>}
                     </View>
                     {locked
                       ? <Icon name="lock" size={16} color={colors.textMuted} />

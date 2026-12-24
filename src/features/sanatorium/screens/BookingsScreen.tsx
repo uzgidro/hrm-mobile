@@ -14,7 +14,7 @@ import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useTheme } from '@/theme/ThemeProvider';
 import { useAuthStore } from '@/store/authStore';
-import { Badge, Button, Chip, EmptyState, ListRow, PageHeader, Screen, Text } from '@/ui';
+import { Badge, Button, Chip, EmptyState, IconButton, ListRow, PageHeader, Screen, Text } from '@/ui';
 import { checkIn } from '../api/mutations';
 import { BulkToolbar, useBulkAvailable, useSelection } from '../bulk';
 import { roomsQuery, sanKeys, staysInfinite, type StayFilter } from '../api/queries';
@@ -109,7 +109,12 @@ export default function BookingsScreen() {
           registrar ? (
             <View style={styles.headRight}>
               {simple && <Button testID="booking-arrive" label={t('sanGuests.arrived')} icon="check" size="sm" onPress={() => router.push('/sanatorium-arrive')} />}
-              <Button testID="booking-add" label={t('sanatorium.add')} icon="plus" size="sm" variant={simple ? 'soft' : 'primary'} onPress={() => setBooking(true)} />
+              {simple ? (
+                // Beside the main button a second worded one pushed the row over the back button.
+                <IconButton testID="booking-add" icon="plus" accessibilityLabel={t('sanatorium.add')} onPress={() => setBooking(true)} />
+              ) : (
+                <Button testID="booking-add" label={t('sanatorium.add')} icon="plus" size="sm" onPress={() => setBooking(true)} />
+              )}
             </View>
           ) : undefined
         }

@@ -83,7 +83,7 @@ export default function TeamLeavesScreen() {
     <Screen edges={['top', 'bottom']}>
       <ScreenHeader
         title={t('leaves.teamTitle')}
-        right={<HeaderAction icon="plus" onPress={() => router.push('/create-leave')} color={colors.primaryLight} />}
+        right={<HeaderAction icon="plus" accessibilityLabel={t('common.add')} onPress={() => router.push('/create-leave')} color={colors.primaryLight} />}
       />
 
       <ListFilterBar
@@ -129,7 +129,7 @@ export default function TeamLeavesScreen() {
                   </View>
                 )}
                 <View style={styles.cardTop}>
-                  <Text style={styles.categoryName} numberOfLines={1}>{leave.type ? leaveTypeLabel(t, leave.type) : t('leaves.typeFallback')}</Text>
+                  <Text style={styles.categoryName} numberOfLines={2}>{leave.type ? leaveTypeLabel(t, leave.type) : t('leaves.typeFallback')}</Text>
                   <View style={[styles.badge, { backgroundColor: st.bg }]}>
                     <Text style={[styles.badgeText, { color: st.fg }]}>{st.label}</Text>
                   </View>

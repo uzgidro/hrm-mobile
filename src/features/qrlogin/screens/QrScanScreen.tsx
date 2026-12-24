@@ -234,6 +234,7 @@ const makeStyles = (c: ThemeColors) =>
     infoValue: { fontSize: 13, color: c.text, flex: 1, ...ff('700') },
 
     primaryBtn: {
+      paddingHorizontal: 22,
       backgroundColor: c.primary,
       borderRadius: 26,
       paddingVertical: 14,

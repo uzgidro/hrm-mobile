@@ -41,7 +41,7 @@ export function ChoiceField<T extends string | number>({
   const shown = idx >= 0 ? options[idx]!.label : noneLabel && value == null ? noneLabel : undefined;
   return (
     <>
-      <SelectField label={label} value={shown} placeholder={placeholder} onPress={() => setOpen(true)} testID={testID} />
+      <SelectField style={styles.field} label={label} value={shown} placeholder={placeholder} onPress={() => setOpen(true)} testID={testID} />
       <PickerModal
         visible={open}
         title={title ?? label}
@@ -79,7 +79,7 @@ export function DateField({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <SelectField label={label} value={value ? fmtDate(value) : undefined} placeholder="—" icon="calendar" onPress={() => setOpen(true)} testID={testID} />
+      <SelectField style={styles.field} label={label} value={value ? fmtDate(value) : undefined} placeholder="—" icon="calendar" onPress={() => setOpen(true)} testID={testID} />
       {/* Mounted per opening: the calendar always starts from the current value. */}
       {open && <DatePickerModal visible value={value} title={label} min={min} max={max} onConfirm={onChange} onClose={() => setOpen(false)} />}
     </>
@@ -128,6 +128,8 @@ export const opt = (s: string): string | undefined => (s.trim() ? s.trim() : und
 export const optNull = (s: string): string | null => (s.trim() ? s.trim() : null);
 
 const styles = StyleSheet.create({
+  // The same gap below as FormInput.
+  field: { marginBottom: 14 },
   flex: { flex: 1 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
   err: { flexDirection: 'row', alignItems: 'center', gap: 6, marginVertical: 4 },

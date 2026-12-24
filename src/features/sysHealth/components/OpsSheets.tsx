@@ -57,6 +57,7 @@ export function ShutdownSheet({ onClose, onDone }: { onClose: () => void; onDone
           </Text>
           <Toggle
             testID="sys-shutdown-force"
+            accessibilityLabel={t('sysHealth.force')}
             value={force}
             onValueChange={setForce}
             tone="danger"

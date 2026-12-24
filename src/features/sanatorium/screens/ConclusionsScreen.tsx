@@ -35,7 +35,7 @@ export default function ConclusionsScreen() {
   if (!allowed) return <Denied />;
   const missing = q.isError && isMissingEndpoint(q.error);
   return (
-    <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()} testID="sanatorium-conclusions-screen">
+    <Screen refreshing={q.isRefetching} gap={10} onRefresh={() => void q.refetch()} testID="sanatorium-conclusions-screen">
       <PageHeader title={t('sanDay.conc.title')} subtitle={canWrite ? t('sanDay.conc.subtitle') : t('sanDay.conc.subtitleView')} />
       <Segmented
         testID="conc-seg"
@@ -91,7 +91,7 @@ function ConclusionCard({ r, canWrite, onWrite }: { r: ConclusionRow; canWrite: 
         </View>
       )}
       {canWrite && (
-        <Button testID={`conc-write-${r.stay_id}`} label={r.conclusion ? t('sanDay.conc.change') : t('sanDay.conc.write')} variant={r.conclusion ? 'soft' : 'primary'} size="sm" icon="edit" onPress={onWrite} />
+        <Button testID={`conc-write-${r.stay_id}`} label={r.conclusion ? t('sanDay.conc.change') : t('sanDay.conc.write')} variant={r.conclusion ? 'soft' : 'primary'} size="sm" icon="edit" onPress={onWrite} style={styles.write} />
       )}
     </Card>
   );
@@ -138,6 +138,7 @@ function ConclusionForm({ row, onClose }: { row: ConclusionRow; onClose: () => v
 
 const styles = StyleSheet.create({
   stack: { gap: 10 },
+  write: { marginTop: 10 },
   concl: { gap: 4, marginTop: 6, alignItems: 'flex-start' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

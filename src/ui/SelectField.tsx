@@ -1,7 +1,7 @@
 // Forma tanlov maydoni: yorliq + tanlangan qiymat (yoki placeholder) + strelka.
 // Bosilganda chaqiruvchi o'z tanlagichini (PickerModal / DatePicker / Sheet) ochadi.
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
 import { Icon, type IconName } from '@/components/Icon';
@@ -15,6 +15,7 @@ export function SelectField({
   icon = 'chevronDown',
   error,
   disabled = false,
+  style,
   testID,
 }: {
   label: string;
@@ -24,11 +25,13 @@ export function SelectField({
   icon?: IconName;
   error?: string | null;
   disabled?: boolean;
+  /** Outer spacing, for a form whose other fields bring their own. */
+  style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
   const { colors: c } = useTheme();
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, style]}>
       <Text variant="label" weight="600" style={styles.label}>
         {label}
       </Text>

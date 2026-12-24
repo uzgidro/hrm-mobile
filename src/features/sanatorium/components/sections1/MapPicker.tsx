@@ -114,7 +114,7 @@ function WebFrame({ html, onRaw, sendRef }: FrameProps) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 8 },
+  wrap: { gap: 8, marginBottom: 14 },
   map: { height: 320, borderRadius: radii.md, overflow: 'hidden', borderWidth: 1 },
   frame: { flex: 1 },
 });

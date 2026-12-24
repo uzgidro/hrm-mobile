@@ -216,7 +216,7 @@ export default function ResponsiblesScreen() {
 
 const styles = StyleSheet.create({
   // Turli uzunlikdagi badge'lar sarlavhani surmasin.
-  scope: { width: 78 },
+  scope: { minWidth: 78, maxWidth: 120 },
   form: { gap: 10 },
   gap: { height: 12 },
   note: { marginTop: 12 },

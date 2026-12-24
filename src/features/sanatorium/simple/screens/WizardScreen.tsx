@@ -6,8 +6,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { confirm } from '@/lib/confirm';
+import { useTextScale } from '@/store/textSizeStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
+import { fitLabelFontSize } from '@/utils/fitLabel';
 import { Button, ErrorState, IconButton, LoadingView, PageHeader, Screen, Text } from '@/ui';
 import { guestQuery, requestsQuery, settingsQuery, stayQuery } from '../../api/queries';
 import { useUpdateStay } from '../../api/mutations';
@@ -289,7 +291,6 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
         title={t(s.source === 'stay' ? 'sanFlow.wizard.titleStay' : s.source === 'request' ? 'sanFlow.wizard.titleRequest' : 'sanFlow.wizard.title')}
         right={(
           <View style={styles.headBtns}>
-            <IconButton icon="help" tone="soft" accessibilityLabel={t('sanSimple.help.title')} onPress={() => setHelp(true)} testID="wizard-help" />
             <IconButton icon="close" tone="soft" accessibilityLabel={t('common.close')} onPress={() => void leave()} testID="wizard-close" />
           </View>
         )}
@@ -335,6 +336,8 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
         )}
         <Button testID="wizard-back" label={idx === 0 ? t('common.cancel') : t('sanFlow.wizard.back')} variant="neutral" full disabled={busy !== null} onPress={() => (idx === 0 ? void leave() : go(steps[idx - 1]!))} />
       </View>
+      {/* The header already carries the page guide's «?»; two of them side by side looked like a mistake. */}
+      <Button label={t('sanSimple.help.title')} icon="help" variant="ghost" size="sm" onPress={() => setHelp(true)} testID="wizard-help" />
       <HelpSheet open={help} onClose={() => setHelp(false)} />
       <DuplicateSheet info={dup?.info ?? null} onClose={() => setDup(null)} onPick={(id) => resolveDup({ type: 'pick', id })} onNew={() => resolveDup({ type: 'new' })} />
     </Screen>
@@ -346,8 +349,14 @@ function Wizard({ initial, first, requestId, stayId, known = null }: { initial: 
 function Stepper({ steps, idx, canOpen, onOpen }: { steps: StepKey[]; idx: number; canOpen: (k: StepKey) => boolean; onOpen: (k: StepKey) => void }) {
   const { t } = useTranslation();
   const { colors: c } = useTheme();
+  const scale = useTextScale();
+  const [width, setWidth] = useState(0);
+  // One size for all names: the longest («Проверка») has to fit its fifth of a narrow phone.
+  const cell = width > 0 ? (width - 4 * (steps.length - 1)) / steps.length - 6 : 0;
+  const names = steps.map((k) => t(`sanFlow.steps.${k}`));
+  const size = Math.min(...names.map((n) => fitLabelFontSize(n, cell, { base: 13 * scale, min: 8.5, em: 0.62 }))) / scale;
   return (
-    <View style={styles.steps} testID="wizard-steps">
+    <View style={styles.steps} testID="wizard-steps" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       {steps.map((k, i) => {
         const now = i === idx;
         const done = i < idx;
@@ -358,7 +367,7 @@ function Stepper({ steps, idx, canOpen, onOpen }: { steps: StepKey[]; idx: numbe
             testID={`step-${k}`} style={[styles.step, { backgroundColor: now ? c.brandSoft : done ? c.successSoft : c.surface, borderColor: now ? c.brand : c.border }]}
           >
             <Text variant="label" weight="800" style={{ color: now ? c.brandStrong : done ? c.success : c.fgMuted }}>{done ? '✓' : String(i + 1)}</Text>
-            <Text variant="caption" numberOfLines={1} style={{ color: now ? c.brandStrong : done ? c.success : c.fgMuted }}>{t(`sanFlow.steps.${k}`)}</Text>
+            <Text variant="caption" numberOfLines={1} style={{ fontSize: size, color: now ? c.brandStrong : done ? c.success : c.fgMuted }}>{names[i]}</Text>
           </Pressable>
         );
       })}

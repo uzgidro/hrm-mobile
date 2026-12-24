@@ -37,7 +37,7 @@ export default function RequestsScreen() {
   if (!allowed) return <Denied />;
 
   return (
-    <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()} testID="sanatorium-requests-screen">
+    <Screen gap={10} refreshing={q.isRefetching} onRefresh={() => void q.refetch()} testID="sanatorium-requests-screen">
       <PageHeader title={t('sanatorium.nav.requests')} right={readOnly ? undefined : <Button testID="walkin-add" label={t('sanatorium.walkIn')} icon="plus" size="sm" onPress={() => (simple ? router.push('/sanatorium-arrive') : setWalkIn(true))} />} />
       <Segmented
         testID="requests-seg"
@@ -152,7 +152,7 @@ function RejectSheet({ request, onClose }: { request: SanRequest | null; onClose
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  body: { marginTop: 12 },
+  body: { marginTop: 2 },
   stack: { gap: 10 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginBottom: 2 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, alignItems: 'center' },

@@ -157,7 +157,7 @@ export function TodayHome({ data, refreshing, onRefresh }: { data: TodayData; re
             <Text variant="heading">{t('sanSimple.setup.banner', { done: setup.data!.done, total: setup.data!.total })}</Text>
             <ProgressBar value={setup.data!.total ? setup.data!.done / setup.data!.total : 0} />
             {left > 0 && <Text variant="caption" tone="muted">{t('sanSimple.setup.requiredLeft', { count: left })}</Text>}
-            <Button testID="setup-open" label={t('sanSimple.setup.open')} variant="soft" onPress={() => router.push('/sanatorium-setup')} />
+            <Button testID="setup-open" style={styles.setupOpen} label={t('sanSimple.setup.open')} variant="soft" onPress={() => router.push('/sanatorium-setup')} />
           </Card>
         )}
         {groups.length === 0 ? (
@@ -188,6 +188,7 @@ export function TodayHome({ data, refreshing, onRefresh }: { data: TodayData; re
 
 const styles = StyleSheet.create({
   stack: { gap: 10 },
+  setupOpen: { marginTop: 8 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tile: { flexBasis: '47%', flexGrow: 1 },
   groupHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },

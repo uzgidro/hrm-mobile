@@ -50,7 +50,7 @@ export default function KitchenScreen() {
   const dietSeg = seg === 'diets';
 
   return (
-    <Screen refreshing={spin} onRefresh={() => void refresh()} testID="sanatorium-kitchen-screen">
+    <Screen gap={12} refreshing={spin} onRefresh={() => void refresh()} testID="sanatorium-kitchen-screen">
       <PageHeader title={t('sanatorium.nav.kitchen')} subtitle={fmtDate(today)} />
       <KitchenFlowStrip enabled />
       <Segmented

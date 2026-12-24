@@ -97,7 +97,7 @@ export function ChecklistCard({ card, canWork }: { card: WorkspaceCardFull; canW
       {canWork && (
         <View style={styles.add}>
           <FormInput testID="check-new" label={t('projects.newItem')} value={draft} onChangeText={setDraft} maxLength={500} />
-          <Button testID="check-add" variant="soft" size="sm" icon="plus" label={t('projects.addItem')} loading={add.isPending} disabled={!draft.trim()} onPress={() => void submit()} />
+          <Button testID="check-add" style={styles.addButton} variant="soft" size="sm" icon="plus" label={t('projects.addItem')} loading={add.isPending} disabled={!draft.trim()} onPress={() => void submit()} />
         </View>
       )}
       {editing && (
@@ -122,5 +122,6 @@ const styles = StyleSheet.create({
   box: { width: 22, height: 22, borderRadius: radii.sm, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
   struck: { textDecorationLine: 'line-through' },
-  add: { marginTop: 8, alignItems: 'flex-start' },
+  add: { marginTop: 8 },
+  addButton: { alignSelf: 'flex-start' },
 });

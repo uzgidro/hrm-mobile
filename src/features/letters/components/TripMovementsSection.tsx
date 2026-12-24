@@ -349,7 +349,7 @@ const makeStyles = (c: ThemeColors) =>
     editHint: { fontSize: 12, color: c.textMuted, lineHeight: 17, ...ff('700') },
     selfFinishBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.brand, borderRadius: 26, paddingVertical: 12, marginTop: 8 },
     confirmedText: { fontSize: 13, color: c.success, ...ff('700') },
-    empty: { color: c.textMuted, fontSize: 14, paddingVertical: 4, ...ff('700') },
+    empty: { color: c.textMuted, fontSize: 14, paddingTop: 4, paddingBottom: 12, ...ff('700') },
     row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.cardBorder },
     dot: { width: 8, height: 8, borderRadius: 4 },
     rowTitle: { fontSize: 14, ...ff('700'), color: c.text },

@@ -20,8 +20,8 @@ export type TileSize = 'md' | 'sm' | 'row';
 
 /** Largest number size at which `text` still fits `width` on one line. */
 export function numberSize(text: string, width: number, max = 34, min = 17): number {
-  // Digits of a bold system face are about 0.6 of the size; spaces and separators are narrower.
-  const units = Array.from(text).reduce((a, ch) => a + (/[\s.,:'’]/.test(ch) ? 0.3 : 0.62), 0);
+  // Digits of a bold system face are about 0.6 of the size, separators are narrower, letters («млн») wider.
+  const units = Array.from(text).reduce((a, ch) => a + (/[\s.,:'’]/.test(ch) ? 0.3 : /\p{L}/u.test(ch) ? 0.78 : 0.62), 0);
   if (!units) return max;
   return Math.max(min, Math.min(max, Math.floor(width / units)));
 }
@@ -29,7 +29,7 @@ export function numberSize(text: string, width: number, max = 34, min = 17): num
 /** Label size at which its longest word stays whole («Посещаемость» in a half-width tile). */
 function labelSize(label: string, room: number, base: number, min: number): number {
   const chars = label.split(/[\s-]+/).reduce((m, w) => Math.max(m, Array.from(w).length), 0);
-  const em = /[жшщюфмы]/i.test(label) ? 0.68 : /[а-яё]/i.test(label) ? 0.63 : 0.53;
+  const em = /[жшщюфмы]/i.test(label) ? 0.74 : /[а-яё]/i.test(label) ? 0.68 : 0.56;
   return room > 0 && chars ? Math.max(min, Math.min(base, Math.floor(room / (chars * em)))) : base;
 }
 
@@ -91,9 +91,15 @@ export function StatTile({
   const textScale = useTextScale();
   const room = width > 0 ? width - 28 - (ring !== undefined ? 60 : 0) - (unit ? unit.length * 9 + 4 : 0) : 118;
   const base = size === 'sm' ? 13 : 15;
-  const headRoom = width > 0 ? width - 31 - (icon && ring === undefined && size !== 'sm' ? 42 : 0) : 0;
-  const fitted = labelSize(label, headRoom / textScale, base, 11 / textScale);
-  const px = numberSize(text, room, size === 'sm' ? 24 : 34);
+  const extra = textScale > 1.1 ? 1 : 0;
+  const beside = !!icon && ring === undefined && size !== 'sm';
+  const words = width > 0 ? width - 31 : 0;
+  const least = 11 / textScale;
+  // Three tiles in a row on a phone: a long word would break beside the icon, so the icon gives way.
+  const showIcon = beside && (words === 0 || labelSize(label, (words - 42) / textScale, base, 0) >= least);
+  const headRoom = words > 0 ? words - (showIcon ? 42 : 0) : 0;
+  const fitted = labelSize(label, headRoom / textScale, base, least);
+  const px = numberSize(text, room / textScale, size === 'sm' ? 24 : 34);
   const circle: CircleTone = tone === 'neutral' ? 'solid' : tone;
   const toneColor = tone === 'warning' ? c.warningMark : tone === 'danger' ? c.dangerMark : undefined;
 
@@ -119,16 +125,16 @@ export function StatTile({
     ) : (
       <>
         <View style={styles.head}>
-          <Text variant={size === 'sm' ? 'caption' : 'label'} weight="600" tone="muted" numberOfLines={labelLines} style={[styles.flex, fitted < base && { fontSize: fitted }]}>
+          <Text variant={size === 'sm' ? 'caption' : 'label'} weight="600" tone="muted" numberOfLines={labelLines + extra} style={[styles.flex, fitted < base && { fontSize: fitted }]}>
             {label}
           </Text>
-          {icon && ring === undefined && size !== 'sm' && <IconCircle icon={icon} tone={circle} size={34} />}
+          {showIcon && icon && <IconCircle icon={icon} tone={circle} size={34} />}
         </View>
         <View style={styles.foot}>
           <View style={styles.flex}>
             {number}
             {!!sub && (
-              <Text variant={size === 'sm' ? 'caption' : 'label'} weight="400" tone="muted" numberOfLines={subLines}>
+              <Text variant={size === 'sm' ? 'caption' : 'label'} weight="400" tone="muted" numberOfLines={subLines + extra}>
                 {sub}
               </Text>
             )}

@@ -67,7 +67,7 @@ export function PagedBlock<T>({
     <>
       {children(items, total)}
       {query.hasNextPage && (
-        <Button testID="load-more" label={`${t('sanatorium.showMore')} (${items.length}/${total})`} variant="soft" full loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} />
+        <Button testID="load-more" label={`${t('sanatorium.showMore')} (${items.length}/${total})`} variant="soft" full style={styles.more} loading={query.isFetchingNextPage} onPress={() => void query.fetchNextPage()} />
       )}
     </>
   );
@@ -115,6 +115,7 @@ export function DayBar({ value, onChange }: { value: string; onChange: (iso: str
 }
 
 const styles = StyleSheet.create({
+  more: { marginTop: 10 },
   phone: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2, alignSelf: 'flex-start' },
   dayBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   dayLabel: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 8 },

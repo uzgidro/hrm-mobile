@@ -199,6 +199,7 @@ export default function AssistantScreen() {
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <HeaderAction
               icon="checklist"
+              accessibilityLabel={t('assistant.sessionsTitle')}
               onPress={() => setShowSessions((v) => !v)}
               color={showSessions ? colors.brandStrong : colors.textSecondary}
             />

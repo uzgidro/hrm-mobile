@@ -204,7 +204,7 @@ function IssueChip({ row }: { row: QualityRow }) {
   return (
     <View style={[styles.issue, { backgroundColor: tc.soft }]}>
       <View style={[styles.dot, { backgroundColor: tc.fg }]} />
-      <Text variant="caption" style={{ color: tc.fg }}>
+      <Text variant="caption" style={[styles.issueText, { color: tc.fg }]}>
         {row.rule_title || row.rule}
         {row.detail ? ` · ${row.detail}` : ''}
       </Text>
@@ -220,13 +220,15 @@ const styles = StyleSheet.create({
   personHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   flex: { flex: 1 },
   counts: { flexDirection: 'row', gap: 8 },
+  issueText: { flexShrink: 1 },
   issue: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: radii.pill,
+    borderRadius: 14,
   },
   dot: { width: 6, height: 6, borderRadius: 3 },
 });

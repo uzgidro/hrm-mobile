@@ -91,7 +91,7 @@ export default function QuoteScreen() {
           </>
         )}
         <ErrorLine message={error} testID="qt-error" />
-        {!readOnly && <Button testID="qt-calc" label={t('sanatorium.s2.calculate')} full loading={quote.isPending} onPress={() => void submit()} />}
+        {!readOnly && <Button testID="qt-calc" style={styles.calc} label={t('sanatorium.s2.calculate')} full loading={quote.isPending} onPress={() => void submit()} />}
       </Card>
       {result && <QuoteResultView r={result} />}
     </SectionScreen>
@@ -128,4 +128,4 @@ function QuoteResultView({ r }: { r: QuoteResult }) {
   );
 }
 
-const styles = StyleSheet.create({ badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, flex: { flex: 1 }, qty: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 } });
+const styles = StyleSheet.create({ calc: { marginTop: 12 }, badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, flex: { flex: 1 }, qty: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 } });

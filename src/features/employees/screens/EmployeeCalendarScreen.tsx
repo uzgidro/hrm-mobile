@@ -245,7 +245,7 @@ export default function EmployeeCalendarScreen() {
 
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
-    manual: { marginBottom: 12 },
+    manual: { marginTop: 12, marginBottom: 2 },
     content: { paddingHorizontal: 16, paddingBottom: 32 },
 
     card: { ...glass(c, { soft: true }), borderRadius: 30, padding: 16, marginTop: 12 },

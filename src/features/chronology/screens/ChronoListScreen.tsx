@@ -191,7 +191,7 @@ function TaskRow({ row }: { row: ChronoTaskRow }) {
             </Text>
           )}
           {!!turn && (
-            <Text variant="caption" tone="muted" numberOfLines={1}>
+            <Text variant="caption" tone="muted" numberOfLines={2}>
               {turn}
             </Text>
           )}

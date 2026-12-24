@@ -26,7 +26,7 @@ export function fitLabelFontSize(
 }
 
 /** One size for every label of a bar: the largest up to `max` at which they all fit side by side. */
-export function tabLabelSize(labels: string[], total: number, max: number, min = 8.5, em = 0.62): number {
+export function tabLabelSize(labels: string[], total: number, max: number, min = 8.5, em = 0.66): number {
   const chars = labels.reduce((n, l) => n + [...l].length, 0);
   if (chars === 0 || total <= 0) return max;
   const fit = Math.floor(((total - labels.length * 4) / (chars * em)) * 4) / 4;
@@ -36,11 +36,12 @@ export function tabLabelSize(labels: string[], total: number, max: number, min =
 /**
  * Widths of the tabs of one bar. Equal while every label fits its share at `size`; otherwise a
  * long word («Посещаемость») takes room from the short ones, so all labels keep one size.
+ * `side` is kept free on both sides of the outer labels, where the end of the bar cuts in.
  */
-export function tabWidths(labels: string[], total: number, size: number, em = 0.62): number[] {
+export function tabWidths(labels: string[], total: number, size: number, side = 0, em = 0.66): number[] {
   const n = labels.length;
   if (n === 0 || total <= 0) return labels.map(() => 0);
-  const need = labels.map((l) => [...l].length * size * em + 4);
+  const need = labels.map((l, i) => [...l].length * size * em + 4 + (i === 0 || i === n - 1 ? side * 2 : 0));
   const sum = need.reduce((a, b) => a + b, 0);
   if (sum > total || need.every((w) => w <= total / n)) return need.map(() => total / n);
   // Words wider than the common width keep what they need; the rest is shared equally.

@@ -25,7 +25,7 @@ export default function SetupScreen() {
   const q = useQuery(setupStatusQuery(allowed));
   if (!allowed) return <Denied />;
   return (
-    <Screen refreshing={q.isRefetching} onRefresh={() => void q.refetch()} testID="sanatorium-setup-screen">
+    <Screen gap={8} refreshing={q.isRefetching} onRefresh={() => void q.refetch()} testID="sanatorium-setup-screen">
       <PageHeader title={t('sanSimple.setup.title')} />
       <QueryBlock query={q}>
         {(s) =>
@@ -46,7 +46,7 @@ export default function SetupScreen() {
                 return (
                   <ListRow
                     key={i.key}
-                    pressable={!!target}
+                    pressable
                     chevron={!!target}
                     testID={`setup-${i.key}`}
                     title={t(`sanSimple.setup.item.${i.key}`, { defaultValue: i.key })}

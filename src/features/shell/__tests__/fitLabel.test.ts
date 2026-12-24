@@ -53,8 +53,15 @@ describe('tabLabelSize', () => {
   const ru = ['Главная', 'Посещаемость', 'Документы', 'Модули', 'Профиль'];
   it('gives all labels one size that fits the bar, even at the largest text', () => {
     const size = tabLabelSize(ru, 320, 13.2);
-    expect(size).toBeGreaterThan(11);
-    expect(tabWidths(ru, 320, size).every((w, i) => w >= ru[i].length * size * 0.62)).toBe(true);
+    expect(size).toBeGreaterThanOrEqual(11);
+    expect(tabWidths(ru, 320, size).every((w, i) => w >= ru[i].length * size * 0.66)).toBe(true);
+  });
+  it('keeps room beside the outer labels, where the end of the bar and the snow cut in', () => {
+    const size = tabLabelSize(ru, 350 - 13 * 4, 11);
+    const w = tabWidths(ru, 350, size, 13);
+    expect(w[0]).toBeGreaterThanOrEqual(ru[0].length * size * 0.66 + 26);
+    expect(w[w.length - 1]).toBeGreaterThanOrEqual(ru[ru.length - 1].length * size * 0.66 + 26);
+    expect(w.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(350.01);
   });
   it('keeps the wished size when there is room or no width yet', () => {
     expect(tabLabelSize(ru, 440, 11)).toBe(11);

@@ -29,6 +29,7 @@ export function Screen({
   maxWidth = SCREEN_MAX_WIDTH,
   groundTop,
   persistTaps = false,
+  gap,
   onScroll,
   testID,
 }: {
@@ -43,6 +44,8 @@ export function Screen({
   groundTop?: string | null;
   /** Buttons work at the first touch while the keyboard is open (a form with a hold-to-talk button needs it). */
   persistTaps?: boolean;
+  /** Space between the blocks put straight on the page. */
+  gap?: number;
   /** Scroll offset while a scrolled screen moves, at most every 100 ms and once more when it stops. */
   onScroll?: (y: number) => void;
   testID?: string;
@@ -73,7 +76,7 @@ export function Screen({
   });
   // Width is relative to the container (100% + maxWidth): beside the side rail the window is
   // wider than the screen and content sized by it slid under the rail.
-  const inner = [styles.inner, padded && styles.padded, { width: '100%' as const, maxWidth }];
+  const inner = [styles.inner, padded && styles.padded, { width: '100%' as const, maxWidth }, gap !== undefined && { gap }];
   const ground = groundTop ? (
     <LinearGradient testID="screen-ground" colors={[groundTop, `${groundTop}00`]} locations={[0, 0.6]} style={[StyleSheet.absoluteFill, styles.ground]} />
   ) : null;
@@ -153,5 +156,5 @@ const styles = StyleSheet.create({
   through: { pointerEvents: 'none' },
   row: { position: 'absolute', left: 12, right: 12, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, pointerEvents: 'box-none' },
   mini: { flex: 1, minWidth: 0, alignItems: 'center', pointerEvents: 'none' },
-  right: { flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 44, justifyContent: 'flex-end' },
+  right: { flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 44, flexShrink: 1, justifyContent: 'flex-end' },
 });

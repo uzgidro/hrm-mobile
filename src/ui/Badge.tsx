@@ -11,7 +11,7 @@ export function Badge({ label, tone = 'neutral', end, testID }: { label: string;
   const t = toneColors(c, tone);
   return (
     <View testID={testID} style={[styles.badge, { backgroundColor: t.soft }, end && styles.end]}>
-      <Text variant="caption" weight="600" style={{ color: t.fg }} numberOfLines={1}>
+      <Text variant="caption" weight="600" style={{ color: t.fg }} numberOfLines={2}>
         {label}
       </Text>
     </View>

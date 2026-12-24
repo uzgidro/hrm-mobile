@@ -39,7 +39,7 @@ export function ChoiceField<T extends string | number>({
   const shown = idx >= 0 ? options[idx]!.label : noneLabel && value == null ? noneLabel : undefined;
   return (
     <>
-      <SelectField label={label} value={shown} placeholder={placeholder} onPress={() => setOpen(true)} testID={testID} />
+      <SelectField style={styles.field} label={label} value={shown} placeholder={placeholder} onPress={() => setOpen(true)} testID={testID} />
       <PickerModal
         visible={open}
         title={title ?? label}
@@ -71,7 +71,7 @@ export function DateField({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <SelectField label={label} value={value ? fmtDate(value) : undefined} placeholder="—" icon="calendar" onPress={() => setOpen(true)} testID={testID} />
+      <SelectField style={styles.field} label={label} value={value ? fmtDate(value) : undefined} placeholder="—" icon="calendar" onPress={() => setOpen(true)} testID={testID} />
       <DatePickerModal visible={open} value={value} title={label} onConfirm={onChange} onClose={() => setOpen(false)} />
     </>
   );
@@ -99,6 +99,8 @@ export function SwitchRow({
 }
 
 const styles = StyleSheet.create({
+  // The same gap below as FormInput.
+  field: { marginBottom: 14 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, marginBottom: 6 },
   flex: { flex: 1 },
 });

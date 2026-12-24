@@ -92,7 +92,8 @@ const styles = StyleSheet.create({
   // Centred, not grown: Yoga (unlike the browser) lets a growing child fill all the height a parent
   // MAY take, so a button in a plain flex:1 page (an error state) became a tall green slab.
   // A button stretched by its row (two side by side) keeps its face in the middle instead.
-  press: { justifyContent: 'center' },
+  // A label longer than its row wraps inside the button.
+  press: { justifyContent: 'center', maxWidth: '100%' },
   full: { alignSelf: 'stretch' },
   face: {
     borderRadius: 27,

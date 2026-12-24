@@ -141,7 +141,7 @@ export default function HealthChecksScreen() {
   };
 
   const compact = sizeClass === 'compact';
-  const dayLabel = `${day === today ? `${t('health.today')}, ` : ''}${dayjs(day).format('DD.MM.YYYY')}`;
+  const dayLabel = day === today ? t('health.today') : dayjs(day).format('DD.MM.YYYY');
 
   const renderBody = () => {
     if (branchId == null) {

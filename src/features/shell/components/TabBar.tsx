@@ -24,6 +24,9 @@ import { tabLabelSize, tabWidths } from '@/utils/fitLabel';
 
 const LABEL_SIZE = 11;
 const PAD = 4;
+/** Free room beside the outer labels: the round ends of the bar cut in, and in winter the snow lies higher there. */
+const SIDE = 5;
+const SNOW_SIDE = 13;
 const SPOT_RADIUS = (TAB_BAR_HEIGHT - PAD * 2) / 2;
 
 export function TabBar({
@@ -49,9 +52,10 @@ export function TabBar({
   const winter = useWinter();
   const [barWidth, setBarWidth] = useState(0);
   const labels = visible.map((key) => t(TAB_META[key].labelKey));
+  const side = winter ? SNOW_SIDE : SIDE;
   // The size on screen; `Text` multiplies by the person's text size, so that is taken out below.
-  const labelSize = tabLabelSize(labels, barWidth - PAD * 2, LABEL_SIZE * Math.min(textScale, 1.2));
-  const widths = tabWidths(labels, barWidth - PAD * 2, labelSize);
+  const labelSize = tabLabelSize(labels, barWidth - PAD * 2 - side * 4, LABEL_SIZE * Math.min(textScale, 1.2));
+  const widths = tabWidths(labels, barWidth - PAD * 2, labelSize, side);
   const fontSize = labelSize / textScale;
   const places = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
   const layoutKey = widths.join();

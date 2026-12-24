@@ -70,7 +70,7 @@ export default function SupportListScreen() {
         title={t('support.title')}
         scope={hasQueue && scope === 'queue' ? <BranchSwitcher /> : undefined}
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
-        right={canCreate ? <HeaderAction icon="plus" onPress={() => router.push('/texnik-yordam-form')} /> : undefined}
+        right={canCreate ? <HeaderAction icon="plus" accessibilityLabel={t('common.add')} onPress={() => router.push('/texnik-yordam-form')} /> : undefined}
       />
       {hasQueue ? (
         <View style={styles.tabsRow}>

@@ -300,7 +300,7 @@ function InfoRow({
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.infoLabel}>{label}</Text>
-        <Text style={styles.infoValue} numberOfLines={1}>{value || '—'}</Text>
+        <Text style={styles.infoValue} numberOfLines={2}>{value || '—'}</Text>
       </View>
     </View>
   );

@@ -270,8 +270,9 @@ function VehicleRow({
         <View style={styles.rowTop}>
           <PlateChip plate={v.plate_number} />
           <GpsMark v={v} />
-          <View style={styles.flex} />
-          <AvailabilityBadge v={v} />
+          <View style={styles.avail}>
+            <AvailabilityBadge v={v} />
+          </View>
         </View>
         <Text variant="body" weight="600" numberOfLines={1}>
           {v.model_name || '—'}
@@ -350,7 +351,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   rowBody: { flex: 1, minWidth: 0, gap: 4 },
-  rowTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  rowTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  avail: { marginLeft: 'auto', maxWidth: '100%' },
   driver: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   actions: { flexDirection: 'column' },
   flex: { flex: 1, minWidth: 0 },

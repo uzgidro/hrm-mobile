@@ -113,6 +113,7 @@ export function EntryFormSheet({
           </Text>
           <Toggle
             testID="dict-form-active"
+            accessibilityLabel={t('dictionaries.active')}
             value={form.active}
             onValueChange={(v) => set({ active: v })}
           />

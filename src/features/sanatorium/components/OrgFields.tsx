@@ -85,7 +85,7 @@ export function OrgIdField({ label, value, noneLabel, onChange, testID }: { labe
   const shown = value == null ? noneLabel : list.find((o) => o.id === value)?.name;
   return (
     <>
-      <SelectField label={label} value={shown} onPress={() => { create.reset(); setOpen(true); }} testID={testID} />
+      <SelectField style={styles.field} label={label} value={shown} onPress={() => { create.reset(); setOpen(true); }} testID={testID} />
       <Note text={create.note} testID={testID} />
       {open && (
         <PickerModal
@@ -127,7 +127,7 @@ export function OrgNameField({ label, value, onChange, testID }: { label: string
   if (!enabled) return <FormInput label={label} value={value} maxLength={MAX} onChangeText={onChange} testID={testID} />;
   return (
     <>
-      <SelectField label={label} value={name || undefined} placeholder={t('sanGuests.orgPick.placeholder')} onPress={() => { create.reset(); setOpen(true); }} testID={testID} />
+      <SelectField style={styles.field} label={label} value={name || undefined} placeholder={t('sanGuests.orgPick.placeholder')} onPress={() => { create.reset(); setOpen(true); }} testID={testID} />
       <Note text={create.note} testID={testID} />
       {!!name && !known && !!orgs.data && (
         <View style={styles.unknown}>
@@ -157,6 +157,8 @@ function Note({ text, testID }: { text: string | null; testID?: string }) {
 }
 
 const styles = StyleSheet.create({
+  // The same gap below as FormInput.
+  field: { marginBottom: 14 },
   flex: { flex: 1 },
   unknown: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

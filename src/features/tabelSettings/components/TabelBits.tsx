@@ -53,6 +53,7 @@ export function SwitchRow({
           {label}
         </Text>
         <Toggle
+          accessibilityLabel={label}
           testID={testID}
           value={value}
           onValueChange={onChange}

@@ -45,7 +45,7 @@ export default function MediaViewerScreen() {
         right={safe ? <HeaderAction icon="globe" onPress={openOutside} accessibilityLabel={t('common.openInBrowser')} /> : undefined}
       />
       {!safe || failed ? (
-        <ErrorState message={t('common.mediaLoadFailed')} onRetry={safe ? () => setFailed(false) : undefined} />
+        <ErrorState gutter message={t('common.mediaLoadFailed')} onRetry={safe ? () => setFailed(false) : undefined} />
       ) : Platform.OS === 'web' ? null : (
         <View style={[styles.flex, kind === 'video' && styles.black]} testID="media-viewer">
           <WebView

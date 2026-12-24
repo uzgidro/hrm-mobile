@@ -86,9 +86,10 @@ const makeStyles = (c: ThemeColors) =>
     cardAction: { borderColor: c.warning },
     unseenDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.primary },
     cardSelected: { outlineColor: c.brandStrong, outlineWidth: 2, outlineStyle: 'solid' },
-    cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-    cardType: { flex: 1, fontSize: 15, ...ff('800'), color: c.text },
-    badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 13 },
+    cardTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+    cardType: { flexGrow: 1, flexShrink: 1, flexBasis: 110, fontSize: 15, ...ff('800'), color: c.text },
+    // A long status goes to a line of its own instead of leaving the card.
+    badge: { maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 13 },
     badgeText: { fontSize: 11, ...ff('800') },
     cardDesc: { fontSize: 13, color: c.textSecondary, lineHeight: 18, ...ff('700') },
     cardMeta: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },

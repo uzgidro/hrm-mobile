@@ -102,7 +102,7 @@ export default function MehmonlarScreen() {
         scope={skipBranchParam ? undefined : <BranchSwitcher />}
         count={total ?? 0}
         onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
-        right={<HeaderAction icon="plus" onPress={() => router.push('/mehmon-form')} />}
+        right={<HeaderAction icon="plus" accessibilityLabel={t('common.add')} onPress={() => router.push('/mehmon-form')} />}
       />
 
       <View style={styles.searchWrap}>

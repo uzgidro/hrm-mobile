@@ -27,7 +27,7 @@ export function ListRow({
   chevron,
   below,
   titleAddon,
-  titleLines = 1,
+  titleLines = 3,
   selected,
   testID,
 }: {

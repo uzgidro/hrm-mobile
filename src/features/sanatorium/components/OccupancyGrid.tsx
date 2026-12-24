@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { DatePickerModal } from '@/components/DatePicker';
 import { Icon } from '@/components/Icon';
+import { useTextScale } from '@/store/textSizeStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { ThemeColors } from '@/theme/palettes';
 import { Badge, Button, Card, EmptyState, IconButton, ListRow, Segmented, Sheet, Text } from '@/ui';
@@ -15,13 +16,15 @@ import { toneColors } from '@/ui/Chip';
 import { availabilityQuery } from '../api/queries';
 import type { AvailabilityRoom } from '../types';
 import { cellTone, type CellTone } from '../utils/guests';
-import { addDays, fmtDate, stayTone, todayIso, roomLabel } from '../utils/sanatorium';
+import { addDays, fmtDate, stayTone, todayIso, buildingName, roomLabel } from '../utils/sanatorium';
 import { QueryBlock } from './common';
 import { RoomCover } from './RoomCover';
 import { RoomGallery, type GalleryState } from './RoomGallery';
 
 const CELL_W = 40;
-const ROW_H = 54;
+const ROW_H = 62;
+/** Both halves of the table take one height, so it grows with the text size instead of fitting the text. */
+const rowHeight = (scale: number) => ({ height: Math.round(ROW_H * Math.max(1, scale)) });
 const NAME_W = 132;
 const FREE_W = 96;
 
@@ -44,6 +47,7 @@ export function OccupancyGrid() {
   const [gallery, setGallery] = useState<GalleryState>(null);
   const dates = useMemo(() => Array.from({ length: n }, (_, i) => addDays(start, i)), [start, n]);
   const today = todayIso();
+  const tall = rowHeight(useTextScale());
   const rooms = (q.data?.rooms ?? []).filter((r) => r.is_active !== false);
   const openRoom = open != null ? rooms.find((r) => r.id === open) ?? null : null;
 
@@ -84,11 +88,11 @@ export function OccupancyGrid() {
                     <Text variant="caption" tone="muted" weight="600">{t('sanatorium.room')}</Text>
                   </View>
                   {rooms.map((r) => (
-                    <Pressable key={r.id} onPress={() => setOpen(r.id)} style={[styles.nameCell, { borderBottomColor: c.border }]} accessibilityRole="button" testID={`grid-room-${r.id}`}>
+                    <Pressable key={r.id} onPress={() => setOpen(r.id)} style={[styles.nameCell, tall, { borderBottomColor: c.border }]} accessibilityRole="button" testID={`grid-room-${r.id}`}>
                       <RoomCover photos={r.photos} size={32} onOpen={() => setGallery({ title: `${t('sanatorium.room')} ${r.number}`, photos: r.photos ?? [], index: 0 })} testID={`grid-cover-${r.id}`} />
                       <View style={styles.flex}>
-                        <Text variant="label" weight="700" numberOfLines={1}>{roomLabel(r)}</Text>
-                        <Text variant="caption" tone="subtle" numberOfLines={1}>{[r.room_type, r.capacity].filter(Boolean).join(' · ')}</Text>
+                        <Text variant="label" weight="700" numberOfLines={1}>{r.number}</Text>
+                        <Text variant="caption" tone="subtle" numberOfLines={2}>{[r.building ? buildingName(r.building) : null, r.room_type, r.capacity].filter(Boolean).join(' · ')}</Text>
                       </View>
                     </Pressable>
                   ))}
@@ -114,7 +118,7 @@ export function OccupancyGrid() {
                         {dates.map((d, i) => (
                           <GridCell key={d} room={r} used={r.occupancy[i] ?? 0} onPress={() => setOpen(r.id)} />
                         ))}
-                        <View style={[styles.freeCell, { borderBottomColor: c.border }]}>
+                        <View style={[styles.freeCell, tall, { borderBottomColor: c.border }]}>
                           {r.out_of_service ? (
                             <Badge label={t('sanatorium.outOfService')} tone="neutral" />
                           ) : r.free_from ? (
@@ -143,10 +147,11 @@ export function OccupancyGrid() {
 
 function GridCell({ room, used, onPress }: { room: AvailabilityRoom; used: number; onPress: () => void }) {
   const { colors: c } = useTheme();
+  const tall = rowHeight(useTextScale());
   const tone = cellTone(used, room.capacity, room.out_of_service);
   const col = cellColors(tone, c);
   return (
-    <Pressable onPress={onPress} style={[styles.cellWrap, { borderBottomColor: c.border }]} accessibilityLabel={`${used}/${room.capacity}`}>
+    <Pressable onPress={onPress} style={[styles.cellWrap, tall, { borderBottomColor: c.border }]} accessibilityLabel={`${used}/${room.capacity}`}>
       <View style={[styles.cell, { backgroundColor: col.bg }]} testID={`cell-${room.id}-${tone}`}>
         <Text variant="caption" weight="700" style={{ color: col.fg, fontSize: 11 }}>{room.out_of_service ? '–' : `${used}/${room.capacity}`}</Text>
       </View>
@@ -183,7 +188,7 @@ function Occupants({ room, onOpen }: { room: AvailabilityRoom; onOpen: (stayId: 
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  controls: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, marginBottom: 8 },
+  controls: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 10, marginBottom: 8 },
   dateBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 6, paddingVertical: 8 },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginVertical: 10 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -191,12 +196,12 @@ const styles = StyleSheet.create({
   table: { flexDirection: 'row' },
   nameCol: { width: NAME_W, borderRightWidth: 1 },
   headCell: { height: 40, justifyContent: 'center', paddingHorizontal: 8, borderBottomWidth: 1 },
-  nameCell: { height: ROW_H, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 6, borderBottomWidth: 1 },
+  nameCell: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 6, borderBottomWidth: 1 },
   rowLine: { flexDirection: 'row' },
   dayHead: { width: CELL_W, alignItems: 'center', paddingHorizontal: 0 },
   month: { fontSize: 9, lineHeight: 11 },
   freeHead: { width: FREE_W },
-  cellWrap: { width: CELL_W, height: ROW_H, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1 },
+  cellWrap: { width: CELL_W, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1 },
   cell: { width: CELL_W - 4, height: 34, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
-  freeCell: { width: FREE_W, height: ROW_H, justifyContent: 'center', paddingHorizontal: 8, borderBottomWidth: 1 },
+  freeCell: { width: FREE_W, justifyContent: 'center', paddingHorizontal: 8, borderBottomWidth: 1 },
 });

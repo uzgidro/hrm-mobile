@@ -188,7 +188,7 @@ export default function VehicleProfileScreen() {
             <Text variant="caption" tone="subtle">
               {label}
             </Text>
-            <Text variant="body" numberOfLines={1} style={styles.specValue}>
+            <Text variant="body" numberOfLines={2} style={styles.specValue}>
               {value || '—'}
             </Text>
           </View>

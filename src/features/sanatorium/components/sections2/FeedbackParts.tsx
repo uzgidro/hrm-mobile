@@ -154,7 +154,7 @@ function PaperForm({ onClose }: { onClose: () => void }) {
       ))}
       {d.items.length < 30 && <Button label={t('sanCatalog.fb.addItem')} icon="plus" size="sm" variant="soft" onPress={() => setD((x) => ({ ...x, items: [...x.items, emptyFeedbackItem()] }))} testID="fb-add-item" />}
       <ErrorLine message={error} testID="fb-error" />
-      <Button testID="fb-save" label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending} onPress={() => void submit()} />
+      <Button testID="fb-save" style={styles.save} label={t('common.save')} full disabled={sp.speaking > 0} loading={save.isPending} onPress={() => void submit()} />
     </View>
   );
 }
@@ -184,6 +184,7 @@ export function SourceBadge({ source }: { source: string }) {
 }
 
 const styles = StyleSheet.create({
+  save: { marginTop: 12 },
   stars: { flexDirection: 'row', gap: 4, marginBottom: 6 },
   star: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   item: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 10, marginBottom: 8, gap: 4 },

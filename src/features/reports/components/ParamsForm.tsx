@@ -208,6 +208,7 @@ function ParamControl({
             {reportLabel(def.label_key, def.name)}
           </Text>
           <Toggle
+            accessibilityLabel={reportLabel(def.label_key, def.name)}
             testID={tid}
             value={!!value}
             onValueChange={onChange}

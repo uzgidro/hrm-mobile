@@ -40,6 +40,7 @@ export function ToggleRow({
       </Text>
       <Toggle
         testID={testID}
+        accessibilityLabel={label}
         value={value}
         onValueChange={onChange}
       />

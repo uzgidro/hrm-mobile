@@ -154,8 +154,12 @@ function Profile({ p }: { p: GuestProfile }) {
             title={`${fmtDate(s.planned_from)} → ${fmtDate(s.planned_to)}`}
             subtitle={s.room ? `${t('sanatorium.room')} ${roomLabel(s.room)}` : t('sanatorium.noRoom')}
             testID={`guest-stay-${s.id}`}
-            below={<StayMoneyLine id={s.id} total={s.total_amount} debt={s.debt} status={s.payment_status} kind={stayPriceKind(t, s)} />}
-            titleAddon={<TypeBadge type={s.guest_type} />}
+            below={
+              <>
+                <View style={styles.type}><TypeBadge type={s.guest_type} /></View>
+                <StayMoneyLine id={s.id} total={s.total_amount} debt={s.debt} status={s.payment_status} kind={stayPriceKind(t, s)} />
+              </>
+            }
             right={<Badge label={t(`sanatorium.stayStatus.${s.status}`)} tone={stayTone(s.status)} />}
             chevron={hasSanRole(user, 'registrar', 'room_keeper')}
             onPress={hasSanRole(user, 'registrar', 'room_keeper') ? () => router.push({ pathname: '/sanatorium-stay', params: { id: String(s.id) } }) : undefined}
@@ -163,7 +167,7 @@ function Profile({ p }: { p: GuestProfile }) {
         ))}
       </Card>
 
-      {hasSanRole(user, 'doctor', 'nurse', 'registrar') && p.stays.filter((s) => s.status !== 'cancelled').slice(0, 3).map((s) => <CarePathButton key={`care-${s.id}`} stayId={s.id} testID={`guest-care-${s.id}`} />)}
+      {hasSanRole(user, 'doctor', 'nurse', 'registrar') && p.stays.filter((s) => s.status !== 'cancelled').slice(0, 3).map((s) => <CarePathButton key={`care-${s.id}`} stayId={s.id} style={styles.care} testID={`guest-care-${s.id}`} />)}
 
       {hasSanRole(user, 'doctor') && !registrar && p.stays.map((s) => <StayDocumentsCard key={`doc-${s.id}`} stay={s} />)}
 
@@ -257,6 +261,8 @@ function Fact({ label, value, testID }: { label: string; value: string; testID?:
 }
 
 const styles = StyleSheet.create({
+  type: { flexDirection: 'row', marginTop: 2 },
+  care: { marginTop: 10 },
   stack: { gap: 4 },
   flex: { flex: 1 },
   head: { flexDirection: 'row', gap: 12, alignItems: 'center' },

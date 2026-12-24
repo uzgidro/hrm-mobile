@@ -466,7 +466,7 @@ const makeStyles = (c: ThemeColors) =>
     },
     fieldLabel: { fontSize: 13, color: c.textMuted, ...ff('700') },
     indicatorName: { fontSize: 14.5, ...ff('800'), color: c.text, lineHeight: 20, marginTop: 4 },
-    summaryRow: { flexDirection: 'row', gap: 16, marginTop: 12 },
+    summaryRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 8, marginTop: 12 },
     summaryCell: { minWidth: 70 },
     summaryValue: { fontSize: 14, ...ff('800'), color: c.text, marginTop: 3 },
 

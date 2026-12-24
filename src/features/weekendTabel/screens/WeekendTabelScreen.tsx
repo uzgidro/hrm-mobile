@@ -253,7 +253,7 @@ export default function WeekendTabelScreen() {
                   {t('weekendTabel.includeAllHint')}
                 </Text>
               </View>
-              <Toggle testID="weekend-include-all" value={includeAll} onValueChange={setIncludeAll} />
+              <Toggle testID="weekend-include-all" accessibilityLabel={t('weekendTabel.includeAll')} value={includeAll} onValueChange={setIncludeAll} />
             </View>
 
             <View style={styles.tiles}>

@@ -142,8 +142,9 @@ function OnlyOfficeDomEditor({
 
   if (status === 'error') {
     return (
-      <View style={styles.fill} testID="onlyoffice-error">
+      <View style={styles.failed} testID="onlyoffice-error">
         <ErrorState
+          gutter
           title={errorLabel}
           onRetry={() => {
             setStatus('loading');
@@ -173,6 +174,7 @@ function OnlyOfficeDomEditor({
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: 'white' },
+  failed: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   passThrough: { pointerEvents: 'none' },
 });

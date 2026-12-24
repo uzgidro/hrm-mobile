@@ -199,7 +199,7 @@ function TaskBody({
             onPress={() => onOpen('root')}
             style={[styles.rootRow, { borderColor: colors.brand, backgroundColor: colors.brandSoft }]}
           >
-            <View style={styles.flex}>
+            <View style={styles.rootText}>
               <Text variant="caption" tone="brand" weight="800">
                 {t('chrono.mainJob').toUpperCase()}
               </Text>
@@ -296,7 +296,7 @@ function TaskBody({
                   <Text variant="label" numberOfLines={1} grow>
                     {m.legal_name}
                   </Text>
-                  <Text variant="caption" tone="subtle" numberOfLines={1}>
+                  <Text variant="caption" tone="subtle" numberOfLines={2}>
                     {[m.position_name, m.branch_name].filter(Boolean).join(' · ')}
                   </Text>
                 </View>
@@ -340,7 +340,9 @@ const styles = StyleSheet.create({
   myRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
   banner: { borderRadius: 16, padding: 12, gap: 8 },
   causeRow: { gap: 2 },
-  rootRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderRadius: 18, padding: 10, marginBottom: 6 },
+  // A long status goes under the title instead of squeezing it.
+  rootText: { flexGrow: 1, flexShrink: 1, flexBasis: 200 },
+  rootRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, borderWidth: 1.5, borderRadius: 18, padding: 10, marginBottom: 6 },
   jobRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingLeft: 10, borderLeftWidth: 2 },
   jobRight: { alignItems: 'flex-end', gap: 4, maxWidth: 130 },
   noJobs: { paddingVertical: 8 },

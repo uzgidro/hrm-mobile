@@ -19,7 +19,7 @@ export function EmployeeLinkField({ value, onChange, testID }: { value: Employee
   ];
   return (
     <>
-      <SelectField label={t('sanatorium.employeeLink')} value={value?.name ?? t('sanatorium.none')} icon="user" onPress={() => setOpen(true)} testID={testID} />
+      <SelectField style={{ marginBottom: 14 }} label={t('sanatorium.employeeLink')} value={value?.name ?? t('sanatorium.none')} icon="user" onPress={() => setOpen(true)} testID={testID} />
       <PickerModal
         visible={open}
         title={t('sanatorium.employeeLink')}

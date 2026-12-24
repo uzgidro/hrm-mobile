@@ -89,6 +89,6 @@ export function GuestCardSheet({ info, onClose }: { info: GuestCardInfo | null; 
 const styles = StyleSheet.create({
   body: { gap: 12, paddingBottom: 8 },
   card: { borderWidth: 1, borderRadius: 16, padding: 16, gap: 12, alignItems: 'center' },
-  center: { alignItems: 'center', textAlign: 'center' },
+  center: { gap: 6, alignItems: 'center', textAlign: 'center' },
   qr: { width: 220, height: 220 },
 });

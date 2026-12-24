@@ -338,7 +338,7 @@ function ContinueHero({ enrollments, loading, onBrowse }: { enrollments: Learnin
             <Text variant="heading" tone={s.key === 'overdue' && s.value > 0 ? 'danger' : 'fg'}>
               {String(s.value)}
             </Text>
-            <Text variant="caption" tone="muted" numberOfLines={1}>
+            <Text variant="caption" tone="muted" numberOfLines={2} style={styles.statLabel}>
               {s.label}
             </Text>
           </View>
@@ -349,6 +349,7 @@ function ContinueHero({ enrollments, loading, onBrowse }: { enrollments: Learnin
 }
 
 const styles = StyleSheet.create({
+  statLabel: { textAlign: 'center' },
   root: { flex: 1 },
   filters: { gap: 10, marginBottom: 12 },
   chips: { gap: 8 },

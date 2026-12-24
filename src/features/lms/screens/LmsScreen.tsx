@@ -211,6 +211,7 @@ function LmsSettingsForm({ settings }: { settings: LmsSettings }) {
         {label}
       </Text>
       <Toggle
+        accessibilityLabel={label}
         testID={id}
         value={value}
         onValueChange={onChange}

@@ -283,6 +283,7 @@ export function ZoomCreateSheet({
           </View>
           <Toggle
             testID="zoom-record"
+            accessibilityLabel={t('zoom.record')}
             value={form.record}
             onValueChange={(v) => set({ record: v })}
           />
@@ -293,6 +294,7 @@ export function ZoomCreateSheet({
           </Text>
           <Toggle
             testID="zoom-waiting"
+            accessibilityLabel={t('zoom.waitingRoom')}
             value={form.waitingRoom}
             onValueChange={(v) => set({ waitingRoom: v })}
           />

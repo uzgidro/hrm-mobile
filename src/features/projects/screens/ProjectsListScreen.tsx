@@ -36,7 +36,7 @@ export default function LoyihalarScreen() {
 
   return (
     <Screen edges={['top']}>
-      <ScreenHeader title={t('projects.title')} scope={<BranchSwitcher />} right={<HeaderAction icon="plus" onPress={() => router.push('/loyiha-form')} />} />
+      <ScreenHeader title={t('projects.title')} scope={<BranchSwitcher />} right={<HeaderAction icon="plus" accessibilityLabel={t('common.add')} onPress={() => router.push('/loyiha-form')} />} />
       {isLoading ? (
         <LoadingView />
       ) : (

@@ -68,7 +68,7 @@ export function Chip({
       ]}
     >
       {tone !== 'neutral' && (!selected || tinted) && <View style={[styles.dot, { backgroundColor: t.mark }]} />}
-      <Text variant="label" weight="600" numberOfLines={oneLine ? 1 : undefined} style={[{ color: fg }, oneLine && styles.shrink, tinted && selected && styles.strong]}>
+      <Text variant="label" weight="600" numberOfLines={oneLine ? 1 : undefined} style={[{ color: fg }, styles.shrink, tinted && selected && styles.strong]}>
         {label}
       </Text>
       {count !== undefined && (
@@ -78,7 +78,7 @@ export function Chip({
       )}
     </View>
   );
-  if (!onPress) return <View testID={testID}>{body}</View>;
+  if (!onPress) return <View testID={testID} style={styles.fit}>{body}</View>;
   return (
     <Pressable
       onPress={onPress}
@@ -87,7 +87,7 @@ export function Chip({
       accessibilityRole="button"
       accessibilityLabel={oneLine ? label : undefined}
       accessibilityState={{ selected }}
-      style={({ pressed }) => pressed && styles.pressed}
+      style={({ pressed }) => [styles.fit, pressed && styles.pressed]}
     >
       {body}
     </Pressable>
@@ -95,11 +95,14 @@ export function Chip({
 }
 
 const styles = StyleSheet.create({
+  // A label longer than the row (a department name) wraps inside the chip instead of leaving the screen.
+  fit: { maxWidth: '100%' },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     minHeight: 32,
+    paddingVertical: 5,
     paddingHorizontal: 12,
     borderRadius: radii.pill,
   },

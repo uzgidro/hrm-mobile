@@ -68,7 +68,7 @@ export function StayNext({ stay, readOnly = false }: { stay: StayFull; readOnly?
       <Text variant="body" weight="600" testID="stay-next-text">{t(`sanFlow.next.${next.text}`, { date: fmtDate(next.date), sum: fmtMoney(next.sum ?? 0) })}</Text>
       {hasDebt(stay.debt) && <Badge label={t('sanFlow.queue.debt', { sum: fmtMoney(stay.debt) })} tone="danger" testID="stay-debt-badge" />}
       {!readOnly && !!next.action && <Button testID="stay-next-btn" label={label(next.action)} size="lg" full onPress={() => run(next.action!)} />}
-      <CarePathButton stayId={stay.id} full={false} size="sm" testID="stay-care-path" />
+      <CarePathButton style={styles.care} stayId={stay.id} full={false} size="sm" testID="stay-care-path" />
       {!readOnly && quick.length > 0 && (
         <View style={styles.actions} testID="short-actions">
           {quick.map((a) => <Button key={a} testID={`stay-${a}`} label={label(a)} variant="soft" size="sm" onPress={() => run(a)} />)}
@@ -93,4 +93,4 @@ export function StayNext({ stay, readOnly = false }: { stay: StayFull; readOnly?
   );
 }
 
-const styles = StyleSheet.create({ actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }, route: { marginTop: 8, gap: 4 }, gap: { height: 12 } });
+const styles = StyleSheet.create({ care: { marginTop: 10 }, actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }, route: { marginTop: 8, gap: 4 }, gap: { height: 12 } });

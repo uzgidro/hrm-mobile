@@ -62,7 +62,7 @@ export default function ChairmanTasksScreen() {
     <Screen edges={['top']}>
       <ScreenHeader
         title={t('chairman.title')}
-        right={canManage ? <HeaderAction icon="plus" onPress={() => router.push('/chairman-task-form')} /> : undefined}
+        right={canManage ? <HeaderAction icon="plus" accessibilityLabel={t('common.add')} onPress={() => router.push('/chairman-task-form')} /> : undefined}
       />
 
       <View style={styles.monthBar}>

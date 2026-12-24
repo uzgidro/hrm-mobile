@@ -168,21 +168,19 @@ function RoomStatusForm({ room, supervisor, onClose }: { room: HkRoom; superviso
 const taskTitle = (t: (k: string) => string, k: HkTask) =>
   `${t('sanatorium.room')} ${roomLabel(k.room)} · ${t(`san1.hk.kind.${k.kind}`)}`;
 
-function TaskLine({ k, onPress, right }: { k: HkTask; onPress?: () => void; right?: React.ReactNode }) {
+function TaskLine({ k, onPress, inCard }: { k: HkTask; onPress?: () => void; /** The row already stands in a card. */ inCard?: boolean }) {
   const { t } = useTranslation();
   return (
     <ListRow
-      pressable={!!onPress}
+      pressable={!inCard}
       testID={`hk-task-${k.id}`}
       title={taskTitle(t, k)}
       subtitle={[k.due_date ? fmtDate(k.due_date) : null, k.auto ? t('sanPlaces.hk.auto') : null, k.assignee?.full_name ?? t('san1.hk.unassigned'), k.note].filter(Boolean).join(' · ') || undefined}
       right={
-        right ?? (
-          <View style={styles.row}>
-            {k.overdue && <Badge label={t('san1.hk.overdue')} tone="danger" />}
-            <Badge label={t(`san1.hk.taskStatus.${k.status}`)} tone={hkTaskTone(k.status)} />
-          </View>
-        )
+        <View style={styles.row}>
+          {k.overdue && <Badge label={t('san1.hk.overdue')} tone="danger" />}
+          <Badge label={t(`san1.hk.taskStatus.${k.status}`)} tone={hkTaskTone(k.status)} />
+        </View>
       }
       chevron={!!onPress}
       onPress={onPress}
@@ -335,7 +333,7 @@ function MyTasks() {
           {d.open.length === 0 ? <EmptyState title={t('san1.hk.noMine')} /> : null}
           {d.open.map((k) => (
             <Card key={k.id}>
-              <TaskLine k={k} />
+              <TaskLine k={k} inCard />
               <View style={styles.row}>
                 {k.status === 'open' && <Button testID={`hk-start-${k.id}`} label={t('san1.hk.start')} variant="soft" size="sm" loading={start.isPending} onPress={() => void run(() => start.mutateAsync(k.id))} />}
                 <Button testID={`hk-done-${k.id}`} label={t('san1.hk.done')} icon="check" size="sm" loading={done.isPending} onPress={() => void run(() => done.mutateAsync(k.id))} />
@@ -345,7 +343,7 @@ function MyTasks() {
           {d.done_today.length > 0 && (
             <>
               <Text variant="label" tone="muted">{t('san1.hk.doneToday')}</Text>
-              <Card>{d.done_today.map((k) => <TaskLine key={k.id} k={k} />)}</Card>
+              <Card>{d.done_today.map((k) => <TaskLine key={k.id} k={k} inCard />)}</Card>
             </>
           )}
         </View>
