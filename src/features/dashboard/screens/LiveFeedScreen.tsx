@@ -126,7 +126,7 @@ export default function LiveFeedScreen({ embedded = false }: { embedded?: boolea
   );
 
   const body = q.isError && !q.data ? (
-    <ErrorState message={getApiErrorMessage(q.error, t('errors.refreshFailed'))} onRetry={() => q.refetch()} />
+    <ErrorState gutter message={getApiErrorMessage(q.error, t('errors.refreshFailed'))} onRetry={() => q.refetch()} />
   ) : (
     <FlatList
       testID="feed-list"
