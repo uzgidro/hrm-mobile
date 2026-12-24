@@ -70,7 +70,7 @@ export function IssuePasswordSheet({
   };
 
   const copy = () => {
-    if (issued && copyText(issued.password)) toast.success(t('employees.account.copied'));
+    if (issued && copyText(issued.password, { secret: true })) toast.success(t('employees.account.copied'));
     else toast.error(t('employees.account.copyFailed'));
   };
 

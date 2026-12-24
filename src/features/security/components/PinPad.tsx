@@ -12,6 +12,7 @@ import { ff } from '@/theme/typography';
 import { glass } from '@/theme/tokens';
 import { Icon } from '@/components/Icon';
 import { PIN_LENGTH } from '@/auth/lockPolicy';
+import { privateZone } from '@/services/actionLog/ActionCapture';
 
 interface PinPadProps {
   value: string; // current entered digits
@@ -66,7 +67,8 @@ export function PinPad({
   };
 
   return (
-    <View style={styles.container}>
+    // Journalled as «the screen was used»: single keys would spell out the PIN.
+    <View style={styles.container} {...privateZone('PIN kod ekrani')}>
       <Text style={styles.title}>{title}</Text>
       {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
 

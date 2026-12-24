@@ -21,6 +21,7 @@ export default {
   status_ended: 'Ended',
   min: 'min',
   requestedBy: 'Requested by',
+  createdBy: 'Created by',
   approvedBy: 'Approved by',
   startedBy: 'Started by',
   join: 'Join',

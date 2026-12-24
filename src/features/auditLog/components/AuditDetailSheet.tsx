@@ -10,6 +10,7 @@ import { radii } from '@/theme/tokens';
 import { formatTashkentDateTime } from '@/utils/tashkentTime';
 import { Sheet, Text } from '@/ui';
 import { describeDetails, shortAgent, type AuditLog } from '../utils/auditLog';
+import { roleLabel } from '../utils/actions';
 
 export function AuditDetailSheet({
   row,
@@ -37,6 +38,11 @@ export function AuditDetailSheet({
     ],
     [t('auditLog.colIp'), row.ip_address || '—'],
     [t('auditLog.device'), shortAgent(row.user_agent, t('auditLog.mobileApp'))],
+    // Newer servers only: nothing is drawn for an old row.
+    ...(row.actor_role ? [[t('auditLog.colRole'), roleLabel(row.actor_role, t)] as [string, string]] : []),
+    ...(row.session_id != null ? [[t('auditLog.colSession'), String(row.session_id)] as [string, string]] : []),
+    ...(row.status_code != null ? [[t('auditLog.colResult'), String(row.status_code)] as [string, string]] : []),
+    ...(d.created ? [[t('auditLog.createdRecord'), d.created] as [string, string]] : []),
   ];
   const box = { backgroundColor: c.surface2, borderColor: c.border };
 

@@ -21,6 +21,7 @@ export default {
   status_ended: 'Якунланган',
   min: 'дақ',
   requestedBy: 'Сўраган',
+  createdBy: 'Яратди',
   approvedBy: 'Тасдиқлаган',
   startedBy: 'Бошлаган',
   join: 'Қўшилиш',

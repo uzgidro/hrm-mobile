@@ -21,6 +21,7 @@ export default {
   status_ended: 'Завершена',
   min: 'мин',
   requestedBy: 'Запросил',
+  createdBy: 'Создал',
   approvedBy: 'Подтвердил',
   startedBy: 'Начал(а)',
   join: 'Присоединиться',

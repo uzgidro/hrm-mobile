@@ -44,10 +44,15 @@ import { SwipeBack } from '../src/features/shell/components/SwipeBack';
 import { swipeBackAllowed } from '../src/features/shell/utils/swipe';
 import { ModuleGate } from '../src/components/ModuleGate';
 import { useBreakpoint } from '../src/utils/responsive';
+import { ActionCapture, useWebPressLog } from '../src/services/actionLog/ActionCapture';
+import { installActionLog } from '../src/services/actionLog/install';
+import { ScreenLog } from '../src/services/actionLog/useScreenLog';
 
 const queryClient = createAppQueryClient();
 // Before the first render: the first lists already need the branch.
 wireBranchScope(queryClient);
+// The action journal: every screen and press, from this one place.
+installActionLog();
 
 /** Navigators paint their own ground otherwise, and the wallpaper is under them. */
 const NAV_THEME = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: 'transparent' } };
@@ -72,6 +77,7 @@ function ThemedNavigation() {
   // The hook self-guards (web / non-'unlocked'), so it needs no conditions here.
   useAppLock();
   useTextSizeSync();
+  useWebPressLog();
 
   // React Query's "focus" notion is wired to visibilitychange on the web and to
   // NOTHING in React Native — so every refetchInterval keeps hitting the network
@@ -144,6 +150,7 @@ function ThemedNavigation() {
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
+      <ScreenLog />
       <PageHeaderAccessory.Provider value={SanPageHelpButton}>
       <View style={styles.row}>
         {/* Behind the rail and before the first screen; every screen has its own (screenLayout). */}
@@ -378,7 +385,9 @@ export default function RootLayout() {
           <ThemeProvider>
             <RootErrorBoundary>
               <QueryClientProvider client={queryClient}>
-                <ThemedNavigation />
+                <ActionCapture>
+                  <ThemedNavigation />
+                </ActionCapture>
               </QueryClientProvider>
             </RootErrorBoundary>
           </ThemeProvider>

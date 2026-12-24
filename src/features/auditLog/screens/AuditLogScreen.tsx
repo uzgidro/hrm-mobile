@@ -31,11 +31,13 @@ import {
   Pager,
   Screen,
   SearchField,
+  Segmented,
   SelectField,
   Skeleton,
   Text,
 } from '@/ui';
 import { auditBranchesQuery, auditLogsQuery, auditStatsQuery } from '../api/queries';
+import { ActionsTab } from '../components/ActionsTab';
 import { AuditDetailSheet } from '../components/AuditDetailSheet';
 import { OnlineNowCard } from '../components/OnlineNowCard';
 import {
@@ -65,6 +67,7 @@ export default function AuditLogScreen() {
   const compact = sizeClass === 'compact';
   // Opens on the branch chosen in the app; the filter can widen it to all.
   const activeBranch = useActiveBranchId() ?? null;
+  const [tab, setTab] = useState<'audit' | 'actions'>('audit');
   const [filters, setFilters] = useState<AuditFilters>(() => ({ ...EMPTY_AUDIT_FILTERS, branchId: activeBranch }));
   const [search, setSearch] = useState('');
   const debounced = useDebouncedValue(search);
@@ -107,6 +110,28 @@ export default function AuditLogScreen() {
           <EmptyState title={t('auditLog.denied')} message={t('auditLog.deniedHint')} pose="sad" />
         </Card>
       </Screen>
+    );
+  }
+
+  const tabs = (
+    <View style={styles.tabs}>
+      <Segmented
+        testID="audit-tabs"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: 'audit', label: t('auditLog.tabAudit') },
+          { value: 'actions', label: t('auditLog.tabActions') },
+        ]}
+      />
+    </View>
+  );
+  if (tab === 'actions') {
+    return (
+      <ActionsTab
+        header={<>{header}{tabs}</>}
+        initialBranchId={filters.branchId}
+      />
     );
   }
 
@@ -213,6 +238,7 @@ export default function AuditLogScreen() {
     <View style={styles.root}>
       <Screen refreshing={list.isRefetching} onRefresh={() => void Promise.all([list.refetch(), stats.refetch()])}>
         {header}
+        {tabs}
         <OnlineNowCard />
 
         {/* Joriy tanlov toifalar bo'yicha — ro'yxat bir sahifa, bu butun to'plam. Bosish — filtr. */}
@@ -431,6 +457,7 @@ export default function AuditLogScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  tabs: { marginBottom: 12 },
   filters: { gap: 10, marginBottom: 12 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchBox: { flex: 1 },

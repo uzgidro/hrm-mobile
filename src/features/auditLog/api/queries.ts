@@ -2,6 +2,8 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 import { unwrapList } from '@/api/response';
 import {
+  ACTION_LOGS,
+  ACTION_LOGS_STATS,
   AUDIT_LOGS,
   AUDIT_LOGS_ONLINE,
   AUDIT_LOGS_ONLINE_HISTORY,
@@ -9,6 +11,7 @@ import {
   ORGANIZATION_BRANCHES,
 } from '@/api/urls';
 import type { AuditPage, AuditStats, OnlineDay, OnlineUser } from '../utils/auditLog';
+import type { ActionPage, ActionRow, ActionStats } from '../utils/actions';
 
 export const AUDIT_PAGE_SIZE = 25;
 
@@ -89,5 +92,34 @@ export function auditBranchesQuery(enabled: boolean) {
       apiClient.get(ORGANIZATION_BRANCHES).then((r) => unwrapList<{ id: number; name?: string | null }>(r.data)),
     enabled,
     staleTime: 10 * 60_000,
+  });
+}
+
+export function actionLogsQuery(params: Record<string, string | number>, page: number) {
+  const p = { ...params, page, size: AUDIT_PAGE_SIZE };
+  return queryOptions({
+    queryKey: [...auditKeys.all, 'actions', p] as const,
+    queryFn: () =>
+      apiClient.get<Partial<ActionPage> & { items?: ActionRow[] }>(ACTION_LOGS, { params: p }).then((r): ActionPage => ({
+        items: r.data?.items ?? [],
+        total: r.data?.total ?? 0,
+        page: r.data?.page ?? page,
+        pages: r.data?.pages ?? 1,
+      })),
+    retry: false,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Counts per group for the same selection (the group itself is not part of it). */
+export function actionStatsQuery(params: Record<string, string | number>) {
+  return queryOptions({
+    queryKey: [...auditKeys.all, 'action-stats', params] as const,
+    queryFn: () =>
+      apiClient
+        .get<{ total?: number; by_group?: Record<string, number> | null }>(ACTION_LOGS_STATS, { params })
+        .then((r): ActionStats => ({ total: r.data?.total ?? 0, byGroup: r.data?.by_group ?? {} })),
+    staleTime: 30_000,
+    retry: false,
   });
 }

@@ -58,6 +58,7 @@ export function PasswordInput({
         ref={inputRef}
         testID={testID}
         secureTextEntry={!shown}
+        actionSecret
         onFocus={(e) => {
           setFocused(true);
           onFocus?.(e);

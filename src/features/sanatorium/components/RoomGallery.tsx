@@ -1,5 +1,5 @@
 // Full-screen swipe gallery of a room's photos (1600 px images, presigned URLs — no auth header).
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Modal } from '@/components/LockAwareModal';
 import { Image } from 'expo-image';
@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { Text } from '@/ui';
 import type { RoomPhoto } from '../types';
+import { trackImage } from '@/services/actionLog/events';
 
 export type GalleryState = { title: string; photos: RoomPhoto[]; index: number } | null;
 
@@ -26,6 +27,9 @@ function Viewer({ state, onClose }: { state: NonNullable<GalleryState>; onClose:
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(state.index);
   const list = useRef<FlatList<RoomPhoto>>(null);
+  useEffect(() => {
+    trackImage(`${state.title} (${index + 1}/${state.photos.length})`);
+  }, [index, state]);
   // Arrows next to swiping: a mouse (web) cannot swipe, and they help accessibility.
   const go = (to: number) => {
     if (to < 0 || to >= state.photos.length) return;

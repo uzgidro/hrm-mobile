@@ -21,6 +21,9 @@ export interface AuditLog {
   /** Middleware saqlagan so'rov tanasi (parol/token allaqachon `***`) + `target`/`deleted` nusxasi. */
   details?: unknown;
   created_at?: string | null;
+  actor_role?: string | null;
+  session_id?: number | string | null;
+  status_code?: number | null;
 }
 
 export interface AuditPage {
@@ -313,7 +316,7 @@ export function maskSecrets(v: unknown, underSecret = false): unknown {
 }
 
 const SNAPSHOT_META = new Set(['id', 'label']);
-const ENVELOPE = new Set(['target', 'deleted', '_body']);
+const ENVELOPE = new Set(['target', 'deleted', 'created', '_body']);
 
 export interface AuditDetails {
   /** Old → new: middleware oldindan olgan `target` nusxasi va yuborilgan qiymat farq qilsa. */
@@ -322,6 +325,8 @@ export interface AuditDetails {
   fields: { key: string; value: string }[];
   /** Tahrir/o'chirishdan oldingi yozuv nomi (`target`/`deleted` `label`). */
   snapshot: { kind: 'target' | 'deleted'; label: string } | null;
+  /** The record a POST made (`details.created`). */
+  created?: string;
   /** To'liq tana (v2 `<pre>`, maxfiylari maskalangan); tana bo'lmasa `null`. */
   raw: string | null;
 }
@@ -364,7 +369,12 @@ export function describeDetails(details: unknown): AuditDetails {
     }
   }
   const label = shownSnap?.label;
+  const made = isPlain(masked.created) ? masked.created : null;
+  const created = made
+    ? [made.label, made.id != null ? `#${made.id}` : null].filter((v) => v != null && v !== '').join(' ')
+    : '';
   return {
+    ...(created ? { created } : {}),
     changes,
     fields,
     snapshot: kind && label != null && label !== '' ? { kind, label: valueText(label) } : null,

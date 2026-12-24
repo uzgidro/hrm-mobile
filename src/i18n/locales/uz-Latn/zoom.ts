@@ -21,6 +21,7 @@ export default {
   status_ended: 'Yakunlangan',
   min: 'daq',
   requestedBy: "So'ragan",
+  createdBy: 'Yaratdi',
   approvedBy: 'Tasdiqlagan',
   startedBy: 'Boshlagan',
   join: "Qo'shilish",
