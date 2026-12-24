@@ -66,9 +66,9 @@ describe('CardDetailScreen', () => {
     mock.onGet('cards').reply(200, []);
     mock.onPatch('cards/1').reply(200, {});
     mock.onDelete('cards/1').reply(200, {});
-    const { findByTestId, findByText, getByTestId } = await renderWithProviders(<CardDetailScreen />);
-    await findByText('To do');
-    await fireEvent.press(getByTestId('card-column'));
+    const { findByTestId, findByRole, getByTestId } = await renderWithProviders(<CardDetailScreen />);
+    // The column's name comes before the board; the row opens the picker only once the board is there.
+    await fireEvent.press(await findByRole('button', { name: 'To do' }));
     await fireEvent.press(await findByTestId('move-to-11'));
     await waitFor(() => expect(mock.history.patch).toHaveLength(1));
     expect(JSON.parse(mock.history.patch[0].data)).toEqual({ column_id: 11 });
