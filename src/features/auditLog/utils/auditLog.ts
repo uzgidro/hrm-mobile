@@ -2,6 +2,7 @@
 // Faqat o'qish. Ro'yxat serverda sahifalanadi (`audit-logs`, fastapi-pagination: items/total/page/
 // size/pages), toifa sonlari `audit-logs/stats` dan (toifa filtrisiz — v2 bilan bir xil to'plam).
 import type { Tone } from '@/ui';
+import type { RowChange } from './actions';
 
 export interface AuditLog {
   id: number;
@@ -26,6 +27,11 @@ export interface AuditLog {
   actor_role?: string | null;
   session_id?: number | string | null;
   status_code?: number | null;
+  /** The screen it was done on, and the row in words; newer servers only. */
+  page_title?: string | null;
+  sentence?: string | null;
+  changes?: RowChange[] | null;
+  touched?: { title: string; changes?: RowChange[] | null }[] | null;
 }
 
 export interface AuditPage {

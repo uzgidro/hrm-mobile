@@ -126,6 +126,7 @@ export default {
   unknownUser: 'Unknown',
   deletedRecord: 'Deleted record',
   targetRecord: 'Edited record',
+  alsoChanged: 'Also changed by this press',
   changes: 'Changes',
   fields: 'Submitted fields',
   otherFields: 'Other fields',

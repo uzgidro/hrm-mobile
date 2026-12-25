@@ -126,6 +126,7 @@ export default {
   unknownUser: 'Неизвестно',
   deletedRecord: 'Удалённая запись',
   targetRecord: 'Изменённая запись',
+  alsoChanged: 'Этим нажатием также изменено',
   changes: 'Изменения',
   fields: 'Отправленные поля',
   otherFields: 'Прочие поля',

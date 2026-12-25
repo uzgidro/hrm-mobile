@@ -126,6 +126,7 @@ export default {
   unknownUser: "Noma'lum",
   deletedRecord: "O'chirilgan yozuv",
   targetRecord: 'Tahrirlangan yozuv',
+  alsoChanged: 'Shu bosish bilan yana o‘zgardi',
   changes: "O'zgarishlar",
   fields: 'Yuborilgan maydonlar',
   otherFields: 'Boshqa maydonlar',

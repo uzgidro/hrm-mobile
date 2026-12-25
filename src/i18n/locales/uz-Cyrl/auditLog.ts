@@ -126,6 +126,7 @@ export default {
   unknownUser: 'Номаълум',
   deletedRecord: 'Ўчирилган ёзув',
   targetRecord: 'Таҳрирланган ёзув',
+  alsoChanged: 'Шу босиш билан яна ўзгарди',
   changes: 'Ўзгаришлар',
   fields: 'Юборилган майдонлар',
   otherFields: 'Бошқа майдонлар',

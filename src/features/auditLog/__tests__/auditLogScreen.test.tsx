@@ -142,6 +142,24 @@ describe('AuditLogScreen (v2 AuditLogPage)', () => {
     expect(screen.getByTestId('audit-raw')).toHaveTextContent(/"target"/);
   });
 
+  it('a server that words the row: the sentence, the screen, named fields and what else changed', async () => {
+    mock.onGet(AUDIT_LOGS).reply(200, {
+      items: [{
+        ...ROWS[0], page_title: 'Ruxsatlar', sentence: 'Ruxsat va ta’til: so‘rovni tasdiqladi',
+        changes: [{ field: 'status', label: 'Holat', old: 'Kutilmoqda', new: 'Tasdiqlandi' }],
+        touched: [{ title: 'Xodim yangilandi: Karimova Dilnoza', changes: [{ field: 'status', label: 'Holat', old: 'Ishda', new: 'Ta’tilda' }] }],
+      }],
+      total: 1, page: 1, size: 25, pages: 1,
+    });
+    await renderAudit();
+    await fireEvent.press(await screen.findByTestId('audit-row-11'));
+    expect(await screen.findByTestId('audit-sentence')).toHaveTextContent('Ruxsat va ta’til: so‘rovni tasdiqladi');
+    expect(screen.getByText('Ruxsatlar')).toBeTruthy();
+    expect(screen.getByTestId('row-change')).toHaveTextContent('Holat: Kutilmoqda → Tasdiqlandi');
+    expect(screen.getByTestId('row-touched')).toHaveTextContent(/Karimova Dilnoza.*Ishda → Ta’tilda/);
+    expect(screen.queryByTestId('audit-change-status')).toBeNull();
+  });
+
   it("tanasiz yozuv — «so'rov tanasi yo'q»", async () => {
     await renderAudit();
     await fireEvent.press(await screen.findByTestId('audit-row-12'));

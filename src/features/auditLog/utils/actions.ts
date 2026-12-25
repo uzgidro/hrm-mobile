@@ -3,6 +3,13 @@ import type { TFunction } from 'i18next';
 import type { Tone } from '@/ui';
 import { isKnownResource, valueText } from './auditLog';
 
+export interface RowChange {
+  field: string;
+  label?: string | null;
+  old?: unknown;
+  new?: unknown;
+}
+
 export interface ActionRow {
   id: number;
   created_at?: string | null;
@@ -30,7 +37,9 @@ export interface ActionRow {
   /** Newer servers tell the row in words themselves (Uzbek, or Russian with `lang=ru`). */
   sentence?: string | null;
   /** Already worded for reading: `label` is shown, `field` is the column's name. */
-  changes?: { field: string; label?: string | null; old?: unknown; new?: unknown }[] | null;
+  changes?: RowChange[] | null;
+  /** Other records changed by the same press; newer servers only. */
+  touched?: { title: string; changes?: RowChange[] | null }[] | null;
   /** A second line under the sentence. */
   note?: string | null;
   error?: string | null;

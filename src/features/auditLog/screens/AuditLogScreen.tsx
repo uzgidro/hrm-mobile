@@ -83,7 +83,7 @@ function tabsFor(tab: Tab, onChange: (v: Tab) => void, t: TFunction) {
 }
 
 export default function AuditLogScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { sizeClass } = useBreakpoint();
   const compact = sizeClass === 'compact';
   // Opens on the branch chosen in the app; the filter can widen it to all.
@@ -98,7 +98,7 @@ export default function AuditLogScreen() {
   const [viewing, setViewing] = useState<{ row: AuditLog; n: number } | null>(null);
 
   const rangeInvalid = isRangeInvalid(filters);
-  const list = useQuery(auditLogsQuery(auditParams(filters, search), page, !rangeInvalid));
+  const list = useQuery(auditLogsQuery({ ...auditParams(filters, search), ...(i18n.language === 'ru' ? { lang: 'ru' } : {}) }, page, !rangeInvalid));
   const denied = list.isError && !list.data && isAxiosError(list.error) && list.error.response?.status === 403;
   const stats = useQuery(auditStatsQuery(auditParams(filters, search, false), !rangeInvalid && !denied));
   // Sahifalab (2026-10-06): ilgari 20 ta. Logini yo'q xodim jurnalda bo'lmaydi — tashlanadi (v2).

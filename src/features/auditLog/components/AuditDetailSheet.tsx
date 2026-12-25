@@ -10,6 +10,7 @@ import { Sheet, Text } from '@/ui';
 import { describeDetails, shortAgent, type AuditLog } from '../utils/auditLog';
 import { kindBadge, resultKey, roleLabel } from '../utils/actions';
 import { Facts } from './ActionDetailSheet';
+import { RowChanges } from './RowChanges';
 import { MONO, RawBox, Technical } from './Technical';
 
 export function AuditDetailSheet({
@@ -30,6 +31,12 @@ export function AuditDetailSheet({
   return (
     <Sheet visible onClose={onClose} title={t('auditLog.detailTitle')}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
+        {!!row.sentence && (
+          <Text variant="body" weight="600" testID="audit-sentence">
+            {row.sentence}
+          </Text>
+        )}
+        {!!row.sentence && <RowChanges row={{ changes: row.changes, touched: row.touched }} />}
         <Facts
           items={[
             [t('auditLog.colTime'), formatTashkentDateTime(row.created_at)],
@@ -38,6 +45,7 @@ export function AuditDetailSheet({
             [t('auditLog.colRole'), row.actor_role ? roleLabel(row.actor_role, t) : null],
             [t('auditLog.colActorBranch'), row.actor_branch_name || '—'],
             [t('auditLog.colBranch'), row.organization_branch_name || '—'],
+            [t('auditLog.colPage'), row.page_title],
             [t('auditLog.colAction'), kindBadge(row.kind, null, t)?.label ?? actionLabel(row.action)],
             [t('auditLog.colResource'), (row.resource_type && resourceLabel(row.resource_type)) || '—'],
             [t('auditLog.colResult'), result ? t(result) : null],
@@ -52,7 +60,8 @@ export function AuditDetailSheet({
             }`}
           </Text>
         )}
-        {d.changes.length > 0 && (
+        {/* Servers that word the row send names for the fields; the raw keys are for older ones. */}
+        {!row.changes?.length && d.changes.length > 0 && (
           <View style={styles.section}>
             <Text variant="label" tone="muted" weight="700">
               {t('auditLog.changes')}
