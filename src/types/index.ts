@@ -154,6 +154,10 @@ export interface Employee {
   lunch_end_time?: string;
   working_days?: number[];
   job_position?: { id: number; name: string };
+  /** Own wage grade; null = the title's. */
+  razryad?: number | null;
+  /** The grade that applies: own, else the title's. */
+  effective_razryad?: number | null;
   department?: { id: number; name: string; organization_branch_id?: number; has_navbatchilik?: boolean };
   is_multi_org_user?: boolean;
   multi_org_employee_role?: string | string[];
@@ -1041,6 +1045,8 @@ export interface EmployeeDashboardRow {
   job_position?: { id?: number; name?: string | null } | null;
   department?: { id?: number; name?: string | null } | null;
   internal_phone_number?: string | null;
+  /** The grade that applies: own, else the title's. */
+  effective_razryad?: number | null;
   /** Only on `on_leave_employees`: the leave/order category label. */
   category_name?: string | null;
 }

@@ -6,6 +6,7 @@ import { useAuthStore } from '@/store/authStore';
 import i18n from '@/i18n';
 import { DASHBOARD_EMPLOYEES_BY_CATEGORY, TURNSTILE_ATTENDANCE_EVENTS } from '@/api/urls';
 import { foldText, matchesQuery } from '@/utils/searchFold';
+import { compareByRazryad } from '@/utils/attendanceRoster';
 import AttendanceDetailScreen, { rosterCounts } from '../screens/AttendanceDetailScreen';
 
 jest.mock('expo-router', () => ({
@@ -91,6 +92,19 @@ describe("«Mening bo'limim» razryad bo'yicha", () => {
     expect(order()).toEqual(['Abdullayev Aziz', 'Aliyev Bobur', 'Botirov Sardor', 'Gulova Nilufar', 'Valiyev Jasur']);
     await fireEvent.press(screen.getByTestId('roster-scope-department'));
     expect(order()).toEqual(['Valiyev Jasur', 'Gulova Nilufar', 'Aliyev Bobur', 'Botirov Sardor']);
+  });
+});
+
+describe('compareByRazryad', () => {
+  const row = (legal_name: string, title: number | null, effective_razryad?: number | null) => ({
+    employee: { id: 1, legal_name, job_position: { razryad: title }, effective_razryad },
+    status: 'present' as const,
+  });
+  it("prefers the person's effective grade and falls back to the title's", () => {
+    const list = [row('Title 12', 12), row('Own 14', 9, 14), row('No title grade', null, 13), row('Old server', 10, null)];
+    expect(list.sort(compareByRazryad).map((r) => r.employee.legal_name)).toEqual([
+      'Own 14', 'No title grade', 'Title 12', 'Old server',
+    ]);
   });
 });
 

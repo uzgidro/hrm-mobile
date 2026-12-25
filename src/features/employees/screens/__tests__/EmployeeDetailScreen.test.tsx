@@ -81,4 +81,28 @@ describe('EmployeeDetailScreen', () => {
     await screen.findByText(i18n.t('employees.section.contact'));
     expect(screen.queryByText(label)).toBeNull();
   });
+
+  it('the work section shows the effective grade and where it comes from; no grade — no row', async () => {
+    const label = i18n.t('employees.field.razryad');
+    mockParams.id = '9';
+    setUser({ id: 1, type: 'master-admin', employee: null });
+    const card = (extra: object) =>
+      mock.onGet(EMPLOYEE_DETAIL(9)).reply(200, { id: 9, legal_name: 'Karimov Aziz', job_position: { id: 1, name: 'Muhandis' }, ...extra });
+
+    card({ razryad: 14, effective_razryad: 14 });
+    const own = await renderWithProviders(<EmployeeDetailScreen />);
+    expect(await screen.findByText('14 (shaxsiy)')).toBeTruthy();
+    expect(screen.getByText(label)).toBeTruthy();
+    await own.unmount();
+
+    card({ razryad: null, effective_razryad: 11 });
+    const inherited = await renderWithProviders(<EmployeeDetailScreen />);
+    expect(await screen.findByText('11 (lavozim bo‘yicha)')).toBeTruthy();
+    await inherited.unmount();
+
+    card({ razryad: null, effective_razryad: null });
+    await renderWithProviders(<EmployeeDetailScreen />);
+    await screen.findByText(i18n.t('employees.section.work'));
+    expect(screen.queryByText(label)).toBeNull();
+  });
 });

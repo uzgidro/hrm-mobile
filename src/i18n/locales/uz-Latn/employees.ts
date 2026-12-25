@@ -22,6 +22,8 @@ export default {
   detailNotFound: "Ma'lumot topilmadi",
   noEmployeeCard: "Bu hisobda xodim kartasi yo'q",
   noEmployeeCardHint: "Ma'lumotnoma xodimlar uchun — administrator va post hisoblarida shaxsiy karta bo'lmaydi.",
+  razryadOwn: 'shaxsiy',
+  razryadFromTitle: 'lavozim bo‘yicha',
   attendance: 'Davomat',
   presentToDate: 'hozirgi kungacha',
 
@@ -69,6 +71,7 @@ export default {
     email: 'Email',
     department: "Bo'lim",
     position: 'Lavozim',
+    razryad: 'Razryad',
     hireDate: 'Ishga kirgan sana',
     workHours: 'Ish soati',
     lunch: 'Tushlik',

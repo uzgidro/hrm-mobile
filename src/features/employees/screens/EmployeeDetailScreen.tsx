@@ -150,6 +150,15 @@ export default function EmployeeDetailScreen() {
           <Section styles={styles} title={t('employees.section.work')} icon="briefcase">
             <InfoRow styles={styles} label={t('employees.field.department')} value={employee.department?.name} />
             <InfoRow styles={styles} label={t('employees.field.position')} value={employee.job_position?.name} />
+            <InfoRow
+              styles={styles}
+              label={t('employees.field.razryad')}
+              value={
+                employee.effective_razryad != null
+                  ? `${employee.effective_razryad} (${t(employee.razryad != null ? 'employees.razryadOwn' : 'employees.razryadFromTitle')})`
+                  : null
+              }
+            />
             <InfoRow styles={styles} label={t('employees.field.hireDate')} value={employee.job_acceptance_date ? dayjs(employee.job_acceptance_date).format('DD.MM.YYYY') : null} />
             <InfoRow styles={styles} label={t('employees.field.workHours')} value={timeRange(employee.working_hours_start, employee.working_hours_end)} />
             <InfoRow styles={styles} label={t('employees.field.lunch')} value={timeRange(employee.lunch_start_time, employee.lunch_end_time)} />
