@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { TextInput } from '@/ui/scaled';
-import * as DocumentPicker from 'expo-document-picker';
+import * as DocumentPicker from '@/lib/documentPicker';
 import dayjs from 'dayjs';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';

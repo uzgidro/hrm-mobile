@@ -1,5 +1,7 @@
 // In-app capture for the phone check-in photo: FRONT camera only (fixed facing, no flip button,
 // no gallery). Flow: live preview with a face-oval guide -> shutter -> preview -> retake / confirm.
+import i18n from '@/i18n';
+import { trackFiles } from '@/services/actionLog/events';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 import { Modal } from '@/components/LockAwareModal';
@@ -50,6 +52,7 @@ function Body({ onClose, onCaptured }: Omit<Props, 'visible'>) {
     try {
       // skipProcessing false: expo-camera rotates the pixels to match the device orientation.
       const pic = await cameraRef.current.takePictureAsync({ quality: 0.6, skipProcessing: false });
+      trackFiles([{}], i18n.t('auditLog.camera'));
       if (!pic?.uri) throw new Error('no picture');
       setShot({ uri: pic.uri, width: pic.width, height: pic.height });
     } catch {

@@ -8,6 +8,7 @@
 import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { trackFilter } from "@/services/actionLog/events";
 import { useTheme } from "@/theme/ThemeProvider";
 import { pill, radii } from "@/theme/tokens";
 import { Button, Chip, SearchField, Sheet, Text, Toggle } from "@/ui";
@@ -93,7 +94,17 @@ export function ListFilterBar({
   const active = groups.filter((g) => g.value !== g.allValue);
   const allLabel = (g: FilterGroup) => g.allLabel ?? t("common.filterAll");
   const labelOf = (g: FilterGroup) => g.valueLabel ?? g.options.find((o) => o.value === g.value)?.label ?? allLabel(g);
-  const clearAll = () => groups.forEach((g) => g.onChange(g.allValue));
+  // Every way a choice changes (chip, switch, list, removing) goes through here, for the journal.
+  const labelFor = (g: FilterGroup, v: string) =>
+    v === g.allValue ? allLabel(g) : g.options.find((o) => o.value === v)?.label ?? g.valueLabel ?? v;
+  const choose = (g: FilterGroup, v: string) => {
+    if (v !== g.value) trackFilter(g.title, { [g.title]: [labelOf(g), labelFor(g, v)] });
+    g.onChange(v);
+  };
+  const clearAll = () => {
+    trackFilter(t("common.filters"), Object.fromEntries(active.map((g) => [g.title, [labelOf(g), allLabel(g)]])));
+    groups.forEach((g) => g.onChange(g.allValue));
+  };
   const enter = (key: string | null) => {
     setFind("");
     setInside(key);
@@ -123,7 +134,7 @@ export function ListFilterBar({
             <Pressable
               key={g.key}
               testID={`${testID}-active-${g.key}`}
-              onPress={() => g.onChange(g.allValue)}
+              onPress={() => choose(g, g.allValue)}
               hitSlop={{ top: 4, bottom: 4 }}
               accessibilityRole="button"
               accessibilityLabel={`${labelOf(g)}, ${t("common.clear")}`}
@@ -162,7 +173,7 @@ export function ListFilterBar({
                     key={o.value}
                     testID={`${testID}-${long.key}-${o.value}`}
                     onPress={() => {
-                      long.onChange(o.value);
+                      choose(long, o.value);
                       enter(null);
                     }}
                     accessibilityRole="radio"
@@ -194,7 +205,7 @@ export function ListFilterBar({
                       <Toggle
                         testID={`${testID}-${g.key}-${only.value}`}
                         value={g.value === only.value}
-                        onValueChange={(v) => g.onChange(v ? only.value : g.allValue)}
+                        onValueChange={(v) => choose(g, v ? only.value : g.allValue)}
                         accessibilityLabel={only.label}
                       />
                     </View>
@@ -235,7 +246,7 @@ export function ListFilterBar({
                           testID={`${testID}-${g.key}-${o.value}`}
                           label={o.label}
                           selected={g.value === o.value}
-                          onPress={() => g.onChange(o.value)}
+                          onPress={() => choose(g, o.value)}
                         />
                       ))}
                     </View>

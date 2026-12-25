@@ -197,6 +197,9 @@ export function ZoomDetailSheet({ meeting: m, onClose }: { meeting: ZoomMeeting;
           {!!m.requested_by?.legal_name && (
             <Text variant="caption" tone="muted">{`${t('zoom.requestedBy')}: ${m.requested_by.legal_name}`}</Text>
           )}
+          {!!m.created_by_name && m.created_by_name !== m.requested_by?.legal_name && (
+            <Text variant="caption" tone="muted">{`${t('zoom.createdBy')}: ${m.created_by_name}`}</Text>
+          )}
           {!!m.approved_by?.legal_name && (
             <Text variant="caption" tone="muted">{`${t('zoom.approvedBy')}: ${m.approved_by.legal_name}`}</Text>
           )}
@@ -211,7 +214,7 @@ export function ZoomDetailSheet({ meeting: m, onClose }: { meeting: ZoomMeeting;
             </Text>
           )}
           {can.passcode && (
-            <Text variant="caption" tone="muted" selectable>{`${t('zoom.passcode')}: ${m.passcode}`}</Text>
+            <Text variant="caption" tone="muted" selectable testID="zoom-passcode">{`${t('zoom.passcode')}: ${m.passcode}`}</Text>
           )}
           {m.recording_mode === 'cloud' && m.status === 'approved' && (
             <Text variant="caption" tone={m.recording_started_at ? 'danger' : 'subtle'}>

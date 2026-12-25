@@ -43,6 +43,8 @@ export interface ZoomMeeting {
   passcode?: string | null;
   reject_reason?: string | null;
   requested_by?: Person | null;
+  /** Kept even when that person is not an employee; empty for old portal-made meetings. */
+  created_by_name?: string | null;
   approved_by?: Person | null;
   is_started?: boolean;
   can_approve?: boolean | null;

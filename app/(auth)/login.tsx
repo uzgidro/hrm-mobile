@@ -40,6 +40,7 @@ import { Tomchi } from '../../src/ui/mascot/Tomchi';
 import { caretRatio, moodForLogin, type TomchiMood } from '../../src/ui/mascot/tomchiPose';
 import { LANGUAGES, LANGUAGE_FLAG, LANGUAGE_NATIVE_NAME } from '../../src/i18n/locales';
 import { User } from '../../src/types';
+import { ActionCapture } from '../../src/services/actionLog/ActionCapture';
 import { FaceLoginModal } from '../../src/features/faceLogin/FaceLoginModal';
 import { faceLoginEnabled, type FaceTokens } from '../../src/features/faceLogin/api';
 
@@ -373,6 +374,7 @@ export default function LoginScreen() {
       <FaceLoginModal visible={faceOpen} onClose={() => setFaceOpen(false)} onSuccess={handleFaceSuccess} />
 
       <Modal visible={langOpen} transparent animationType="fade" onRequestClose={() => setLangOpen(false)}>
+        <ActionCapture>
         <Pressable style={styles.langBackdrop} onPress={() => setLangOpen(false)}>
           <View style={styles.langMenu}>
             {LANGUAGES.map((lang) => {
@@ -394,6 +396,7 @@ export default function LoginScreen() {
             })}
           </View>
         </Pressable>
+        </ActionCapture>
       </Modal>
     </KeyboardAvoidingView>
   );

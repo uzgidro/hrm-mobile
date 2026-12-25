@@ -11,6 +11,7 @@ import { Avatar, Button, SearchField, Sheet, Text } from '@/ui';
 import { divisionTree, toggleMany, toggleOne } from '../utils/params';
 import type { ReportOption } from '../utils/types';
 import { foldText } from '@/utils/searchFold';
+import { trackChoice } from '@/services/actionLog/events';
 
 type Value = string | number;
 type Item =
@@ -78,6 +79,7 @@ export function OptionsSheet({
       onChange(toggleMany(selected, it.ids, it.picked < it.ids.length));
       return;
     }
+    if (!multiple || !isSel(it.option.value)) trackChoice(title, it.option.label);
     if (multiple) onChange(toggleOne(selected, it.option.value));
     else {
       onChange([it.option.value]);

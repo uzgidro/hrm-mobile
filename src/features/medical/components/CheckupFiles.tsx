@@ -3,7 +3,7 @@
 // `can_edit` / `can_delete` VA tafsilotning `can_add_checkup` (doktorlik) bayrog'i birga.
 import React from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
-import * as DocumentPicker from 'expo-document-picker';
+import * as DocumentPicker from '@/lib/documentPicker';
 import { useTranslation } from 'react-i18next';
 import { getApiErrorMessage } from '@/api/errors';
 import { toast } from '@/lib/toast';

@@ -5,6 +5,7 @@ import { apiClient } from '../api/client';
 import { PUSH_TOKENS } from '../api/urls';
 import type { IconName } from '../components/Icon';
 import i18n from '@/i18n';
+import { trackNotification } from './actionLog/events';
 
 // expo-notifications is loaded lazily and defensively. Importing it at the top
 // level throws in Expo Go (SDK 53+ removed remote push there), which would crash
@@ -232,7 +233,10 @@ export function addNotificationListeners(handlers: {
   try {
     const received = N.addNotificationReceivedListener(() => handlers.onForeground());
     const response = N.addNotificationResponseReceivedListener((r) => {
-      handlers.onTap(routeForNotification(r.notification.request.content.data));
+      const { data, title } = r.notification.request.content;
+      const route = routeForNotification(data);
+      trackNotification(title, route);
+      handlers.onTap(route);
     });
     return () => {
       received.remove();

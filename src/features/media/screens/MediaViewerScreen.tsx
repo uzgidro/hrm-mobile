@@ -10,6 +10,7 @@ import { Screen } from '@/components/Screen';
 import { ScreenHeader, HeaderAction } from '@/components/ScreenHeader';
 import { ErrorState } from '@/ui/StateViews';
 import { guardWebViewNavigation, isTrustedAppUrl } from '@/lib/trustedUrl';
+import { trackFile, trackMedia } from '@/services/actionLog/events';
 import { buildVideoHtml } from '../videoHtml';
 import { decodeMediaUrl } from '../mediaParam';
 
@@ -30,6 +31,13 @@ export default function MediaViewerScreen() {
   const openOutside = () => {
     if (safe) void Linking.openURL(url);
   };
+
+  const name = params.title;
+  useEffect(() => {
+    if (!safe || Platform.OS === 'web') return;
+    if (kind === 'video') return trackMedia(name || t('videoGuide.title'));
+    trackFile(name || t('news.title'));
+  }, [kind, name, safe, t]);
 
   useEffect(() => {
     if (Platform.OS === 'web' && safe) {

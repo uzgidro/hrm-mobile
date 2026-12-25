@@ -1,5 +1,5 @@
-import * as DocumentPicker from 'expo-document-picker';
-import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from '@/lib/documentPicker';
+import * as ImagePicker from '@/lib/imagePicker';
 import type { UploadFile } from '@/api/formFile';
 
 export type ScanSource = 'camera' | 'file';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { Text } from '@/ui/scaled';
-import * as ImagePicker from 'expo-image-picker';
+import * as ImagePicker from '@/lib/imagePicker';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { pill } from '@/theme/tokens';

@@ -8,6 +8,7 @@ import { DatePickerModal } from '@/components/DatePicker';
 import { Icon } from '@/components/Icon';
 import { PickerModal } from '@/components/PickerModal';
 import { FormInput } from '@/components/FormInput';
+import { track } from '@/services/actionLog/queue';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
 import { foldText } from '@/utils/searchFold';
@@ -107,7 +108,10 @@ export function FilterSheet({
     setPmax('');
     setVid('');
   };
-  const apply = () => onApply({ ...d, pmin: numIn(pmin), pmax: numIn(pmax), vid: numIn(vid) });
+  const apply = () => {
+    track('FILTER', { target: t('kpiCorp.filter') });
+    onApply({ ...d, pmin: numIn(pmin), pmax: numIn(pmax), vid: numIn(vid) });
+  };
 
   return (
     <Sheet visible onClose={onClose} scroll title={t('kpiCorp.filter')}>

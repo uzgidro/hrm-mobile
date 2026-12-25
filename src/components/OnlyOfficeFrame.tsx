@@ -14,6 +14,7 @@ import { WebView } from 'react-native-webview';
 import { ONLYOFFICE_SERVER_URL } from '@/api/urls';
 import { guardWebViewNavigation } from '@/lib/trustedUrl';
 import { useTheme } from '@/theme/ThemeProvider';
+import { trackFile } from '@/services/actionLog/events';
 import { ErrorState } from '@/ui/StateViews';
 import {
   buildOnlyOfficeEditorConfig,
@@ -42,6 +43,11 @@ export function OnlyOfficeFrame({ config, errorLabel, title }: FrameProps) {
     () => (isDom ? '' : buildOnlyOfficeHtml({ config, serverUrl: ONLYOFFICE_SERVER_URL, errorLabel, editorType })),
     [isDom, config, errorLabel, editorType],
   );
+
+  const documentName = (config as { document?: { title?: string } }).document?.title ?? title;
+  useEffect(() => {
+    trackFile(documentName);
+  }, [documentName]);
 
   if (isDom) {
     return <OnlyOfficeDomEditor config={config} errorLabel={errorLabel} title={title} editorType={editorType} />;

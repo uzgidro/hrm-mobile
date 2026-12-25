@@ -14,6 +14,7 @@ import { IconButton } from './IconButton';
 import { ModalToasts } from '@/components/ToastHost';
 import { WEB_BREAK } from './webText';
 import { sheetClosed, sheetOpened } from './sheetStore';
+import { trackWindow } from '@/services/actionLog/events';
 
 export const SHEET_INSET = 8;
 
@@ -44,6 +45,11 @@ export function Sheet({
     if (!visible) return undefined;
     sheetOpened();
     return sheetClosed;
+  }, [visible]);
+  useEffect(() => {
+    if (visible) trackWindow(title);
+    // The title may load later; one opening is one event.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
   return (
     <Modal visible={visible} transparent animationType={centered ? 'fade' : 'slide'} onRequestClose={onClose} statusBarTranslucent>

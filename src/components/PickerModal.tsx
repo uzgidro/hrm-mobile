@@ -26,6 +26,7 @@ import { KeyboardAvoider } from './KeyboardAvoider';
 import { useDebouncedValue } from '../lib/useDebouncedValue';
 import { useThumbFallback } from '../lib/useThumbFallback';
 import { foldText } from '@/utils/searchFold';
+import { trackChoice } from '@/services/actionLog/events';
 
 export interface PickerOption {
   value: number;
@@ -176,6 +177,8 @@ export function PickerModal({
                     accessibilityState={{ selected: sel, disabled: locked }}
                     onPress={() => {
                       if (locked) return;
+                      // Un-ticking is a press of its own; only what gets chosen is a choice.
+                      if (!multiple || !sel) trackChoice(title, item.label);
                       if (multiple) onToggle?.(item.value);
                       else onSelect(item.value);
                     }}

@@ -7,6 +7,8 @@
 // `destructive` tints the action button (and icon circle) with the error color
 // for irreversible actions (logout, delete). `icon` defaults to a question mark
 // glyph when omitted.
+import { ActionCapture } from '@/services/actionLog/ActionCapture';
+import { trackWindow } from '@/services/actionLog/events';
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, Modal, Pressable, StyleSheet } from 'react-native';
 import { Text } from '@/ui/scaled';
@@ -58,6 +60,11 @@ export function ConfirmSheet({
   );
 
   useEffect(() => {
+    if (visible) trackWindow(title);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
+
+  useEffect(() => {
     if (!visible) {
       anim.setValue(0);
       return;
@@ -67,6 +74,7 @@ export function ConfirmSheet({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel} statusBarTranslucent>
+      <ActionCapture>
       {/* Tapping the dimmed backdrop dismisses (same as cancel). */}
       <Pressable style={[styles.fill, styles.backdrop, bp.isTablet && styles.fillCentered]} onPress={onCancel}>
         {/* Stop propagation so taps inside the sheet don't dismiss it. */}
@@ -90,6 +98,7 @@ export function ConfirmSheet({
           </Pressable>
         </Animated.View>
       </Pressable>
+      </ActionCapture>
     </Modal>
   );
 }

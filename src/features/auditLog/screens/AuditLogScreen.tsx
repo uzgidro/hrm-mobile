@@ -10,10 +10,10 @@ import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
 import { useBreakpoint } from '@/utils/responsive';
 import { formatTashkentDateTime } from '@/utils/tashkentTime';
-import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { DatePickerModal } from '@/components/DatePicker';
 import { PickerModal, type PickerOption } from '@/components/PickerModal';
 import { useEmployeeListPicker } from '@/lib/useInfinitePicker';
@@ -30,12 +30,15 @@ import {
   PageHeader,
   Pager,
   Screen,
-  SearchField,
+  Segmented,
   SelectField,
   Skeleton,
   Text,
 } from '@/ui';
 import { auditBranchesQuery, auditLogsQuery, auditStatsQuery } from '../api/queries';
+import { ActionsTab } from '../components/ActionsTab';
+import { JournalSearch } from '../components/JournalSearch';
+import { StoryTab } from '../components/StoryTab';
 import { AuditDetailSheet } from '../components/AuditDetailSheet';
 import { OnlineNowCard } from '../components/OnlineNowCard';
 import {
@@ -53,11 +56,31 @@ import {
   type AuditFilters,
   type AuditLog,
 } from '../utils/auditLog';
+import { kindBadge } from '../utils/actions';
 import { FilterButton } from '@/components/ListFilterBar';
 
 type Picker = null | 'user' | 'action' | 'resource' | 'branch' | 'from' | 'to';
 const ALL = -1;
 const fmtDay = (d: string) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}` : '');
+
+type Tab = 'story' | 'audit' | 'actions';
+
+function tabsFor(tab: Tab, onChange: (v: Tab) => void, t: TFunction) {
+  return (
+    <View style={styles.tabs}>
+      <Segmented
+        testID="audit-tabs"
+        value={tab}
+        onChange={onChange}
+        options={[
+          { value: 'story', label: t('auditLog.tabStory') },
+          { value: 'audit', label: t('auditLog.tabAudit') },
+          { value: 'actions', label: t('auditLog.tabActions') },
+        ]}
+      />
+    </View>
+  );
+}
 
 export default function AuditLogScreen() {
   const { t } = useTranslation();
@@ -65,9 +88,9 @@ export default function AuditLogScreen() {
   const compact = sizeClass === 'compact';
   // Opens on the branch chosen in the app; the filter can widen it to all.
   const activeBranch = useActiveBranchId() ?? null;
+  const [tab, setTab] = useState<Tab>('story');
   const [filters, setFilters] = useState<AuditFilters>(() => ({ ...EMPTY_AUDIT_FILTERS, branchId: activeBranch }));
   const [search, setSearch] = useState('');
-  const debounced = useDebouncedValue(search);
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [picker, setPicker] = useState<Picker>(null);
@@ -75,9 +98,9 @@ export default function AuditLogScreen() {
   const [viewing, setViewing] = useState<{ row: AuditLog; n: number } | null>(null);
 
   const rangeInvalid = isRangeInvalid(filters);
-  const list = useQuery(auditLogsQuery(auditParams(filters, debounced), page, !rangeInvalid));
+  const list = useQuery(auditLogsQuery(auditParams(filters, search), page, !rangeInvalid));
   const denied = list.isError && !list.data && isAxiosError(list.error) && list.error.response?.status === 403;
-  const stats = useQuery(auditStatsQuery(auditParams(filters, debounced, false), !rangeInvalid && !denied));
+  const stats = useQuery(auditStatsQuery(auditParams(filters, search, false), !rangeInvalid && !denied));
   // Sahifalab (2026-10-06): ilgari 20 ta. Logini yo'q xodim jurnalda bo'lmaydi — tashlanadi (v2).
   const userPicker = useEmployeeListPicker<Employee & { user_id?: number | null }>({ key: 'audit-users', search: userQuery, enabled: picker === 'user' });
   const users = { ...userPicker, data: userPicker.data.filter((e) => e.user_id != null) };
@@ -89,20 +112,23 @@ export default function AuditLogScreen() {
   };
 
   // Lug'atda yo'q tur — slug bilan, xom kalit emas (v2).
-  const resourceLabel = (r: string) => (isKnownResource(r) ? t(`auditLog.res_${r}`) : r);
+  const resourceLabel = (r: string) => (isKnownResource(r) ? t(`auditLog.res_${r}`) : '');
   const actionLabel = (a?: string | null) => {
     const m = actionMeta(a);
-    return m.labelKey ? t(`auditLog.${m.labelKey}`) : a || '—';
+    return m.labelKey ? t(`auditLog.${m.labelKey}`) : a ? t('auditLog.say_OTHER') : '—';
   };
   const branchName = (id: number | null) =>
     id == null ? '' : branches.data?.find((b) => b.id === id)?.name || `#${id}`;
 
   const header = <PageHeader title={t('auditLog.title')} subtitle={t('auditLog.subtitle')} />;
 
-  if (denied) {
+  const tabs = tabsFor(tab, setTab, t);
+
+  if (denied && tab === 'audit') {
     return (
       <Screen>
         {header}
+        {tabs}
         <Card>
           <EmptyState title={t('auditLog.denied')} message={t('auditLog.deniedHint')} pose="sad" />
         </Card>
@@ -110,9 +136,21 @@ export default function AuditLogScreen() {
     );
   }
 
+  if (tab === 'story') {
+    return <StoryTab header={<>{header}{tabs}</>} initialBranchId={filters.branchId} />;
+  }
+  if (tab === 'actions') {
+    return (
+      <ActionsTab
+        header={<>{header}{tabs}</>}
+        initialBranchId={filters.branchId}
+      />
+    );
+  }
+
   const rows = list.data?.items ?? [];
   const folded = foldedCount(filters);
-  const active = folded > 0 || !!debounced.trim();
+  const active = folded > 0 || !!search.trim();
   const tiles = categoryTiles(stats.data?.byCategory ?? {});
 
   const pickerConfig = (): { title: string; options: PickerOption[]; selected: number | null } => {
@@ -185,11 +223,9 @@ export default function AuditLogScreen() {
       );
     }
     return rows.map((r) => {
-      const m = actionMeta(r.action);
-      const badge = <Badge testID={`audit-action-${r.id}`} label={actionLabel(r.action)} tone={m.tone} />;
-      const resource = r.resource_type
-        ? `${resourceLabel(r.resource_type)}${r.resource_id ? ` #${r.resource_id}` : ''}`
-        : null;
+      const status = kindBadge(r.kind, null, t) ?? { label: actionLabel(r.action), tone: actionMeta(r.action).tone };
+      const badge = <Badge testID={`audit-action-${r.id}`} label={status.label} tone={status.tone} />;
+      const resource = r.resource_type ? resourceLabel(r.resource_type) : null;
       const branch = r.organization_branch_name || r.actor_branch_name;
       return (
         <ListRow
@@ -213,6 +249,7 @@ export default function AuditLogScreen() {
     <View style={styles.root}>
       <Screen refreshing={list.isRefetching} onRefresh={() => void Promise.all([list.refetch(), stats.refetch()])}>
         {header}
+        {tabs}
         <OnlineNowCard />
 
         {/* Joriy tanlov toifalar bo'yicha — ro'yxat bir sahifa, bu butun to'plam. Bosish — filtr. */}
@@ -239,9 +276,10 @@ export default function AuditLogScreen() {
         <View style={styles.filters}>
           <View style={styles.searchRow}>
             <View style={styles.searchBox}>
-              <SearchField
-                value={search}
-                onChangeText={(v) => {
+              <JournalSearch
+                initial={search}
+                busy={list.isFetching}
+                onSearch={(v) => {
                   setSearch(v);
                   setPage(1);
                 }}
@@ -431,6 +469,7 @@ export default function AuditLogScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  tabs: { marginBottom: 12 },
   filters: { gap: 10, marginBottom: 12 },
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchBox: { flex: 1 },

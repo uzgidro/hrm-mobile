@@ -5,7 +5,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
+import * as ImagePicker from '@/lib/imagePicker';
 import { Image } from 'expo-image';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';

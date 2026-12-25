@@ -9,6 +9,7 @@ import React, { useCallback, useRef } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useTranslation } from 'react-i18next';
+import { trackScan } from '@/services/actionLog/events';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
 import { Icon } from '@/components/Icon';
@@ -39,6 +40,7 @@ export function CodeScanner({
     ({ data }: { data: string }) => {
       if (lockedRef.current) return;
       lockedRef.current = true;
+      trackScan();
       onCode(data);
     },
     [onCode],

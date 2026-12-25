@@ -16,6 +16,7 @@ import { monthName, weekdayNameShort } from '@/i18n/dates';
 import { useTightLabel } from '@/store/textSizeStore';
 import { useBreakpoint } from '../utils/responsive';
 import { buildMonthCells, stepHour, stepMinute, WEEK_DAY_INDEXES } from '../utils/calendarGrid';
+import { trackChoice } from '@/services/actionLog/events';
 
 export function DateTimePickerModal({
   visible, value, title, onConfirm, onClose,
@@ -52,7 +53,7 @@ export function DateTimePickerModal({
           <View style={dp.header}>
             <TouchableOpacity onPress={onClose} style={dp.headBtn}><Text style={dp.cancelText}>{t('common.cancel')}</Text></TouchableOpacity>
             <Text style={dp.title}>{title}</Text>
-            <TouchableOpacity onPress={() => { onConfirm(selected.second(0).toISOString()); onClose(); }} style={dp.headBtn}>
+            <TouchableOpacity onPress={() => { trackChoice(title, selected.format('DD.MM.YYYY HH:mm')); onConfirm(selected.second(0).toISOString()); onClose(); }} style={dp.headBtn}>
               <Text style={dp.confirmText}>{t('common.done')}</Text>
             </TouchableOpacity>
           </View>

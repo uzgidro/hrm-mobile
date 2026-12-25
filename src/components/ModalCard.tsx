@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Modal } from '@/components/LockAwareModal';
 import { Text } from '@/ui/scaled';
@@ -11,6 +11,7 @@ import { ff } from '@/theme/typography';
 import { sheetSurface } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { GroundContext } from '@/ui/cardContext';
+import { trackWindow } from '@/services/actionLog/events';
 
 /**
  * Ilova bo'ylab YAGONA dialog-oyna: overlay + karta + sarlavha + (ixtiyoriy
@@ -66,6 +67,10 @@ export function ModalCard({
 }) {
   const { t } = useTranslation();
   const styles = useThemedStyles(makeStyles);
+  useEffect(() => {
+    if (visible) trackWindow(title);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>

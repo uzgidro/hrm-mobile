@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import * as DocumentPicker from 'expo-document-picker';
-import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from '@/lib/documentPicker';
+import * as ImagePicker from '@/lib/imagePicker';
 import { getApiErrorMessage } from '@/api/errors';
 import type { UploadFile } from '@/api/formFile';
 import { Icon } from '@/components/Icon';

@@ -1,6 +1,6 @@
 // One image from the library, downscaled like the room photos, ready for a multipart upload.
 import * as ImageManipulator from 'expo-image-manipulator';
-import * as ImagePicker from 'expo-image-picker';
+import * as ImagePicker from '@/lib/imagePicker';
 import type { UploadFile } from '@/api/formFile';
 import { ensureMediaLibraryAccess } from '@/lib/mediaLibraryAccess';
 import { PHOTO_UPLOAD_QUALITY, downscaleAction } from './roomPhotos';

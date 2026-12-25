@@ -8,6 +8,8 @@ import { User } from '../types';
 import { clearOwnerDrafts, getDraftOwner, setDraftOwner } from '../lib/formDraft';
 import { CLIP_FILES, INDEX as UNSENT_KEY, dropUnsent, forgetUnsent } from '../lib/unsent';
 import { QUEUE_KEY } from '../features/checkin/lib/queue';
+import { endActionSession } from '../services/actionLog/queue';
+import { closeScreen } from '../services/actionLog/screen';
 
 const USER_CACHE_KEY = 'cached_user';
 
@@ -44,6 +46,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: async (opts) => {
+    // Send what this person did while their token still works, then wipe it.
+    closeScreen();
+    await endActionSession(opts?.keepUnsent);
     // Unbind the push token FIRST — the DELETE call needs the bearer token that
     // clearTokens() is about to wipe. Without this the row stayed bound to the
     // employee who logged out, so the next notification for them woke up a

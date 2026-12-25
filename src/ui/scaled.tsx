@@ -15,6 +15,7 @@ import {
   type TextStyle,
 } from 'react-native';
 import { LARGE_SCALE, MAX_TOTAL_SCALE, useTextScale } from '@/store/textSizeStore';
+import { useInputLog } from '@/services/actionLog/input';
 
 /** So `useRef<TextInput>` keeps working. */
 export type TextInput = RNTextInput;
@@ -99,13 +100,21 @@ export function Text({ style, maxFontSizeMultiplier, grow, numberOfLines, ...res
   );
 }
 
-export function TextInput({ style, maxFontSizeMultiplier, ...rest }: TextInputProps & { ref?: React.Ref<RNTextInput> }) {
+/** Every field in the app is this one, so this is where INPUT is journalled. */
+export function TextInput({
+  style,
+  maxFontSizeMultiplier,
+  actionSecret,
+  ...rest
+}: TextInputProps & { ref?: React.Ref<RNTextInput>; actionSecret?: boolean }) {
   const scale = useTextScale();
+  const log = useInputLog({ ...rest, actionSecret });
   const flat = onScale(StyleSheet.flatten(style) as TextStyle | undefined);
-  if (scale === 1) return <RNTextInput {...rest} style={flat} maxFontSizeMultiplier={maxFontSizeMultiplier} />;
+  if (scale === 1) return <RNTextInput {...rest} {...log} style={flat} maxFontSizeMultiplier={maxFontSizeMultiplier} />;
   return (
     <RNTextInput
       {...rest}
+      {...log}
       style={[flat, scaledText(flat, scale, DEFAULT_SIZE)]}
       maxFontSizeMultiplier={osCap(maxFontSizeMultiplier, scale)}
     />

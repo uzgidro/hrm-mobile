@@ -5,8 +5,13 @@
 // questions, and the PIN screen itself asks through it.
 import { Modal as NativeModal, type ModalProps } from 'react-native';
 import { useLockStore } from '@/store/lockStore';
+import { ActionCapture } from '@/services/actionLog/ActionCapture';
 
-export function Modal({ visible = true, ...rest }: ModalProps) {
+export function Modal({ visible = true, children, ...rest }: ModalProps) {
   const locked = useLockStore((s) => s.status === 'locked' || s.status === 'setup-required');
-  return <NativeModal visible={visible && !locked} {...rest} />;
+  return (
+    <NativeModal visible={visible && !locked} {...rest}>
+      <ActionCapture>{children}</ActionCapture>
+    </NativeModal>
+  );
 }

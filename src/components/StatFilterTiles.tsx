@@ -3,6 +3,7 @@
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/ui/scaled';
+import { trackFilter } from '@/services/actionLog/events';
 import { useThemedStyles } from '../theme/ThemeProvider';
 import type { ThemeColors } from '../theme/palettes';
 import { ff } from '../theme/typography';
@@ -40,7 +41,11 @@ export function StatFilterTiles<K extends string>({
           <TouchableOpacity
             key={tile.key}
             style={[styles.tile, on && styles.tileOn]}
-            onPress={() => onSelect(tile.key)}
+            onPress={() => {
+              const before = tiles.find((x) => x.key === active)?.label ?? '';
+              trackFilter(tile.label, { [tile.label]: [before, tile.label] });
+              onSelect(tile.key);
+            }}
             activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}

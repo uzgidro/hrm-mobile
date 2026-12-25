@@ -6,6 +6,7 @@
 import { Platform } from 'react-native';
 import type { AxiosRequestConfig } from 'axios';
 import { apiClient } from '@/api/client';
+import { trackDownload } from '@/services/actionLog/events';
 
 export const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -20,6 +21,7 @@ export async function saveBinaryFile(data: ArrayBuffer, filename: string, mime: 
     a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+    trackDownload(filename);
     return 'saved';
   }
   const fs = await import('expo-file-system');
@@ -30,6 +32,7 @@ export async function saveBinaryFile(data: ArrayBuffer, filename: string, mime: 
     return 'cancelled';
   }
   dir.createFile(filename, mime).write(new Uint8Array(data));
+  trackDownload(filename);
   return 'saved';
 }
 
