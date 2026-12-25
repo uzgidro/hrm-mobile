@@ -14,6 +14,8 @@ export default {
   detailNotFound: 'Данные не найдены',
   noEmployeeCard: 'У этой учётной записи нет карточки сотрудника',
   noEmployeeCardHint: 'Справка — для сотрудников: у администраторов и постов личной карточки нет.',
+  razryadOwn: 'личный',
+  razryadFromTitle: 'по должности',
   attendance: 'Посещаемость',
   presentToDate: 'по настоящее время',
 
@@ -56,6 +58,7 @@ export default {
     email: 'Email',
     department: 'Отдел',
     position: 'Должность',
+    razryad: 'Разряд',
     hireDate: 'Дата приёма на работу',
     workHours: 'Рабочие часы',
     lunch: 'Обед',

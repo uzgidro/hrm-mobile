@@ -14,6 +14,8 @@ export default {
   detailNotFound: 'Маълумот топилмади',
   noEmployeeCard: 'Бу ҳисобда ходим картаси йўқ',
   noEmployeeCardHint: 'Маълумотнома ходимлар учун — администратор ва пост ҳисобларида шахсий карта бўлмайди.',
+  razryadOwn: 'шахсий',
+  razryadFromTitle: 'лавозим бўйича',
   attendance: 'Давомат',
   presentToDate: 'ҳозирги кунгача',
 
@@ -56,6 +58,7 @@ export default {
     email: 'Email',
     department: 'Бўлим',
     position: 'Лавозим',
+    razryad: 'Разряд',
     hireDate: 'Ишга кирган сана',
     workHours: 'Иш соати',
     lunch: 'Тушлик',

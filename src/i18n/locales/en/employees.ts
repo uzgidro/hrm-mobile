@@ -14,6 +14,8 @@ export default {
   detailNotFound: 'Data not found',
   noEmployeeCard: 'This account has no employee card',
   noEmployeeCardHint: 'Details are for employees — administrator and post accounts have no personal card.',
+  razryadOwn: 'own',
+  razryadFromTitle: 'by position',
   attendance: 'Attendance',
   presentToDate: 'to present',
 
@@ -56,6 +58,7 @@ export default {
     email: 'Email',
     department: 'Department',
     position: 'Position',
+    razryad: 'Grade',
     hireDate: 'Hire date',
     workHours: 'Working hours',
     lunch: 'Lunch',

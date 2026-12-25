@@ -29,6 +29,10 @@ export interface RosterEmployee {
   /** `razryad` — by-category (backend 943ffd4) va /normalized (to'liq lavozim) beradi. */
   job_position?: { id?: number; name?: string | null; razryad?: number | null } | null;
   department?: { id?: number; name?: string | null } | null;
+  /** Own wage grade; null = the title's. */
+  razryad?: number | null;
+  /** The grade that applies: own, else the title's. */
+  effective_razryad?: number | null;
 }
 
 /**
@@ -36,8 +40,8 @@ export interface RosterEmployee {
  * (rahbar tepada), razryadsizlar oxirida, keyin ism — backend `sort_by_razryad` bilan bir qoida.
  */
 export function compareByRazryad(a: RosterRow, b: RosterRow): number {
-  const ra = a.employee.job_position?.razryad;
-  const rb = b.employee.job_position?.razryad;
+  const ra = a.employee.effective_razryad ?? a.employee.job_position?.razryad;
+  const rb = b.employee.effective_razryad ?? b.employee.job_position?.razryad;
   if (ra != null || rb != null) {
     if (ra == null) return 1;
     if (rb == null) return -1;
