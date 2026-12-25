@@ -6,37 +6,37 @@ import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { useTranslation } from 'react-i18next';
-import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useEmployeeListPicker } from '@/lib/useInfinitePicker';
 import { formatTashkentDateTime } from '@/utils/tashkentTime';
 import { DatePickerModal } from '@/components/DatePicker';
 import { PickerModal, type PickerOption } from '@/components/PickerModal';
 import type { Employee } from '@/types';
-import { Avatar, Card, Chip, EmptyState, ErrorState, ListRow, Pager, Screen, SearchField, SelectField, Skeleton, Text } from '@/ui';
+import { Avatar, Badge, Card, Chip, EmptyState, ErrorState, ListRow, Pager, Screen, SelectField, Skeleton, Text } from '@/ui';
 import { actionLogsQuery, actionStatsQuery, auditBranchesQuery } from '../api/queries';
-import { ACTION_GROUPS, actionParams, actionSentence, tashkentToday, type ActionFilters, type ActionRow } from '../utils/actions';
+import { ACTION_GROUPS, actionParams, kindBadge, rowSentence, tashkentToday, type ActionFilters, type ActionRow } from '../utils/actions';
 import { ActionDetailSheet } from './ActionDetailSheet';
+import { JournalSearch } from './JournalSearch';
 
 type Picker = null | 'user' | 'branch' | 'from' | 'to';
 const ALL = -1;
 const fmtDay = (d: string) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}` : '');
 
 export function ActionsTab({ header, initialBranchId }: { header: React.ReactNode; initialBranchId: number | null }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang: Record<string, string> = i18n.language === 'ru' ? { lang: 'ru' } : {};
   const [filters, setFilters] = useState<ActionFilters>(() => {
     const today = tashkentToday();
     return { group: 'all', userId: null, userLabel: '', branchId: initialBranchId, from: today, to: today };
   });
   const [search, setSearch] = useState('');
-  const debounced = useDebouncedValue(search);
   const [page, setPage] = useState(1);
   const [picker, setPicker] = useState<Picker>(null);
   const [userQuery, setUserQuery] = useState('');
   const [viewing, setViewing] = useState<ActionRow | null>(null);
 
-  const list = useQuery(actionLogsQuery(actionParams(filters, debounced), page));
+  const list = useQuery(actionLogsQuery({ ...actionParams(filters, search), ...lang }, page));
   // Counts are for the master admin only: a branch admin's 403 just leaves the chips bare.
-  const stats = useQuery(actionStatsQuery(actionParams(filters, debounced, false)));
+  const stats = useQuery(actionStatsQuery(actionParams(filters, search, false)));
   const userPicker = useEmployeeListPicker<Employee & { user_id?: number | null }>({ key: 'audit-users', search: userQuery, enabled: picker === 'user' });
   const branches = useQuery(auditBranchesQuery(picker === 'branch' || filters.branchId != null));
   const denied = list.isError && !list.data && isAxiosError(list.error) && list.error.response?.status === 403;
@@ -81,15 +81,19 @@ export function ActionsTab({ header, initialBranchId }: { header: React.ReactNod
     if (list.isPending) return <Skeleton height={260} />;
     const rows = list.data?.items ?? [];
     if (!rows.length) return <EmptyState title={t('auditLog.empty')} message={t('auditLog.emptyHint')} />;
-    return rows.map((r) => (
+    return rows.map((r) => {
+      const status = kindBadge(r.kind, r.event, t);
+      return (
       <ListRow
         key={r.id}
         testID={`action-row-${r.id}`}
         left={<Avatar name={r.user_name || '?'} size={36} />}
         title={r.user_name || t('auditLog.unknownUser')}
-        subtitle={actionSentence(r, t)}
+        subtitle={rowSentence(r, t, i18n.language)}
         subtitleLines={4}
         below={
+          <View style={styles.below}>
+          {status && <Badge testID={`action-kind-${r.id}`} label={status.label} tone={status.tone} />}
           <Text variant="caption" tone="subtle">
             {[
               formatTashkentDateTime(r.happened_at || r.created_at),
@@ -100,10 +104,12 @@ export function ActionsTab({ header, initialBranchId }: { header: React.ReactNod
               .filter(Boolean)
               .join(' · ')}
           </Text>
+          </View>
         }
         onPress={() => setViewing(r)}
       />
-    ));
+      );
+    });
   };
 
   return (
@@ -124,9 +130,10 @@ export function ActionsTab({ header, initialBranchId }: { header: React.ReactNod
         </View>
 
         <View style={styles.filters}>
-          <SearchField
-            value={search}
-            onChangeText={(v) => {
+          <JournalSearch
+            initial={search}
+            busy={list.isFetching}
+            onSearch={(v) => {
               setSearch(v);
               setPage(1);
             }}
@@ -208,4 +215,5 @@ const styles = StyleSheet.create({
   dates: { flexDirection: 'row', gap: 10 },
   flex: { flex: 1 },
   total: { marginBottom: 4 },
+  below: { gap: 4, alignItems: 'flex-start' },
 });

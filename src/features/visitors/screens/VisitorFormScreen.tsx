@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { View, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator, Image } from 'react-native';
 import { Text } from '@/ui/scaled';
 import { router, useLocalSearchParams } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
+import * as ImagePicker from '@/lib/imagePicker';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { pill, glass } from '@/theme/tokens';

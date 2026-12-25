@@ -1,7 +1,7 @@
 // One finger down and up is one CLICK; a finger that moved was scrolling, not pressing. The target
 // is read when the finger goes DOWN: the press handler may already have left the screen by «up».
 import { Dimensions } from 'react-native';
-import { currentPage, track } from './queue';
+import { currentPage, notePress, track } from './queue';
 import { isSensitive } from './sensitive';
 import { resolvePress, type Fiber, type Pressed } from './resolve';
 
@@ -55,6 +55,7 @@ export function pressEnd(id: number, x: number, y: number): void {
   }
   const hidden = !!pressed.choice && isSensitive(d.page.path);
   const { width, height } = Dimensions.get('window');
+  notePress(hidden ? undefined : pressed.target, pressed.kind);
   track('CLICK', {
     page: d.page,
     target: hidden ? undefined : pressed.target,

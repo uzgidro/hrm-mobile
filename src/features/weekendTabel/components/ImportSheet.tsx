@@ -1,7 +1,7 @@
 // Excel import (web v2 `ImportModal`): pick the branch's filled form, see a dry-run preview, then confirm.
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import * as DocumentPicker from 'expo-document-picker';
+import * as DocumentPicker from '@/lib/documentPicker';
 import { useTranslation } from 'react-i18next';
 import { getApiErrorMessage } from '@/api/errors';
 import type { UploadFile } from '@/api/formFile';

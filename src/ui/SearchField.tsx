@@ -7,6 +7,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { radii } from '@/theme/tokens';
 import { NO_WEB_OUTLINE } from '@/theme/web';
 import { Icon } from '@/components/Icon';
+import { trackTyped } from '@/services/actionLog/events';
 
 export function SearchField({
   value,
@@ -33,7 +34,10 @@ export function SearchField({
       <Icon name="search" size={20} color={c.fg} />
       <TextInput
         value={value}
-        onChangeText={onChangeText}
+        onChangeText={(v) => {
+          trackTyped(v);
+          onChangeText(v);
+        }}
         placeholder={placeholder}
         placeholderTextColor={c.fgSubtle}
         autoFocus={autoFocus}

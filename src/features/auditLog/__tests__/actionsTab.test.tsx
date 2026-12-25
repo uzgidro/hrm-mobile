@@ -43,15 +43,22 @@ describe('«Harakatlar»', () => {
     await fireEvent.press(screen.getByTestId('action-row-1'));
     expect(await screen.findByTestId('action-sentence')).toHaveTextContent('«Saqlash» ni bosdi');
     expect(screen.getByText('Rais')).toBeTruthy();
+    // The session number is for programmers: not on the surface.
+    expect(screen.queryByText('9')).toBeNull();
   });
 
   it('tells every kind of row in words', () => {
     const say = (row: object) => actionSentence({ id: 1, ...row } as never, t);
     expect(say({ event: 'PAGE_LEAVE', page_title: 'Zoom', details: { seconds: 12 } })).toBe('«Zoom» sahifasida 12 soniya bo‘ldi');
-    expect(say({ event: 'CLICK', details: { kind: 'other', x: 5, y: 6 } })).toBe('Bo‘sh joyga bosdi (5, 6)');
+    expect(say({ event: 'CLICK', details: { kind: 'other', x: 5, y: 6, vw: 390, vh: 800 } })).toBe('Bo‘sh joyga bosdi (ekranning yuqori chap qismi)');
     expect(say({ event: 'INPUT', target: 'Parol', details: {} })).toBe('«Parol» maydonini to‘ldirdi');
-    expect(say({ event: 'CREATE', resource_type: 'zoom_meeting', resource_id: '4' })).toBe("Yaratdi: Zoom yig'ilishi «#4»");
+    expect(say({ event: 'CREATE', resource_type: 'zoom_meeting', resource_id: '4' })).toBe("Yaratdi: Zoom yig'ilishi");
+    expect(say({ event: 'CREATE', kind: 'UPDATE', resource_type: 'employee', resource_label: 'Vali' })).toBe('Tahrirladi: Xodim «Vali»');
     expect(say({ event: 'SEARCH', details: { query: 'ali' } })).toBe('«ali» deb qidirdi');
-    expect(say({ event: 'SOMETHING_NEW' })).toBe('SOMETHING_NEW');
+    expect(say({ event: 'SOMETHING_NEW' })).toBe('Boshqa amal');
+    expect(say({ event: 'CHOICE', target: 'Filial', details: { value: 'Chorvoq' } })).toBe('«Filial» uchun «Chorvoq» ni tanladi');
+    expect(say({ event: 'AWAY', details: { seconds: 180 } })).toBe('Boshqa ilovaga o‘tib, 3 daqiqadan keyin qaytdi');
+    expect(say({ event: 'FILE_PICK', details: { names: ['a.pdf'], count: 1 } })).toBe('Fayl tanladi: a.pdf');
+    expect(say({ event: 'ERROR', status_code: 500, details: { method: 'POST', endpoint: '/x' }, target: 'Saqlash' })).toBe('Xato yuz berdi: Saqlash');
   });
 });

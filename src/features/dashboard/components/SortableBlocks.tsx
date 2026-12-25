@@ -10,6 +10,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { moduleTint, radii } from '@/theme/tokens';
 import { Icon } from '@/components/Icon';
 import { Text } from '@/ui';
+import { trackDrag } from '@/services/actionLog/events';
 import { useTextScale } from '@/store/textSizeStore';
 import { accentFill } from '@/theme/accents';
 import { osCap } from '@/ui/scaled';
@@ -40,6 +41,7 @@ export function SortableBlocks({
   items?: Record<string, BlockLook>;
   actions: (block: HomeBlockKey) => React.ReactNode;
 }) {
+  const name = useBlockName();
   const { fontScale } = useWindowDimensions();
   const reduced = useReducedMotion();
   const epoch = useBackgroundEpoch();
@@ -82,7 +84,12 @@ export function SortableBlocks({
         activeItemScale={reduced ? 1 : 1.02}
         activationAnimationDuration={reduced ? 0 : 150}
         dropAnimationDuration={reduced ? 0 : 200}
-        onDragEnd={({ fromIndex, toIndex }) => onReorder(fromIndex, toIndex)}
+        onDragEnd={({ fromIndex, toIndex }) => {
+          const moved = data[fromIndex];
+          const def = moved && blockDef(moved);
+          if (fromIndex !== toIndex) trackDrag(def ? name(moved, items?.[moved]) : undefined, toIndex + 1);
+          onReorder(fromIndex, toIndex);
+        }}
       />
     </View>
   );

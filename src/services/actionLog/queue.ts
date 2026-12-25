@@ -13,7 +13,8 @@ import { readEvents, writeEvents } from './store';
 
 export type ActionEventName =
   | 'PAGE_OPEN' | 'PAGE_LEAVE' | 'CLICK' | 'INPUT' | 'SEARCH' | 'WINDOW_OPEN'
-  | 'IMAGE_OPEN' | 'FILE_OPEN' | 'DOWNLOAD' | 'PRINT' | 'COPY';
+  | 'IMAGE_OPEN' | 'FILE_OPEN' | 'DOWNLOAD' | 'PRINT' | 'COPY' | 'FILTER' | 'SUBMIT' | 'CHOICE'
+  | 'FILE_PICK' | 'MEDIA' | 'AWAY' | 'NOTICE' | 'DRAG' | 'SHORTCUT';
 
 export type ActionEvent = {
   event: ActionEventName;
@@ -57,6 +58,23 @@ export function setCurrentPage(path: string, title: string): void {
 }
 
 export const actionOwner = () => owner;
+
+/** The latest button-like press: what a form send or a file pick that follows is named after. */
+let pressed: { target?: string; kind: string; at: number } | null = null;
+export const notePress = (target: string | undefined, kind: string) => {
+  pressed = { target, kind, at: Date.now() };
+};
+export const lastPress = () => pressed;
+
+/** On private screens these events may name things only by the app's own captions. */
+const CAPTION_ONLY = new Set<ActionEventName>([
+  'CLICK', 'INPUT', 'WINDOW_OPEN', 'CHOICE', 'FILTER', 'SUBMIT', 'DRAG', 'NOTICE', 'MEDIA', 'FILE_PICK', 'IMAGE_OPEN', 'FILE_OPEN',
+]);
+/** ...and these fields of their data are never sent from there. */
+const PRIVATE_DATA = ['value', 'changes', 'names', 'checked'];
+
+const withoutPrivate = (data: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(data).filter(([k]) => !PRIVATE_DATA.includes(k)));
 
 const cap = (list: Queued[]) => (list.length > CAP ? list.slice(list.length - CAP) : list);
 const isQueued = (e: unknown): e is Queued =>
@@ -128,12 +146,12 @@ export function track(event: ActionEventName, input: TrackInput = {}): void {
       page: where.path,
       title: where.title.slice(0, 160),
     };
-    const guarded = isSensitive(where.path) && (event === 'CLICK' || event === 'INPUT' || event === 'WINDOW_OPEN');
+    const guarded = isSensitive(where.path) && CAPTION_ONLY.has(event);
     const target = clean(guarded ? captionOnly(input.target) : input.target);
     const place = clean(guarded ? captionPlace(input.place) : input.place);
     if (target) item.target = target;
     if (place) item.place = place;
-    if (input.data) item.data = input.data;
+    if (input.data) item.data = guarded ? withoutPrivate(input.data) : input.data;
     items = cap([...items, item]);
     persistSoon();
     if (items.length >= FLUSH_AT) void flush();
@@ -167,7 +185,8 @@ async function send(userId: number, keepalive: boolean): Promise<void> {
           Authorization: `Bearer ${token}`,
           ...((branch as { headers?: Record<string, string> }).headers ?? {}),
         },
-        body: JSON.stringify({ source: 'mobile', events: batch.map(({ id: _id, ...e }) => e) }),
+        // `sent_at` lets the server correct a phone clock that is off.
+        body: JSON.stringify({ source: 'mobile', sent_at: Date.now(), events: batch.map(({ id: _id, ...e }) => e) }),
         signal: abort.signal,
         keepalive,
       });
@@ -254,6 +273,7 @@ export function __resetActionQueue(): void {
   failures = 0;
   retryAt = 0;
   refusedToken = null;
+  pressed = null;
   page = { path: '/', title: '' };
 }
 

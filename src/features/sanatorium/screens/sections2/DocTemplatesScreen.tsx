@@ -2,7 +2,7 @@
 // download of the current template, DOCX upload and reset to the built-in default.
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import * as DocumentPicker from 'expo-document-picker';
+import * as DocumentPicker from '@/lib/documentPicker';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { SANATORIUM_DOC_TEMPLATE_DOWNLOAD } from '@/api/urls';

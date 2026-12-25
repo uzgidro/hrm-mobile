@@ -26,6 +26,7 @@ import {
   type QrPayload,
 } from '../api/mutations';
 import { toast } from '@/lib/toast';
+import { trackScan } from '@/services/actionLog/events';
 
 type Phase = 'scanning' | 'confirm' | 'sending' | 'done';
 
@@ -50,6 +51,7 @@ export default function QrScanScreen() {
       const parsed = parseQrPayload(data);
       if (!parsed) return; // begona QR — jimgina e'tiborsiz qoldiramiz
       lockedRef.current = true;
+      trackScan();
       setError(null);
       try {
         const res = await qrScan(parsed);

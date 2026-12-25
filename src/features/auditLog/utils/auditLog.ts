@@ -6,6 +6,8 @@ import type { Tone } from '@/ui';
 export interface AuditLog {
   id: number;
   action?: string | null;
+  /** What was really done; newer servers only. */
+  kind?: string | null;
   method?: string | null;
   endpoint?: string | null;
   resource_type?: string | null;

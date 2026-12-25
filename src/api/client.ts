@@ -9,7 +9,7 @@ import {
 } from './authToken';
 import { withoutUnknownFields } from './olderServer';
 import { addBranch } from './branchScope';
-import { trackSearch } from '../services/actionLog/events';
+import { trackSearch, trackSubmit } from '../services/actionLog/events';
 
 // Web bilan bir xil (`hr` so'rov qatlami — 30s). 15s edi va HUJJAT
 // yaratadigan amallar (kelishuv/rad etish, ro'yxatga olish, muhr) serverda
@@ -34,6 +34,7 @@ apiClient.interceptors.request.use(async (config) => {
   const token = await getAccessToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   trackSearch(config);
+  trackSubmit(config);
   return addBranch(config);
 });
 

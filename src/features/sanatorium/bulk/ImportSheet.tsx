@@ -2,7 +2,7 @@
 // optionally only the rows with errors, then save. One bad row never blocks the good ones.
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import * as DocumentPicker from 'expo-document-picker';
+import * as DocumentPicker from '@/lib/documentPicker';
 import { useTranslation } from 'react-i18next';
 import type { UploadFile } from '@/api/formFile';
 import { toast } from '@/lib/toast';

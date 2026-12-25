@@ -2,8 +2,8 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
-import * as DocumentPicker from 'expo-document-picker';
-import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from '@/lib/documentPicker';
+import * as ImagePicker from '@/lib/imagePicker';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 import { getApiErrorMessage } from '@/api/errors';

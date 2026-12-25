@@ -49,6 +49,12 @@ const ROWS = [
 const listCalls = (m: MockAdapter) => m.history.get.filter((r) => r.url === AUDIT_LOGS);
 const lastList = (m: MockAdapter) => listCalls(m)[listCalls(m).length - 1]!.params;
 
+/** The screen opens on «Kim nima qildi»; these are about the audit list beside it. */
+async function renderAudit() {
+  await renderWithProviders(<AuditLogScreen />);
+  await fireEvent.press(await screen.findByText('Audit'));
+}
+
 describe('AuditLogScreen (v2 AuditLogPage)', () => {
   const mock = new MockAdapter(apiClient);
   beforeEach(async () => {
@@ -75,18 +81,18 @@ describe('AuditLogScreen (v2 AuditLogPage)', () => {
 
   it('opens on the branch chosen in the app', async () => {
     useBranchStore.setState({ userId: master.id, selected: 7 });
-    await renderWithProviders(<AuditLogScreen />);
+    await renderAudit();
     await waitFor(() => expect(mock.history.get.find((r) => r.url === AUDIT_LOGS)?.params).toMatchObject({ organization_branch_id: 7 }));
   });
 
   it("ro'yxat: amal yorlig'i, resurs, Toshkent vaqti; noma'lum kod/slug xom kalitsiz; server sahifalash", async () => {
-    await renderWithProviders(<AuditLogScreen />);
+    await renderAudit();
     expect(await screen.findByText('Aliyev Vali', { exact: false })).toBeTruthy();
     expect(lastList(mock)).toEqual({ page: 1, size: 25 });
     expect(screen.getByTestId('audit-action-11')).toHaveTextContent('Tahrirlash');
-    expect(screen.getByText("05.10.2026 14:05 · Ruxsat so'rovi #7 · Chorvoq GES")).toBeTruthy();
+    expect(screen.getByText("05.10.2026 14:05 · Ruxsat so'rovi · Chorvoq GES")).toBeTruthy();
     expect(screen.getByTestId('audit-action-12')).toHaveTextContent('Zaxira nusxa');
-    expect(screen.getByText('05.10.2026 13:00 · something_new')).toBeTruthy();
+    expect(screen.getByText('05.10.2026 13:00')).toBeTruthy();
     expect(screen.getByText("Noma'lum")).toBeTruthy();
     expect(screen.getByTestId('audit-total')).toHaveTextContent('Jami: 60 ta yozuv');
     await fireEvent.press(screen.getByTestId('pager-next'));
@@ -94,7 +100,7 @@ describe('AuditLogScreen (v2 AuditLogPage)', () => {
   });
 
   it('onlayn: son, bugungi va rekord; toifa plitkasi bosilsa — filtr (stats toifasiz)', async () => {
-    await renderWithProviders(<AuditLogScreen />);
+    await renderAudit();
     await waitFor(async () => expect(await screen.findByTestId('audit-online-peaks')).toHaveTextContent('Bugungi eng yuqori: 9 · Rekord: 31'));
     await waitFor(() => expect(screen.getByTestId('audit-online-count')).toHaveTextContent('7'));
     await fireEvent.press(await screen.findByTestId('audit-cat-errors'));
@@ -104,7 +110,7 @@ describe('AuditLogScreen (v2 AuditLogPage)', () => {
   });
 
   it("qidiruv va filtrlar serverga: foydalanuvchi (user_id, loginsizlar yo'q), xato guruhi, sana", async () => {
-    await renderWithProviders(<AuditLogScreen />);
+    await renderAudit();
     await screen.findByTestId('audit-row-11');
     await fireEvent.changeText(screen.getByPlaceholderText(i18n.t('auditLog.searchPlaceholder')), 'work');
     await waitFor(() => expect(lastList(mock)).toEqual({ search: 'work', page: 1, size: 25 }));
@@ -122,9 +128,13 @@ describe('AuditLogScreen (v2 AuditLogPage)', () => {
   });
 
   it("tafsilot: endpoint, qurilma, o'zgarish «eski → yangi», maskalangan maydon, to'liq tana", async () => {
-    await renderWithProviders(<AuditLogScreen />);
+    await renderAudit();
     await fireEvent.press(await screen.findByTestId('audit-row-11'));
-    expect(await screen.findByTestId('audit-endpoint')).toHaveTextContent('PUT /work-leaves/7');
+    expect(await screen.findByTestId('audit-change-status')).toBeTruthy();
+    // Codes, addresses and the raw body are folded away until asked for.
+    expect(screen.queryByTestId('audit-endpoint')).toBeNull();
+    await fireEvent.press(screen.getByTestId('technical-toggle'));
+    expect(screen.getByTestId('audit-endpoint')).toHaveTextContent('PUT /work-leaves/7');
     expect(screen.getByText('Mobil ilova · Android')).toBeTruthy();
     expect(screen.getByTestId('audit-snapshot')).toHaveTextContent('Tahrirlangan yozuv: vacation');
     expect(screen.getByTestId('audit-change-status')).toHaveTextContent('status: pending → approved');
@@ -133,14 +143,15 @@ describe('AuditLogScreen (v2 AuditLogPage)', () => {
   });
 
   it("tanasiz yozuv — «so'rov tanasi yo'q»", async () => {
-    await renderWithProviders(<AuditLogScreen />);
+    await renderAudit();
     await fireEvent.press(await screen.findByTestId('audit-row-12'));
+    await fireEvent.press(await screen.findByTestId('technical-toggle'));
     expect(await screen.findByText("So'rov tanasi yo'q (o'qish yoki yuklab olish amali).")).toBeTruthy();
   });
 
   it("server 403 — «Ruxsat yo'q» (statistika so'ralmaydi qayta)", async () => {
     mock.onGet(AUDIT_LOGS).reply(403, { detail: "Ruxsat yo'q" });
-    await renderWithProviders(<AuditLogScreen />);
+    await renderAudit();
     expect(await screen.findByText('Audit jurnali faqat asosiy administrator uchun ochiq.')).toBeTruthy();
   });
 });
