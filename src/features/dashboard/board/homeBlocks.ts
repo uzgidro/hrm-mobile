@@ -25,7 +25,7 @@ export const HOME_BLOCK_KEYS = [
   'agenda', 'signing', 'desk', 'leaves', 'request', 'today', 'quick', 'system',
   'hero', 'myday', 'timeline', 'stats', 'week',
   'presence', 'pulse', 'late', 'tiles', 'live', 'status',
-  'quiz', 'birthdays', 'news', 'composition', 'discipline',
+  'birthdays', 'news', 'composition', 'discipline',
 ] as const;
 export type BuiltinKey = (typeof HOME_BLOCK_KEYS)[number];
 export type CustomKind = 'mod' | 'page' | 'note';
@@ -124,9 +124,6 @@ export const HOME_BLOCKS: Record<BuiltinKey, HomeBlockDef> = {
   tiles: { titleKey: 'dashboard.customise.blockTiles', icon: 'grid', tint: 'violet', available: apparatus },
   live: { titleKey: 'dashboard.home.live', icon: 'eye', tint: 'green', available: apparatus },
   status: { titleKey: 'dashboard.home.todayStatus', icon: 'chart', tint: 'violet', available: apparatus },
-  // «Eng zukko xodimlar» (daily quiz): offered to everyone, drawn only where the server says the
-  // quiz runs (Gidro, BFD) — HomeBlocks drops it from the layout otherwise.
-  quiz: { titleKey: 'dashboard.home.quizTop', icon: 'graduation', tint: 'amber', available: () => true },
   birthdays: { titleKey: 'dashboard.home.birthdays', icon: 'gift', tint: 'pink', available: () => true },
   composition: { titleKey: 'dashboard.home.composition', icon: 'users', tint: 'violet', available: apparatus },
   discipline: { titleKey: 'dashboard.home.discipline', icon: 'checklist', tint: 'pink', available: apparatus },

@@ -16,8 +16,6 @@ import { canAccessPage } from '@/utils/roles';
 import { quickActions } from '../../board/homePersona';
 import { faceQuery } from '../../faces/faceQueries';
 import { agendaOf, todayItems, type TodayItem } from '../../utils/homeFacts';
-import { homeQuizTopQuery } from '../../api/queries';
-import { QuizTopCard } from '../shared/QuizTopCard';
 import { BlockError, RowsSkeleton, useSilent, useTagPlace } from '../blockState';
 
 const go = (href: string | Href) => () => router.push(href as Href);
@@ -93,22 +91,6 @@ export function QuickBlock() {
         <QuickActions key={row[0]?.key ?? 'none'} items={row} />
       ))}
     </View>
-  );
-}
-
-/** Drawn only where the server says the quiz runs. */
-export function QuizBlock({ branchId }: { branchId: number | undefined }) {
-  const q = useInfiniteQuery(homeQuizTopQuery(branchId));
-  const pages = q.data?.pages;
-  const on = pages?.[0]?.enabled === true;
-  useSilent(!on);
-  if (!on) return null;
-  return (
-    <QuizTopCard
-      data={{ ...pages![0]!, items: pages!.flatMap((p) => p?.items ?? []) }}
-      loading={false}
-      more={{ has: !!q.hasNextPage, loading: q.isFetchingNextPage, next: () => void q.fetchNextPage() }}
-    />
   );
 }
 

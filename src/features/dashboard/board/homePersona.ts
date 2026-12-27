@@ -40,15 +40,15 @@ export function homePersona(user: User | null | undefined): HomePersona {
 const DUTY = ['trip', 'sanatorium', 'doctor', 'health'] as const satisfies readonly BuiltinKey[];
 
 export const PERSONA_HOME: Record<HomePersona, readonly BuiltinKey[]> = {
-  employee: [...DUTY, 'hero', 'desk', 'quick', 'request', 'week', 'birthdays', 'today', 'quiz', 'news'],
-  duty: [...DUTY, 'desk', 'myday', 'quick', 'request', 'today', 'birthdays', 'quiz', 'news'],
-  head: [...DUTY, 'hero', 'leaves', 'desk', 'quick', 'week', 'birthdays', 'today', 'quiz', 'news'],
-  chairman: [...DUTY, 'agenda', 'pulse', 'leaves', 'today', 'birthdays', 'composition', 'discipline', 'quiz', 'news'],
-  deputy: [...DUTY, 'signing', 'presence', 'leaves', 'today', 'birthdays', 'composition', 'discipline', 'quiz', 'news'],
-  viewer: [...DUTY, 'presence', 'desk', 'quick', 'late', 'live', 'myday', 'today', 'birthdays', 'quiz', 'news'],
-  accounting: [...DUTY, 'presence', 'desk', 'quick', 'late', 'myday', 'today', 'birthdays', 'quiz', 'news'],
-  hr: [...DUTY, 'presence', 'desk', 'quick', 'late', 'composition', 'week', 'birthdays', 'quiz', 'news'],
-  master: [...DUTY, 'presence', 'desk', 'system', 'quick', 'late', 'composition', 'discipline', 'birthdays', 'quiz', 'news'],
+  employee: [...DUTY, 'hero', 'desk', 'quick', 'request', 'week', 'birthdays', 'today', 'news'],
+  duty: [...DUTY, 'desk', 'myday', 'quick', 'request', 'today', 'birthdays', 'news'],
+  head: [...DUTY, 'hero', 'leaves', 'desk', 'quick', 'week', 'birthdays', 'today', 'news'],
+  chairman: [...DUTY, 'agenda', 'pulse', 'leaves', 'today', 'birthdays', 'composition', 'discipline', 'news'],
+  deputy: [...DUTY, 'signing', 'presence', 'leaves', 'today', 'birthdays', 'composition', 'discipline', 'news'],
+  viewer: [...DUTY, 'presence', 'desk', 'quick', 'late', 'live', 'myday', 'today', 'birthdays', 'news'],
+  accounting: [...DUTY, 'presence', 'desk', 'quick', 'late', 'myday', 'today', 'birthdays', 'news'],
+  hr: [...DUTY, 'presence', 'desk', 'quick', 'late', 'composition', 'week', 'birthdays', 'news'],
+  master: [...DUTY, 'presence', 'desk', 'system', 'quick', 'late', 'composition', 'discipline', 'birthdays', 'news'],
 };
 
 export interface QuickAction {

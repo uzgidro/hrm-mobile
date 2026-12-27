@@ -56,7 +56,7 @@ const opens = (u: User) => {
   if (board !== 'employee' && board !== 'leader') return board;
   return visibleHome(builtinHome(homePersona(u)), u, board);
 };
-const REST: HomeBlockKey[] = ['today', 'birthdays', 'quiz', 'news'];
+const REST: HomeBlockKey[] = ['today', 'birthdays', 'news'];
 const nurse = { ...employee, nurse_branch_ids: [1] } as unknown as User;
 const registrar = { ...employee, sanatorium_home: true, sanatorium_roles: ['registrar'] } as unknown as User;
 const doctor = { ...employee, is_doctor: true, medical_reception: false } as unknown as User;
@@ -65,7 +65,7 @@ const chairman = role('ministr', { chairman_tasks_allowed: true });
 
 describe('what each role opens with', () => {
   it('employee: own day, what waits, shortcuts, own request', () =>
-    expect(opens(employee)).toEqual(['trip', 'hero', 'desk', 'quick', 'request', 'week', 'birthdays', 'today', 'quiz', 'news']));
+    expect(opens(employee)).toEqual(['trip', 'hero', 'desk', 'quick', 'request', 'week', 'birthdays', 'today', 'news']));
   it('nurse: the health check before anything else', () => {
     expect(homePersona(nurse)).toBe('duty');
     expect(opens(nurse)).toEqual(['trip', 'health', 'desk', 'myday', 'quick', 'request', ...REST]);
@@ -76,7 +76,7 @@ describe('what each role opens with', () => {
   });
   it('department head: own day, then the requests to answer', () => {
     expect(homePersona(head)).toBe('head');
-    expect(opens(head)).toEqual(['trip', 'hero', 'leaves', 'desk', 'quick', 'week', 'birthdays', 'today', 'quiz', 'news']);
+    expect(opens(head)).toEqual(['trip', 'hero', 'leaves', 'desk', 'quick', 'week', 'birthdays', 'today', 'news']);
   });
   it('sanatorium staff: the day of the sanatorium first', () => {
     expect(homePersona(registrar)).toBe('duty');
@@ -85,8 +85,8 @@ describe('what each role opens with', () => {
   it('an employee only linked to a sanatorium, without a role in it, is an employee', () =>
     expect(homePersona({ ...employee, sanatorium_home: true } as User)).toBe('employee'));
   it.each<[string, HomePersona, HomeBlockKey[]]>([
-    ['hr', 'hr', ['trip', 'presence', 'desk', 'quick', 'late', 'composition', 'week', 'birthdays', 'quiz', 'news']],
-    ['deputy', 'deputy', ['trip', 'signing', 'presence', 'leaves', 'today', 'birthdays', 'composition', 'discipline', 'quiz', 'news']],
+    ['hr', 'hr', ['trip', 'presence', 'desk', 'quick', 'late', 'composition', 'week', 'birthdays', 'news']],
+    ['deputy', 'deputy', ['trip', 'signing', 'presence', 'leaves', 'today', 'birthdays', 'composition', 'discipline', 'news']],
     ['dashboard', 'viewer', ['trip', 'presence', 'desk', 'quick', 'late', 'live', 'myday', ...REST]],
     ['nazoratchi', 'viewer', ['trip', 'presence', 'desk', 'quick', 'live', 'myday', ...REST]],
     ['accounting', 'accounting', ['trip', 'presence', 'desk', 'quick', 'myday', ...REST]],
@@ -99,7 +99,7 @@ describe('what each role opens with', () => {
     expect(opens(chairman).slice(0, 4)).toEqual(['trip', 'agenda', 'pulse', 'leaves']);
   });
   it('master admin: the company and the system, nothing personal', () =>
-    expect(opens(master)).toEqual(['presence', 'desk', 'system', 'quick', 'late', 'composition', 'discipline', 'birthdays', 'quiz', 'news']));
+    expect(opens(master)).toEqual(['presence', 'desk', 'system', 'quick', 'late', 'composition', 'discipline', 'birthdays', 'news']));
   it.each([['kpp', 'post'], ['guest', 'guest'], ['admin', 'admin']])('%s has no board of its own', (type, where) =>
     expect(opens({ id: 5, type } as unknown as User)).toBe(where));
   it('nobody is given the same block twice', () => {
@@ -139,9 +139,9 @@ describe('an arrangement saved before the new blocks', () => {
   it('an empty screen stays empty', () => expect(read({ blocks: [] }, 'employee', 'employee')).toEqual([]));
   it('blocks a newer app knows are skipped', () =>
     expect(read({ v: 9, blocks: ['hologram', 'week'] }, 'employee', 'employee')).toEqual(['week']));
-  it('every block of the old boards is still known', () => {
+  it('every block of the old boards is still known; the removed quiz block is dropped', () => {
     const old = ['sanatorium', 'health', 'trip', 'leaves', 'hero', 'timeline', 'stats', 'week', 'quiz', 'birthdays', 'tiles', 'live', 'status', 'composition', 'discipline'];
-    expect(read({ v: 2, blocks: old }, 'hr')).toEqual(old);
+    expect(read({ v: 2, blocks: old }, 'hr')).toEqual(old.filter((k) => k !== 'quiz'));
   });
 });
 

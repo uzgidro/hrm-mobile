@@ -24,7 +24,7 @@ import { BlockError, SilenceProvider } from './blockState';
 import { AgendaBlock, DeskBlock, LeavesBlock, RequestBlock, SigningBlock } from './blocks/ActBlocks';
 import { LateBlock, PresenceBlock, PulseBlock, SystemBlock } from './blocks/CompanyBlocks';
 import { DoctorBlock, HealthBlock, SanatoriumBlock } from './blocks/DutyBlocks';
-import { NewsBlock, QuickBlock, QuizBlock, TodayBlock } from './blocks/PersonalBlocks';
+import { NewsBlock, QuickBlock, TodayBlock } from './blocks/PersonalBlocks';
 import { LiveBlock, StatusBlock, TilesBlock } from './leader/dayBlocks';
 import { useBoardDay } from './leader/useBoardDay';
 import { CompositionCard } from './leader/CompositionCard';
@@ -120,7 +120,7 @@ export function HomeBlocks({
   const large = useLargeText();
 
   // Blocks with nothing to say take no room. They stay mounted out of sight, so a new request
-  // or a quiz result brings them back.
+  // brings them back.
   const [silent, setSilent] = useState<Partial<Record<HomeBlockKey, boolean>>>({});
   const [seen, setSeen] = useState<ReadonlySet<HomeBlockKey>>(new Set());
   const see = useCallback((keys: readonly HomeBlockKey[]) => setSeen((s) => (keys.every((k) => s.has(k)) ? s : new Set([...s, ...keys]))), []);
@@ -208,9 +208,6 @@ export function HomeBlocks({
         return <LiveBlock branchId={activeBranchId} />;
       case 'status':
         return <StatusBlock branchId={activeBranchId} />;
-      case 'quiz':
-        // The leader board asks about the chosen branch, an employee about their own.
-        return <QuizBlock branchId={board === 'employee' ? undefined : activeBranchId} />;
       case 'news':
         return <NewsBlock />;
       case 'birthdays':

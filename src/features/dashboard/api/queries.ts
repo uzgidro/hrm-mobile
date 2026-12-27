@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { infiniteQueryOptions, queryOptions, useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 import { unwrapList } from '@/api/response';
 import {
@@ -8,7 +8,6 @@ import {
   TURNSTILE_ATTENDANCE_EVENTS,
   TURNSTILE_ATTENDANCE_NORMALIZED,
   EMPLOYEES_BIRTHDAYS,
-  DASHBOARD_QUIZ_TOP,
   TURNSTILE_DAY_BOARD,
   DASHBOARD_EMPLOYEES_BY_CATEGORY,
   DASHBOARD_OVERDUE_TASKS,
@@ -318,69 +317,3 @@ export function homeBirthdaysQuery(branchId: number | undefined) {
   });
 }
 
-/* ── «Eng zukko xodimlar» (daily quiz) ───────────────────────────────── */
-
-export interface QuizTopRow {
-  rank: number;
-  /** The AD display name the quiz sends. */
-  full_name: string;
-  department: string | null;
-  score: number | null;
-  max_score: number | null;
-  percent: number;
-  duration_s: number | null;
-  /** The linked HR employee — null when the name fit no one for certain. */
-  employee_id: number | null;
-  legal_name: string | null;
-  job_position_name: string | null;
-  hr_department: string | null;
-  photo_path: string | null;
-  photo_thumb_path: string | null;
-}
-
-export interface QuizTop {
-  /** false — this branch (or the person's own) has no quiz: the block is not drawn. */
-  enabled: boolean;
-  configured?: boolean;
-  available?: boolean;
-  stale?: boolean;
-  date?: string | null;
-  participants?: number;
-  avg_percent?: number | null;
-  /** Everyone who took the day's quiz; `items` is the page from `offset`. */
-  total?: number;
-  offset?: number;
-  items: QuizTopRow[];
-}
-
-/** Rows per page of the quiz list (web v2 `QUIZ_PAGE_SIZE`). */
-export const QUIZ_PAGE_SIZE = 20;
-
-/**
- * Everyone who took the daily quiz on its latest day, a page of `QUIZ_PAGE_SIZE` at a
- * time (web v2 `useQuizTopPages`). `branchId` — the leader board's chosen branch;
- * omitted, the server goes by the person's own branch. The quiz runs in Gidro and BFD
- * only (`QUIZ_BRANCH_IDS`): elsewhere the first page answers enabled=false.
- */
-export function homeQuizTopQuery(branchId: number | undefined, enabled = true) {
-  return infiniteQueryOptions({
-    queryKey: ['quiz-top-pages', branchId ?? 'mine'] as const,
-    queryFn: ({ pageParam }) =>
-      apiClient
-        .get<QuizTop>(DASHBOARD_QUIZ_TOP, {
-          params: { limit: QUIZ_PAGE_SIZE, offset: pageParam, ...(branchId ? { organization_branch_id: branchId } : {}) },
-        })
-        .then((r) => r.data),
-    initialPageParam: 0,
-    getNextPageParam: (last) => {
-      // An empty or odd answer (no items) means no further page, never a crash.
-      const got = last?.items?.length ?? 0;
-      const next = (last?.offset ?? 0) + got;
-      return last?.enabled && got > 0 && next < (last?.total ?? 0) ? next : undefined;
-    },
-    enabled,
-    staleTime: 2 * 60 * 1000,
-    refetchInterval: 3 * 60 * 1000,
-    retry: false,
-  });
-}

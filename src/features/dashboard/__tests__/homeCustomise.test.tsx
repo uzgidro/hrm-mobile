@@ -90,7 +90,7 @@ describe('own home screen', () => {
     return [...new Set(all)];
   };
   /** The request, the desk and the trip have nothing to say here, so they take no room. */
-  const EMPLOYEE_HOME = ['hero', 'quick', 'request', 'week', 'birthdays', 'today', 'quiz', 'news'];
+  const EMPLOYEE_HOME = ['hero', 'quick', 'request', 'week', 'birthdays', 'today', 'news'];
   const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 50)); });
 
   describe('home', () => {
@@ -104,7 +104,7 @@ describe('own home screen', () => {
       setUser(HR);
       await renderWithProviders(<HomeScreen />);
       await screen.findByTestId('home-customise');
-      expect(onScreen()).toEqual(['presence', 'quick', 'late', 'composition', 'week', 'birthdays', 'quiz', 'news']);
+      expect(onScreen()).toEqual(['presence', 'quick', 'late', 'composition', 'week', 'birthdays', 'news']);
     });
 
     it('saved arrangement: its order, and a block that is off neither mounts nor asks', async () => {
@@ -227,7 +227,7 @@ describe('own home screen', () => {
       within(screen.getByTestId(card))
         .queryAllByTestId(/^row-/)
         .map((n) => String(n.props.testID).replace('row-', ''));
-    const EDITOR = ['trip', 'hero', 'desk', 'quick', 'request', 'week', 'birthdays', 'today', 'quiz', 'news'];
+    const EDITOR = ['trip', 'hero', 'desk', 'quick', 'request', 'week', 'birthdays', 'today', 'news'];
     const open = async () => {
       await renderWithProviders(<HomeCustomiseScreen />);
       await screen.findByTestId('customise-save');
@@ -250,7 +250,7 @@ describe('own home screen', () => {
       await fireEvent.press(screen.getByTestId('up-birthdays'));
       await fireEvent.press(screen.getByTestId('remove-today'));
       await fireEvent.press(screen.getByTestId('add-stats'));
-      const now = ['trip', 'hero', 'desk', 'quick', 'request', 'birthdays', 'week', 'quiz', 'news', 'stats'];
+      const now = ['trip', 'hero', 'desk', 'quick', 'request', 'birthdays', 'week', 'news', 'stats'];
       expect(rows('customise-on')).toEqual(now);
       expect(rows('customise-off')).toEqual(['signing', 'leaves', 'today', 'myday', 'timeline']);
       expect(screen.getByTestId('customise-unsaved')).toBeTruthy();
@@ -268,7 +268,7 @@ describe('own home screen', () => {
       await open();
       expect(screen.getByTestId('drag-hero', { includeHiddenElements: true })).toBeTruthy();
       await drag(6, 0);
-      const now = ['birthdays', 'trip', 'hero', 'desk', 'quick', 'request', 'week', 'today', 'quiz', 'news'];
+      const now = ['birthdays', 'trip', 'hero', 'desk', 'quick', 'request', 'week', 'today', 'news'];
       expect(rows('customise-on')).toEqual(now);
       await fireEvent.press(screen.getByTestId('customise-save'));
       await waitFor(() => expect(router.back).toHaveBeenCalled());
@@ -294,7 +294,7 @@ describe('own home screen', () => {
       await open();
       await drag(1, 0);
       expect(say).toHaveBeenCalledWith(
-        i18n.t('dashboard.customise.moved', { name: i18n.t('dashboard.home.myDay'), n: 1, total: 10 }),
+        i18n.t('dashboard.customise.moved', { name: i18n.t('dashboard.home.myDay'), n: 1, total: 9 }),
       );
     });
 

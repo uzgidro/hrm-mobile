@@ -146,8 +146,6 @@ export const EMPLOYEE_SYNC_TURNSTILE = (id: number) => `employees/${id}/sync-tur
 export const EMPLOYEES_TURNSTILE_UNSYNCED = 'employees/turnstile-unsynced';
 // Inline phone edit from the phone directory.
 export const EMPLOYEE_PHONES = (id: number) => `employees/${id}/phones`;
-/** «Eng zukko xodimlar» — daily quiz (quiz.uge.uz) top ten via the API; Gidro and BFD only. */
-export const DASHBOARD_QUIZ_TOP = 'dashboard/quiz-top';
 // Company phone book — light, no PII, served to every role without scoping.
 export const PHONE_DIRECTORY = 'employees/phone-directory';
 // XODIM TANLAGICHLARI uchun yengil ro'yxat — BARCHA filiallar bo'yicha, PII'siz.
