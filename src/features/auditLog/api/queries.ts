@@ -12,7 +12,8 @@ import {
   AUDIT_LOGS_STATS,
   ORGANIZATION_BRANCHES,
 } from '@/api/urls';
-import type { AuditPage, AuditStats, OnlineDay, OnlineUser } from '../utils/auditLog';
+import type { AuditPage, AuditStats, OnlineDay, OnlinePeak, OnlineUser } from '../utils/auditLog';
+import { daysInRange } from '../utils/auditLog';
 import type { ActionPage, ActionRow, ActionStats } from '../utils/actions';
 import type { DayStory, PeoplePage } from '../utils/story';
 
@@ -23,7 +24,7 @@ export const auditKeys = {
   list: (p: object) => [...auditKeys.all, 'list', p] as const,
   stats: (p: object) => [...auditKeys.all, 'stats', p] as const,
   online: () => [...auditKeys.all, 'online'] as const,
-  onlineHistory: (days: number) => [...auditKeys.all, 'online-history', days] as const,
+  onlineHistory: (from: string, to: string) => [...auditKeys.all, 'online-history', from, to] as const,
   users: (q: string) => [...auditKeys.all, 'users', q] as const,
   branches: () => [...auditKeys.all, 'branches'] as const,
 };
@@ -66,23 +67,28 @@ export function onlineNowQuery(enabled = true) {
     queryKey: auditKeys.online(),
     queryFn: () =>
       apiClient
-        .get<{ count?: number; users?: OnlineUser[] }>(AUDIT_LOGS_ONLINE)
-        .then((r) => ({ count: r.data?.count ?? 0, users: r.data?.users ?? [] })),
+        .get<{ count?: number; users?: OnlineUser[]; today_peak?: OnlinePeak | null; record?: OnlinePeak | null }>(AUDIT_LOGS_ONLINE)
+        .then((r) => ({
+          count: r.data?.count ?? 0,
+          users: r.data?.users ?? [],
+          today: r.data?.today_peak ?? null,
+          record: r.data?.record ?? null,
+        })),
     enabled,
     refetchInterval: 30_000,
     retry: false,
   });
 }
 
-export const ONLINE_HISTORY_DAYS = 14;
-
-export function onlineHistoryQuery(enabled = true) {
+/** The daily peaks between two dates, newest first. */
+export function onlineHistoryQuery(from: string, to: string, enabled = true) {
   return queryOptions({
-    queryKey: auditKeys.onlineHistory(ONLINE_HISTORY_DAYS),
+    queryKey: auditKeys.onlineHistory(from, to),
     queryFn: () =>
       apiClient
-        .get(AUDIT_LOGS_ONLINE_HISTORY, { params: { days: ONLINE_HISTORY_DAYS } })
-        .then((r) => unwrapList<OnlineDay>(r.data)),
+        // `days` is for servers that do not know the dates yet (180 is their limit).
+        .get(AUDIT_LOGS_ONLINE_HISTORY, { params: { date_from: from, date_to: to, days: 180 } })
+        .then((r) => daysInRange(unwrapList<OnlineDay>(r.data), from, to)),
     enabled,
     retry: false,
   });

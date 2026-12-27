@@ -65,7 +65,21 @@ describe('AuditLogScreen (v2 AuditLogPage)', () => {
     mock.onGet(AUDIT_LOGS_STATS).reply(200, { total: 60, by_category: { changes: 40, errors: 15, other: 5 } });
     mock
       .onGet(AUDIT_LOGS_ONLINE)
-      .reply(200, { count: 7, users: [{ user_id: 5, name: 'Aliyev Vali', devices: [{}, {}] }] });
+      .reply(200, {
+        count: 7,
+        users: [
+          {
+            user_id: 5,
+            name: 'Aliyev Vali',
+            devices: [
+              { ip_address: '10.0.0.5', user_agent: 'okhttp/4.12.0 Android', signed_in_at: '2026-10-05T09:00:00+05:00' },
+              { ip_address: '10.0.0.9', user_agent: 'Chrome/128.0 Windows', sessions: 2 },
+            ],
+          },
+        ],
+        today_peak: { count: 9, day: '2026-10-05' },
+        record: { count: 31, day: '2026-10-04' },
+      });
     mock.onGet(AUDIT_LOGS_ONLINE_HISTORY).reply(200, [
       { day: '2026-10-04', peak_count: 31 },
       { day: '2026-10-05', peak_count: 9 },
@@ -101,8 +115,14 @@ describe('AuditLogScreen (v2 AuditLogPage)', () => {
 
   it('onlayn: son, bugungi va rekord; toifa plitkasi bosilsa — filtr (stats toifasiz)', async () => {
     await renderAudit();
-    await waitFor(async () => expect(await screen.findByTestId('audit-online-peaks')).toHaveTextContent('Bugungi eng yuqori: 9 · Rekord: 31'));
+    await waitFor(async () => expect(await screen.findByTestId('audit-online-peaks')).toHaveTextContent('Bugungi eng yuqori: 9 · Eng katta rekord: 31 (04.10.2026)'));
     await waitFor(() => expect(screen.getByTestId('audit-online-count')).toHaveTextContent('7'));
+    await fireEvent.press(screen.getByTestId('audit-online-toggle'));
+    expect(await screen.findByText('10.0.0.5')).toBeTruthy();
+    expect(screen.getByText('10.0.0.9')).toBeTruthy();
+    expect(screen.getByText('3 ta kirish')).toBeTruthy();
+    await fireEvent.press(screen.getByText(i18n.t('auditLog.onlineTabDays')));
+    await waitFor(() => expect(mock.history.get.find((r) => r.url === AUDIT_LOGS_ONLINE_HISTORY)?.params).toHaveProperty('date_from'));
     await fireEvent.press(await screen.findByTestId('audit-cat-errors'));
     await waitFor(() => expect(lastList(mock)).toEqual({ category: 'errors', page: 1, size: 25 }));
     const statsCalls = mock.history.get.filter((r) => r.url === AUDIT_LOGS_STATS);

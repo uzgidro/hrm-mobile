@@ -9,7 +9,9 @@ import {
   isRangeInvalid,
   isSensitiveKey,
   maskSecrets,
-  onlinePeaks,
+  daysInRange,
+  entriesOf,
+  shiftDay,
   shortAgent,
   valueText,
 } from '../auditLog';
@@ -62,18 +64,11 @@ describe('auditLog utils (v2 AuditLogPage)', () => {
     expect(FILTER_ACTIONS).not.toContain('backup_created');
   });
 
-  it("toifa plitkalari va onlayn cho'qqilar", () => {
-    expect(categoryTiles({ access: 3, changes: 10, errors: 0 })).toEqual([
-      ['changes', 10],
-      ['access', 3],
-    ]);
-    expect(
-      onlinePeaks([
-        { day: '2026-10-04', peak_count: 40 },
-        { day: '2026-10-05', peak_count: 12 },
-      ]),
-    ).toEqual({ today: 12, record: 40 });
-    expect(onlinePeaks([])).toEqual({ today: 0, record: 0 });
+  it('online: sign-ins are counted, days are cut to the range and shown newest first', () => {
+    expect(entriesOf({ user_id: 1, devices: [{ sessions: 2 }, {}] })).toBe(3);
+    expect(shiftDay('2026-12-31', 1)).toBe('2027-01-01');
+    const rows = ['2026-10-03', '2026-10-04', '2026-10-05', '2026-10-06'].map((day) => ({ day, peak_count: 1 }));
+    expect(daysInRange(rows, '2026-10-04', '2026-10-05').map((r) => r.day)).toEqual(['2026-10-05', '2026-10-04']);
   });
 
   it('qurilma: brauzer · OS, mobil ilova', () => {

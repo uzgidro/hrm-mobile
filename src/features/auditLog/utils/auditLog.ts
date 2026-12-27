@@ -50,12 +50,29 @@ export interface OnlineUser {
   user_id: number;
   name?: string | null;
   organization_branch_name?: string | null;
-  devices?: { ip_address?: string | null; user_agent?: string | null; last_seen?: string | null }[];
+  devices?: OnlineDevice[];
+}
+
+export interface OnlineDevice {
+  ip_address?: string | null;
+  user_agent?: string | null;
+  last_seen?: string | null;
+  signed_in_at?: string | null;
+  /** Separate sign-ins behind the same IP and browser. */
+  sessions?: number;
+}
+
+export interface OnlinePeak {
+  count: number;
+  day?: string | null;
 }
 
 export interface OnlineDay {
   day: string;
   peak_count: number;
+  peak_at?: string | null;
+  avg_count?: number | null;
+  approximate?: boolean;
 }
 
 /** Jurnal o'qiladigan beshta savol (server `category` parametri). */
@@ -222,13 +239,16 @@ export function categoryTiles(byCategory: Record<string, number>): [string, numb
     .sort((a, b) => b[1] - a[1]);
 }
 
-/** v2 `OnlineNowStrip`: bugungi eng yuqori — oxirgi kun, rekord — davr maksimumi. */
-export function onlinePeaks(rows: OnlineDay[]): { today: number; record: number } {
-  return {
-    today: rows[rows.length - 1]?.peak_count ?? 0,
-    record: rows.reduce((m, r) => Math.max(m, r.peak_count ?? 0), 0),
-  };
-}
+/** How many separate sign-ins an account has right now. */
+export const entriesOf = (u: OnlineUser) => (u.devices ?? []).reduce((n, d) => n + (d.sessions ?? 1), 0);
+
+/** `2026-12-27` moved by whole days. */
+export const shiftDay = (day: string, by: number) =>
+  new Date(Date.parse(`${day}T12:00:00Z`) + by * 86_400_000).toISOString().slice(0, 10);
+
+/** Newest first. An older server ignores the dates, so the range is kept here too. */
+export const daysInRange = (rows: OnlineDay[], from: string, to: string) =>
+  rows.filter((r) => r.day >= from && r.day <= to).sort((x, y) => (x.day < y.day ? 1 : -1));
 
 /** v2 `shortAgent`: «Chrome 128 · Windows» — telefonni ofis kompyuteridan ajratishga yetadi. */
 export function shortAgent(ua: string | null | undefined, appLabel: string): string {
