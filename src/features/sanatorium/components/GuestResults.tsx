@@ -24,7 +24,7 @@ export function GuestResults({ term, step = 6, filter, emptyText, emptyTestID = 
   const { t } = useTranslation();
   const registrar = useSanAccess('registrar');
   const text = useDebouncedValue(term).trim();
-  const enough = text.length >= 2 || (registrar && text.length === 0);
+  const enough = registrar || text.length >= 2;
   const q = useInfiniteQuery(guestsInfinite(text, enough));
   const [more, setMore] = useState({ text, limit: step });
   const limit = more.text === text ? more.limit : step;
