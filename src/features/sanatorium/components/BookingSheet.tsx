@@ -5,12 +5,11 @@ import { StyleSheet, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/lib/toast';
-import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { Button, ListRow, SearchField, Sheet, Text } from '@/ui';
 import { useSanAccess } from './common';
 import { useCreateStays } from '../api/mutations';
 import { applyDietToStays } from '../api/sections2';
-import { familiesQuery, guestsQuery, settingsQuery } from '../api/queries';
+import { settingsQuery } from '../api/queries';
 import type { Family, GuestLite } from '../types';
 import { isChildMember } from '../utils/guests';
 import { sanErrorMessage } from '../utils/sanatorium';
@@ -18,7 +17,9 @@ import { useSingleFlight } from '../simple/useSingleFlight';
 import { BookingFields, newBookingDraft, type BookingDraft } from './BookingFields';
 import { useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { treatmentOf } from '../utils/treatmentPrice';
-import { ChoiceField, ErrorLine, opt, SwitchRow } from './forms';
+import { FamilyField } from './FamilyField';
+import { ErrorLine, opt, SwitchRow } from './forms';
+import { GuestResults } from './GuestResults';
 
 /** `child` null = decided by age (or the relation) against the settings limit; true / false = the registrar's choice. */
 type Member = { id: number; name: string; age: number | null; relation: string | null; child: boolean | null; noBed?: boolean };
@@ -38,7 +39,6 @@ function BookingForm({ initial, onClose, onDone }: { initial: GuestLite[]; onClo
   const sp = useSpeech();
   const create = useCreateStays();
   const flight = useSingleFlight();
-  const families = useQuery(familiesQuery(''));
   const registrar = useSanAccess('registrar');
   const settings = useQuery(settingsQuery(registrar));
   const limit = settings.data?.child_age_limit;
@@ -50,14 +50,11 @@ function BookingForm({ initial, onClose, onDone }: { initial: GuestLite[]; onClo
   const noBedOf = (m: Member) => m.noBed ?? (infant > 0 && m.age != null && m.age < infant);
   const [familyId, setFamilyId] = useState<number | null>(null);
   const [term, setTerm] = useState('');
-  const debounced = useDebouncedValue(term);
-  const found = useQuery({ ...guestsQuery(debounced), enabled: debounced.trim().length >= 2 });
   const [draft, setDraft] = useState<BookingDraft>(() => newBookingDraft());
   const [error, setError] = useState<string | null>(null);
 
-  const pickFamily = (id: number | null) => {
+  const pickFamily = (id: number | null, f?: Family) => {
     setFamilyId(id);
-    const f: Family | undefined = families.data?.find((x) => x.id === id);
     if (f) {
       setMembers(f.members.map((m) => ({ id: m.id, name: m.full_name, age: m.age ?? null, relation: m.relation ?? null, child: null })));
       setDraft((d) => ({ ...d, roomId: null }));
@@ -101,15 +98,7 @@ function BookingForm({ initial, onClose, onDone }: { initial: GuestLite[]; onClo
 
   return (
     <View style={styles.form} testID="booking-sheet">
-      <ChoiceField
-        label={t('sanatorium.family')}
-        value={familyId}
-        noneLabel={t('sanatorium.none')}
-        options={(families.data ?? []).map((f) => ({ value: f.id, label: f.name, sub: `${f.members.length} ${t('sanatorium.members')}` }))}
-        onChange={pickFamily}
-        loading={families.isPending}
-        testID="bs-family"
-      />
+      <FamilyField label={t('sanatorium.family')} noneLabel={t('sanatorium.none')} value={familyId} onChange={pickFamily} withCount testID="bs-family" />
       <Text variant="label" tone="muted">{t('sanatorium.guests')}</Text>
       {members.map((m) => (
         <View key={m.id} style={styles.member} testID={`member-row-${m.id}`}>
@@ -130,9 +119,9 @@ function BookingForm({ initial, onClose, onDone }: { initial: GuestLite[]; onClo
         </View>
       ))}
       <SearchField testID="bs-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.addGuestSearch')} />
-      {(found.data ?? []).filter((g) => !members.some((m) => m.id === g.id)).slice(0, 6).map((g) => (
-        <ListRow key={g.id} testID={`bs-found-${g.id}`} title={g.full_name} subtitle={g.phone ?? undefined} chevron onPress={() => add(g)} />
-      ))}
+      <GuestResults term={term} filter={(g) => !members.some((m) => m.id === g.id)}>
+        {(g) => <ListRow key={g.id} testID={`bs-found-${g.id}`} title={g.full_name} subtitle={g.phone ?? undefined} chevron onPress={() => add(g)} />}
+      </GuestResults>
       <BookingFields speech={sp} draft={draft} onChange={(p) => setDraft((d) => ({ ...d, ...p }))} need={Math.max(1, members.filter((m) => !noBedOf(m)).length)} />
       <ErrorLine message={error} testID="bs-error" />
       <Button testID="bs-save" label={t('sanatorium.createBooking')} full disabled={sp.speaking > 0} loading={create.isPending || flight.pending} onPress={() => void flight.run(submit)} />

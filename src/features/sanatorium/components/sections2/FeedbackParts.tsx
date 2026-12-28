@@ -171,7 +171,7 @@ export function FeedbackFilters({ value, onChange }: { value: FeedbackFilterDraf
         <View style={styles.half}><ChoiceField label={t('sanCatalog.fb.minOverall')} value={value.min} noneLabel={t('sanCatalog.fb.any')} options={stars} onChange={(v) => onChange({ min: v })} testID="fb-min" /></View>
         <View style={styles.half}><ChoiceField label={t('sanCatalog.fb.maxOverall')} value={value.max} noneLabel={t('sanCatalog.fb.any')} options={stars} onChange={(v) => onChange({ max: v })} testID="fb-max" /></View>
       </View>
-      <ChoiceField label={t('sanCatalog.fb.doctor')} value={value.doctor} noneLabel={t('sanCatalog.fb.anyDoctor')} options={(doctors.data ?? []).map((x) => ({ value: x.id, label: x.full_name }))} onChange={(v) => onChange({ doctor: v })} loading={doctors.isPending} testID="fb-doctor" />
+      <ChoiceField label={t('sanCatalog.fb.doctor')} value={value.doctor} noneLabel={t('sanCatalog.fb.anyDoctor')} options={(doctors.data ?? []).map((x) => ({ value: x.id, label: x.full_name }))} onChange={(v) => onChange({ doctor: v })} loading={doctors.isPending} source={doctors} testID="fb-doctor" />
       <ChoiceField label={t('sanCatalog.fb.source')} value={value.source} noneLabel={t('sanCatalog.fb.anySource')} options={FEEDBACK_SOURCES.map((s) => ({ value: s as string, label: t(`sanCatalog.fb.source_${s}`) }))} onChange={(v) => onChange({ source: v })} testID="fb-source" />
     </View>
   );

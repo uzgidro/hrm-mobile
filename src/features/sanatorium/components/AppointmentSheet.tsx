@@ -52,6 +52,13 @@ function AppointmentForm({ stayId, from, to, onClose }: { stayId: number; from?:
   const noFree = !!doctorId && !slots.isPending && (slots.data ?? []).length === 0;
   const queue = mode === 'queue' || (mode === null && noFree);
 
+  const doctorsOf = (sid: number | null) =>
+    (doctors.data ?? []).filter((d) => !sid || (d.specialty_ids ?? (d.specialty_id ? [d.specialty_id] : [])).includes(sid));
+  const pickSpecialty = (v: number | null) => {
+    setSpecialtyId(v);
+    if (doctorId != null && !doctorsOf(v).some((d) => d.id === doctorId)) setDoctorId(null);
+  };
+
   const submit = async () => {
     const d = Number.parseInt(duration, 10);
     if (!specialtyId && !doctorId) return setError(t('sanatorium.errors.doctor_or_specialty_required'));
@@ -80,17 +87,19 @@ function AppointmentForm({ stayId, from, to, onClose }: { stayId: number; from?:
         value={specialtyId}
         noneLabel={t('sanatorium.none')}
         options={(specialties.data ?? []).map((s) => ({ value: s.id, label: s.name }))}
-        onChange={setSpecialtyId}
+        onChange={pickSpecialty}
         loading={specialties.isPending}
+        source={specialties}
         testID="ac-specialty"
       />
       <ChoiceField
         label={t('sanatorium.doctor')}
         value={doctorId}
         noneLabel={t('sanatorium.anyDoctor')}
-        options={(doctors.data ?? []).filter((d) => !specialtyId || d.specialty_id === specialtyId).map((d) => ({ value: d.id, label: d.full_name, sub: d.specialty ?? undefined }))}
+        options={doctorsOf(specialtyId).map((d) => ({ value: d.id, label: d.full_name, sub: d.specialty ?? undefined }))}
         onChange={setDoctorId}
         loading={doctors.isPending}
+        source={doctors}
         testID="ac-doctor"
       />
       <SelectField label={t('sanatorium.dateTime')} value={queue ? t('sanCare.queue') : fmtDateTime(when)} icon="calendar" onPress={() => setPickWhen(true)} testID="ac-when" />

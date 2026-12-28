@@ -220,7 +220,7 @@ function Tasks({ onEdit }: { onEdit?: (t: HkTask) => void }) {
         noneLabel={t('sanPlaces.hk.anyAssignee')}
         options={(housekeepers.data ?? []).map((x) => ({ value: x.id, label: x.full_name }))}
         onChange={setAssignee}
-        loading={housekeepers.isPending}
+        loading={housekeepers.isPending} source={housekeepers}
         testID="hk-task-assignee-filter"
       />
       <PagedBlock query={query}>
@@ -280,7 +280,7 @@ function TaskForm({ task, onClose }: { task: HkTask | null; onClose: () => void 
           value={roomId}
           options={(board.data?.rooms ?? []).map((r) => ({ value: r.id, label: `${t('sanatorium.room')} ${roomLabel(r)}` }))}
           onChange={setRoomId}
-          loading={board.isPending}
+          loading={board.isPending} source={board}
           testID="hk-task-room"
         />
       )}
@@ -292,7 +292,7 @@ function TaskForm({ task, onClose }: { task: HkTask | null; onClose: () => void 
         noneLabel={t('san1.hk.unassigned')}
         options={(housekeepers.data ?? []).map((s) => ({ value: s.id, label: s.full_name }))}
         onChange={setAssignee}
-        loading={housekeepers.isPending}
+        loading={housekeepers.isPending} source={housekeepers}
         testID="hk-task-assignee"
       />
       <Text variant="caption" tone="muted">{t('sanPlaces.hk.assigneeHint')}</Text>

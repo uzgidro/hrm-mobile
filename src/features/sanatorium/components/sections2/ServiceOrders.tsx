@@ -89,7 +89,11 @@ function OrderForm({ stayId, onClose }: { stayId?: number; onClose: () => void }
   const services = useQuery(servicesQuery(false));
   const [term, setTerm] = useState('');
   const debounced = useDebouncedValue(term);
-  const stays = useInfiniteQuery({ ...staysInfinite({ q: debounced.trim() || undefined }), enabled: stayId == null });
+  // Only live stays can order: asked by status, so finished ones do not fill the pages.
+  const q = debounced.trim() || undefined;
+  const inHouse = useInfiniteQuery(staysInfinite({ status: 'checked_in', q }, stayId == null));
+  const booked = useInfiniteQuery(staysInfinite({ status: 'booked', q }, stayId == null));
+  const [shown, setShown] = useState(8);
   const [stay, setStay] = useState<number | null>(stayId ?? null);
   const [svcId, setSvcId] = useState<number | null>(null);
   const [qty, setQty] = useState('1');
@@ -98,7 +102,15 @@ function OrderForm({ stayId, onClose }: { stayId?: number; onClose: () => void }
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const svc: SanService | undefined = (services.data ?? []).find((s) => s.id === svcId);
-  const live = (stays.data?.pages.flatMap((p) => p.items) ?? []).filter((s) => s.status === 'booked' || s.status === 'checked_in');
+  const sources = [inHouse, booked];
+  const live = sources.flatMap((x) => x.data?.pages.flatMap((p) => p.items) ?? []);
+  const loading = sources.some((x) => x.isPending);
+  const failed = sources.some((x) => x.isError && !x.data);
+  const more = live.length > shown || sources.some((x) => x.hasNextPage);
+  const showMore = () => {
+    setShown(shown + 8);
+    if (live.length < shown + 8) sources.forEach((x) => { if (x.hasNextPage) void x.fetchNextPage(); });
+  };
 
   const flight = useSingleFlight();
   const submit = () => flight.run(async () => {
@@ -119,13 +131,22 @@ function OrderForm({ stayId, onClose }: { stayId?: number; onClose: () => void }
     <View testID="order-form">
       {stayId == null && (
         <>
-          <SearchField testID="or-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.s2.searchStay')} />
-          {live.slice(0, 8).map((s) => (
+          <SearchField testID="or-search" value={term} onChangeText={(v) => { setTerm(v); setShown(8); }} placeholder={t('sanatorium.s2.searchStay')} />
+          {live.slice(0, shown).map((s) => (
             <ListRow key={s.id} testID={`or-stay-${s.id}`} title={s.guest?.full_name ?? '—'} subtitle={`${s.room ? `${t('sanatorium.room')} ${roomLabel(s.room)} · ` : ''}${fmtDate(s.planned_from)} → ${fmtDate(s.planned_to)}`} right={stay === s.id ? <Badge label={t('sanatorium.s2.selected')} tone="success" /> : undefined} onPress={() => setStay(s.id)} />
           ))}
+          {loading && <Text variant="caption" tone="muted" testID="or-stays-loading">{t('sanatorium.loading')}</Text>}
+          {failed && (
+            <>
+              <Text variant="caption" tone="danger">{t('errors.generic')}</Text>
+              <Button label={t('common.retry')} variant="soft" size="sm" onPress={() => sources.forEach((x) => void x.refetch())} />
+            </>
+          )}
+          {!loading && !failed && live.length === 0 && <Text variant="caption" tone="muted" testID="or-stays-none">{t('sanatorium.noStays')}</Text>}
+          {!loading && more && <Button testID="or-stays-more" label={t('sanatorium.showMore')} variant="link" size="sm" onPress={showMore} />}
         </>
       )}
-      <ChoiceField label={t('sanatorium.s2.service')} value={svcId} options={(services.data ?? []).map((s) => ({ value: s.id, label: pickText(s as never, 'name', lang), sub: s.price ? fmtMoney(s.price) : undefined }))} onChange={(v) => { setSvcId(v); setSlot(null); }} loading={services.isPending} testID="or-service" />
+      <ChoiceField label={t('sanatorium.s2.service')} value={svcId} options={(services.data ?? []).map((s) => ({ value: s.id, label: pickText(s as never, 'name', lang), sub: s.price ? fmtMoney(s.price) : undefined }))} onChange={(v) => { setSvcId(v); setSlot(null); }} loading={services.isPending} source={services} testID="or-service" />
       <FormInput label={t('sanatorium.s2.quantity')} value={qty} onChangeText={setQty} keyboardType="number-pad" maxLength={4} testID="or-qty" />
       {svc?.needs_booking && <SlotPicker serviceId={svc.id} value={slot} onChange={setSlot} />}
       <ChoiceField label={t('sanatorium.statusLabel')} value={status} options={(['confirmed', 'requested', 'done'] as const).map((s) => ({ value: s, label: t(`sanatorium.s2.orderStatus.${s}`) }))} onChange={(v) => v && setStatus(v)} testID="or-status" />

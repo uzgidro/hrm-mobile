@@ -22,6 +22,11 @@ export function ChoiceField<T extends string | number>({
   loading,
   title,
   testID,
+  source,
+  valueLabel,
+  onSearchChange,
+  onEndReached,
+  loadingMore,
 }: {
   label: string;
   value: T | null;
@@ -33,12 +38,19 @@ export function ChoiceField<T extends string | number>({
   loading?: boolean;
   title?: string;
   testID?: string;
+  /** The query behind `options`: a failed one says so and offers a retry instead of «not found». */
+  source?: { isError: boolean; data: unknown; refetch: () => unknown };
+  /** Name of the chosen value while it is not among `options` (server search). */
+  valueLabel?: string;
+  onSearchChange?: (query: string) => void;
+  onEndReached?: () => void;
+  loadingMore?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   // The picker speaks numbers: 0 = none, i + 1 = options[i].
   const list = [...(noneLabel ? [{ value: 0, label: noneLabel }] : []), ...options.map((o, i) => ({ value: i + 1, label: o.label, subLabel: o.sub }))];
   const idx = options.findIndex((o) => o.value === value);
-  const shown = idx >= 0 ? options[idx]!.label : noneLabel && value == null ? noneLabel : undefined;
+  const shown = idx >= 0 ? options[idx]!.label : value != null ? valueLabel : noneLabel;
   return (
     <>
       <SelectField style={styles.field} label={label} value={shown} placeholder={placeholder} onPress={() => setOpen(true)} testID={testID} />
@@ -47,7 +59,12 @@ export function ChoiceField<T extends string | number>({
         title={title ?? label}
         options={list}
         loading={loading}
-        selected={idx >= 0 ? idx + 1 : noneLabel ? 0 : null}
+        error={!!source?.isError && source.data === undefined}
+        onRetry={source ? () => void source.refetch() : undefined}
+        onSearchChange={onSearchChange}
+        onEndReached={onEndReached}
+        loadingMore={loadingMore}
+        selected={idx >= 0 ? idx + 1 : noneLabel && value == null ? 0 : null}
         avatars={false}
         disabledValues={options.flatMap((o, i) => (o.disabled ? [i + 1] : []))}
         onClose={() => setOpen(false)}

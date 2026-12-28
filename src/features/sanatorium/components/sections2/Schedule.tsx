@@ -38,7 +38,7 @@ export function ScheduleBoard({ canAct = true }: { canAct?: boolean }) {
   return (
     <View testID="schedule-board">
       <DayBar value={day} onChange={setDay} />
-      <ChoiceField label={t('sanCatalog.sched.room')} value={roomId} noneLabel={t('sanCatalog.sched.allRooms')} options={(rooms.data ?? []).map((r) => ({ value: r.id, label: r.label ?? r.name }))} onChange={setRoomId} loading={rooms.isPending} testID="board-room-filter" />
+      <ChoiceField label={t('sanCatalog.sched.room')} value={roomId} noneLabel={t('sanCatalog.sched.allRooms')} options={(rooms.data ?? []).map((r) => ({ value: r.id, label: r.label ?? r.name }))} onChange={setRoomId} loading={rooms.isPending} source={rooms} testID="board-room-filter" />
       <QueryBlock query={q}>
         {(b) => (
           <View style={styles.stack}>
@@ -186,7 +186,7 @@ function MoveForm({ s, onClose }: { s: ProcSession; onClose: () => void }) {
       <Text variant="body" weight="600">{s.guest?.full_name} · {s.procedure_name}</Text>
       <SelectField label={t('sanatorium.s2.newTime')} value={fmtDateTime(at)} icon="clock" onPress={() => setOpen(true)} testID="move-at" />
       <DateTimePickerModal visible={open} value={at} title={t('sanatorium.s2.newTime')} onConfirm={(iso) => setAt(toLocalIso(dayjs(iso)))} onClose={() => setOpen(false)} />
-      {!atDoctor && <ChoiceField label={t('sanatorium.s2.procRoom')} value={roomId} noneLabel={`${t('sanCatalog.sched.noChange')}${s.room ? ` (${s.room.label ?? s.room.name})` : ''}`} options={(rooms.data ?? []).filter((r) => r.id !== s.room?.id).map((r) => ({ value: r.id, label: r.label ?? r.name }))} onChange={setRoomId} loading={rooms.isPending} testID="move-room" />}
+      {!atDoctor && <ChoiceField label={t('sanatorium.s2.procRoom')} value={roomId} noneLabel={`${t('sanCatalog.sched.noChange')}${s.room ? ` (${s.room.label ?? s.room.name})` : ''}`} options={(rooms.data ?? []).filter((r) => r.id !== s.room?.id).map((r) => ({ value: r.id, label: r.label ?? r.name }))} onChange={setRoomId} loading={rooms.isPending} source={rooms} testID="move-room" />}
       <ErrorLine message={error} testID="move-error" />
       <Button testID="move-save" label={t('common.save')} full loading={move.isPending} onPress={() => void submit()} />
     </View>
@@ -232,7 +232,7 @@ function ScheduleForm({ p, onClose }: { p: ScheduleProcedure; onClose: () => voi
   return (
     <View testID="schedule-form">
       <Text variant="body" weight="600">{p.name} · {p.sessions_done}/{p.sessions_total}</Text>
-      <ChoiceField label={t('sanatorium.s2.procRoom')} value={roomId} options={(rooms.data ?? []).map((r) => ({ value: r.id, label: r.label ?? r.name, sub: r.specialty?.name }))} onChange={setRoomId} loading={rooms.isPending} testID="sch-room" />
+      <ChoiceField label={t('sanatorium.s2.procRoom')} value={roomId} options={(rooms.data ?? []).map((r) => ({ value: r.id, label: r.label ?? r.name, sub: r.specialty?.name }))} onChange={setRoomId} loading={rooms.isPending} source={rooms} testID="sch-room" />
       <DateField label={t('sanatorium.startDate')} value={start} onChange={setStart} testID="sch-start" />
       <FormInput label={t('sanatorium.s2.preferredTime')} value={time} onChangeText={setTime} placeholder="10:00" testID="sch-time" />
       <FormInput label={`${t('sanatorium.s2.sessionsCount')} (${t('sanCatalog.sched.sessionsHint', { n: remaining })})`} value={count} onChangeText={setCount} keyboardType="number-pad" testID="sch-count" />

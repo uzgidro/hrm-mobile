@@ -3,14 +3,12 @@
 import React, { useRef, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import dayjs from 'dayjs';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
 import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { toast } from '@/lib/toast';
 import { Button, Sheet } from '@/ui';
 import { useSaveGuest } from '../api/mutations';
-import { familiesQuery } from '../api/queries';
 import { RELATIONS, type Credentials, type GuestLite } from '../types';
 import { DEFAULT_DOC_TYPE, LIMITS, clip, docPlaceholder, maskPassportInput, normalizeDocument, normalizePhoneInput, validateGuestFields, type DocType, type GuestFormErrors } from '../utils/guests';
 import { parseDuplicate, resendBody } from '../utils/guestsAudit';
@@ -21,6 +19,7 @@ import { EmployeeLinkField, type EmployeeLink } from './EmployeeLinkField';
 import { sexOfName } from '../utils/sexOfName';
 import { parseDmy, sanErrorInfo, sanErrorMessage } from '../utils/sanatorium';
 import { ChoiceField, ErrorLine, optNull } from './forms';
+import { FamilyField } from './FamilyField';
 import { OrgNameField } from './OrgFields';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
@@ -49,7 +48,6 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
   const sp = useSpeech(guest?.id);
   const save = useSaveGuest();
   const flight = useSingleFlight();
-  const families = useQuery(familiesQuery(''));
   const [name, setName] = useState(guest?.full_name ?? '');
   const [birth, setBirth] = useState(guest?.birth_date ? dayjs(guest.birth_date).format('DD.MM.YYYY') : '');
   const [gender, setGender] = useState<'m' | 'f' | null>((guest?.gender as 'm' | 'f' | null) ?? null);
@@ -126,15 +124,7 @@ function GuestForm({ guest, onClose, onSaved }: { guest: GuestLite | null; onClo
       <FormInput label={t('sanatorium.address')} value={address} onChangeText={(v) => setAddress(clip(v, LIMITS.short))} testID="guest-address" />
       <MicInput speech={sp} field="note" label={t('sanatorium.notes')} value={note} onChangeText={(v) => setNote(clip(v, LIMITS.note))} multiline testID="guest-note" />
       <EmployeeLinkField value={employee} onChange={setEmployee} testID="guest-employee" />
-      <ChoiceField
-        label={t('sanatorium.family')}
-        value={familyId}
-        noneLabel={t('sanatorium.none')}
-        options={(families.data ?? []).map((f) => ({ value: f.id, label: f.name }))}
-        onChange={setFamilyId}
-        loading={families.isPending}
-        testID="guest-family"
-      />
+      <FamilyField label={t('sanatorium.family')} noneLabel={t('sanatorium.none')} value={familyId} onChange={setFamilyId} testID="guest-family" />
       {familyId != null && (
         <ChoiceField
           label={t('sanatorium.relationLabel')}

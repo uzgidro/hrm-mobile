@@ -3,18 +3,16 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
-import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { Button, Card, ListRow, SearchField, Segmented, Sheet, Text } from '@/ui';
 import { useMergeGuests } from '../api/mutations';
-import { guestsQuery } from '../api/queries';
 import { useSingleFlight } from '../simple/useSingleFlight';
 import { fmtDate, sanErrorMessage } from '../utils/sanatorium';
 import { mergePlan } from '../utils/guestsAudit';
 import { ErrorLine } from './forms';
+import { GuestResults } from './GuestResults';
 
 export function MergeGuestSheet({ guest, onClose }: { guest: { id: number; full_name: string } | null; onClose: () => void }) {
   const { t } = useTranslation();
@@ -30,11 +28,9 @@ function MergeForm({ guest, onClose }: { guest: { id: number; full_name: string 
   const merge = useMergeGuests();
   const flight = useSingleFlight();
   const [term, setTerm] = useState('');
-  const q = useQuery(guestsQuery(useDebouncedValue(term)));
   const [picked, setPicked] = useState<{ id: number; full_name: string; birth_date?: string | null } | null>(null);
   const [keep, setKeep] = useState<'this' | 'picked'>('this');
   const [error, setError] = useState<string | null>(null);
-  const rows = (q.data ?? []).filter((g) => g.id !== guest.id).slice(0, 8);
 
   const submit = async () => {
     if (!picked) return;
@@ -70,9 +66,9 @@ function MergeForm({ guest, onClose }: { guest: { id: number; full_name: string 
       ) : (
         <>
           <SearchField testID="merge-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.guestSearch')} />
-          {rows.map((g) => (
-            <ListRow key={g.id} testID={`merge-row-${g.id}`} title={g.full_name} subtitle={[g.birth_date ? fmtDate(g.birth_date) : null, g.phone].filter(Boolean).join(' · ')} chevron onPress={() => setPicked(g)} />
-          ))}
+          <GuestResults term={term} step={8} filter={(g) => g.id !== guest.id}>
+            {(g) => <ListRow key={g.id} testID={`merge-row-${g.id}`} title={g.full_name} subtitle={[g.birth_date ? fmtDate(g.birth_date) : null, g.phone].filter(Boolean).join(' · ')} chevron onPress={() => setPicked(g)} />}
+          </GuestResults>
         </>
       )}
       {picked && (

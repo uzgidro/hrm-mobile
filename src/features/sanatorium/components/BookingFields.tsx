@@ -129,7 +129,7 @@ export function BookingFields({
         noneLabel={t('sanatorium.none')}
         options={(doctors.data ?? []).map((d) => ({ value: d.id, label: d.full_name, sub: d.specialty ?? undefined }))}
         onChange={(v) => onChange({ doctorId: v })}
-        loading={doctors.isPending}
+        loading={doctors.isPending} source={doctors}
         testID="bk-doctor"
       />
       <ChoiceField
@@ -138,7 +138,7 @@ export function BookingFields({
         noneLabel={t('sanatorium.none')}
         options={(nurses.data ?? []).map((d) => ({ value: d.id, label: d.full_name }))}
         onChange={(v) => onChange({ nurseId: v })}
-        loading={nurses.isPending}
+        loading={nurses.isPending} source={nurses}
         testID="bk-nurse"
       />
       <BookingSectionFields draft={draft} onChange={onChange} />

@@ -507,6 +507,7 @@ export default {
     doctor: "Doctor",
     pickSpecialty: "Choose a specialty first",
     noDoctors: "This specialty has no doctors",
+    noSpecialties: "No specialty to choose: no doctor or laboratory specialty has an active doctor",
     from: "From day",
     to: "Until day",
     time: "Every day at",

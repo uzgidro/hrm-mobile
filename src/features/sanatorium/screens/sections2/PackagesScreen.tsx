@@ -162,7 +162,7 @@ function PackageForm({ pkg, onClose }: { pkg: SanPackage | null; onClose: () => 
               noneLabel={t('sanatorium.s2.freeText')}
               options={(services.data ?? []).map((s) => ({ value: s.id, label: pickText(s as never, 'name', lang) }))}
               onChange={(v) => set({ items: d.items.map((x, j) => (j === i ? { ...x, serviceId: v } : x)) })}
-              loading={services.isPending}
+              loading={services.isPending} source={services}
               testID={`pk-item-${i}-service`}
             />
           )}

@@ -9,7 +9,8 @@ import { PickerModal } from '@/components/PickerModal';
 import { useAuthStore } from '@/store/authStore';
 import { Button, SelectField, Text } from '@/ui';
 import { foldText } from '@/utils/searchFold';
-import { fetchOrganizations, orgsQuery, useSaveOrganization, type Organization } from '../api/sections2';
+import { fetchOrganizations, orgsList, orgsQuery, useSaveOrganization, type Organization } from '../api/sections2';
+import { useOffsetList } from '../api/useOffsetList';
 import { useSanFeatures } from '../utils/features';
 import { parseOrgDuplicate } from '../utils/guestsAudit';
 import { hasSanRole, sanErrorInfo, sanErrorMessage } from '../utils/sanatorium';
@@ -78,11 +79,16 @@ function useLatest<T>(fn: (v: T) => void) {
 export function OrgIdField({ label, value, noneLabel, onChange, testID }: { label: string; value: number | null; noneLabel: string; onChange: (id: number | null) => void; testID?: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const orgs = useQuery(orgsQuery('', false));
+  const [term, setTerm] = useState('');
+  const orgs = useOffsetList(orgsList(term));
   const create = useAddOrganization();
   const change = useLatest(onChange);
-  const list = orgs.data ?? [];
-  const shown = value == null ? noneLabel : list.find((o) => o.id === value)?.name;
+  const [picked, setPicked] = useState<Org>();
+  const found = picked?.id === value ? picked : orgs.rows.find((o) => o.id === value);
+  // The saved one may be beyond the loaded pages or switched off: the whole directory names it.
+  const all = useQuery(orgsQuery('', true, value != null && !found && !orgs.isPending));
+  const shown = value == null ? noneLabel : (found ?? all.data?.find((o) => o.id === value))?.name;
+  const choose = (o: Org | undefined) => { setPicked(o); change(o?.id ?? null); setOpen(false); };
   return (
     <>
       <SelectField style={styles.field} label={label} value={shown} onPress={() => { create.reset(); setOpen(true); }} testID={testID} />
@@ -90,12 +96,14 @@ export function OrgIdField({ label, value, noneLabel, onChange, testID }: { labe
       {open && (
         <PickerModal
           visible title={label} avatars={false} loading={orgs.isPending}
-          options={[{ value: 0, label: noneLabel }, ...list.map((o) => ({ value: o.id, label: o.name, subLabel: o.tin ?? undefined }))]}
+          options={[{ value: 0, label: noneLabel }, ...orgs.rows.map((o) => ({ value: o.id, label: o.name, subLabel: o.tin ?? undefined }))]}
           selected={value ?? 0}
           onClose={() => setOpen(false)}
-          onSelect={(id) => { change(id === 0 ? null : id); setOpen(false); }}
+          onSelect={(id) => choose(orgs.rows.find((o) => o.id === id))}
+          error={orgs.isError && !orgs.data} onRetry={() => void orgs.refetch()}
+          onSearchChange={setTerm} onEndReached={orgs.onEndReached} loadingMore={orgs.loadingMore}
           creating={create.busy} createError={create.error} createLabel={(name) => t('sanGuests.orgPick.add', { name })}
-          onCreate={(text) => void create.add(text).then((o) => { if (o) { change(o.id); setOpen(false); } })}
+          onCreate={(text) => void create.add(text).then((o) => { if (o) choose(o); })}
         />
       )}
     </>
@@ -113,15 +121,17 @@ export function OrgNameField({ label, value, onChange, testID }: { label: string
   const enabled = registrar && features.on('documents');
   const [open, setOpen] = useState(false);
   const orgs = useQuery(orgsQuery('', false, enabled));
+  const [term, setTerm] = useState('');
+  const paged = useOffsetList(orgsList(term, enabled && open));
   const create = useAddOrganization();
   const change = useLatest(onChange);
   const name = value.trim();
-  const { names, known } = useMemo(() => {
-    const unique = [...new Map((orgs.data ?? []).map((o) => [o.name, o] as const)).values()];
-    // The same name in another script or with another apostrophe is the same row.
-    const hit = name ? unique.find((o) => o.name === name) ?? unique.find((o) => foldText(o.name) === foldText(name)) : undefined;
-    return { names: unique, known: hit };
-  }, [orgs.data, name]);
+  // The same name in another script or with another apostrophe is the same row (the server search does not fold them).
+  const known = useMemo(
+    () => (name ? orgs.data?.find((o) => o.name === name) ?? orgs.data?.find((o) => foldText(o.name) === foldText(name)) : undefined),
+    [orgs.data, name],
+  );
+  const names = useMemo(() => [...new Map(paged.rows.map((o) => [o.name, o] as const)).values()], [paged.rows]);
 
   // Without the directory (section off, or not a registrar) the name is typed as before.
   if (!enabled) return <FormInput label={label} value={value} maxLength={MAX} onChangeText={onChange} testID={testID} />;
@@ -138,7 +148,9 @@ export function OrgNameField({ label, value, onChange, testID }: { label: string
       )}
       {open && (
         <PickerModal
-          visible title={label} avatars={false} loading={orgs.isPending}
+          visible title={label} avatars={false} loading={paged.isPending}
+          error={paged.isError && !paged.data} onRetry={() => void paged.refetch()}
+          onSearchChange={setTerm} onEndReached={paged.onEndReached} loadingMore={paged.loadingMore}
           // -1 = the hand-written name that is not in the directory.
           options={[{ value: 0, label: t('sanatorium.none') }, ...(name && !known ? [{ value: -1, label: name }] : []), ...names.map((o) => ({ value: o.id, label: o.name, subLabel: o.tin ?? undefined }))]}
           selected={!name ? 0 : known ? known.id : -1}

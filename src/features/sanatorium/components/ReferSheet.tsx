@@ -64,6 +64,7 @@ function ReferForm({ appt, onClose }: { appt: Appointment; onClose: () => void }
     setError(null);
   };
   const q = fold(search.trim());
+  const [shown, setShown] = useState({ doctor: 40, specialty: 40 });
 
   const rows = useMemo(() => {
     const docs = (doctors.data ?? []).map((d) => ({ key: targetKey({ doctorId: d.id }), doctorId: d.id, specialtyId: undefined as number | undefined, title: d.full_name ?? `#${d.id}`, sub: d.specialty ?? '' }));
@@ -108,7 +109,8 @@ function ReferForm({ appt, onClose }: { appt: Appointment; onClose: () => void }
       <SearchField value={search} onChangeText={setSearch} placeholder={t('sanCare.refer.searchDoctor')} testID="refer-search" />
       <ScrollView style={styles.pickList} nestedScrollEnabled testID="refer-list">
         {(['doctor', 'specialty'] as const).map((kind) => {
-          const part = rows.filter((r) => (kind === 'doctor' ? !!r.doctorId : !r.doctorId)).slice(0, 40);
+          const group = rows.filter((r) => (kind === 'doctor' ? !!r.doctorId : !r.doctorId));
+          const part = group.slice(0, shown[kind]);
           if (part.length === 0) return null;
           return (
             <View key={kind} style={styles.list} accessibilityRole="list">
@@ -133,6 +135,9 @@ function ReferForm({ appt, onClose }: { appt: Appointment; onClose: () => void }
                   </Pressable>
                 );
               })}
+              {group.length > part.length && (
+                <Button testID={`refer-more-${kind}`} label={t('sanatorium.showMore')} variant="link" size="sm" onPress={() => setShown((n) => ({ ...n, [kind]: n[kind] + 40 }))} />
+              )}
             </View>
           );
         })}

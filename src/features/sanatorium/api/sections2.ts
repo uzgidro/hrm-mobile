@@ -46,7 +46,7 @@ import {
 } from '@/api/urls';
 import type { GuestLite } from '../types';
 import type { OrderStatus, ServiceUnit } from '../utils/sections2';
-import { sanKeys, PAGE_SIZE, type Page } from './queries';
+import { sanKeys, PAGE_SIZE, type OffsetList, type Page } from './queries';
 
 export type Json = Record<string, unknown>;
 type Photo = { url: string; thumb_url: string } | null;
@@ -229,6 +229,12 @@ export const slotsQuery = (id: number, day: string, enabled = true) =>
 export const fetchOrganizations = (q: string, all: boolean) => list<Organization>(SANATORIUM_ORGANIZATIONS, { ...(q.trim() ? { q: q.trim() } : {}), include_inactive: all });
 export const orgsQuery = (q: string, all: boolean, enabled = true) =>
   queryOptions({ queryKey: s2Keys.orgs(q.trim(), all), queryFn: () => fetchOrganizations(q, all), enabled });
+export const orgsList = (q: string, enabled = true): OffsetList<Organization> => ({
+  queryKey: [...s2Keys.orgs(q.trim(), false), 'pages'],
+  fetch: (offset) => list<Organization>(SANATORIUM_ORGANIZATIONS, { ...(q.trim() ? { q: q.trim() } : {}), include_inactive: false, offset, limit: PAGE_SIZE }),
+  idOf: (o) => o.id,
+  enabled,
+});
 export const invoiceQuery = (id: number, start: string, end: string, enabled = true) =>
   queryOptions({ queryKey: s2Keys.invoice(id, start, end), queryFn: () => get<OrgInvoice>(SANATORIUM_ORG_INVOICE(id), { start, end }), enabled: enabled && id > 0 && end >= start, staleTime: 0 });
 export const templatesQuery = (enabled = true) => queryOptions({ queryKey: s2Keys.templates(), queryFn: () => list<DocTemplate>(SANATORIUM_DOC_TEMPLATES), enabled });

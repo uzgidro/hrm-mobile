@@ -8,7 +8,8 @@ import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { Badge, Button, ListRow, SearchField, Sheet, Text } from '@/ui';
 import { useSaveStaff } from '../api/mutations';
-import { candidatesQuery, specialtiesQuery } from '../api/queries';
+import { candidatesList, specialtiesQuery } from '../api/queries';
+import { useOffsetList } from '../api/useOffsetList';
 import type { SanRole, StaffMember } from '../types';
 import { sanErrorMessage } from '../utils/sanatorium';
 import { flagBlockedByManager, flagLocked, lockExternal, staffBody, staffError, phoneIssue, toggleFlag } from '../utils/staffParity';
@@ -44,7 +45,7 @@ function StaffForm({ staff, onClose }: { staff: StaffMember | null; onClose: () 
   const specialties = useQuery(specialtiesQuery());
   const [term, setTerm] = useState('');
   const debounced = useDebouncedValue(term);
-  const cands = useQuery(candidatesQuery(debounced));
+  const cands = useOffsetList(candidatesList(debounced));
   const [picked, setPicked] = useState<{ id: number; name: string; external: boolean } | null>(
     staff ? { id: staff.user_id, name: staff.full_name, external: staff.is_external } : null,
   );
@@ -95,22 +96,29 @@ function StaffForm({ staff, onClose }: { staff: StaffMember | null; onClose: () 
       ) : (
         <>
           <SearchField testID="staff-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.candidateSearch')} />
-          {debounced.trim().length < 2 ? (
-            <Text variant="caption" tone="muted">{t('sanatorium.guestSearchHint')}</Text>
-          ) : (
-            (cands.data ?? []).map((c) => (
-              <ListRow
-                key={`${c.kind}-${c.user_id}`}
-                testID={`cand-${c.user_id}`}
-                title={c.full_name}
-                subtitle={c.kind === 'external' ? t('sanatorium.external') : undefined}
-                right={c.already_staff ? <Badge label={t('sanatorium.alreadyStaff')} tone="neutral" /> : undefined}
-                chevron={!c.already_staff}
-                onPress={c.already_staff ? undefined : () => setPicked({ id: c.user_id, name: c.full_name, external: c.kind === 'external' })}
-              />
-            ))
+          {cands.rows.map((c) => (
+            <ListRow
+              key={`${c.kind}-${c.user_id}`}
+              testID={`cand-${c.user_id}`}
+              title={c.full_name}
+              subtitle={c.kind === 'external' ? t('sanatorium.external') : undefined}
+              right={c.already_staff ? <Badge label={t('sanatorium.alreadyStaff')} tone="neutral" /> : undefined}
+              chevron={!c.already_staff}
+              onPress={c.already_staff ? undefined : () => setPicked({ id: c.user_id, name: c.full_name, external: c.kind === 'external' })}
+            />
+          ))}
+          {cands.isPending && <Text variant="caption" tone="muted" testID="cand-loading">{t('sanatorium.loading')}</Text>}
+          {cands.isError && !cands.data && (
+            <>
+              <Text variant="caption" tone="danger">{t('errors.generic')}</Text>
+              <Button label={t('common.retry')} variant="soft" size="sm" onPress={() => void cands.refetch()} />
+            </>
           )}
-          {cands.data?.length === 0 && debounced.trim().length >= 2 && <Text variant="body" tone="muted">{t('sanatorium.noGuests')}</Text>}
+          {/* An older server lists nobody until two characters are typed. */}
+          {!!cands.data && cands.rows.length === 0 && (debounced.trim().length < 2
+            ? <Text variant="caption" tone="muted" testID="cand-hint">{t('sanatorium.guestSearchHint')}</Text>
+            : <Text variant="body" tone="muted">{t('sanatorium.noGuests')}</Text>)}
+          {cands.hasMore && <Button testID="cand-more" label={t('sanatorium.showMore')} variant="link" size="sm" loading={cands.loadingMore} onPress={cands.onEndReached} />}
         </>
       )}
       {picked && (

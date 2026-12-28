@@ -36,7 +36,7 @@ export function BookingSectionFields({ draft, onChange }: { draft: Draft; onChan
           noneLabel={t('sanatorium.none')}
           options={(packages.data ?? []).filter((p) => !draft.type || packageFitsType(p, draft.type, draft.packageId)).map((p) => ({ value: p.id, label: pickText(p as never, 'name', lang), sub: `${p.nights} ${t('sanatorium.s2.nightsShort')}` }))}
           onChange={(v) => onChange({ packageId: v })}
-          loading={packages.isPending}
+          loading={packages.isPending} source={packages}
           testID="bk-package"
         />
       )}

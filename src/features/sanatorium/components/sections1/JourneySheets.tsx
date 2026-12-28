@@ -55,7 +55,7 @@ function MoveForm({ stayId, currentId, given, onClose }: { stayId: number; curre
   };
   return (
     <View style={styles.form} testID="journey-move-sheet">
-      <ChoiceField label={t('san1.journey.stage')} value={stageId} options={options} loading={stages.isPending} onChange={setStageId} testID="move-stage" />
+      <ChoiceField label={t('san1.journey.stage')} value={stageId} options={options} loading={stages.isPending} source={loaded} onChange={setStageId} testID="move-stage" />
       <MicInput speech={sp} field="note" label={t('san1.journey.note')} value={note} onChangeText={setNote} multiline maxLength={500} testID="move-note" />
       <Text variant="caption" tone="muted">{t('san1.journey.moveHint')}</Text>
       <ErrorLine message={error} testID="move-error" />

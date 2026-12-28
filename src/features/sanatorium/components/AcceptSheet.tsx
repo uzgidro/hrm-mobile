@@ -3,13 +3,11 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button, Sheet, Text } from '@/ui';
 import { toast } from '@/lib/toast';
 import { useAcceptRequest } from '../api/mutations';
 import { applyDietToStays } from '../api/sections2';
-import { familiesQuery } from '../api/queries';
 import type { Credentials, SanRequest } from '../types';
 import type { AcceptBody } from '../api/mutations';
 import { sanErrorInfo, sanErrorMessage, todayIso, roomLabel } from '../utils/sanatorium';
@@ -20,7 +18,8 @@ import { useSingleFlight } from '../simple/useSingleFlight';
 import { BookingFields, newBookingDraft, type BookingDraft } from './BookingFields';
 import { useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { treatmentOf } from '../utils/treatmentPrice';
-import { ChoiceField, ErrorLine, opt, SwitchRow } from './forms';
+import { ErrorLine, opt, SwitchRow } from './forms';
+import { FamilyField } from './FamilyField';
 
 export type Accepted = {
   guestName: string;
@@ -52,7 +51,6 @@ function AcceptForm({ request, onAccepted }: { request: SanRequest; onAccepted: 
   const sp = useSpeech(request.id);
   const accept = useAcceptRequest();
   const flight = useSingleFlight();
-  const families = useQuery(familiesQuery(''));
   const features = useSanFeatures();
   const from = request.referral_from ?? todayIso();
   const [draft, setDraft] = useState<BookingDraft>(() =>
@@ -123,15 +121,7 @@ function AcceptForm({ request, onAccepted }: { request: SanRequest; onAccepted: 
         need={Math.max(1, request.party_size ?? 1)}
         keepRoom={request.preferred_room ? { id: request.preferred_room.id, label: roomLabel(request.preferred_room) } : null}
       />
-      <ChoiceField
-        label={t('sanatorium.family')}
-        value={familyId}
-        noneLabel={t('sanatorium.none')}
-        options={(families.data ?? []).map((f) => ({ value: f.id, label: f.name }))}
-        onChange={setFamilyId}
-        loading={families.isPending}
-        testID="accept-family"
-      />
+      <FamilyField label={t('sanatorium.family')} noneLabel={t('sanatorium.none')} value={familyId} onChange={setFamilyId} testID="accept-family" />
       <SwitchRow label={t('sanatorium.childDiscount')} value={child} onChange={setChild} testID="accept-child" />
       <ErrorLine message={error} testID="accept-error" />
       <DuplicateSheet

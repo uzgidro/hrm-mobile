@@ -507,6 +507,7 @@ export default {
     doctor: "Shifokor",
     pickSpecialty: "Avval mutaxassislikni tanlang",
     noDoctors: "Bu mutaxassislikda shifokor yo‘q",
+    noSpecialties: "Mos mutaxassislik yo‘q: faol shifokori bor shifokor yoki laboratoriya mutaxassisligi topilmadi",
     from: "Qaysi kundan",
     to: "Qaysi kungacha",
     time: "Har kuni soat",

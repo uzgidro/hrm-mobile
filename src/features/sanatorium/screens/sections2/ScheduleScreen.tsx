@@ -14,7 +14,7 @@ import { QueryBlock, useSanReadOnly } from '../../components/common';
 import { ChoiceField, ErrorLine, SwitchRow } from '../../components/forms';
 import { ChipWrap, FieldLabel, RowTools, SectionScreen, useConfirmDelete, useWeekdayNames } from '../../components/sections2/kit';
 import { ScheduleBoard } from '../../components/sections2/Schedule';
-import { emptyProcRoomDraft, procRoomBody, toggleValue, weekdaysLabel, type ProcRoomDraft } from '../../utils/sections2';
+import { emptyProcRoomDraft, procRoomBody, toggleValue, weekdaysLabel, type ProcRoomDraft, roomSpecialties } from '../../utils/sections2';
 import { buildingName, hasSanRole, sanErrorMessage } from '../../utils/sanatorium';
 import { useAuthStore } from '@/store/authStore';
 import { GuestPrescribeButton } from '../../components/GuestPrescribe';
@@ -125,7 +125,7 @@ function RoomForm({ room, onClose }: { room: ProcRoom | null; onClose: () => voi
           ))}
         </View>
       )}
-      <ChoiceField label={t('sanatorium.specialty')} value={d.specialtyId} noneLabel={t('sanatorium.none')} options={(specs.data ?? []).filter((s) => s.kind === 'procedure' && s.is_active).map((s) => ({ value: s.id, label: s.name }))} onChange={(v) => set({ specialtyId: v })} loading={specs.isPending} testID="pr-specialty" />
+      <ChoiceField label={t('sanatorium.specialty')} value={d.specialtyId} noneLabel={t('sanatorium.none')} options={roomSpecialties(specs.data ?? [], room?.specialty_id).map((s) => ({ value: s.id, label: s.name, sub: t(`sanatorium.kind.${s.kind}`) }))} onChange={(v) => set({ specialtyId: v })} loading={specs.isPending} source={specs} testID="pr-specialty" />
       <FormInput label={t('sanatorium.s2.capacity')} value={d.capacity} onChangeText={(v) => set({ capacity: v })} keyboardType="number-pad" testID="pr-capacity" />
       <FormInput label={t('sanatorium.s2.slotMinutes')} value={d.slot} onChangeText={(v) => set({ slot: v })} keyboardType="number-pad" testID="pr-slot" />
       <FormInput label={t('sanatorium.s2.workFrom')} value={d.workFrom} onChangeText={(v) => set({ workFrom: v })} placeholder="09:00" testID="pr-from" />

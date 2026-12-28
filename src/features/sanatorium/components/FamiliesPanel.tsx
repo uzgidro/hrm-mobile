@@ -1,28 +1,29 @@
 // Families: list, create / rename, add a guest as a member (with the relation), remove a member.
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
 import { MicInput, useSpeech } from '@/features/sanatorium/spoken/MicField';
 import { confirm } from '@/lib/confirm';
 import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
-import { Button, Card, EmptyState, ListRow, SearchField, Sheet, Text } from '@/ui';
+import { Button, Card, EmptyState, ErrorState, ListRow, LoadingView, SearchField, Sheet, Text } from '@/ui';
 import { useAddFamilyMember, useRemoveFamilyMember, useSaveFamily } from '../api/mutations';
-import { familiesQuery, guestsQuery } from '../api/queries';
+import { familiesList } from '../api/queries';
+import { useOffsetList } from '../api/useOffsetList';
 import { RELATIONS, type Family } from '../types';
 import { LIMITS, clip } from '../utils/guests';
 import { sanErrorMessage } from '../utils/sanatorium';
-import { QueryBlock, useSanReadOnly } from './common';
+import { useSanReadOnly } from './common';
 import { ChoiceField, ErrorLine, optNull } from './forms';
+import { GuestResults } from './GuestResults';
 import { useSingleFlight } from '../simple/useSingleFlight';
 
 export function FamiliesPanel() {
   const { t } = useTranslation();
   const [term, setTerm] = useState('');
   const debounced = useDebouncedValue(term);
-  const q = useQuery(familiesQuery(debounced));
+  const q = useOffsetList(familiesList(debounced));
   const [edit, setEdit] = useState<Family | 'new' | null>(null);
   const [adding, setAdding] = useState<Family | null>(null);
   const remove = useRemoveFamilyMember();
@@ -36,13 +37,15 @@ export function FamiliesPanel() {
     <View style={styles.stack}>
       <SearchField testID="family-search" value={term} onChangeText={setTerm} placeholder={t('sanGuests.familySearch')} />
       {!readOnly && <Button testID="family-add" label={t('sanatorium.newFamily')} icon="plus" variant="soft" full onPress={() => setEdit('new')} />}
-      <QueryBlock query={q}>
-        {(items) =>
-          items.length === 0 ? (
+      {q.isPending ? (
+        <LoadingView rows={3} />
+      ) : q.isError && !q.data ? (
+        <ErrorState onRetry={() => void q.refetch()} />
+      ) : q.rows.length === 0 ? (
             <EmptyState title={t('sanatorium.noFamilies')} />
           ) : (
             <>
-              {items.map((f) => (
+              {q.rows.map((f) => (
                 <Card key={f.id} testID={`family-${f.id}`}>
                   <View style={styles.row}>
                     <Text variant="heading" style={styles.flex}>{f.name}</Text>
@@ -62,10 +65,9 @@ export function FamiliesPanel() {
                   {!readOnly && <Button testID={`family-add-member-${f.id}`} label={t('sanatorium.addMember')} variant="link" size="sm" onPress={() => setAdding(f)} />}
                 </Card>
               ))}
+              {q.hasMore && <Button testID="family-more" label={t('sanatorium.showMore')} variant="soft" full loading={q.loadingMore} onPress={q.onEndReached} />}
             </>
-          )
-        }
-      </QueryBlock>
+          )}
       <Sheet visible={!!edit} onClose={() => setEdit(null)} title={t('sanatorium.family')} scroll>
         {edit && <FamilyForm key={edit === 'new' ? 'new' : edit.id} family={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
       </Sheet>
@@ -108,8 +110,6 @@ function MemberForm({ family, onClose }: { family: Family; onClose: () => void }
   const { t } = useTranslation();
   const add = useAddFamilyMember();
   const [term, setTerm] = useState('');
-  const debounced = useDebouncedValue(term);
-  const guests = useQuery({ ...guestsQuery(debounced), enabled: debounced.trim().length >= 2 });
   const [relation, setRelation] = useState<string | null>('other');
   const [error, setError] = useState<string | null>(null);
   const inFamily = new Map(family.members.map((m) => [m.id, m.relation] as const));
@@ -126,9 +126,9 @@ function MemberForm({ family, onClose }: { family: Family; onClose: () => void }
     <View style={styles.form} testID="member-sheet">
       <ChoiceField label={t('sanatorium.relationLabel')} value={relation} options={RELATIONS.map((r) => ({ value: r as string, label: t(`sanatorium.relation.${r}`) }))} onChange={setRelation} testID="member-relation" />
       <SearchField testID="member-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.guestSearch')} />
-      {(guests.data ?? []).map((g) => (
-        <ListRow key={g.id} testID={`member-${g.id}`} title={g.full_name} subtitle={[g.phone, inFamily.has(g.id) && inFamily.get(g.id) ? t(`sanatorium.relation.${inFamily.get(g.id)}`) : null].filter(Boolean).join(' · ') || undefined} chevron onPress={() => void pick(g.id)} />
-      ))}
+      <GuestResults term={term} step={8}>
+        {(g) => <ListRow key={g.id} testID={`member-${g.id}`} title={g.full_name} subtitle={[g.phone, inFamily.has(g.id) && inFamily.get(g.id) ? t(`sanatorium.relation.${inFamily.get(g.id)}`) : null].filter(Boolean).join(' · ') || undefined} chevron onPress={() => void pick(g.id)} />}
+      </GuestResults>
       <ErrorLine message={error} />
     </View>
   );

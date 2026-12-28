@@ -1,17 +1,16 @@
 // Adds one guest to a family: pick an existing one OR create a new family on the spot, plus the relation.
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { FormInput } from '@/components/FormInput';
 import { toast } from '@/lib/toast';
 import { Button, Sheet, Text } from '@/ui';
 import { useAddFamilyMember, useSaveFamily } from '../api/mutations';
-import { familiesQuery } from '../api/queries';
 import { RELATIONS } from '../types';
 import { LIMITS, clip } from '../utils/guests';
 import { sanErrorMessage } from '../utils/sanatorium';
 import { ChoiceField, ErrorLine } from './forms';
+import { FamilyField } from './FamilyField';
 
 export function AddToFamilySheet({ guest, onClose }: { guest: { id: number; full_name: string } | null; onClose: () => void }) {
   const { t } = useTranslation();
@@ -24,7 +23,6 @@ export function AddToFamilySheet({ guest, onClose }: { guest: { id: number; full
 
 function Form({ guest, onClose }: { guest: { id: number; full_name: string }; onClose: () => void }) {
   const { t } = useTranslation();
-  const families = useQuery(familiesQuery(''));
   const add = useAddFamilyMember();
   const saveFamily = useSaveFamily();
   const [familyId, setFamilyId] = useState<number | null>(null);
@@ -51,15 +49,7 @@ function Form({ guest, onClose }: { guest: { id: number; full_name: string }; on
   return (
     <View style={styles.form} testID="add-family-sheet">
       <Text variant="body" weight="600">{guest.full_name}</Text>
-      <ChoiceField
-        label={t('sanGuests.existingFamily')}
-        value={familyId}
-        noneLabel={t('sanGuests.chooseOrNew')}
-        options={(families.data ?? []).map((f) => ({ value: f.id, label: f.name, sub: `${f.members.length} ${t('sanatorium.members')}` }))}
-        onChange={setFamilyId}
-        loading={families.isPending}
-        testID="af-family"
-      />
+      <FamilyField label={t('sanGuests.existingFamily')} noneLabel={t('sanGuests.chooseOrNew')} value={familyId} onChange={setFamilyId} withCount testID="af-family" />
       {!familyId && (
         <>
           <FormInput label={t('sanGuests.newFamilyName')} value={newName} onChangeText={(v) => setNewName(clip(v, LIMITS.family))} testID="af-new-name" />

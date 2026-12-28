@@ -14,10 +14,10 @@ import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { Badge, Button, EmptyState, ListRow, PageHeader, Screen, SearchField, Segmented, SelectField, Sheet, Text } from '@/ui';
 import { formatUzPhone } from '@/utils/phone';
-import { guestsQuery } from '../../api/queries';
 import { useConfirmTransfer, useCreateTransfer, usePatchTransfer, transfersInfinite, vehiclesQuery } from '../../api/sections1';
 import { PagedBlock, PhoneLink, useSanReadOnly } from '../../components/common';
 import { ChoiceField, DateField, ErrorLine, opt, optNull } from '../../components/forms';
+import { GuestResults } from '../../components/GuestResults';
 import { MultiRow } from '../../components/sections1/MultiRow';
 import { SectionGate } from '../../components/sections1/shared';
 import { TRANSFER_STATUSES, type Transfer, type TransferDirection, type TransferStatus } from '../../types1';
@@ -118,8 +118,6 @@ function TransferForm({ item, onClose }: { item: Transfer | null; onClose: () =>
   const confirmTr = useConfirmTransfer();
   const vehicles = useQuery(vehiclesQuery());
   const [term, setTerm] = useState('');
-  const debounced = useDebouncedValue(term);
-  const guests = useQuery({ ...guestsQuery(debounced), enabled: !item && debounced.trim().length >= 2 });
   const [guest, setGuest] = useState<{ id: number; name: string } | null>(item ? { id: item.guest_id, name: item.guest?.full_name ?? `#${item.guest_id}` } : null);
   const [direction, setDirection] = useState<TransferDirection>(item?.direction ?? 'arrival');
   const [pickup, setPickup] = useState(item?.pickup_point ?? '');
@@ -217,9 +215,9 @@ function TransferForm({ item, onClose }: { item: Transfer | null; onClose: () =>
       ) : (
         <>
           <SearchField testID="tr-guest-search" value={term} onChangeText={setTerm} placeholder={t('sanatorium.guestSearch')} />
-          {(guests.data ?? []).map((g) => (
-            <ListRow key={g.id} testID={`tr-guest-${g.id}`} title={g.full_name} subtitle={g.phone ?? undefined} chevron onPress={() => setGuest({ id: g.id, name: g.full_name })} />
-          ))}
+          <GuestResults term={term}>
+            {(g) => <ListRow key={g.id} testID={`tr-guest-${g.id}`} title={g.full_name} subtitle={g.phone ?? undefined} chevron onPress={() => setGuest({ id: g.id, name: g.full_name })} />}
+          </GuestResults>
         </>
       )}
       <ChoiceField
@@ -252,6 +250,7 @@ function TransferForm({ item, onClose }: { item: Transfer | null; onClose: () =>
             options={(vehicles.data ?? []).map((v) => ({ value: v.id, label: v.plate_number, sub: [v.model_name, v.seats ? `${v.seats} ${t('san1.transfer.seats')}` : null].filter(Boolean).join(' · ') || undefined }))}
             onChange={setVehicleId}
             loading={vehicles.isPending}
+            source={vehicles}
             testID="tr-vehicle"
           />
           <FormInput label={t('san1.transfer.driver')} value={driver} onChangeText={setDriver} maxLength={150} testID="tr-driver" />

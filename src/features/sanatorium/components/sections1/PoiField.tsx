@@ -23,7 +23,7 @@ export function PoiField({ value, onChange, testID }: { value: number | null; on
       label={t('san1.poi.field')}
       value={value}
       noneLabel={t('sanatorium.none')}
-      loading={q.isPending}
+      loading={q.isPending} source={q}
       options={(q.data?.pois ?? []).filter((p) => p.is_active !== false || p.id === value).map((p) => ({
         value: p.id,
         label: pickLang(i18n.language, { uz: p.name_uz, ru: p.name_ru, en: p.name_en }),

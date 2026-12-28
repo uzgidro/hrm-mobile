@@ -514,3 +514,9 @@ export const filterOrgs = <T extends { is_active: boolean }>(list: T[], active: 
 export function limitRows<T>(rows: T[], n: number): { shown: T[]; more: number } {
   return { shown: rows.slice(0, n), more: Math.max(0, rows.length - n) };
 }
+
+/** Specialties a treatment room may take: every active one (and the room's saved one), procedures first, then by name. */
+export const roomSpecialties = <T extends { id: number; name: string; kind: string; is_active: boolean }>(all: T[], saved?: number | null): T[] =>
+  all
+    .filter((s) => s.is_active || s.id === saved)
+    .sort((a, b) => Number(b.kind === 'procedure') - Number(a.kind === 'procedure') || a.name.localeCompare(b.name));

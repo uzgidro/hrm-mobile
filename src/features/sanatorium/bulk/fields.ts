@@ -11,7 +11,7 @@ import { GUEST_TYPES, SPECIALTY_KINDS } from '../types';
 import { useSanFeatures } from '../utils/features';
 import { DOC_TYPES, clip, maskPassportInput, normalizePhoneInput, type DocType } from '../utils/guests';
 import { parseDmy } from '../utils/sanatorium';
-import { SERVICE_UNITS, pickText } from '../utils/sections2';
+import { SERVICE_UNITS, pickText, roomSpecialties } from '../utils/sections2';
 import { defaultWithTreatment } from '../utils/treatmentPrice';
 import { useWeekdayNames } from '../components/sections2/kit';
 import { maskNumber, type GridField, type GridOption, type GridRow, type GridRows } from './grid';
@@ -189,7 +189,7 @@ export function useGridFields(entity: BulkEntity, data: GridRows): GridField[] {
         return [
           text('name', t('sanatorium.s2.procRoomName'), 180, { maxLength: 150 }),
           text('building', t('sanatorium.building'), 130, { ...all, maxLength: 100 }),
-          record('specialty_id', t('sanatorium.specialty'), specialties, (specialties.data ?? []).filter((s) => s.kind === 'procedure' && s.is_active).map((s) => ({ value: String(s.id), label: s.name }))),
+          record('specialty_id', t('sanatorium.specialty'), specialties, roomSpecialties(specialties.data ?? []).map((s) => ({ value: String(s.id), label: s.name }))),
           num('capacity', t('sanatorium.s2.capacity'), 150),
           num('slot_minutes', t('sanatorium.s2.slotMinutes'), 150),
           time('work_from', t('sanatorium.s2.workFrom')),

@@ -80,11 +80,14 @@ interface Props {
   creating?: boolean;
   createLabel?: (text: string) => string;
   createError?: string | null;
+  /** The list could not be loaded: says so (with a retry) instead of «not found». */
+  error?: boolean;
+  onRetry?: () => void;
 }
 
 export function PickerModal({
   visible, title, options, loading, multiple, selected, onClose, onSelect, onToggle,
-  disabledValues, onSearchChange, avatars = true, onEndReached, loadingMore, onCreate, creating, createLabel, createError,
+  disabledValues, onSearchChange, avatars = true, onEndReached, loadingMore, onCreate, creating, createLabel, createError, error, onRetry,
 }: Props) {
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -153,6 +156,13 @@ export function PickerModal({
           {filtered.length === 0 && createRow}
           {!!createError && <Text testID="picker-create-error" style={styles.createError}>{createError}</Text>}
 
+          {error && !loading && (
+            <View testID="picker-error" style={styles.failed}>
+              <Text style={styles.createError}>{t('errors.generic')}</Text>
+              {onRetry && <Button label={t('common.retry')} variant="soft" size="sm" onPress={onRetry} />}
+            </View>
+          )}
+
           {loading ? (
             <ActivityIndicator style={{ marginTop: 36 }} color={colors.primaryLight} />
           ) : (
@@ -206,7 +216,7 @@ export function PickerModal({
                 );
               }}
               ListEmptyComponent={
-                <View style={styles.empty}><Text style={styles.emptyText}>{t('common.notFound')}</Text></View>
+                error ? null : <View style={styles.empty}><Text style={styles.emptyText}>{t('common.notFound')}</Text></View>
               }
             />
           )}
@@ -249,6 +259,7 @@ const makeStyles = (c: ThemeColors) =>
     createRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 14, marginVertical: 8, paddingHorizontal: 16, paddingVertical: 12, minHeight: 50, borderRadius: 25, backgroundColor: c.primarySoft },
     createText: { flex: 1, fontSize: 14, color: c.brandStrong, ...ff('800') },
     createError: { marginHorizontal: 18, marginBottom: 10, fontSize: 13, color: c.danger, ...ff('700') },
+    failed: { alignItems: 'center', paddingVertical: 8 },
     empty: { alignItems: 'center', paddingTop: 36 },
     emptyText: { color: c.textMuted, fontSize: 14, ...ff('700') },
     done: { marginHorizontal: 14, marginTop: 10 },

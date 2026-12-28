@@ -150,8 +150,10 @@ function AssignForm({ stayId, plannedFrom, plannedTo, onClose, onDone }: { stayI
   return (
     <View style={styles.body} testID="assign-sheet">
       <Text variant="caption" tone="muted">{t('sanatorium.assign.hint')}</Text>
-      <ChoiceField label={t('sanatorium.assign.specialty')} value={specialtyId} options={specialtyOptions} onChange={pickSpecialty} loading={specialties.isPending} testID="assign-specialty" />
-      {specialtyId == null ? (
+      <ChoiceField label={t('sanatorium.assign.specialty')} value={specialtyId} options={specialtyOptions} onChange={pickSpecialty} loading={specialties.isPending || doctors.isPending} source={doctors.isError ? doctors : specialties} testID="assign-specialty" />
+      {specialties.isSuccess && doctors.isSuccess && specialtyOptions.length === 0 ? (
+        <Text variant="caption" tone="muted" testID="assign-no-specialties">{t('sanatorium.assign.noSpecialties')}</Text>
+      ) : specialtyId == null ? (
         <Text variant="caption" tone="muted" testID="assign-pick-specialty">{t('sanatorium.assign.pickSpecialty')}</Text>
       ) : doctorOptions.length === 0 ? (
         <Text variant="caption" tone="muted" testID="assign-no-doctors">{t('sanatorium.assign.noDoctors')}</Text>

@@ -139,11 +139,11 @@ export const fetchRooms = () => apiClient.get(SANATORIUM_ROOMS, { params: { incl
 export const fetchAllSpecialties = () =>
   apiClient.get(SANATORIUM_SPECIALTIES, { params: { include_inactive: true } }).then((r) => unwrapList<Specialty>(r.data));
 export const fetchStaff = () => apiClient.get(SANATORIUM_STAFF).then((r) => unwrapList<StaffMember>(r.data));
-export const fetchCandidates = (q: string) =>
-  apiClient.get(SANATORIUM_STAFF_CANDIDATES, { params: { q: q.trim() } }).then((r) => unwrapList<StaffCandidate>(r.data));
-export const fetchFamilies = (q: string) =>
-  apiClient.get(SANATORIUM_FAMILIES, { params: q.trim() ? { q: q.trim() } : {} }).then((r) => unwrapList<Family>(r.data));
 export const PAGE_SIZE = 30;
+export const fetchCandidates = (q: string, offset = 0) =>
+  apiClient.get(SANATORIUM_STAFF_CANDIDATES, { params: { q: q.trim(), offset, limit: PAGE_SIZE } }).then((r) => unwrapList<StaffCandidate>(r.data));
+export const fetchFamilies = (q: string, offset = 0) =>
+  apiClient.get(SANATORIUM_FAMILIES, { params: { ...(q.trim() ? { q: q.trim() } : {}), offset, limit: PAGE_SIZE } }).then((r) => unwrapList<Family>(r.data));
 export type Page<T> = { items: T[]; total: number; page: number };
 /** One page of a `{items, total, page, size}` list; `total` lets the screen stop loading more. */
 const toPage = <T,>(data: unknown, page: number): Page<T> => {
@@ -164,10 +164,6 @@ export const roomsQuery = (enabled = true) => queryOptions({ queryKey: sanKeys.r
 export const allSpecialtiesQuery = (enabled = true) =>
   queryOptions({ queryKey: [...sanKeys.specialties(), 'all'], queryFn: fetchAllSpecialties, enabled });
 export const staffQuery = (enabled = true) => queryOptions({ queryKey: sanKeys.staff('all'), queryFn: fetchStaff, enabled });
-export const candidatesQuery = (q: string) =>
-  queryOptions({ queryKey: sanKeys.candidates(q.trim()), queryFn: () => fetchCandidates(q), enabled: q.trim().length >= 2 });
-export const familiesQuery = (q: string, enabled = true) =>
-  queryOptions({ queryKey: sanKeys.families(q.trim()), queryFn: () => fetchFamilies(q), enabled });
 const nextPage = <T,>(last: Page<T>, all: Page<T>[]) => (all.reduce((n, p) => n + p.items.length, 0) < last.total && last.items.length > 0 ? last.page + 1 : undefined);
 export const staysInfinite = (f: StayFilter, enabled = true) =>
   infiniteQueryOptions({
@@ -216,3 +212,25 @@ export const fetchPublicRooms = (start: string, end: string, people: number, gue
   apiClient.get(SANATORIUM_PUBLIC_ROOMS, { params: { start, end, people, guest_type: guestType || undefined } }).then((r) => unwrapList<PublicRoom>(r.data));
 export const publicRoomsQuery = (start: string, end: string, people: number, enabled = true, guestType: string | null = null) =>
   queryOptions({ queryKey: [...sanKeys.all, 'public-rooms', start, end, people, guestType], queryFn: () => fetchPublicRooms(start, end, people, guestType), enabled });
+
+export type OffsetList<T> = { queryKey: readonly unknown[]; fetch: (offset: number) => Promise<T[]>; idOf: (row: T) => string | number; enabled?: boolean };
+/**
+ * Offset paging over an endpoint that answers a plain array. A full page means there may be more.
+ * An older server ignores `offset`: paging stops once a page brings nothing new.
+ */
+export const offsetInfinite = <T,>({ queryKey, fetch, idOf, enabled = true }: OffsetList<T>) =>
+  infiniteQueryOptions({
+    queryKey,
+    queryFn: ({ pageParam }) => fetch(pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (last: T[], pages: T[][]) => {
+      if (last.length < PAGE_SIZE) return undefined;
+      const seen = new Set(pages.slice(0, -1).flat().map(idOf));
+      return last.some((x) => !seen.has(idOf(x))) ? new Set(pages.flat().map(idOf)).size : undefined;
+    },
+    enabled,
+  });
+export const familiesList = (q: string, enabled = true): OffsetList<Family> =>
+  ({ queryKey: [...sanKeys.families(q.trim()), 'pages'], fetch: (offset) => fetchFamilies(q, offset), idOf: (f) => f.id, enabled });
+export const candidatesList = (q: string): OffsetList<StaffCandidate> =>
+  ({ queryKey: [...sanKeys.candidates(q.trim()), 'pages'], fetch: (offset) => fetchCandidates(q, offset), idOf: (c) => `${c.kind}-${c.user_id}` });

@@ -83,7 +83,7 @@ function ConvertForm({ item, onClose, onConverted }: { item: WaitlistItem; onClo
         noneLabel={t('sanatorium.noPreference')}
         options={(rooms.data ?? []).filter((r) => r.is_active).map((r) => ({ value: r.id, label: `${t('sanatorium.room')} ${r.number}`, sub: r.room_type ?? undefined }))}
         onChange={setRoomId}
-        loading={rooms.isPending}
+        loading={rooms.isPending} source={rooms}
         testID="conv-room"
       />
       <FormInput label={t('san1.waitlist.passport')} value={passport} onChangeText={(v) => setPassport(v.toUpperCase())} maxLength={9} testID="conv-passport" />

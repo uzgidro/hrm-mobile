@@ -80,7 +80,7 @@ function DietForm({ stay, onClose }: { stay: DietStay; onClose: () => void }) {
   });
   return (
     <View testID="stay-diet-form">
-      <ChoiceField label={t('sanatorium.s2.diet')} value={dietId} noneLabel={t('sanatorium.none')} options={options} onChange={setDietId} loading={q.isPending} testID="sd-diet" />
+      <ChoiceField label={t('sanatorium.s2.diet')} value={dietId} noneLabel={t('sanatorium.none')} options={options} onChange={setDietId} loading={q.isPending} source={q} testID="sd-diet" />
       <MicInput speech={sp} field="note" label={t('sanatorium.dietNote')} value={note} onChangeText={setNote} multiline maxLength={255} testID="sd-note" />
       <MicInput speech={sp} field="allergies" label={t('sanatorium.s2.allergies')} value={allergies} onChangeText={(v) => { setAllergies(v); setClear(false); }} placeholder={t('sanatorium.s2.allergiesPlaceholder')} multiline maxLength={1000} testID="sd-allergies" />
       <Text variant="caption" tone="subtle">{t('sanCatalog.diet.allergiesHint')}</Text>

@@ -54,7 +54,7 @@ function Form({ appt, onClose }: { appt: Appointment; onClose: () => void }) {
         noneLabel={t('sanatorium.anyDoctor')}
         options={(doctors.data ?? []).map((d) => ({ value: d.id, label: d.full_name, sub: d.specialty ?? undefined }))}
         onChange={setDoctorId}
-        loading={doctors.isPending}
+        loading={doctors.isPending} source={doctors}
         testID="rs-doctor"
       />
       <ErrorLine message={error} testID="rs-error" />

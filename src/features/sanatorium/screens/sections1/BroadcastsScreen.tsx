@@ -144,7 +144,7 @@ function ComposeForm({ onClose }: { onClose: () => void }) {
           sub: counts.data?.[a] ? `${t('san1.broadcast.reachable')}: ${counts.data[a].reachable} / ${counts.data[a].total}` : undefined,
         }))}
         onChange={(v) => v && setAudience(v)}
-        loading={counts.isPending}
+        loading={counts.isPending} source={counts}
         testID="bc-audience"
       />
       {c && (
