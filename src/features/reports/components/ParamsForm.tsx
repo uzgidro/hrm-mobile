@@ -13,7 +13,7 @@ import { MonthNavigator } from '@/components/MonthNavigator';
 import { Chip, SelectField, Text, Toggle } from '@/ui';
 import { reportOptionsQuery } from '../api/queries';
 import { reportLabel } from '../utils/labels';
-import { branchDeps, selectionSummary, toggleOne, visibleParams, type ParamError, type Range } from '../utils/params';
+import { branchDeps, selectionSummary, toggleOne, visibleParams, withParam, type ParamError, type Range } from '../utils/params';
 import type { ParamDef, ReportOption, ReportParams } from '../utils/types';
 import { OptionsSheet } from './OptionsSheet';
 
@@ -47,7 +47,7 @@ export function ParamsForm({
           value={value[d.name]}
           all={value}
           error={errors[d.name]}
-          onChange={(v) => onChange({ ...value, [d.name]: v })}
+          onChange={(v) => onChange(withParam(defs, value, d.name, v))}
         />
       ))}
     </View>

@@ -60,7 +60,17 @@ export function StepReview({ s, set, o, d, limit, go, mealsStep }: { s: WizState
   const diet = o?.diets.find((x) => String(x.id) === d.dietId);
   const visits = s.members.filter((m) => d.exams[m.key]);
   const allergic = s.members.filter((m) => s.allergies[m.key]?.trim());
-  const packages = o?.packages ?? [];
+  const pkg = o?.packages.find((p) => String(p.id) === s.packageId);
+  const forType = (p: OptionPackage) => !p.guest_types?.length || p.guest_types.includes(s.guestType);
+  // The server lists the package already asked for even when it no longer fits; an older one leaves it out.
+  const packages = (o?.packages ?? []).filter((p) => p === pkg || (p.is_active !== false && forType(p)));
+  const ownPackage = s.packageId === s.base?.packageId;
+  // A booking's own package is judged again only when something is repriced, and it may stay after being switched off.
+  const packageProblem = !o || !features.on('packages') || !s.packageId || (s.base && !changed) ? null
+    : !pkg ? (ownPackage ? null : t('sanFlow.review.packageLost'))
+    : !forType(pkg) ? t('sanatorium.errors.package_not_allowed')
+    : pkg.is_active === false && !ownPackage ? t('sanatorium.errors.package_inactive')
+    : pkg.nights && nights < pkg.nights ? t('sanatorium.errors.period_shorter_than_package', { nights: pkg.nights }) : null;
   const many = s.members.length > 1;
   const whole = total ? Math.round(Number(total)) : 0;
   return (
@@ -98,10 +108,16 @@ export function StepReview({ s, set, o, d, limit, go, mealsStep }: { s: WizState
         <Text variant="caption" tone="muted">{t('sanFlow.review.payHint')}</Text>
         {whole > 0 && Number(s.payment || 0) !== whole && <Button label={t('sanFlow.review.payAll')} size="sm" variant="soft" onPress={() => set({ payment: String(whole) })} testID="wiz-pay-all" />}
       </Card>
+      {/* The picker sits in the folded block, so a package the server is going to refuse is named here. */}
+      {!!packageProblem && (
+        <Note tone="warning" testID="rev-package-lost" action={{ label: t('sanatorium.remove'), onPress: () => set({ packageId: '' }), testID: 'rev-package-remove' }}>
+          {pkg ? `${packageName(pkg, i18n.language)}. ${packageProblem}` : packageProblem}
+        </Note>
+      )}
       <MoreBlock title={t('sanFlow.common.more')} testID="rev-more">
-        {features.on('packages') && packages.length > 0 && (
+        {features.on('packages') && (packages.length > 0 || !!s.packageId) && (
           <ChoiceField
-            label={t('sanFlow.review.package')} value={s.packageId || null} noneLabel={t('sanFlow.review.noPackage')} testID="wiz-package"
+            label={t('sanFlow.review.package')} value={s.packageId || null} noneLabel={t('sanFlow.review.noPackage')} loading={!o} testID="wiz-package"
             options={packages.map((p) => ({ value: String(p.id), label: packageName(p, i18n.language), sub: [p.nights ? t('sanFlow.common.nightsN', { n: p.nights }) : null, p.price ? fmtMoney(p.price) : null].filter(Boolean).join(' · ') }))}
             onChange={(v) => {
               const p = packages.find((x) => String(x.id) === v);

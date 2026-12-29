@@ -249,11 +249,20 @@ describe('MedicalScreen (v2 MedicalPage)', () => {
     expect(mock.history.get.some((r) => r.url === MEDICAL_SPECIALTIES)).toBe(false);
   });
 
-  it("ko'p turli yozuvchi (o'z turi yo'q) — katalogdan tanlash majburiy", async () => {
+  it("o'z turi yo'q yozuvchi — tursiz saqlaydi, server rad etadigan katalog taklif qilinmaydi", async () => {
     setUser({ ...doctor, medical_specialties: [] });
     await openDetail();
     await fireEvent.press(screen.getByTestId('medical-add-checkup'));
-    await screen.findByTestId('medical-specialty-4');
+    await fireEvent.press(screen.getByTestId('medical-checkup-save'));
+    await waitFor(() => expect(mock.history.post).toHaveLength(1));
+    expect(JSON.parse(mock.history.post[0]!.data).specialty_id).toBeNull();
+    expect(mock.history.get.some((r) => r.url === MEDICAL_SPECIALTIES)).toBe(false);
+  });
+
+  it('bir nechta turi bor yozuvchi — tanlash majburiy', async () => {
+    setUser({ ...doctor, medical_specialties: [{ id: 3, name: 'Terapevt' }, { id: 4, name: 'Kardiolog' }] });
+    await openDetail();
+    await fireEvent.press(screen.getByTestId('medical-add-checkup'));
     await fireEvent.press(screen.getByTestId('medical-checkup-save'));
     expect(await screen.findByText(i18n.t('medical.specialtyRequired'))).toBeTruthy();
     expect(mock.history.post).toHaveLength(0);
@@ -274,7 +283,6 @@ describe('MedicalScreen (v2 MedicalPage)', () => {
       checkup_date: '2026-02-01',
       conclusion: "Sog'lom",
       recommendation: null,
-      specialty_id: 3,
     });
 
     await screen.findByTestId('medical-checkup-remove-102');

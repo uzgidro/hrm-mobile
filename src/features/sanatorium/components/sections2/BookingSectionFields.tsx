@@ -26,7 +26,7 @@ export function BookingSectionFields({ draft, onChange }: { draft: Draft; onChan
   const showOrg = registrar && f.on('documents');
   const showDiet = f.on('diet');
   const packages = useQuery(packagesQuery(false, showPkg));
-  const diets = useDietOptions(showDiet && registrar);
+  const diets = useDietOptions(showDiet && registrar, draft.dietId);
   return (
     <>
       {showPkg && (
@@ -44,7 +44,7 @@ export function BookingSectionFields({ draft, onChange }: { draft: Draft; onChan
         <OrgIdField label={t('sanatorium.s2.organization')} value={draft.organizationId} noneLabel={t('sanatorium.none')} onChange={(v) => onChange({ organizationId: v })} testID="bk-org" />
       )}
       {showDiet && registrar && (
-        <ChoiceField label={t('sanatorium.s2.diet')} value={draft.dietId} noneLabel={t('sanatorium.none')} options={diets.options} onChange={(v) => onChange({ dietId: v })} loading={diets.q.isPending} testID="bk-diet-id" />
+        <ChoiceField label={t('sanatorium.s2.diet')} value={draft.dietId} noneLabel={t('sanatorium.none')} options={diets.options} onChange={(v) => onChange({ dietId: v })} loading={diets.q.isPending} source={diets.q} testID="bk-diet-id" />
       )}
     </>
   );

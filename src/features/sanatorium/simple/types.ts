@@ -59,7 +59,7 @@ export type OptionDoctor = {
 };
 export type OptionNurse = { staff_id: number; full_name: string; load?: number };
 export type OptionDiet = { id: number; code?: string | null; name: string; name_uz?: string | null; name_ru?: string | null; name_en?: string | null };
-export type OptionPackage = { id: number; name?: string; name_uz?: string | null; name_ru?: string | null; name_en?: string | null; nights?: number; price?: string | null; [k: string]: unknown };
+export type OptionPackage = { id: number; name?: string; name_uz?: string | null; name_ru?: string | null; name_en?: string | null; nights?: number; price?: string | null; guest_types?: string[]; is_active?: boolean; [k: string]: unknown };
 export type ArrivalOptions = {
   rooms: OptionRoom[];
   suggested_room_id: number | null;

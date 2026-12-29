@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { MicInput, type Speech } from '@/features/sanatorium/spoken/MicField';
 import { Text } from '@/ui';
 import { availabilityQuery, staffRoleQuery } from '../api/queries';
-import { GUEST_TYPES, type GuestType } from '../types';
+import { GUEST_TYPES, type GuestType, type StaffLite } from '../types';
 import { SEX_LABEL, sexOfGridRoom, type RoomSex } from '../simple/rooms';
 import { roomHasFree } from '../utils/guests';
 import { minFreeBeds, todayIso, roomLabel } from '../utils/sanatorium';
@@ -54,6 +54,8 @@ export const newBookingDraft = (over: Partial<BookingDraft> = {}): BookingDraft 
   ...over,
 });
 
+const nameOf = (s: StaffLite | null | undefined, id: number | null) => (s && s.id === id ? s.full_name ?? undefined : undefined);
+
 export function BookingFields({
   draft,
   onChange,
@@ -62,6 +64,7 @@ export function BookingFields({
   need = 1,
   fromRange,
   speech,
+  saved,
 }: {
   draft: BookingDraft;
   onChange: (patch: Partial<BookingDraft>) => void;
@@ -74,6 +77,8 @@ export function BookingFields({
   speech?: Speech;
   /** Checked-in stay being edited: the start may only move inside this range and keeps the room. */
   fromRange?: { min: string; max: string } | null;
+  /** The stay being edited: its doctor and nurse keep their names after they are switched off. */
+  saved?: { doctor: StaffLite | null; nurse: StaffLite | null };
 }) {
   const { t } = useTranslation();
   const valid = dayjs(draft.to).isAfter(dayjs(draft.from));
@@ -126,6 +131,7 @@ export function BookingFields({
       <ChoiceField
         label={t('sanatorium.doctor')}
         value={draft.doctorId}
+        valueLabel={nameOf(saved?.doctor, draft.doctorId)}
         noneLabel={t('sanatorium.none')}
         options={(doctors.data ?? []).map((d) => ({ value: d.id, label: d.full_name, sub: d.specialty ?? undefined }))}
         onChange={(v) => onChange({ doctorId: v })}
@@ -135,6 +141,7 @@ export function BookingFields({
       <ChoiceField
         label={t('sanatorium.nurse')}
         value={draft.nurseId}
+        valueLabel={nameOf(saved?.nurse, draft.nurseId)}
         noneLabel={t('sanatorium.none')}
         options={(nurses.data ?? []).map((d) => ({ value: d.id, label: d.full_name }))}
         onChange={(v) => onChange({ nurseId: v })}

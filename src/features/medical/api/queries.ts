@@ -1,13 +1,12 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { apiClient } from '@/api/client';
 import { unwrapList } from '@/api/response';
-import { MEDICAL_EMPLOYEE, MEDICAL_EMPLOYEES, MEDICAL_SPECIALTIES, ORGANIZATION_BRANCHES } from '@/api/urls';
+import { MEDICAL_EMPLOYEE, MEDICAL_EMPLOYEES, ORGANIZATION_BRANCHES } from '@/api/urls';
 import {
   medicalParams,
   type MedicalDetail,
   type MedicalFilters,
   type MedicalPage,
-  type Specialty,
 } from '../utils/medical';
 
 /** Mobil `apiClient` global filial qo'shmaydi — filial faqat foydalanuvchi filtri bo'lsa ketadi. */
@@ -18,7 +17,6 @@ export const medicalKeys = {
   list: (p: object) => [...medicalKeys.all, 'list', p] as const,
   count: (p: object) => [...medicalKeys.all, 'count', p] as const,
   detail: (id: number) => [...medicalKeys.all, 'detail', id] as const,
-  specialties: () => [...medicalKeys.all, 'specialties'] as const,
   branches: () => [...medicalKeys.all, 'branches'] as const,
 };
 
@@ -58,16 +56,6 @@ export function medicalDetailQuery(id: number) {
   return queryOptions({
     queryKey: medicalKeys.detail(id),
     queryFn: () => apiClient.get<MedicalDetail>(MEDICAL_EMPLOYEE(id)).then((r) => r.data),
-  });
-}
-
-/** Doktor turlari katalogi — faqat o'z turi bo'lmagan yozuvchiga kerak (v2 `useSpecialties(enabled)`). */
-export function specialtiesQuery(enabled: boolean) {
-  return queryOptions({
-    queryKey: medicalKeys.specialties(),
-    queryFn: () => apiClient.get(MEDICAL_SPECIALTIES).then((r) => unwrapList<Specialty>(r.data)),
-    enabled,
-    staleTime: 10 * 60_000,
   });
 }
 

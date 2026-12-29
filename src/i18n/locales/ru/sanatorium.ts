@@ -13,6 +13,7 @@ export default {
   edit: "Изменить",
   loading: "Загрузка...",
   choose: "Выберите",
+  chosenUnlisted: "Выбранного уже нет в списке",
   notFound: "Не найдено",
   limitedView: "Здесь доступны только основные данные",
   nav: {

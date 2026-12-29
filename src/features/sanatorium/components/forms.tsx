@@ -2,6 +2,7 @@
 // a date field, a switch row and a small error line.
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { DatePickerModal } from '@/components/DatePicker';
 import { PickerModal } from '@/components/PickerModal';
 import { Icon } from '@/components/Icon';
@@ -46,11 +47,14 @@ export function ChoiceField<T extends string | number>({
   onEndReached?: () => void;
   loadingMore?: boolean;
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   // The picker speaks numbers: 0 = none, i + 1 = options[i].
   const list = [...(noneLabel ? [{ value: 0, label: noneLabel }] : []), ...options.map((o, i) => ({ value: i + 1, label: o.label, subLabel: o.sub }))];
   const idx = options.findIndex((o) => o.value === value);
-  const shown = idx >= 0 ? options[idx]!.label : value != null ? valueLabel : noneLabel;
+  // A saved value the list no longer offers (switched off since) must not look like «nothing chosen»: it is still sent.
+  const unlisted = loading || onSearchChange || source?.isError ? undefined : t('sanatorium.chosenUnlisted');
+  const shown = idx >= 0 ? options[idx]!.label : value != null ? valueLabel ?? unlisted : noneLabel;
   return (
     <>
       <SelectField style={styles.field} label={label} value={shown} placeholder={placeholder} onPress={() => setOpen(true)} testID={testID} />

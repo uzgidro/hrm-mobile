@@ -30,7 +30,7 @@ export function DriverScopesTab({ fleetBranchId }: { fleetBranchId: number | nul
   const branch = fleetBranchId ?? undefined;
   const departments = useQuery({ ...departmentOptionsQuery(branch), enabled: picking && kind === 'department' });
   const positions = useQuery({ ...jobPositionOptionsQuery(branch), enabled: picking && kind === 'job_position' });
-  const employees = useEmployeeOptionsPicker(empSearch, { enabled: picking && kind === 'employee' });
+  const employees = useEmployeeOptionsPicker(empSearch, { enabled: picking && kind === 'employee', orgBranchId: branch });
 
   const options =
     kind === 'employee'

@@ -95,6 +95,17 @@ describe('TempOrdersScreen', () => {
     await waitFor(() => expect(screen.getByTestId('temp-order-delete')).toBeTruthy());
   });
 
+  it("tahrir: tur ro'yxatida arxivlovchi turlar yo'q (tahrir hech kimni arxivlamaydi)", async () => {
+    useAuthStore.setState({ user: hr as never, isAuthenticated: true } as never);
+    await renderWithProviders(<TempOrdersScreen />);
+    await fireEvent.press(await screen.findByText('Karimov Vali'));
+    await fireEvent.press(screen.getByLabelText(`${i18n.t('tempOrders.type')}: ${i18n.t('tempOrders.type_kasal')}`));
+    // The neighbour right after it in the list: the row itself is really gone, not just out of the window.
+    expect(await screen.findByText(i18n.t('tempOrders.type_tolanmaydigan_tatil'))).toBeTruthy();
+    expect(screen.queryByText(i18n.t('tempOrders.type_ishdan_ozod'))).toBeNull();
+    expect(screen.queryByText(i18n.t('tempOrders.type_boshqa_ishga_otkazish'))).toBeNull();
+  });
+
   it("o'chirish: ilova ichidagi tasdiq (web'da ham ishlaydi) → DELETE", async () => {
     useAuthStore.setState({ user: hr as never, isAuthenticated: true } as never);
     mock.onDelete(WORK_LEAVE_DETAIL(11)).reply(200, {});

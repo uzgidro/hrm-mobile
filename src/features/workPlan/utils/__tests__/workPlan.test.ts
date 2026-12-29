@@ -49,6 +49,11 @@ describe('workPlan utils (v2 WorkPlanPage form)', () => {
     expect(buildWorkPlanBody({ ...base, weight: '' }, 1).weight).toBeNull();
   });
 
+  it('tahrir tanasida filial yo‘q (rejaning o‘z filiali o‘zgarmaydi)', () => {
+    expect('organization_branch_id' in buildWorkPlanBody(base, undefined, true)).toBe(false);
+    expect('organization_branch_id' in buildWorkPlanBody(base, 5, true)).toBe(false);
+  });
+
   it("KPI ko'rsatkichi tanasiga kirmaydi (mobil'da tahrirlanmaydi — serverdagisi saqlanadi)", () => {
     expect('kpi_indicator_id' in buildWorkPlanBody(base, 1)).toBe(false);
   });

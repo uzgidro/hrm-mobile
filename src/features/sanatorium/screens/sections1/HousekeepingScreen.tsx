@@ -252,7 +252,8 @@ function TaskForm({ task, onClose }: { task: HkTask | null; onClose: () => void 
       await save.mutateAsync({
         id: task?.id,
         body: task
-          ? { kind, due_date: due, assignee_staff_id: assignee, status, note: opt(note) ?? null }
+          // The assignee only when it moved: the server refuses somebody who is no longer a housekeeper.
+          ? { kind, due_date: due, ...(assignee !== task.assignee_staff_id ? { assignee_staff_id: assignee } : {}), status, note: opt(note) ?? null }
           : { room_id: roomId, kind, ...(due ? { due_date: due } : {}), ...(assignee != null ? { assignee_staff_id: assignee } : {}), ...(opt(note) ? { note: opt(note) } : {}) },
       });
       toast.success(t('sanatorium.saved'));
@@ -289,6 +290,7 @@ function TaskForm({ task, onClose }: { task: HkTask | null; onClose: () => void 
       <ChoiceField
         label={t('san1.hk.assignee')}
         value={assignee}
+        valueLabel={assignee === task?.assignee?.id ? task?.assignee?.full_name ?? undefined : undefined}
         noneLabel={t('san1.hk.unassigned')}
         options={(housekeepers.data ?? []).map((s) => ({ value: s.id, label: s.full_name }))}
         onChange={setAssignee}

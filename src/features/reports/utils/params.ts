@@ -187,6 +187,21 @@ export function branchDeps(def: ParamDef, all: ReportParams): (number | string)[
   return out;
 }
 
+/**
+ * One changed parameter. A narrower branch choice drops the departments, positions and people
+ * picked inside the old one: they would stay out of sight and the report would come out empty.
+ */
+export function withParam(defs: ParamDef[], params: ReportParams, name: string, value: unknown): ReportParams {
+  const next: ReportParams = { ...params, [name]: value };
+  const list = (v: unknown) => (Array.isArray(v) ? v : isEmpty(v) ? [] : [v]).map(String);
+  const before = list(params[name]);
+  const after = list(value);
+  // Nothing chosen = every branch.
+  if (!after.length || (before.length && before.every((v) => after.includes(v)))) return next;
+  for (const d of defs) if (d.depends_on.includes(name) && !d.choices.length) delete next[d.name];
+  return next;
+}
+
 /** Server faqat uz/ru biladi (v2 `currentLang`): ruscha — ru, qolgani (lotin, kirill, en) — uz. */
 export const reportLang = (lng: string | null | undefined): ReportLang => (lng?.startsWith('ru') ? 'ru' : 'uz');
 

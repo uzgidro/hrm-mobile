@@ -66,7 +66,8 @@ export function RecordForm({
     const err = validateDraft(draft, needsSpecialty);
     if (err) return setInvalid(err);
     try {
-      if (checkup) await update.mutateAsync({ id: checkup.id, body: buildUpdateBody(draft, needsSpecialty) });
+      // An unchanged specialty is not sent: the server refuses one the doctor no longer has.
+      if (checkup) await update.mutateAsync({ id: checkup.id, body: buildUpdateBody(draft, needsSpecialty && draft.specialtyId !== (checkup.specialty_id ?? null)) });
       else await create.mutateAsync(buildCreateBody(employeeId, draft, needsSpecialty));
       await kept.drop();
       toast.success(t('medicalExam.record.saved'));

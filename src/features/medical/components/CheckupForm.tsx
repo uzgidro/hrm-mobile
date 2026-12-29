@@ -1,10 +1,9 @@
 // Ko'rik yozuvini qo'shish VA tahrirlash (v2 `CheckupModal`) — tafsilot varag'i ichida
-// (ikkinchi modal emas). Doktor turi: o'zinikilar (`/auth/me`), bitta bo'lsa tanlash
-// chiqmaydi — server o'zi qo'yadi; o'z turi yo'q yozuvchiga (bosh admin) — katalog.
+// (ikkinchi modal emas). Doctor specialty: only the writer's own ones (`/auth/me`), because the
+// server refuses any other; with one the server fills it in, with none the record goes without.
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import dayjs from 'dayjs';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getApiErrorMessage } from '@/api/errors';
 import { toast } from '@/lib/toast';
@@ -12,7 +11,6 @@ import { useAuthStore } from '@/store/authStore';
 import { DatePickerModal } from '@/components/DatePicker';
 import { FormInput } from '@/components/FormInput';
 import { Button, Chip, SelectField, Text } from '@/ui';
-import { specialtiesQuery } from '../api/queries';
 import { useCreateCheckup, useUpdateCheckup } from '../api/mutations';
 import {
   buildCheckupBody,
@@ -36,8 +34,7 @@ export function CheckupForm({
 }) {
   const { t } = useTranslation();
   const mine = useAuthStore((s) => s.user?.medical_specialties);
-  const all = useQuery(specialtiesQuery(!mine?.length));
-  const choices = specialtyChoices(mine, all.data);
+  const choices = specialtyChoices(mine);
   const needsPick = choices.length > 1;
   const [form, setForm] = useState<Form>(() => initialCheckupForm(checkup, dayjs().format('YYYY-MM-DD')));
   const [error, setError] = useState<string | null>(null);
@@ -55,9 +52,11 @@ export function CheckupForm({
     const err = validateCheckup(form, needsPick);
     if (err) return setError(t(`medical.${err}`));
     try {
-      const body = buildCheckupBody(form);
-      if (checkup) await update.mutateAsync({ id: checkup.id, body });
-      else await create.mutateAsync({ employee_id: employeeId, ...body });
+      const { specialty_id, ...body } = buildCheckupBody(form);
+      // Unchanged is not sent: the server refuses a saved specialty the doctor no longer has.
+      const moved = specialty_id !== (checkup?.specialty_id ?? null) ? { specialty_id } : {};
+      if (checkup) await update.mutateAsync({ id: checkup.id, body: { ...body, ...moved } });
+      else await create.mutateAsync({ employee_id: employeeId, ...body, specialty_id });
       toast.success(t('medical.saved'));
       onDone();
     } catch (e) {

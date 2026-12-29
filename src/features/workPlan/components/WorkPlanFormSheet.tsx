@@ -49,7 +49,7 @@ export function WorkPlanFormSheet({
   const [picker, setPicker] = useState<null | 'employee' | 'dept' | 'start' | 'end'>(null);
   const [empSearch, setEmpSearch] = useState('');
   const save = useSaveWorkPlan();
-  const departments = useQuery({ ...departmentOptionsQuery(branchId), enabled: picker === 'dept' });
+  const departments = useQuery({ ...departmentOptionsQuery(plan?.organization_branch_id ?? branchId), enabled: picker === 'dept' });
   // Sahifalab: ro'yxat oxiriga yetganda keyingi sahifa (ilgari faqat birinchi 30 xodim edi).
   const employees = useEmployeeListPicker({
     key: 'work-plans',
@@ -66,7 +66,7 @@ export function WorkPlanFormSheet({
     const err = validateWorkPlan(form);
     if (err) return setError(t(err === 'invalidRange' ? 'workPlan.invalidRange' : `workPlan.${err}`));
     try {
-      await save.mutateAsync({ id: plan?.id ?? null, body: buildWorkPlanBody(form, branchId) });
+      await save.mutateAsync({ id: plan?.id ?? null, body: buildWorkPlanBody(form, branchId, !!plan) });
       toast.success(t(plan ? 'workPlan.updated' : 'workPlan.created'));
       onClose();
     } catch (e) {

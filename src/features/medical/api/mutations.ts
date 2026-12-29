@@ -19,7 +19,7 @@ export const createCheckup = (body: CheckupBody & { employee_id: number }) =>
   apiClient.post<Checkup>(MEDICAL_CHECKUPS, body).then((r) => r.data);
 
 /** Faqat muallif doktor (yoki bosh admin) — begonada server 404. */
-export const updateCheckup = ({ id, body }: { id: number; body: CheckupBody }) =>
+export const updateCheckup = ({ id, body }: { id: number; body: Partial<CheckupBody> }) =>
   apiClient.patch<Checkup>(MEDICAL_CHECKUP(id), body).then((r) => r.data);
 
 /** Muallif doktor va FAQAT kiritilgan kuni (`can_delete`); keyin — tahrir. */

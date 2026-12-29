@@ -131,8 +131,12 @@ export function TempOrderSheet({
       TEMP_ORDER_TYPES.map((code, i) => ({
         value: i,
         label: t(`tempOrders.type_${code}`),
-      })).filter((o) => !isEdit || TEMP_ORDER_TYPES[o.value] !== FULL_TIME_TYPE), // a saved order cannot turn into one
-    [t, isEdit],
+      })).filter((o) => {
+        // A saved order cannot turn into one of these: an edit only renames the type, nobody is archived or moved.
+        const type: string = TEMP_ORDER_TYPES[o.value]!;
+        return !isEdit || type === row?.type || (type !== FULL_TIME_TYPE && !isArchiving(type));
+      }),
+    [t, isEdit, row?.type],
   );
 
   const set = (patch: Partial<TempOrderForm>) => {

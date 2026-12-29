@@ -19,6 +19,7 @@ import {
   toggleMany,
   toggleOne,
   visibleParams,
+  withParam,
 } from '../params';
 import type { ParamDef } from '../types';
 
@@ -35,6 +36,26 @@ const def = (p: Partial<ParamDef> & Pick<ParamDef, 'name' | 'kind'>): ParamDef =
 
 // Mahalliy konstruktor + mahalliy getterlar — TZ'dan mustaqil.
 const TODAY = new Date(2026, 0, 15);
+
+describe('withParam (branch change)', () => {
+  const defs = [
+    def({ name: 'branch_ids', kind: 'branch_multi' }),
+    def({ name: 'employee_ids', kind: 'employee_multi', depends_on: ['branch_ids'] }),
+    def({ name: 'note', kind: 'text' }),
+  ];
+  const now = { branch_ids: [1], employee_ids: [7], note: 'a' };
+
+  it('another branch, or one instead of all: people of the old choice are dropped', () => {
+    expect(withParam(defs, now, 'branch_ids', [2])).toEqual({ branch_ids: [2], note: 'a' });
+    expect(withParam(defs, { ...now, branch_ids: [] }, 'branch_ids', [2])).toEqual({ branch_ids: [2], note: 'a' });
+  });
+
+  it('a wider choice and other parameters keep them', () => {
+    expect(withParam(defs, now, 'branch_ids', [1, 2]).employee_ids).toEqual([7]);
+    expect(withParam(defs, now, 'branch_ids', []).employee_ids).toEqual([7]);
+    expect(withParam(defs, now, 'note', 'b').employee_ids).toEqual([7]);
+  });
+});
 
 describe('defaultParams (v2 paramsUrl / server resolve_default)', () => {
   it('current_month: oraliq — oyning birinchi va oxirgi kuni; oy — YYYY-MM', () => {

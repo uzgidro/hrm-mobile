@@ -13,6 +13,7 @@ export default {
   edit: "Tahrirlash",
   loading: "Yuklanmoqda...",
   choose: "Tanlang",
+  chosenUnlisted: "Tanlangani endi ro'yxatda yo'q",
   notFound: "Topilmadi",
   limitedView: "Bu yerda faqat asosiy ma'lumot ko'rinadi",
   nav: {

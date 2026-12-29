@@ -61,6 +61,7 @@ export function SpecialistFields({ value, onChange, people, anyone = true, testI
             label={t('sanVisit.specialist')}
             value={value.doctorId ?? null}
             noneLabel={t('sanVisit.anyone')}
+            loading={people.loading}
             options={staff.map((d) => ({ value: d.id, label: d.full_name ?? `#${d.id}`, sub: d.cabinet ?? undefined }))}
             onChange={(v) => onChange({ specialtyId: specialty, doctorId: v })}
             testID={`${testID}-doctor`}

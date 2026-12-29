@@ -173,6 +173,7 @@ export default {
     payAll: "Paid in full",
     package: "Package",
     noPackage: "No package",
+    packageLost: "The chosen package does not fit these days or guests. Remove it or choose another one.",
     organization: "Organization (for billing)",
     noOrganization: "No organization",
     contractNote: "Contract number or note",

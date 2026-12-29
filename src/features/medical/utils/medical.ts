@@ -187,12 +187,11 @@ export function initialCheckupForm(c: Checkup | null, today: string): CheckupFor
 }
 
 /**
- * Tanlanadigan doktor turlari: o'zinikilar (`/auth/me` `medical_specialties`), ular yo'q
- * bo'lsa — umumiy katalog. Bitta bo'lsa tanlash chiqmaydi: server o'zi qo'yadi (v2).
+ * Specialties to choose from: only the writer's own (`/auth/me` `medical_specialties`), the
+ * server refuses the rest of the catalogue. With one there is no picker: the server fills it in.
  */
-export function specialtyChoices(mine: Specialty[] | null | undefined, all: Specialty[] | null | undefined) {
-  const src = mine?.length ? mine : (all ?? []);
-  return src.map((s) => ({ id: s.id, name: s.name || `#${s.id}` }));
+export function specialtyChoices(mine: Specialty[] | null | undefined) {
+  return (mine ?? []).map((s) => ({ id: s.id, name: s.name || `#${s.id}` }));
 }
 
 export function validateCheckup(f: CheckupForm, needsPick: boolean): 'dateRequired' | 'specialtyRequired' | null {

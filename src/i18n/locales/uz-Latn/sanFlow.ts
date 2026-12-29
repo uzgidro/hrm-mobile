@@ -173,6 +173,7 @@ export default {
     payAll: "To'liq to'ladi",
     package: "Paket",
     noPackage: "Paketsiz",
+    packageLost: "Tanlangan paket bu kunlar yoki mehmonlarga to'g'ri kelmaydi. Olib tashlang yoki boshqasini tanlang.",
     organization: "Tashkilot (hisob uchun)",
     noOrganization: "Tashkilotsiz",
     contractNote: "Shartnoma raqami yoki izoh",

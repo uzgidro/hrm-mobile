@@ -11,6 +11,7 @@ export interface WorkPlan {
   employee_name?: string | null;
   department_id?: number | null;
   department_name?: string | null;
+  organization_branch_id?: number | null;
   period_type?: string | null;
   period_label?: string | null;
   start_date?: string | null;

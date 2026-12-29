@@ -31,6 +31,8 @@ import { DraftPrompt } from '@/components/DraftPrompt';
 import { LetterPickers, type PickerKind, type DateKind } from '../components/LetterPickers';
 import { buildLetterCreatePayload } from './letterCreatePayload';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
+import { primaryBranchId } from '@/utils/userBranch';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 import { useLetterPrefill } from '../hooks/useLetterPrefill';
 import { PrefillHint } from '@/components/PrefillHint';
 
@@ -58,7 +60,9 @@ export default function CreateLetterScreen() {
   const editId = editIdParam ? Number(editIdParam) : null;
   const { data: editing } = useQuery({ ...letterDetailQuery(editId ?? 0), enabled: !!editId });
   const branchId = editing?.organization_branch_id
-    ?? activeBranchId;
+    ?? activeBranchId
+    // «All branches» is a view, not an address: the letter goes from the author's own branch.
+    ?? primaryBranchId(user);
 
   const { colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
@@ -404,6 +408,11 @@ export default function CreateLetterScreen() {
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <DraftPrompt visible={draft.pendingDraft != null} onRestore={draft.restore} onDiscard={draft.discard} />
+        {!editId && branchId == null && (
+          <Field label={t('common.branch')} required>
+            <BranchSwitcher />
+          </Field>
+        )}
         {/* Both short single-selects, adjacent — pair into a 2-column row on
             tablet (Task 21); stack full-width on phone. */}
         {/* "Hujjat sanasi" maydoni OLIB TASHLANDI: `create_letter` forces

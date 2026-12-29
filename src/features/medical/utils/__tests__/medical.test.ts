@@ -131,12 +131,12 @@ describe('medical utils (v2 MedicalPage)', () => {
     ).toEqual({ date: '2026-02-01', conclusion: 'Sog‘lom', recommendation: '', specialtyId: 4 });
   });
 
-  it('doktor turlari: o‘zinikilar ustun, bo‘lmasa katalog', () => {
-    expect(specialtyChoices([{ id: 1, name: 'Terapevt' }], [{ id: 2, name: 'Kardiolog' }])).toEqual([
+  it('doktor turlari: faqat o‘zinikilar', () => {
+    expect(specialtyChoices([{ id: 1, name: 'Terapevt' }, { id: 2, name: null }])).toEqual([
       { id: 1, name: 'Terapevt' },
+      { id: 2, name: '#2' },
     ]);
-    expect(specialtyChoices([], [{ id: 2, name: null }])).toEqual([{ id: 2, name: '#2' }]);
-    expect(specialtyChoices(undefined, undefined)).toEqual([]);
+    expect(specialtyChoices(undefined)).toEqual([]);
   });
 
   it('ko‘rik formasi: tekshiruv va tana (bo‘sh matn → null)', () => {

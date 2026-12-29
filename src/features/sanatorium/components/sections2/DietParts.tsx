@@ -17,11 +17,11 @@ import { useSingleFlight } from '../../simple/useSingleFlight';
 
 export { canEditStayDiet };
 
-/** Diet catalog as picker options (active diets only for non-registrars; the server decides). */
-export function useDietOptions(enabled: boolean) {
+/** Diet catalog as picker options: the active diets plus the chosen one (the server sends switched-off ones only to a registrar). */
+export function useDietOptions(enabled: boolean, chosen: number | null) {
   const lang = useContentLang();
-  const q = useQuery(dietsQuery(false, enabled));
-  return { q, options: (q.data ?? []).map((d) => ({ value: d.id, label: `${d.code} · ${pickText(d as never, 'name', lang)}` })) };
+  const q = useQuery(dietsQuery(true, enabled));
+  return { q, options: (q.data ?? []).filter((d) => d.is_active !== false || d.id === chosen).map((d) => ({ value: d.id, label: `${d.code} · ${pickText(d as never, 'name', lang)}` })) };
 }
 
 /** Stay shape the diet editor needs; `allergies` is prefilled when the server sends it (stay or stay.guest). */
@@ -49,9 +49,9 @@ function DietForm({ stay, onClose }: { stay: DietStay; onClose: () => void }) {
   const { t } = useTranslation();
   const sp = useSpeech(stay.id);
   const save = useSaveStayDiet();
-  const { q, options } = useDietOptions(true);
   const initialAllergies = knownAllergies(stay);
   const [dietId, setDietId] = useState<number | null>(stay.diet_id ?? null);
+  const { q, options } = useDietOptions(true, dietId);
   const [note, setNote] = useState(stay.diet_note ?? '');
   // Prefilled when the server gives the allergies; otherwise blank = unchanged and a clear switch.
   const [allergies, setAllergies] = useState(initialAllergies ?? '');

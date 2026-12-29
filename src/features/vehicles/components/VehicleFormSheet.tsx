@@ -1,6 +1,7 @@
 // Mashina qo'shish / tahrirlash (v2 `VehicleModal`) — faqat `can_manage`. GPS obyektlari tashqi
 // kuzatuv xizmatidan (Wialon) faqat forma ochiqda olinadi; xizmat ishlamasa — ID qo'lda.
-// Haydovchi — serverning yaroqlilik hukmi bilan (band/kasal/ko'rikdan o'tmagan tanlanmaydi).
+// The permanent driver: today's fitness verdict (busy, ill, no check-up) is only shown, it blocks
+// a trip and not the assignment.
 // Ota `key` bilan faqat ochiqda mount qiladi.
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -86,7 +87,6 @@ export function VehicleFormSheet({ vehicle, onClose }: { vehicle: Vehicle | null
         ? {
             title: t('vehicles.colDriver'),
             options: driverOpts,
-            disabledValues: driverOpts.filter((d) => d.disabled).map((d) => d.value),
             loading: drivers.isFetching,
             selected: form.driver_employee_id,
             onSelect: (id: number) => set({ driver_employee_id: id }),

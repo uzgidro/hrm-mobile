@@ -113,7 +113,8 @@ function PackageForm({ pkg, onClose }: { pkg: SanPackage | null; onClose: () => 
   const save = useSavePackage();
   const upload = useUploadPackagePhoto();
   const delPhoto = useDeletePackagePhoto();
-  const services = useQuery(servicesQuery(false, features.on('paid_services')));
+  // With the switched-off ones: a package may still hold one, and its row has to name it.
+  const services = useQuery(servicesQuery(true, features.on('paid_services')));
   const [d, setD] = useState<PackageDraft>(() => draftOf(pkg));
   const [photo, setPhoto] = useState<PhotoValue>(() => emptyPhoto(pkg?.photo ?? null));
   const [error, setError] = useState<string | null>(null);
@@ -160,7 +161,7 @@ function PackageForm({ pkg, onClose }: { pkg: SanPackage | null; onClose: () => 
               label={t('sanatorium.s2.service')}
               value={it.serviceId}
               noneLabel={t('sanatorium.s2.freeText')}
-              options={(services.data ?? []).map((s) => ({ value: s.id, label: pickText(s as never, 'name', lang) }))}
+              options={(services.data ?? []).filter((s) => s.is_active || s.id === it.serviceId).map((s) => ({ value: s.id, label: pickText(s as never, 'name', lang) }))}
               onChange={(v) => set({ items: d.items.map((x, j) => (j === i ? { ...x, serviceId: v } : x)) })}
               loading={services.isPending} source={services}
               testID={`pk-item-${i}-service`}

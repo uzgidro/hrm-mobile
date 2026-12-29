@@ -13,6 +13,7 @@ export default {
   edit: "Edit",
   loading: "Loading...",
   choose: "Choose",
+  chosenUnlisted: "The chosen one is no longer in the list",
   notFound: "Not found",
   limitedView: "Only basic details are visible here",
   nav: {

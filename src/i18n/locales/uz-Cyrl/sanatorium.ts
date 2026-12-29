@@ -13,6 +13,7 @@ export default {
   edit: "Таҳрирлаш",
   loading: "Юкланмоқда...",
   choose: "Танланг",
+  chosenUnlisted: "Танлангани энди рўйхатда йўқ",
   notFound: "Топилмади",
   limitedView: "Бу ерда фақат асосий маълумот кўринади",
   nav: {

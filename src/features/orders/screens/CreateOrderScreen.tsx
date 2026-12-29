@@ -40,6 +40,8 @@ import {
 import { KeyboardAvoider } from '@/components/KeyboardAvoider';
 import { toast } from '@/lib/toast';
 import { useActiveBranchId } from '@/lib/useActiveBranch';
+import { primaryBranchId } from '@/utils/userBranch';
+import { BranchSwitcher } from '@/components/BranchSwitcher';
 
 export default function CreateOrderScreen() {
   const { user } = useAuthStore();
@@ -51,7 +53,9 @@ export default function CreateOrderScreen() {
   const { data: editing } = useQuery({ ...orderDetailQuery(editId ?? 0), enabled: !!editId });
   const branchId =
     editing?.organization_branch_id ??
-    activeBranchId;
+    activeBranchId ??
+    // «All branches» is a view, not an address: the document goes from the author's own branch.
+    primaryBranchId(user);
   const hr = isHR(user);
   const creatorRole = hr ? 'hr' : 'employee';
 
@@ -279,6 +283,11 @@ export default function CreateOrderScreen() {
       <KeyboardAvoider>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <DraftPrompt visible={draft.pendingDraft != null} onRestore={draft.restore} onDiscard={draft.discard} />
+        {!editId && branchId == null && (
+          <Field label={t('common.branch')} required>
+            <BranchSwitcher />
+          </Field>
+        )}
         <Field label={t('orders.categoryLabel')} required error={fieldError('category')}>
           <Selector
             loading={catsLoading}

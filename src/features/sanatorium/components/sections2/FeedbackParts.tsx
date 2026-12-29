@@ -10,7 +10,7 @@ import { toast } from '@/lib/toast';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useTheme } from '@/theme/ThemeProvider';
 import { Badge, Button, ListRow, SearchField, SelectField, Sheet, Text } from '@/ui';
-import { staffRoleQuery, staysInfinite } from '../../api/queries';
+import { staffQuery, staffRoleQuery, staysInfinite } from '../../api/queries';
 import { useCreateFeedback } from '../../api/sections2';
 import { ChoiceField, ErrorLine } from '../forms';
 import { FEEDBACK_SOURCES, FEEDBACK_STAY_STATUSES, emptyFeedbackDraft, emptyFeedbackItem, feedbackBody, type FeedbackDraft, type FeedbackFilterDraft, type FeedbackItemDraft } from '../../utils/sections2';
@@ -162,7 +162,9 @@ function PaperForm({ onClose }: { onClose: () => void }) {
 /** Filters of the answers list: search, rating range, doctor and source. */
 export function FeedbackFilters({ value, onChange }: { value: FeedbackFilterDraft; onChange: (p: Partial<FeedbackFilterDraft>) => void }) {
   const { t } = useTranslation();
-  const doctors = useQuery(staffRoleQuery('doctor'));
+  // Switched-off doctors stay in the filter: their feedback is still in the list.
+  const staff = useQuery(staffQuery());
+  const doctors = (staff.data ?? []).filter((x) => x.is_doctor);
   const stars = [1, 2, 3, 4, 5].map((n) => ({ value: n, label: `${n} ★` }));
   return (
     <View testID="fb-filters">
@@ -171,7 +173,7 @@ export function FeedbackFilters({ value, onChange }: { value: FeedbackFilterDraf
         <View style={styles.half}><ChoiceField label={t('sanCatalog.fb.minOverall')} value={value.min} noneLabel={t('sanCatalog.fb.any')} options={stars} onChange={(v) => onChange({ min: v })} testID="fb-min" /></View>
         <View style={styles.half}><ChoiceField label={t('sanCatalog.fb.maxOverall')} value={value.max} noneLabel={t('sanCatalog.fb.any')} options={stars} onChange={(v) => onChange({ max: v })} testID="fb-max" /></View>
       </View>
-      <ChoiceField label={t('sanCatalog.fb.doctor')} value={value.doctor} noneLabel={t('sanCatalog.fb.anyDoctor')} options={(doctors.data ?? []).map((x) => ({ value: x.id, label: x.full_name }))} onChange={(v) => onChange({ doctor: v })} loading={doctors.isPending} source={doctors} testID="fb-doctor" />
+      <ChoiceField label={t('sanCatalog.fb.doctor')} value={value.doctor} noneLabel={t('sanCatalog.fb.anyDoctor')} options={doctors.map((x) => ({ value: x.id, label: x.full_name, sub: x.is_active ? undefined : t('sanatorium.inactive') }))} onChange={(v) => onChange({ doctor: v })} loading={staff.isPending} source={staff} testID="fb-doctor" />
       <ChoiceField label={t('sanCatalog.fb.source')} value={value.source} noneLabel={t('sanCatalog.fb.anySource')} options={FEEDBACK_SOURCES.map((s) => ({ value: s as string, label: t(`sanCatalog.fb.source_${s}`) }))} onChange={(v) => onChange({ source: v })} testID="fb-source" />
     </View>
   );

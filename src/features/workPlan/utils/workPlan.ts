@@ -35,14 +35,15 @@ export function validateWorkPlan(f: WorkPlanForm): WorkPlanError | null {
   return null;
 }
 
-export function buildWorkPlanBody(f: WorkPlanForm, branchId: number | undefined): Record<string, unknown> {
+/** An edit never carries the branch: the header's one (null for «all branches») would overwrite the plan's own. */
+export function buildWorkPlanBody(f: WorkPlanForm, branchId: number | undefined, isEdit = false): Record<string, unknown> {
   const w = f.weight.trim();
   return {
     title: f.title.trim(),
     description: f.description.trim() || null,
     employee_id: f.employeeId,
     department_id: f.departmentId,
-    organization_branch_id: branchId ?? null,
+    ...(isEdit ? {} : { organization_branch_id: branchId ?? null }),
     period_type: f.period,
     start_date: f.start,
     end_date: f.end,

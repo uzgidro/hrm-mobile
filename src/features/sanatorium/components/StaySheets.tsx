@@ -115,6 +115,7 @@ function EditForm({ stay, onClose }: { stay: StayFull; onClose: () => void }) {
         draft={draft}
         onChange={(p) => setDraft((d) => ({ ...d, ...p }))}
         fromRange={fromRange}
+        saved={stay}
         keepRoom={stay.room ? { id: stay.room.id, label: roomLabel(stay.room) } : null}
       />
       <SwitchRow label={t('sanatorium.childDiscount')} value={child} onChange={setChild} testID="stay-child" />

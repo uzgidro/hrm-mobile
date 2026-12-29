@@ -161,7 +161,8 @@ function TransferForm({ item, onClose }: { item: Transfer | null; onClose: () =>
             price: pr != null ? pr.toFixed(2) : null,
             // Status only travels when it moved: the server auto-assigns on a vehicle / driver otherwise.
             ...(status !== item.status ? { status } : {}),
-            vehicle_id: vehicleId,
+            // Only when it moved: the server refuses the id of a car switched off since.
+            ...(vehicleId !== (item.vehicle?.id ?? null) ? { vehicle_id: vehicleId } : {}),
             driver_name: optNull(driver),
             driver_phone: optNull(driverPhone),
             ...(status === 'cancelled' ? { cancel_reason: optNull(reason) } : {}),
@@ -246,6 +247,7 @@ function TransferForm({ item, onClose }: { item: Transfer | null; onClose: () =>
           <ChoiceField
             label={t('san1.transfer.vehicle')}
             value={vehicleId}
+            valueLabel={vehicleId === item.vehicle?.id ? item.vehicle.plate_number : undefined}
             noneLabel={t('sanatorium.none')}
             options={(vehicles.data ?? []).map((v) => ({ value: v.id, label: v.plate_number, sub: [v.model_name, v.seats ? `${v.seats} ${t('san1.transfer.seats')}` : null].filter(Boolean).join(' · ') || undefined }))}
             onChange={setVehicleId}
