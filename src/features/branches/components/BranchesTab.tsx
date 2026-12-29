@@ -15,6 +15,7 @@ import {
   branchName,
   branchRegions,
   branchSubtitle,
+  canAdminBranch,
   canManageBranchTopology,
   filterBranches,
   isSyncQueued,
@@ -90,6 +91,7 @@ export function BranchesTab({
           key={open.n}
           row={open.row}
           canManage={canManage}
+          canEdit={canAdminBranch(user, open.row.id)}
           // `n` — varaq ochilgan payt (render ichida Date.now() chaqirilmaydi).
           queued={isSyncQueued(queuedAt, open.row.id, open.n)}
           onQueued={() => onQueued(open.row.id)}
@@ -113,6 +115,7 @@ export function BranchesTab({
 function BranchSheet({
   row,
   canManage,
+  canEdit,
   queued,
   onQueued,
   onEdit,
@@ -120,6 +123,7 @@ function BranchSheet({
 }: {
   row: BranchRow;
   canManage: boolean;
+  canEdit: boolean;
   queued: boolean;
   onQueued: () => void;
   onEdit: () => void;
@@ -183,17 +187,21 @@ function BranchSheet({
         <KeyValue label={t('branches.departments')} value={String(row.department_count ?? 0)} />
         <KeyValue label={t('branches.employees')} value={String(row.employee_count ?? 0)} />
         <KeyValue label={t('branches.turnstiles')} value={String(row.turnstile_count ?? 0)} />
-        <Button testID="branch-edit" label={t('common.edit')} icon="edit" onPress={onEdit} full />
-        <Button
-          testID="branch-sync"
-          label={t('branches.sync')}
-          icon="refresh"
-          variant="soft"
-          onPress={() => void runSync()}
-          loading={sync.isPending}
-          disabled={queued}
-          full
-        />
+        {canEdit && (
+          <>
+            <Button testID="branch-edit" label={t('common.edit')} icon="edit" onPress={onEdit} full />
+            <Button
+              testID="branch-sync"
+              label={t('branches.sync')}
+              icon="refresh"
+              variant="soft"
+              onPress={() => void runSync()}
+              loading={sync.isPending}
+              disabled={queued}
+              full
+            />
+          </>
+        )}
         {queued && (
           <Text variant="caption" tone="subtle" testID="branch-sync-queued">
             {t('branches.syncQueued')}

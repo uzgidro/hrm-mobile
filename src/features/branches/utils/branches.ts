@@ -6,7 +6,7 @@
 // (`canManageBranchTopology`). Qolgan tahrir va manzillar AKT va filial adminiga ham ochiq
 // (server o'z filialiga toraytiradi).
 import type { User } from '@/types';
-import { isBranchAdmin, isSiteMasterAdmin } from '@/utils/roles';
+import { isBranchAdmin, isBranchHr, isSiteMasterAdmin } from '@/utils/roles';
 import { foldText } from '@/utils/searchFold';
 
 /** `GET /organization-branches` qatori (to'liq `OrganizationBranchReadFull`). */
@@ -45,6 +45,16 @@ export interface LocationRow {
 export function canManageBranchTopology(user?: User | null): boolean {
   if (isSiteMasterAdmin(user)) return true;
   return isBranchAdmin(user) && !user?.admin?.organization_branch_id;
+}
+
+/**
+ * May this person edit or sync THIS branch (web v2 `canAdminBranch`, server `assert_branch_admin`)?
+ * A branch-bound admin lists every branch but writes only to their own: 404 on the rest.
+ */
+export function canAdminBranch(user: User | null | undefined, branchId: number): boolean {
+  if (canManageBranchTopology(user) || user?.is_executive_hr === true) return true;
+  if (isBranchAdmin(user)) return Number(user?.admin?.organization_branch_id) === Number(branchId);
+  return (user?.akt_branch_ids ?? []).map(Number).includes(Number(branchId)) || isBranchHr(user, branchId);
 }
 
 export const branchName = (b: Pick<BranchRow, 'id' | 'name'>) => b.name || `#${b.id}`;

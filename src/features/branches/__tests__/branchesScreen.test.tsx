@@ -171,8 +171,18 @@ describe('BranchesScreen (v2 BranchesPage)', () => {
     expect(screen.getByTestId('branch-sync').props.accessibilityState?.disabled).toBe(true);
   });
 
-  it("doiradan tashqari filial (server 404 not_found): tahrir va Hik'ga yuborishda tushunarli matn", async () => {
+  it('a branch outside the scope has neither edit nor sync', async () => {
     useAuthStore.setState({ user: akt as never } as never);
+    await renderWithProviders(<BranchesScreen />);
+    await fireEvent.press(await screen.findByTestId('branch-row-3'));
+    expect(await screen.findByTestId('branch-regions')).toBeTruthy();
+    expect(screen.queryByTestId('branch-edit')).toBeNull();
+    expect(screen.queryByTestId('branch-sync')).toBeNull();
+  });
+
+  // The right was withdrawn after sign-in: the app still knows the old list.
+  it("doiradan tashqari filial (server 404 not_found): tahrir va Hik'ga yuborishda tushunarli matn", async () => {
+    useAuthStore.setState({ user: { ...akt, akt_branch_ids: [2, 3] } as never } as never);
     mock.onPatch(ORGANIZATION_BRANCH(3)).reply(404, { code: 'not_found', detail: 'Not found' });
     mock.onPost(ORGANIZATION_BRANCH_SYNC_HIK(3)).reply(404, { code: 'not_found', detail: 'Not found' });
     await renderWithProviders(<BranchesScreen />);
